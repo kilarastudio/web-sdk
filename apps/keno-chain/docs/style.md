@@ -145,7 +145,8 @@ the fish is cut into parts.
   2026-11-27); a chip's colour still follows the win against what the round cost, so green means
   the round paid its cost or more.
 - The menu holds Paytable, Info and the Audio switch. No Settings row (user, 2026-11-27): the game
-  has no music, so its only setting would be the sound the switch already covers. On wide screens
+  has no tune, only a bed of water (2026-11-30) that the switch silences with the effects, so
+  its only setting would be the sound the switch already covers. On wide screens
   the menu card is as wide as the controls and flush with them, over the row of its button.
 - No stop button (user, 2026-11-27): while a round runs the play bar stays "Play", a little
   quieter, and takes no press. Autoplay is stopped from the autoplay button.
@@ -182,6 +183,16 @@ the fish is cut into parts.
     fast draw from clipping. Turbo plays shorter, quieter notes.
   - Checked by rendering scenes offline (`createKit` takes any audio context): peak under 0.9,
     tails end clean. Previews: `output/kilara-keno/sound/*.wav`.
+  - The sea (2026-11-30, with the painted scene): recordings of the scene over the instrument, and
+    a quiet bed of water under everything. Anchor chain when a hit raises the multiplier, iron
+    with it from ×10 up, the rush of the scene's own bubble surge on a win (bubbles are heard
+    only then; the drifting ones are silent), a ship's bell in a rush of
+    bubbles on a win of 10× the cost or more. The bed is a calm 20 s loop of water (a slow wash; a busier, bubbling take and bubbles on
+    every miss felt like drowning and were dropped the same day), no tune (a round
+    is two seconds and repeats), about 12 dB under the effects' peaks, on the music volume, so
+    the Audio switch silences it; it stops while the page is hidden. Files:
+    `static/assets/audio/*.mp3` (ElevenLabs sound generation; takes, prompts and the levelling
+    script in `output/kilara-keno/audio-v1`), loaded after the first press.
 
 ## How the game opens
 

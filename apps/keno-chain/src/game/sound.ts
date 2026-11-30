@@ -19,6 +19,25 @@ import { stateSoundDerived } from 'state-shared';
 // - An echo one beat of the draw long (150 ms) and a short room hold the notes together.
 // They follow the player's sound settings (master and effects volume) and start with the first
 // press.
+//
+// The sea (2026-11-30, with the painted deep-sea scene): over the instrument, a few recorded
+// sounds of the scene itself, and under everything a quiet bed of water.
+// - The anchor chain rattles when a hit raises the multiplier, and iron rings with it from ×10
+//   up; a win of ten times the cost or more has a ship's bell in a rush of bubbles. The notes
+//   stay: the chain is still a melody. (Bubbles on every miss were tried and dropped: with the
+//   bed they felt like drowning, user 2026-11-30.)
+// - Bubbles are heard only on a win (user, 2026-11-30): the surge of bubbles the scene sends up
+//   then has their rush, fuller for the larger win. The bubbles that always drift up are silent.
+// - The water is a calm 20 s recording (a slow wash, few bubbles) played round and round, its
+//   end faded into its start. It is no tune (a round lasts two seconds and is played again and
+//   again), sits well under the effects, follows the music volume, and stops while the page is
+//   hidden.
+// The recordings (static/assets/audio, made with ElevenLabs) load after the first press; until
+// they are there, and where they fail to load, the game sounds as it did without them.
+
+const SAMPLES = ['chain', 'clank', 'bigwin', 'surge'] as const;
+type Sample = (typeof SAMPLES)[number];
+const file = (name: string) => `./assets/audio/${name}.mp3`;
 
 const ROOT = 261.63; // C4
 const SCALE = [0, 2, 4, 7, 9];
@@ -34,7 +53,12 @@ const BEAT = 0.15;
 
 // Everything a context needs to play the game's sounds. Times are seconds from now: `at` lets a
 // sound be placed ahead (and lets a whole round be rendered offline, to check its levels).
-export const createKit = (context: BaseAudioContext, volume: () => number) => {
+export const createKit = (
+	context: BaseAudioContext,
+	volume: () => number,
+	// the recordings loaded so far (none in an offline render)
+	samples: Partial<Record<Sample, AudioBuffer>> = {},
+) => {
 	const out = context.createGain();
 	// many notes may sound at once (a fast draw, a win over the last hits): the limiter keeps the
 	// sum from clipping
@@ -179,6 +203,20 @@ export const createKit = (context: BaseAudioContext, volume: () => number) => {
 		burst(dry, t, level * 0.45, 0.035, { type: 'lowpass', from: 520 });
 	};
 
+	// a recording, if it is loaded: at a level, and a little higher or lower each time (`spread`)
+	// so a sound heard often is not heard as the same sound
+	const sample = (to: AudioNode, t: number, name: Sample, level: number, spread = 0) => {
+		const buffer = samples[name];
+		if (!buffer) return;
+		const source = context.createBufferSource();
+		const gain = context.createGain();
+		source.buffer = buffer;
+		source.playbackRate.value = 1 + (random() * 2 - 1) * spread;
+		gain.gain.value = level;
+		source.connect(gain).connect(to);
+		source.start(t);
+	};
+
 	// a small dry click: a button
 	const tick = (t: number, level: number) => {
 		burst(dry, t, level, 0.014, { type: 'bandpass', from: 3200, q: 1.2 });
@@ -235,6 +273,9 @@ export const createKit = (context: BaseAudioContext, volume: () => number) => {
 				// the meter steps up: weight under the note, and a bell a fifth above it
 				partial(bright, t, frequency / 2, 0.11, 0.2);
 				bell(bright, t + 0.045, frequency * 1.5, 0.1, fast ? 0.14 : 0.34);
+				// the anchor is hauled up a step: its chain, and iron from the fifth step (×10) up
+				sample(soft, t, 'chain', fast ? 0.16 : 0.26, 0.06);
+				if (level >= 5) sample(bright, t + 0.05, 'clank', 0.3, 0.04);
 			}
 			if (!fast) partial(bright, t + 0.2, frequency * 4, 0.014, 0.34, { attack: 0.09 });
 		},
@@ -250,6 +291,12 @@ export const createKit = (context: BaseAudioContext, volume: () => number) => {
 			bell(bright, t + gap * 2, note(36), 0.1, 0.6);
 		},
 
+		// The scene's surge of bubbles on a win. level 1 or 2 (the largest win's bell has its own
+		// rush): the larger, the fuller.
+		surge: (level: number, at = 0) => {
+			if (level < 1 || level > 2) return;
+			sample(soft, now(at), 'surge', level === 1 ? 0.14 : 0.22, 0.05);
+		},
 		// The chain is alive after the regular draw: a low chain of two notes rising a fifth and a
 		// bell over them, so the extra balls are heard as a second act.
 		alive: (at = 0) => {
@@ -329,6 +376,8 @@ export const createKit = (context: BaseAudioContext, volume: () => number) => {
 			}
 			[24, 28, 31].forEach((semitones) => bell(bright, landed, note(semitones), 0.1, 0.9));
 			if (size < 3) return;
+			// the ship's bell in a rush of bubbles
+			sample(soft, t, 'bigwin', 0.5);
 			// weight: a low root that swells under the run, and a knock where it starts
 			partial(soft, t, note(-12), 0.2, 0.9, { attack: 0.06 });
 			partial(dry, t, note(-12), 0.22, 0.16, { glide: note(-24) });
@@ -354,17 +403,86 @@ type Kit = ReturnType<typeof createKit>;
 let kit: Kit | null = null;
 let live: AudioContext | null = null;
 
-// the kit on the page's own audio, made at the first sound (a press, which is what lets the
-// browser play); null where there is no audio or the player has the sound off
-const ready = (): Kit | null => {
-	if (stateSoundDerived.volumeSoundEffect() <= 0) return null;
-	try {
-		if (!live) {
-			live = new AudioContext();
-			kit = createKit(live, () => stateSoundDerived.volumeSoundEffect());
+const loaded: Partial<Record<Sample, AudioBuffer>> = {};
+
+const load = async (context: AudioContext, name: string) => {
+	const response = await fetch(file(name));
+	if (!response.ok) throw new Error(`${name}: ${response.status}`);
+	return context.decodeAudioData(await response.arrayBuffer());
+};
+
+// The water as a loop: the recording without the edges an mp3 adds, its last two seconds faded
+// into its first two, so where it starts again cannot be heard.
+const seamless = (context: AudioContext, recording: AudioBuffer) => {
+	const rate = recording.sampleRate;
+	const edge = Math.floor(rate * 0.08);
+	const fade = Math.floor(rate * 2);
+	const length = recording.length - edge * 2 - fade;
+	if (length < fade * 2) return recording;
+	const loop = context.createBuffer(recording.numberOfChannels, length, rate);
+	for (let channel = 0; channel < recording.numberOfChannels; channel += 1) {
+		const from = recording.getChannelData(channel);
+		const to = loop.getChannelData(channel);
+		for (let i = 0; i < length; i += 1) to[i] = from[edge + i];
+		for (let i = 0; i < fade; i += 1) {
+			// equal power: two sounds that are not alike keep their loudness through the fade
+			const mix = (i / fade) * (Math.PI / 2);
+			to[i] = from[edge + i] * Math.sin(mix) + from[edge + length + i] * Math.cos(mix);
 		}
-		if (live.state === 'suspended') void live.resume();
-		return kit;
+	}
+	return loop;
+};
+
+// how loud the water is at full music volume, under the effects
+const WATER = 0.4;
+let water: GainNode | null = null;
+const waterLevel = () => stateSoundDerived.volumeMusic() * WATER;
+
+const startWater = (context: AudioContext, recording: AudioBuffer) => {
+	const source = context.createBufferSource();
+	source.buffer = seamless(context, recording);
+	source.loop = true;
+	water = context.createGain();
+	water.gain.value = 0.0001;
+	// it comes in over a few seconds, not with a start
+	water.gain.setTargetAtTime(waterLevel(), context.currentTime, 1.2);
+	source.connect(water).connect(context.destination);
+	source.start();
+	// the music volume and the audio switch, as the player moves them
+	setInterval(() => water?.gain.setTargetAtTime(waterLevel(), context.currentTime, 0.15), 250);
+};
+
+// the page's own audio, made at the first sound (a press, which is what lets the browser play);
+// the recordings load from then on
+const audio = (): AudioContext => {
+	if (!live) {
+		const context = new AudioContext();
+		live = context;
+		kit = createKit(context, () => stateSoundDerived.volumeSoundEffect(), loaded);
+		SAMPLES.forEach((name) => {
+			load(context, name)
+				.then((buffer) => (loaded[name] = buffer))
+				.catch(() => {});
+		});
+		load(context, 'ambience')
+			.then((recording) => startWater(context, recording))
+			.catch(() => {});
+		// nothing plays while the page is hidden (another tab, the phone locked)
+		document.addEventListener('visibilitychange', () => {
+			if (document.hidden) void context.suspend();
+			else void context.resume();
+		});
+	}
+	if (live.state === 'suspended' && !document.hidden) void live.resume();
+	return live;
+};
+
+// the kit; null where there is no audio or the player has the effects off (the water still plays
+// if the music is on)
+const ready = (): Kit | null => {
+	try {
+		audio();
+		return stateSoundDerived.volumeSoundEffect() > 0 ? kit : null;
 	} catch {
 		// no audio here: the game plays without it
 		return null;
@@ -382,6 +500,20 @@ const play =
 		}
 	};
 
+// a sound of the scene itself, which plays on its own time and not on a press: only once the
+// audio has been started by one (a context made before any press would stay silent and warn)
+const ambient =
+	<Arguments extends unknown[]>(sound: (kit: Kit, ...args: Arguments) => void) =>
+	(...args: Arguments) => {
+		if (!live || live.state !== 'running' || !kit) return;
+		if (stateSoundDerived.volumeSoundEffect() <= 0) return;
+		try {
+			sound(kit, ...args);
+		} catch {
+			// never stops the game
+		}
+	};
+
 export const sound = {
 	press: play((k) => k.press()),
 	pick: play((k, count: number) => k.pick(count)),
@@ -395,6 +527,7 @@ export const sound = {
 	lucky: play((k, fast: boolean) => k.lucky(fast)),
 	alive: play((k) => k.alive()),
 	win: play((k, size: number, top: boolean) => k.win(size, top)),
+	surge: ambient((k, level: number) => k.surge(level)),
 	// returns what ends the held beat early
 	suspense: (duration: number): (() => void) => {
 		try {

@@ -12,6 +12,7 @@
 	} from 'pixi.js';
 
 	import { getContext } from '../game/context';
+	import { sound } from '../game/sound';
 
 	// The scene since 2026-11-30 (not yet approved as final); ?scene=svg shows Scene.svelte instead.
 	// The game's world as painted images moved by Pixi, behind the whole screen: the painted sea
@@ -31,7 +32,10 @@
 	let host: HTMLDivElement;
 	let burst: (level: number) => void = () => {};
 	$effect(() => {
-		if (surge) burst(surge);
+		if (!surge) return;
+		burst(surge);
+		// the bubbles are heard as they are seen
+		sound.surge(surge);
 	});
 
 	const FILES = [

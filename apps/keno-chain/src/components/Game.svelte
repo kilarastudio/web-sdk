@@ -23,7 +23,7 @@
 	import GameRules from './GameRules.svelte';
 
 	// The whole game is HTML and SVG drawn by code, over an illustrated scene of the deep sea
-	// (Scene.svelte): no canvas, no image or sound files.
+	// (ScenePixi.svelte, a canvas); its sounds are a synth and a few recordings (game/sound.ts).
 	const context = getContext();
 	// The painted scene moved by Pixi (ScenePixi.svelte) is the one shown; ?scene=svg brings back
 	// the earlier drawn one (Scene.svelte) for comparison until it is removed.
