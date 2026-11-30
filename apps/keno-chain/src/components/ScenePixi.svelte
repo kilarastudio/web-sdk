@@ -1,20 +1,24 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	// Pixi draws one background here, so only what that needs is brought in: the WebGL renderer
+	// itself (not Application, which also carries the WebGPU and canvas renderers), and the three
+	// parts the scene uses. This keeps about 200 kB of Pixi out of the page.
+	import 'pixi.js/filters';
+	import 'pixi.js/mesh';
+	import 'pixi.js/sprite-tiling';
 	import {
-		Application,
-		Assets,
 		Container,
 		DisplacementFilter,
 		MeshPlane,
 		Sprite,
 		Texture,
 		TilingSprite,
+		WebGLRenderer,
 	} from 'pixi.js';
 
 	import { getContext } from '../game/context';
 	import { sound } from '../game/sound';
 
-	// The scene since 2026-11-30 (not yet approved as final); ?scene=svg shows Scene.svelte instead.
 	// The game's world as painted images moved by Pixi, behind the whole screen: the painted sea
 	// (static/assets/scene), light from the surface, kelp and corals that bend from the foot,
 	// and bubbles. No character: the lantern fish was tried here, swimming under the
@@ -38,18 +42,16 @@
 		sound.surge(surge);
 	});
 
-	const FILES = [
-		'plate-wide',
-		'plate-tall',
-		'kelp-tall',
-		'kelp-slim',
-		'kelp-bush',
-		'coral-pink',
-		'coral-orange',
-		'sponge',
-		'grass',
-	] as const;
-	type File = (typeof FILES)[number];
+	type File =
+		| 'plate-wide'
+		| 'plate-tall'
+		| 'kelp-tall'
+		| 'kelp-slim'
+		| 'kelp-bush'
+		| 'coral-pink'
+		| 'coral-orange'
+		| 'sponge'
+		| 'grass';
 
 	// A thing standing on the sea floor, in the plate's own pixels. x is counted from the left edge
 	// of what the screen shows (side 'l'), from its right edge ('r') or from its centre ('c'), so
@@ -94,6 +96,19 @@
 		{ file: 'coral-orange', side: 'r', x: -200, base: 1522, height: 110, depth: 0.1, sway: 5 },
 	];
 
+	// Only the pictures the screen's shape shows are fetched (a phone never loads the wide plate
+	// or the kelp); the other set follows if the screen is turned.
+	const filesOf = (tall: boolean): File[] => [
+		tall ? 'plate-tall' : 'plate-wide',
+		...new Set((tall ? TALL : WIDE).map((item) => item.file)),
+	];
+	const picture = async (file: File) => {
+		const image = new Image();
+		image.src = `./assets/scene/${file}.webp`;
+		await image.decode();
+		return Texture.from(image);
+	};
+
 	const tintAt = (depth: number) => {
 		const k = 1 - 0.5 * depth;
 		const channel = (base: number, pull: number) =>
@@ -115,25 +130,42 @@
 
 	onMount(() => {
 		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		const app = new Application();
+		const renderer = new WebGLRenderer();
+		const stage = new Container();
+		const loading = new Map<File, Promise<void>>();
+		const pictures: Partial<Record<File, Texture>> = {};
+		const need = (tall: boolean) =>
+			Promise.all(
+				filesOf(tall).map((file) => {
+					if (!loading.has(file))
+						loading.set(
+							file,
+							picture(file).then((texture) => void (pictures[file] = texture)),
+						);
+					return loading.get(file);
+				}),
+			);
+		const texture = (file: File) => pictures[file]!;
 		let dead = false;
 		let ready = false;
+		let request = 0;
+		let watcher: ResizeObserver | undefined;
 
 		(async () => {
-			await app.init({
-				resizeTo: host,
-				backgroundAlpha: 0,
-				antialias: true,
-				autoDensity: true,
-				resolution: Math.min(devicePixelRatio || 1, 2),
-			});
-			const loaded = (await Assets.load(
-				FILES.map((file) => `./assets/scene/${file}.webp`),
-			)) as Record<string, Texture>;
-			if (dead) return app.destroy(true, { children: true });
+			await Promise.all([
+				renderer.init({
+					width: host.clientWidth || 1,
+					height: host.clientHeight || 1,
+					backgroundAlpha: 0,
+					antialias: true,
+					autoDensity: true,
+					resolution: Math.min(devicePixelRatio || 1, 2),
+				}),
+				need(host.clientHeight > host.clientWidth),
+			]);
+			if (dead) return renderer.destroy(true);
 			ready = true;
-			const texture = (file: File) => loaded[`./assets/scene/${file}.webp`];
-			host.appendChild(app.canvas);
+			host.appendChild(renderer.canvas);
 
 			// what the code draws: a light shaft, a bubble, the water's wobble
 			const shaftTexture = canvasTexture(64, 256, (c) => {
@@ -226,7 +258,7 @@
 
 			// the stage is laid out in the plate's pixels and scaled to cover the screen
 			const world = new Container();
-			app.stage.addChild(world);
+			stage.addChild(world);
 			const plate = new Sprite();
 			const wobble = new Sprite(wobbleTexture);
 			wobble.scale.set(4);
@@ -331,9 +363,10 @@
 			};
 
 			const layout = () => {
-				const { width, height } = app.screen;
-				if (!width || !height) return;
+				const { width, height } = renderer.screen;
 				const tall = height > width;
+				// a screen just turned: its pictures are on the way, and fit() lays out when they are in
+				if (!width || !height || filesOf(tall).some((file) => !pictures[file])) return;
 				const source = texture(tall ? 'plate-tall' : 'plate-wide');
 				plate.texture = source;
 				// a little over the screen, so the wobble never shows an edge
@@ -400,7 +433,18 @@
 					if (!still) for (let i = 0; i < 26; i++) addBubble(false, i);
 				}
 			};
-			app.renderer.on('resize', layout);
+			const fit = async () => {
+				const width = host.clientWidth;
+				const height = host.clientHeight;
+				if (!width || !height) return;
+				renderer.resize(width, height);
+				await need(height > width);
+				if (dead) return;
+				layout();
+				if (still) renderer.render(stage);
+			};
+			watcher = new ResizeObserver(fit);
+			watcher.observe(host);
 			layout();
 
 			const frame = (seconds: number) => {
@@ -466,18 +510,25 @@
 				}
 			};
 			frame(0);
-			if (still) {
-				app.ticker.stop();
-				app.render();
-			} else {
-				app.ticker.add((ticker) => frame(Math.min(ticker.deltaMS, 50) / 1000));
-			}
+			if (still) return renderer.render(stage);
+			let last = performance.now();
+			const tick = (now: number) => {
+				request = requestAnimationFrame(tick);
+				frame(Math.min(now - last, 50) / 1000);
+				last = now;
+				renderer.render(stage);
+			};
+			request = requestAnimationFrame(tick);
 		})();
 
 		return () => {
 			dead = true;
 			burst = () => {};
-			if (ready) app.destroy(true, { children: true });
+			cancelAnimationFrame(request);
+			watcher?.disconnect();
+			if (!ready) return;
+			stage.destroy({ children: true });
+			renderer.destroy(true);
 		};
 	});
 </script>

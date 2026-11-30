@@ -31,7 +31,7 @@ export const LEVEL_LABELS: Record<Level, string> = {
 // never breaks it) and Golden Chain (three lucky numbers, gold on the board, in every round).
 // Engine wants the math file's name beside a game's own wherever a mode is listed: the rules'
 // mode table and the replay's summary write both.
-export const modeTitle = (name: string) => {
+const modeTitle = (name: string) => {
 	const mode = config.betModes[name as ModeName];
 	return mode && isPremium(mode.level as Level)
 		? LEVEL_NAMES[mode.level as Level]

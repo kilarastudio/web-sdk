@@ -17,7 +17,6 @@
 	import ResumeBet from './ResumeBet.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import KenoTable from './KenoTable.svelte';
-	import Scene from './Scene.svelte';
 	import ScenePixi from './ScenePixi.svelte';
 	import PayTable from './PayTable.svelte';
 	import GameRules from './GameRules.svelte';
@@ -25,9 +24,6 @@
 	// The whole game is HTML and SVG drawn by code, over an illustrated scene of the deep sea
 	// (ScenePixi.svelte, a canvas); its sounds are a synth and a few recordings (game/sound.ts).
 	const context = getContext();
-	// The painted scene moved by Pixi (ScenePixi.svelte) is the one shown; ?scene=svg brings back
-	// the earlier drawn one (Scene.svelte) for comparison until it is removed.
-	const pixiScene = new URLSearchParams(location.search).get('scene') !== 'svg';
 
 	stateMeta.betModeMeta = betModeMeta(stateUrlDerived.social());
 
@@ -61,11 +57,7 @@
 <EnableHotkey />
 <EnableGameActor />
 
-{#if pixiScene}
-	<ScenePixi />
-{:else}
-	<Scene />
-{/if}
+<ScenePixi />
 
 {#if context.stateLayout.showLoadingScreen}
 	<LoadingScreen onloaded={() => (context.stateLayout.showLoadingScreen = false)} />

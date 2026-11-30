@@ -53,7 +53,7 @@ const BEAT = 0.15;
 
 // Everything a context needs to play the game's sounds. Times are seconds from now: `at` lets a
 // sound be placed ahead (and lets a whole round be rendered offline, to check its levels).
-export const createKit = (
+const createKit = (
 	context: BaseAudioContext,
 	volume: () => number,
 	// the recordings loaded so far (none in an offline render)

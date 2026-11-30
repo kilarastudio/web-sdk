@@ -23,7 +23,8 @@ replace what the sections below say where they differ:
   lucky numbers that carry ×2, ×3, ×5 or ×10. Win = hits value × streak multiplier × lucky
   multiplier, up to the mode's top win.
 - **A world, drawn in SVG for now** ("untuk sekarang buat art dengan full ilustrasi SVG dulu,
-  sebelum diganti dengan art gambar"): the deep sea a chain hauls from (`Scene.svelte`). Light
+  sebelum diganti dengan art gambar"): the deep sea a chain hauls from (`Scene.svelte`, removed 2026-11-30 once the painted scene
+  replaced it). Light
   shafts, the surface seen from below, bubbles, drifting specks, kelp, a ray and a school of fish
   far off, and a lantern fish. Flat shapes in two or three tones, no outlines. It is always in
   motion: measured idle motion at 1280×800 is 2.7 to 4.2 (welcome, empty board, picked board,
@@ -73,7 +74,7 @@ Decisions by the user, 2026-11-30:
   as a chain link, was tried in the game first and swapped for A the same day): the painted word
   Keno in cream to cyan with a brass chain of five links under it as an underline. It replaces the
   written name KENO CHAIN and the two-link SVG mark on the loading screen, the welcome screen and
-  the game screen. Game file `static/assets/ui/logo.webp` (1024 x 530), master
+  the game screen. Game file `static/assets/ui/logo.webp` (768 x 398 since the 2026-11-30 cleanup: the largest it is shown is 368 px wide), master
   `output/kilara-keno/logo/ship/keno-chain-logo-a.png`. Sizes on each screen are my choice.
 
 - **Key image approved** (user, 2026-11-30): a clean painted plate (water, surface, sand, low
@@ -82,9 +83,9 @@ Decisions by the user, 2026-11-30:
   `output/kilara-keno/background/plate-v1` and `objects-v1`; game files in `static/assets/scene`.
 - **The lantern fish** is the game's one character: the second GPT candidate
   (`objects-v1/fish-gpt-2.png`), side view, no teeth. It swims behind the board (user's idea).
-- **Not approved as final**: `ScenePixi.svelte`. It is the scene shown since the user opened the
-  game over Tailscale without the flag and saw the old one (2026-11-30); `?scene=svg` shows
-  `Scene.svelte` instead. Pixi moves the pictures: the water wobbles, light shafts lean, kelp and corals bend
+- **The scene shown**: `ScenePixi.svelte`, since the user opened the game over Tailscale and saw
+  the old one (2026-11-30). The SVG scene and its `?scene=svg` switch were removed the same day.
+  Pixi moves the pictures: the water wobbles, light shafts lean, kelp and corals bend
   from the foot, bubbles rise, the fish is one picture bent like a swimming fish with its lamp
   alight.
 - **After the user's first look (2026-11-30)**: on wide screens the game keeps to the top and
@@ -291,5 +292,5 @@ as the math names them (CALM_3 … WILD_10). Where a bonus mode is listed (rules
 summary) the math's name stands beside the game's, as Engine asks. Each bonus mode's card in the
 bonus scene has a picture in the lobby tile's own drawing (square links, each with a hard edge
 under it, rising to the right): two green links for Unbroken Chain, three gold ones for Golden
-Chain. The bonus button is the word "Bonus" alone, no icon (user, 2026-11-27). The
-pictures are written to `src/game/modePictures.ts` by `scripts/mode_pictures.py`.
+Chain. The bonus button is the word "Bonus" alone, no icon (user, 2026-11-27). Those drawn
+pictures were replaced by painted ones (`static/assets/ui/bonus-*.webp`, `betModeMeta.ts`).

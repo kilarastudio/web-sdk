@@ -76,7 +76,7 @@
 		</div>
 		<div class="shaft">
 			<!-- the winch at the surface -->
-<div class="winch" aria-hidden="true">
+			<div class="winch" aria-hidden="true">
 				<img class="beam" src="./assets/ui/winch-beam.webp" alt="" draggable="false" />
 				<img class="wheel" src="./assets/ui/winch-wheel.webp" alt="" draggable="false" />
 			</div>

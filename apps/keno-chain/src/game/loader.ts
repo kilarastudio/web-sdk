@@ -106,6 +106,10 @@ export const loaderHtml = () =>
 		style: STYLE,
 		content:
 			'<img class="keno-loader-name" src="./assets/ui/logo.webp" alt="Keno Chain" />' +
-			gameLoaderBar({ trough: block(TROUGH), fill: block(`linear-gradient(${GOLD_LIGHT}, ${GOLD})`), className: 'keno-loader-bar' }) +
+			gameLoaderBar({
+				trough: block(TROUGH),
+				fill: block(`linear-gradient(${GOLD_LIGHT}, ${GOLD})`),
+				className: 'keno-loader-bar',
+			}) +
 			credit,
 	});

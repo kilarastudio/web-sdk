@@ -12,7 +12,7 @@
 	// The game opens in three steps, after the Kilara Studio intro: the loading screen (HTML, already
 	// in the page from the server; GameLoader carries its bar on and fades it out when it is full:
 	// the game has no assets to wait for, so the bar fills as soon as the scripts run),
-	// then this welcome screen, the first to stand in the game's sea (Scene.svelte moves behind
+	// then this welcome screen, the first to stand in the game's sea (ScenePixi.svelte moves behind
 	// it): the name, the most a round of the 1× game can win, and the four things that make the
 	// game, each drawn with the board's own tiles and in motion. A press anywhere, or Space, opens
 	// the game.

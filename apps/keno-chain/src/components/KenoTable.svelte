@@ -491,7 +491,7 @@
 		wins. Nothing is pixelated.
 	*/
 	.hud {
-		/* the deep sea of the scene behind (Scene.svelte): surfaces are dark water, a little of the
+		/* the deep sea of the scene behind (ScenePixi.svelte): surfaces are dark water, a little of the
 		   scene shows through them, so the screen is never still */
 		--bg: #06182c;
 		--panel: rgba(5, 17, 33, 0.74);
