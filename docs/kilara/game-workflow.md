@@ -26,8 +26,9 @@ A new game copies the workflow, keeps the studio style, and writes its own game 
 1. **Research and theme.** Research first when the question is open (a report with sources).
    Offer three themes and judge them as a player would, not as a developer. The user picks.
 2. **Lock the look before making anything.** One palette, one pixel density (or the style's
-   equivalent), light direction, outline. Write it into the game's `style.md`. Everything made
-   later is checked against it.
+   equivalent), light direction, outline, and the symbol table (each symbol's hue, value and
+   silhouette; see "Reel symbols" in `style-kilara.md`). Write it into the game's `style.md`.
+   Everything made later is checked against it.
 3. **Decide what is drawn by code and what is generated.** In Pratala: symbols, board,
    panels, particles and effects are drawn and animated by code; backgrounds, the character and
    the font come from an image model; all sound from a sound model. Code-drawn art is exact,
@@ -72,6 +73,9 @@ Everything is run and looked at before it is reported. The tools are in `tools/p
 - Frame rate: `perf.py` with the CPU slowed 4×. If frames hold at 60 and motion still looks
   wrong, the problem is the motion curve, not performance.
 - Sound: `soundlog.py` shows which sounds fire and when.
+- Symbol readability: the whole symbol set side by side at phone cell size on the real
+  background, in grayscale, with spin-speed motion blur and under a colour-blindness simulation.
+  No two symbols may be confusable; this is checked before the art is shown to the user.
 - Every screen size: `menus.py` (phone, small phone, sideways phone, mini player 400×225, desktop,
   tablet).
 - The real flow: replay URLs of known rounds (a base round with tumbles, a bonus trigger, a big

@@ -70,6 +70,29 @@ style, characters) is in `apps/<game>/docs/style.md`. How the work is done is in
   look different at a glance, button and price.
 - A mode never plays from one press: its card opens a confirmation that shows the real cost.
 
+## Reel symbols: told apart at a glance
+
+Players say it plainly about generated-art slots: symbols in one hue, symbols that look the same
+colour, impossible to tell apart while spinning. A symbol is recognised by its colour, value and
+outline in a fraction of a second at phone size, never by its detail. A slot that fails this also
+reads as low effort, which costs the studio's name, not just the game.
+
+- Every symbol gets its own hue and its own silhouette, written in the game's `style.md` as a
+  table (symbol, hue, value, shape) before any symbol is drawn or generated. An image model fills
+  in that decision; it never picks the palette.
+- High symbols sit far apart on the colour wheel and in value; no two of them share a hue family.
+  Low symbols differ in shape as well as colour, not one shape in several tints.
+- Specials (wild, scatter, multiplier, anything that triggers) differ from every paying symbol in
+  shape and brightness, and are recognisable mid-spin.
+- Detail lives inside a clear outline and never decides which symbol it is. Background and board
+  are quieter (lower saturation and contrast) than the symbols, so the symbols sit on top.
+- One lighting and finish across the set is fine; one colour across the set is not. Generated
+  sets drift towards one palette and one glow: check for it every time.
+- Before the symbol art is shown or locked, the whole set is checked side by side at the phone
+  cell size, on the real background: in grayscale (values must differ), with motion blur at spin
+  speed, and under a colour-blindness simulation (deuteranopia, protanopia). Any pair that can be
+  confused is redrawn first.
+
 ## Motion
 
 - Motion is continuous and time-based. No held poses "on twos" for things that move through
