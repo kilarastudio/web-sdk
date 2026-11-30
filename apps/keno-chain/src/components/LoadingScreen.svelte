@@ -59,14 +59,11 @@
 			</span>
 			<span
 				class="top"
-				style:--links="url('./assets/ui/chain-h.webp')"
 				aria-label={t('WIN UP TO {amount}', { amount: stateI18nDerived.times(topWin) })}
 			>
 				{#if before.trim()}<span class="lead" aria-hidden="true">{before.trim()}</span>{/if}
 				<span class="amount" aria-hidden="true">
-					<i class="links"></i>
 					<span class="figure">{stateI18nDerived.times(topWin)}</span>
-					<i class="links"></i>
 				</span>
 				{#if after.trim()}<span class="lead" aria-hidden="true">{after.trim()}</span>{/if}
 			</span>
@@ -184,7 +181,7 @@
 		}
 	}
 
-	/* the top win: the screen's largest line, in the logo's gold, hung between two chains */
+	/* the top win: the screen's largest line, in the logo's gold */
 	.top {
 		display: flex;
 		flex-direction: column;
@@ -207,14 +204,6 @@
 		gap: 1.4em;
 	}
 
-	.links {
-		display: block;
-		width: 12em;
-		height: 2.4em;
-		background: var(--links) center / auto 100% repeat-x;
-		opacity: 0.9;
-	}
-
 	.figure {
 		font-size: 7.4em;
 		font-weight: 800;
@@ -223,8 +212,8 @@
 		font-variant-numeric: tabular-nums;
 		/* gold as in the logo, and a light that passes over it now and again */
 		background:
-			linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.85) 50%, transparent 58%)
-				200% 0 / 250% 100% no-repeat,
+			linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.85) 50%, transparent 58%) 200%
+				0 / 250% 100% no-repeat,
 			linear-gradient(#fff6c4 8%, #ffd24a 45%, #f39a12 92%);
 		-webkit-background-clip: text;
 		background-clip: text;
@@ -474,12 +463,8 @@
 		}
 	}
 
-	/* tall screens: the amount takes the width, without the chains */
+	/* tall screens: the amount takes the width */
 	@media (max-aspect-ratio: 27 / 20) {
-		.links {
-			display: none;
-		}
-
 		.figure {
 			font-size: 6em;
 		}
