@@ -1,24 +1,27 @@
 <script lang="ts">
 	import { type Snippet } from 'svelte';
-	import { GlobalStyle, StudioIntro } from 'components-ui-html';
-	import { Authenticate, LoadI18n } from 'components-shared';
+	import GlobalStyle from 'components-ui-html/src/components/GlobalStyle.svelte';
+	import StudioIntro from 'components-ui-html/src/components/StudioIntro.svelte';
+	import Authenticate from 'components-shared/src/components/Authenticate.svelte';
 	import Game from '../components/Game.svelte';
+	import LoadLanguage from '../components/LoadLanguage.svelte';
 	import { setContext } from '../game/context';
-
-	import messagesMap from '../i18n/messagesMap';
+	import { loadLanguage } from '../i18n/language';
 
 	type Props = { children: Snippet };
 
 	const props: Props = $props();
 
 	setContext();
+	// asked for now, while the player is authenticated, not after
+	loadLanguage();
 </script>
 
 <GlobalStyle>
 	<Authenticate>
-		<LoadI18n {messagesMap}>
+		<LoadLanguage>
 			<Game />
-		</LoadI18n>
+		</LoadLanguage>
 	</Authenticate>
 </GlobalStyle>
 

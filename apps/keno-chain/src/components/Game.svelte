@@ -1,26 +1,28 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	import { EnablePixiExtension } from 'components-pixi';
-	import { EnableHotkey } from 'components-shared';
-	import { App } from 'pixi-svelte';
+	import EnableHotkey from 'components-shared/src/components/EnableHotkey.svelte';
 	import { stateI18nDerived, stateMeta, stateModal, stateUrlDerived } from 'state-shared';
 
-	import { GameVersion, Modals, UiChoiceGrid, UiSheetSection } from 'components-ui-html';
+	// the files themselves, not the packages' indexes, which would bring the slot HUD along
+	import GameVersion from 'components-ui-html/src/components/GameVersion.svelte';
+	import Modals from 'components-ui-html/src/components/Modals.svelte';
+	import UiChoiceGrid from 'components-ui-html/src/components/UiChoiceGrid.svelte';
+	import UiSheetSection from 'components-ui-html/src/components/UiSheetSection.svelte';
 
 	import { version as gameVersion } from '../../package.json';
 	import { getContext } from '../game/context';
 	import { betModeMeta } from '../game/betModeMeta';
 	import EnableGameActor from './EnableGameActor.svelte';
 	import ResumeBet from './ResumeBet.svelte';
-	import Background from './Background.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import KenoTable from './KenoTable.svelte';
+	import Scene from './Scene.svelte';
 	import PayTable from './PayTable.svelte';
 	import GameRules from './GameRules.svelte';
 
-	// The canvas is a flat colour; the loading and welcome screens and the game itself (KenoTable)
-	// are HTML, drawn by code: no image or sound files.
+	// The whole game is HTML and SVG drawn by code, over an illustrated scene of the deep sea
+	// (Scene.svelte): no canvas, no image or sound files.
 	const context = getContext();
 
 	stateMeta.betModeMeta = betModeMeta(stateUrlDerived.social());
@@ -52,21 +54,15 @@
 	});
 </script>
 
-<App>
-	<EnableHotkey />
-	<EnableGameActor />
-	<EnablePixiExtension />
+<EnableHotkey />
+<EnableGameActor />
 
-	<Background />
-
-	{#if !context.stateLayout.showLoadingScreen}
-		<ResumeBet />
-	{/if}
-</App>
+<Scene />
 
 {#if context.stateLayout.showLoadingScreen}
 	<LoadingScreen onloaded={() => (context.stateLayout.showLoadingScreen = false)} />
 {:else}
+	<ResumeBet />
 	<KenoTable />
 {/if}
 

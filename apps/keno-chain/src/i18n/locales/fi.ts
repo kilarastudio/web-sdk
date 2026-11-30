@@ -1,8 +1,6 @@
 export default {
 	'{list} and {last}': '{list} ja {last}',
 	'{list} or {last}': '{list} tai {last}',
-	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
-		'Valitse {sizes} pelialueen {board} numerosta. Numeroita arvotaan {draws}, yksi kerrallaan ja ilman toistoja: jokainen arvottu numero, jonka valitsit, on osuma. Kierros voittaa osumamääränsä arvon ({table}) × putkikertoimen. Arvot ovat peruspanoksen kerrannaisia; kierros ilman osumia ei voita mitään. Suurin voitto on {max} ({top}).',
 	"The base bet is the bet before a bonus mode's cost.":
 		'Peruspanos on panos ennen bonustilan hintaa.',
 	'Your number': 'Oma numero',
@@ -10,14 +8,6 @@ export default {
 	Miss: 'Huti',
 	'Lucky number': 'Onnennumero',
 	'Lucky ball': 'Onnenpallo',
-	'Streak level = your best run of hits in a row + the lucky balls drawn.':
-		'Putkitaso = paras peräkkäisten osumien sarjasi + arvotut onnenpallot.',
-	'In {levels} a miss ends the run, never the streak level already reached. The order of the draw decides the multiplier.':
-		'Tiloissa {levels} huti katkaisee sarjan, mutta ei koskaan jo saavutettua putkitasoa. Arvontajärjestys ratkaisee kertoimen.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round.':
-		'Korkein putkitaso on pelattujen numeroiden ja merkittyjen onnennumeroiden määrä yhteensä, joten vähillä numeroilla ylimmät putkitasot vaativat onnenkierroksen.',
-	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. If it is drawn it is a lucky ball: the streak level goes up by one and the run goes on.':
-		'Ennen arvontaa peli merkitsee {usual} onnennumeron niistä numeroista, joita et valinnut. Jos se arvotaan, se on onnenpallo: putkitaso nousee yhdellä ja sarja jatkuu.',
 	'Lucky round: {one} round in {every} marks {numbers} lucky numbers ({levels}). The game server decides which rounds.':
 		'Onnenkierros: {one}/{every} kierroksista merkitsee {numbers} onnennumeroa ({levels}). Pelipalvelin päättää, mitkä kierrokset ne ovat.',
 	'Can be played for {cost} the play amount.': 'Pelattavissa hintaan {cost} pelisumma.',
@@ -50,8 +40,6 @@ export default {
 	'THE BOARD': 'PELIALUE',
 	RISK: 'RISKI',
 	'{max} max win': 'Maksimivoitto {max}',
-	'The chance of every number of hits is the same in all three; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'Jokaisen osumamäärän todennäköisyys on sama kaikissa kolmessa; vain voittotaulukko eroaa. {first} voittaa useammin ja pienempiä, {last} harvemmin ja suurempia.',
 	'STREAK MULTIPLIER': 'PUTKIKERROIN',
 	'LUCKY NUMBERS': 'ONNENNUMEROT',
 	'BONUS MODES': 'BONUSTILAT',
@@ -60,8 +48,6 @@ export default {
 	'RTP AND MAX WIN': 'RTP JA MAKSIMIVOITTO',
 	RTP: 'RTP',
 	'MAX WIN': 'MAKSIMIVOITTO',
-	'A mode is its risk and its numbers: {example}. {chain} is {chainMode}, {chainmax} is {chainmaxMode}.':
-		'Tila muodostuu riskistä ja numeroiden määrästä: {example}. {chain} on {chainMode}, {chainmax} on {chainmaxMode}.',
 	GENERAL: 'YLEISTÄ',
 	'GENERAL DISCLAIMER': 'YLEINEN VASTUUVAPAUSLAUSEKE',
 	hit: 'osuma',
@@ -78,8 +64,6 @@ export default {
 	'CHAIN YOUR HITS': 'KETJUTA OSUMASI',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Peräkkäiset osumat nostavat kerrointa, enintään {top}.',
-	'A lucky ball adds a streak level and never breaks the chain.':
-		'Onnenpallo lisää yhden putkitason eikä koskaan katkaise ketjua.',
 	'PRESS TO START': 'ALOITA PAINAMALLA',
 	'Replay: the numbers can differ, the result is the same':
 		'Uusinta: numerot voivat poiketa, tulos on sama',
@@ -88,11 +72,8 @@ export default {
 	'{level} plays {max} numbers': '{level} pelaa {max} numerolla',
 	'Pick {sizes} or {max} numbers': 'Valitse {sizes} tai {max} numeroa',
 	'pick {count} more': 'valitse vielä {count}',
-	'Win = value for the hits × multiplier': 'Voitto = osumien arvo × kerroin',
 	HITS: 'OSUMAT',
 	'value in the win table': 'arvo voittotaulukossa',
-	MULTIPLIER: 'KERROIN',
-	'from the streak': 'putkesta',
 	WIN: 'VOITTO',
 	'× the base {amount}': '× peruspanos',
 	'{draws} numbers drawn': 'Arvottavia numeroita: {draws}',
@@ -101,17 +82,9 @@ export default {
 	'IN PLAY': 'PELISSÄ',
 	'NUMBERS PLAYED': 'PELATUT NUMEROT',
 	'Your {count} numbers': 'Omat numerosi: {count}',
-	'{hits} hits': 'Osumia: {hits}',
-	'Plays {count} numbers.': 'Pelaa {count} numerolla.',
 	'Streak level': 'Putkitaso',
-	'= your best run of hits in a row + the lucky balls drawn.':
-		'= paras peräkkäisten osumien sarjasi + arvotut onnenpallot.',
 	'Example:': 'Esimerkki:',
-	'{level}, {picks} numbers, {picks} hits: the win table gives {value}. With a best run of {run} hits the multiplier is {multiplier}, so the round wins {win}.':
-		'{level}, numeroita {picks}, osumia {picks}: voittotaulukko antaa {value}. Kun paras sarja on {run} osumaa, kerroin on {multiplier}, joten kierros voittaa {win}.',
 	'A round with no hit wins nothing.': 'Kierros ilman osumia ei voita mitään.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round ({one} round in {every} in {levels}).':
-		'Korkein putkitaso on pelattujen numeroiden ja merkittyjen onnennumeroiden määrä yhteensä, joten vähillä numeroilla ylimmät putkitasot vaativat onnenkierroksen ({one}/{every} kierroksista tiloissa {levels}).',
 	'{hits} OF {picks} HIT': 'OSUMIA {hits}/{picks}',
 	STREAK: 'PUTKI',
 	'LUCKY ROUND': 'ONNENKIERROS',
@@ -136,4 +109,67 @@ export default {
 	'Numbers still to pick: {count}': 'Valittavia numeroita jäljellä: {count}',
 	'Play a chosen number of rounds one after another, with the same numbers or a new Random Pick each round. Autoplay stops at the loss, win or profit limit chosen, in the bonus modes too.':
 		'Pelaa valittu määrä kierroksia peräkkäin samoilla numeroilla tai uudella satunnaisvalinnalla joka kierroksella. Autopeli pysähtyy valittuun tappio-, voitto- tai tuottorajaan, myös bonustiloissa.',
+	// math v3: lucky values multiply the win, extra balls, a top win per mode
+	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier × the lucky multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
+		'Valitse {sizes} pelialueen {board} numerosta. Numeroita arvotaan {draws}, yksi kerrallaan ja ilman toistoja: jokainen arvottu numero, jonka valitsit, on osuma. Kierros voittaa osumamääränsä arvon ({table}) × putkikertoimen × onnenkertoimen. Arvot ovat peruspanoksen kerrannaisia; kierros ilman osumia ei voita mitään. Suurin voitto on {max} ({top}).',
+	'Streak level = your best run of hits in a row.':
+		'Putkitaso = paras peräkkäisten osumien sarjasi.',
+	'In {levels} a miss ends the run, never the streak level already reached. A lucky ball leaves the run as it is. The order of the draw decides the multiplier.':
+		'Tiloissa {levels} huti katkaisee sarjan, mutta ei koskaan jo saavutettua putkitasoa. Onnenpallo jättää sarjan ennalleen. Arvontajärjestys ratkaisee kertoimen.',
+	'A run is never longer than the numbers played: with {few} numbers the highest streak level is {few} ({multiplier}). Level {last} or more gives {top}.':
+		'Sarja ei ole koskaan pidempi kuin pelattujen numeroiden määrä: {few} numerolla korkein putkitaso on {few} ({multiplier}). Taso {last} tai enemmän antaa {top}.',
+	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. Its tile shows a multiplier: {values}. If it is drawn it is a lucky ball: it is not a hit, and it does not break the run.':
+		'Ennen arvontaa peli merkitsee {usual} onnennumeron niistä numeroista, joita et valinnut. Sen ruudussa näkyy kerroin: {values}. Jos se arvotaan, se on onnenpallo: se ei ole osuma eikä katkaise sarjaa.',
+	'Lucky multiplier = the values of the lucky balls drawn, added up: {a} and {b} drawn give {sum}. With no lucky ball drawn it is {none}.':
+		'Onnenkerroin = arvottujen onnenpallojen arvot yhteenlaskettuina: kun arvotaan {a} ja {b}, saadaan {sum}. Jos onnenpalloa ei arvota, se on {none}.',
+	'With {count} lucky balls of {top} the lucky multiplier is {most}, the highest.':
+		'Kun arvotaan {count} onnenpalloa arvoltaan {top}, onnenkerroin on {most}, suurin mahdollinen.',
+	'While the chain is alive after the last ball, extra balls are drawn until one misses.':
+		'Kun ketju on yhä elossa viimeisen pallon jälkeen, arvotaan lisäpalloja, kunnes yksi on huti.',
+	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
+		'Ketju on elossa, kun sarja on 1 tai enemmän arvonnan viimeisen pallon jälkeen. Silloin arvotaan vielä yksi pallo, ja uusi niin kauan kuin jokainen on osuma tai onnenpallo. Ensimmäinen lisäpallo, joka on huti, päättää kierroksen; lisäpalloja arvotaan enintään {max}.',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
+		'Lisäpallot lasketaan kuten muutkin: niiden osumat ovat osumia, ne pidentävät sarjaa, ja niiden onnenpallot lisätään onnenkertoimeen. Lisäpallot toimivat samoin kaikissa tiloissa.',
+	'EXTRA BALLS': 'LISÄPALLOT',
+	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
+		'Jokaisella tilalla on suurin voitto, sen MAKSIMIVOITTO. Kierros, joka voittaisi enemmän kuin tilansa suurin voitto, voittaa suurimman voiton.',
+	'CHAIN ALIVE': 'KETJU ELÄÄ',
+	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
+		'Onnenpallo kertoo voiton ruutunsa arvolla, enintään {top}.',
+	'Win = value for the hits × streak multiplier × lucky multiplier':
+		'Voitto = osumien arvo × putkikerroin × onnenkerroin',
+	'best run of hits': 'paras osumasarja',
+	LUCKY: 'ONNI',
+	'lucky balls drawn': 'arvotut onnenpallot',
+	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
+		'Kierros voi voittaa tässä tilassa enintään {max}; kierros, joka voittaisi enemmän, voittaa {max}.',
+	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
+		'= paras peräkkäisten osumien sarjasi; onnenpallo jättää sarjan ennalleen.',
+	'LUCKY MULTIPLIER': 'ONNENKERROIN',
+	'Lucky multiplier': 'Onnenkerroin',
+	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
+		'= arvottujen onnenpallojen arvot yhteenlaskettuina; {none}, jos niitä ei arvota.',
+	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
+		'Merkityt onnennumerot: {kilau}, onnenkierroksella {most} ({one}/{every} kierroksista).',
+	'Lucky numbers marked: {kilau} in every round.':
+		'Merkityt onnennumerot: {kilau} joka kierroksella.',
+	'At most {max} extra balls. Their hits and lucky balls count like any other.':
+		'Lisäpalloja enintään {max}. Niiden osumat ja onnenpallot lasketaan kuten muutkin.',
+	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
+		'{level}, numeroita {picks}, osumia {picks} ja onnenpallo arvoltaan {lucky}: voittotaulukko antaa {value}. Kun paras sarja on {run} osumaa, putkikerroin on {multiplier}, joten kierros voittaa {value} × {multiplier} × {lucky} = {win}.',
+	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
+	'Most rounds win something small.': 'Useimmat kierrokset voittavat jotain pientä.',
+	'Fewer rounds win, and more of them win the {amount} back.':
+		'Harvempi kierros voittaa, ja useampi niistä voittaa panoksen takaisin.',
+	'Wins are rarer and usually worth the {amount} or more.':
+		'Voitot ovat harvinaisempia ja yleensä panoksen arvoisia tai enemmän.',
+	'Most wins are small; nearly everything is kept for the top win.':
+		'Useimmat voitot ovat pieniä; lähes kaikki on säästetty suurimpaan voittoon.',
+	'With {picks} numbers: RTP {rtp}, at most {max}.':
+		'Kun numeroita on {picks}: RTP {rtp}, enintään {max}.',
+	'A mode is its risk and its numbers, as the math names it: {modes}.':
+		'Tila muodostuu riskistä ja numeroiden määrästä, matematiikan nimillä: {modes}.',
+	'{level} is {modes}.': '{level} on {modes}.',
+	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
+		'Jokaisen osumamäärän todennäköisyys on sama jokaisella riskillä; vain voittotaulukko eroaa. {first} voittaa useammin ja pienempiä, {last} harvemmin ja suurempia.',
 };

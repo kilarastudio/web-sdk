@@ -1,8 +1,6 @@
 export default {
 	'{list} and {last}': '{list} 및 {last}',
 	'{list} or {last}': '{list} 또는 {last}',
-	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
-		'보드의 {board}개 번호 중 {sizes}개를 고르세요. 번호 {draws}개가 중복 없이 하나씩 추첨되며, 추첨된 번호가 내 번호이면 적중입니다. 라운드 당첨금은 적중 수에 따른 값({table}) × 스트릭 배수입니다. 값은 기본 {amount}의 배수이며, 적중이 없는 라운드는 당첨금이 없습니다. 최고 당첨은 {max}({top})입니다.',
 	"The base bet is the bet before a bonus mode's cost.":
 		'기본 베팅은 보너스 모드 비용을 더하기 전의 베팅입니다.',
 	'Your number': '내 번호',
@@ -10,14 +8,6 @@ export default {
 	Miss: '미적중',
 	'Lucky number': '럭키 넘버',
 	'Lucky ball': '럭키 볼',
-	'Streak level = your best run of hits in a row + the lucky balls drawn.':
-		'스트릭 레벨 = 최고 연속 적중 수 + 추첨된 럭키 볼 수.',
-	'In {levels} a miss ends the run, never the streak level already reached. The order of the draw decides the multiplier.':
-		'{levels}에서는 미적중이 나오면 연속 적중이 끊기지만, 이미 도달한 스트릭 레벨은 내려가지 않습니다. 추첨 순서가 배수를 결정합니다.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round.':
-		'최고 스트릭 레벨은 플레이하는 번호 수와 표시된 럭키 넘버 수의 합입니다. 따라서 번호가 적으면 상위 스트릭 레벨에는 럭키 라운드가 필요합니다.',
-	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. If it is drawn it is a lucky ball: the streak level goes up by one and the run goes on.':
-		'추첨 전에 게임이 내가 고르지 않은 번호 중 {usual}개를 럭키 넘버로 표시합니다. 이 번호가 추첨되면 럭키 볼이 되어 스트릭 레벨이 1 오르고 연속 적중이 이어집니다.',
 	'Lucky round: {one} round in {every} marks {numbers} lucky numbers ({levels}). The game server decides which rounds.':
 		'럭키 라운드: {every}라운드 중 {one}라운드는 럭키 넘버를 {numbers}개 표시합니다({levels}). 어느 라운드인지는 게임 서버가 결정합니다.',
 	'Can be played for {cost} the play amount.': '플레이 금액의 {cost}로 플레이할 수 있습니다.',
@@ -51,8 +41,6 @@ export default {
 	'THE BOARD': '보드',
 	RISK: '리스크',
 	'{max} max win': '최대 당첨 {max}',
-	'The chance of every number of hits is the same in all three; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'세 리스크 모두 적중 수별 확률은 같고, 배당표만 다릅니다. {first} 리스크는 더 자주 작게, {last} 리스크는 덜 자주 크게 당첨됩니다.',
 	'STREAK MULTIPLIER': '스트릭 배수',
 	'LUCKY NUMBERS': '럭키 넘버',
 	'BONUS MODES': '보너스 모드',
@@ -61,8 +49,6 @@ export default {
 	'RTP AND MAX WIN': 'RTP 및 최대 당첨',
 	RTP: 'RTP',
 	'MAX WIN': '최대 당첨',
-	'A mode is its risk and its numbers: {example}. {chain} is {chainMode}, {chainmax} is {chainmaxMode}.':
-		'모드는 리스크와 번호 수로 표시됩니다: {example}. {chain}의 모드 이름은 {chainMode}, {chainmax}의 모드 이름은 {chainmaxMode}입니다.',
 	GENERAL: '일반',
 	'GENERAL DISCLAIMER': '일반 면책 조항',
 	hit: '적중',
@@ -79,8 +65,6 @@ export default {
 	'CHAIN YOUR HITS': '적중을 이어가세요',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'연속 적중으로 배수가 올라갑니다. 최대 {top}.',
-	'A lucky ball adds a streak level and never breaks the chain.':
-		'럭키 볼은 스트릭 레벨을 1 올리고 연속 적중을 끊지 않습니다.',
 	'PRESS TO START': '눌러서 시작',
 	'Replay: the numbers can differ, the result is the same':
 		'리플레이: 번호는 다를 수 있지만 결과는 같습니다',
@@ -89,11 +73,8 @@ export default {
 	'{level} plays {max} numbers': '{level} 모드는 번호 {max}개로 플레이',
 	'Pick {sizes} or {max} numbers': '번호 {sizes} 또는 {max}개 선택',
 	'pick {count} more': '{count}개 더 선택',
-	'Win = value for the hits × multiplier': '당첨 = 적중 수의 값 × 배수',
 	HITS: '적중 수',
 	'value in the win table': '배당표의 값',
-	MULTIPLIER: '배수',
-	'from the streak': '스트릭에 따라',
 	WIN: '당첨',
 	'× the base {amount}': '× 기본 {amount}',
 	'{draws} numbers drawn': '번호 {draws}개 추첨',
@@ -102,17 +83,9 @@ export default {
 	'IN PLAY': '플레이 중',
 	'NUMBERS PLAYED': '플레이하는 번호 수',
 	'Your {count} numbers': '내 번호 {count}개',
-	'{hits} hits': '적중 {hits}개',
-	'Plays {count} numbers.': '번호 {count}개로 플레이합니다.',
 	'Streak level': '스트릭 레벨',
-	'= your best run of hits in a row + the lucky balls drawn.':
-		'= 최고 연속 적중 수 + 추첨된 럭키 볼 수.',
 	'Example:': '예시:',
-	'{level}, {picks} numbers, {picks} hits: the win table gives {value}. With a best run of {run} hits the multiplier is {multiplier}, so the round wins {win}.':
-		'{level}, 번호 {picks}개, 적중 {picks}개: 배당표 값은 {value}입니다. 최고 연속 적중 수가 {run}일 때 배수는 {multiplier}이므로, 라운드 당첨은 {win}입니다.',
 	'A round with no hit wins nothing.': '적중이 없는 라운드는 당첨금이 없습니다.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round ({one} round in {every} in {levels}).':
-		'최고 스트릭 레벨은 플레이하는 번호 수와 표시된 럭키 넘버 수의 합입니다. 따라서 번호가 적으면 상위 스트릭 레벨에는 럭키 라운드가 필요합니다({levels}에서 {every}라운드 중 {one}라운드).',
 	'{hits} OF {picks} HIT': '{picks}개 중 {hits}개 적중',
 	STREAK: '스트릭',
 	'LUCKY ROUND': '럭키 라운드',
@@ -137,4 +110,64 @@ export default {
 	'Numbers still to pick: {count}': '더 고를 번호: {count}',
 	'Play a chosen number of rounds one after another, with the same numbers or a new Random Pick each round. Autoplay stops at the loss, win or profit limit chosen, in the bonus modes too.':
 		'정한 횟수만큼 라운드를 연속으로 플레이합니다. 매 라운드 같은 번호로 하거나 새로 랜덤 선택합니다. 자동 플레이는 정한 손실, 당첨 또는 수익 한도에서 멈추며 보너스 모드에서도 같습니다.',
+	// math v3: lucky values multiply the win, extra balls, a top win per mode
+	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier × the lucky multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
+		'보드의 {board}개 번호 중 {sizes}개를 고르세요. 번호 {draws}개가 중복 없이 하나씩 추첨되며, 추첨된 번호가 내 번호이면 적중입니다. 라운드 당첨금은 적중 수에 따른 값({table}) × 스트릭 배수 × 럭키 배수입니다. 값은 기본 {amount}의 배수이며, 적중이 없는 라운드는 당첨금이 없습니다. 최고 당첨은 {max}({top})입니다.',
+	'Streak level = your best run of hits in a row.': '스트릭 레벨 = 최고 연속 적중 수.',
+	'In {levels} a miss ends the run, never the streak level already reached. A lucky ball leaves the run as it is. The order of the draw decides the multiplier.':
+		'{levels}에서는 미적중이 나오면 연속 적중이 끊기지만, 이미 도달한 스트릭 레벨은 내려가지 않습니다. 럭키 볼은 연속 적중을 그대로 둡니다. 추첨 순서가 배수를 결정합니다.',
+	'A run is never longer than the numbers played: with {few} numbers the highest streak level is {few} ({multiplier}). Level {last} or more gives {top}.':
+		'연속 적중 수는 플레이한 번호 수를 넘을 수 없습니다. 번호 {few}개로는 최고 스트릭 레벨이 {few}({multiplier})입니다. 레벨 {last} 이상은 {top}입니다.',
+	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. Its tile shows a multiplier: {values}. If it is drawn it is a lucky ball: it is not a hit, and it does not break the run.':
+		'추첨 전에 게임이 내가 고르지 않은 번호 중 {usual}개를 럭키 넘버로 표시합니다. 그 칸에는 배수가 표시됩니다: {values}. 이 번호가 추첨되면 럭키 볼입니다. 적중은 아니며, 연속 적중을 끊지 않습니다.',
+	'Lucky multiplier = the values of the lucky balls drawn, added up: {a} and {b} drawn give {sum}. With no lucky ball drawn it is {none}.':
+		'럭키 배수 = 추첨된 럭키 볼 값의 합입니다. {a}와 {b}가 추첨되면 {sum}입니다. 럭키 볼이 추첨되지 않으면 {none}입니다.',
+	'With {count} lucky balls of {top} the lucky multiplier is {most}, the highest.':
+		'{top} 럭키 볼 {count}개가 나오면 럭키 배수는 최고인 {most}입니다.',
+	'While the chain is alive after the last ball, extra balls are drawn until one misses.':
+		'마지막 볼 이후에도 체인이 살아 있으면, 미적중이 나올 때까지 엑스트라 볼이 추첨됩니다.',
+	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
+		'추첨의 마지막 볼 이후 연속 적중 수가 1 이상이면 체인이 살아 있습니다. 그러면 볼 하나가 더 추첨되고, 각 볼이 적중이거나 럭키 볼인 동안 계속 추첨됩니다. 미적중인 첫 엑스트라 볼에서 라운드가 끝나며, 엑스트라 볼은 최대 {max}개입니다.',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
+		'엑스트라 볼도 다른 볼과 똑같이 계산됩니다. 적중은 적중이 되고, 연속 적중을 늘리며, 럭키 볼은 럭키 배수에 더해집니다. 엑스트라 볼은 모든 모드에서 같습니다.',
+	'EXTRA BALLS': '엑스트라 볼',
+	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
+		'모든 모드에는 최고 당첨(최대 당첨)이 있습니다. 모드의 최고 당첨보다 더 많이 당첨될 라운드는 최고 당첨을 받습니다.',
+	'CHAIN ALIVE': '체인 유지',
+	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
+		'럭키 볼은 칸에 적힌 값으로 당첨을 곱합니다. 최대 {top}.',
+	'Win = value for the hits × streak multiplier × lucky multiplier':
+		'당첨 = 적중 수의 값 × 스트릭 배수 × 럭키 배수',
+	'best run of hits': '최고 연속 적중',
+	LUCKY: '럭키',
+	'lucky balls drawn': '추첨된 럭키 볼',
+	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
+		'이 모드에서 한 라운드는 최대 {max}까지 당첨될 수 있으며, 더 많이 당첨될 라운드는 {max}가 당첨됩니다.',
+	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
+		'= 최고 연속 적중 수. 럭키 볼은 연속 적중을 그대로 둡니다.',
+	'LUCKY MULTIPLIER': '럭키 배수',
+	'Lucky multiplier': '럭키 배수',
+	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
+		'= 추첨된 럭키 볼 값의 합. 추첨되지 않으면 {none}.',
+	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
+		'표시되는 럭키 넘버: {kilau}개, 럭키 라운드에서는 {most}개({every}라운드 중 {one}라운드).',
+	'Lucky numbers marked: {kilau} in every round.': '표시되는 럭키 넘버: 매 라운드 {kilau}개.',
+	'At most {max} extra balls. Their hits and lucky balls count like any other.':
+		'엑스트라 볼은 최대 {max}개. 적중과 럭키 볼은 다른 볼과 똑같이 계산됩니다.',
+	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
+		'{level}, 번호 {picks}개, 적중 {picks}개, {lucky} 럭키 볼 1개: 배당표 값은 {value}입니다. 최고 연속 적중 수가 {run}일 때 스트릭 배수는 {multiplier}이므로, 라운드 당첨은 {value} × {multiplier} × {lucky} = {win}입니다.',
+	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
+	'Most rounds win something small.': '대부분의 라운드에서 작게 당첨됩니다.',
+	'Fewer rounds win, and more of them win the {amount} back.':
+		'당첨되는 라운드는 적지만, 그중 {amount}만큼 돌려받는 라운드가 더 많습니다.',
+	'Wins are rarer and usually worth the {amount} or more.':
+		'당첨은 더 드물지만 보통 {amount} 이상입니다.',
+	'Most wins are small; nearly everything is kept for the top win.':
+		'대부분의 당첨은 작고, 거의 모든 것이 최고 당첨을 위해 남겨져 있습니다.',
+	'With {picks} numbers: RTP {rtp}, at most {max}.': '번호 {picks}개: RTP {rtp}, 최대 {max}.',
+	'A mode is its risk and its numbers, as the math names it: {modes}.':
+		'모드는 리스크와 번호 수로 표시됩니다(수학 모델의 이름): {modes}.',
+	'{level} is {modes}.': '{level}의 모드 이름은 {modes}입니다.',
+	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
+		'모든 리스크에서 적중 수별 확률은 같고, 배당표만 다릅니다. {first} 리스크는 더 자주 작게, {last} 리스크는 덜 자주 크게 당첨됩니다.',
 };

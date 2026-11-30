@@ -1,8 +1,6 @@
 export default {
 	'{list} and {last}': '{list} y {last}',
 	'{list} or {last}': '{list} o {last}',
-	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
-		'Elige {sizes} de los {board} números del tablero. Se sortean {draws} números, uno a uno, sin repetirse: cada número sorteado que elegiste es un acierto. La ronda gana el valor de su número de aciertos ({table}) × el multiplicador de racha. Los valores son múltiplos de la apuesta base; una ronda sin aciertos no gana nada. La ganancia más alta es {max} ({top}).',
 	"The base bet is the bet before a bonus mode's cost.":
 		'La apuesta base es la apuesta antes del costo de un modo bonus.',
 	'Your number': 'Tu número',
@@ -10,14 +8,6 @@ export default {
 	Miss: 'Fallo',
 	'Lucky number': 'Número de la suerte',
 	'Lucky ball': 'Bola de la suerte',
-	'Streak level = your best run of hits in a row + the lucky balls drawn.':
-		'Nivel de racha = tu mejor serie de aciertos seguidos + las bolas de la suerte sorteadas.',
-	'In {levels} a miss ends the run, never the streak level already reached. The order of the draw decides the multiplier.':
-		'En {levels}, un fallo termina la serie, nunca el nivel de racha ya alcanzado. El orden del sorteo decide el multiplicador.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round.':
-		'El nivel de racha más alto es la cantidad de números jugados más los números de la suerte marcados, así que con pocos números los niveles de racha más altos necesitan una ronda de la suerte.',
-	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. If it is drawn it is a lucky ball: the streak level goes up by one and the run goes on.':
-		'Antes del sorteo, el juego marca {usual} número de la suerte entre los números que no elegiste. Si sale sorteado, es una bola de la suerte: el nivel de racha sube uno y la serie continúa.',
 	'Lucky round: {one} round in {every} marks {numbers} lucky numbers ({levels}). The game server decides which rounds.':
 		'Ronda de la suerte: {one} de cada {every} rondas marca {numbers} números de la suerte ({levels}). El servidor del juego decide qué rondas.',
 	'Can be played for {cost} the play amount.': 'Se puede jugar por {cost} el importe de juego.',
@@ -51,8 +41,6 @@ export default {
 	'THE BOARD': 'EL TABLERO',
 	RISK: 'RIESGO',
 	'{max} max win': 'Ganancia máx. {max}',
-	'The chance of every number of hits is the same in all three; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'La probabilidad de cada número de aciertos es la misma en los tres; solo cambia la tabla de pagos. {first} da ganancias más frecuentes y pequeñas; {last}, menos frecuentes y más grandes.',
 	'STREAK MULTIPLIER': 'MULTIPLICADOR DE RACHA',
 	'LUCKY NUMBERS': 'NÚMEROS DE LA SUERTE',
 	'BONUS MODES': 'MODOS BONUS',
@@ -61,8 +49,6 @@ export default {
 	'RTP AND MAX WIN': 'RTP Y GANANCIA MÁXIMA',
 	RTP: 'RTP',
 	'MAX WIN': 'GANANCIA MÁXIMA',
-	'A mode is its risk and its numbers: {example}. {chain} is {chainMode}, {chainmax} is {chainmaxMode}.':
-		'Un modo es su riesgo y sus números: {example}. {chain} es {chainMode}, {chainmax} es {chainmaxMode}.',
 	GENERAL: 'GENERAL',
 	'GENERAL DISCLAIMER': 'AVISO LEGAL',
 	hit: 'acierto',
@@ -79,8 +65,6 @@ export default {
 	'CHAIN YOUR HITS': 'ENCADENA TUS ACIERTOS',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Los aciertos seguidos suben el multiplicador, hasta {top}.',
-	'A lucky ball adds a streak level and never breaks the chain.':
-		'Una bola de la suerte suma un nivel de racha y nunca rompe la serie.',
 	'PRESS TO START': 'PULSA PARA EMPEZAR',
 	'Replay: the numbers can differ, the result is the same':
 		'Repetición: los números pueden variar, el resultado es el mismo',
@@ -89,11 +73,8 @@ export default {
 	'{level} plays {max} numbers': '{level} juega {max} números',
 	'Pick {sizes} or {max} numbers': 'Elige {sizes} o {max} números',
 	'pick {count} more': 'elige {count} más',
-	'Win = value for the hits × multiplier': 'Ganancia = valor por los aciertos × multiplicador',
 	HITS: 'ACIERTOS',
 	'value in the win table': 'valor de la tabla de pagos',
-	MULTIPLIER: 'MULTIPLICADOR',
-	'from the streak': 'de la racha',
 	WIN: 'GANANCIA',
 	'× the base {amount}': '× la apuesta base',
 	'{draws} numbers drawn': '{draws} números sorteados',
@@ -102,17 +83,9 @@ export default {
 	'IN PLAY': 'EN JUEGO',
 	'NUMBERS PLAYED': 'NÚMEROS JUGADOS',
 	'Your {count} numbers': 'Tus números: {count}',
-	'{hits} hits': 'Aciertos: {hits}',
-	'Plays {count} numbers.': 'Números jugados: {count}.',
 	'Streak level': 'Nivel de racha',
-	'= your best run of hits in a row + the lucky balls drawn.':
-		'= tu mejor serie de aciertos seguidos + las bolas de la suerte sorteadas.',
 	'Example:': 'Ejemplo:',
-	'{level}, {picks} numbers, {picks} hits: the win table gives {value}. With a best run of {run} hits the multiplier is {multiplier}, so the round wins {win}.':
-		'{level}, {picks} números, {picks} aciertos: la tabla de pagos da {value}. Con una mejor serie de {run} aciertos, el multiplicador es {multiplier}, así que la ronda gana {win}.',
 	'A round with no hit wins nothing.': 'Una ronda sin aciertos no gana nada.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round ({one} round in {every} in {levels}).':
-		'El nivel de racha más alto es la cantidad de números jugados más los números de la suerte marcados, así que con pocos números los niveles de racha más altos necesitan una ronda de la suerte ({one} de cada {every} rondas en {levels}).',
 	'{hits} OF {picks} HIT': 'ACIERTOS: {hits} DE {picks}',
 	STREAK: 'RACHA',
 	'LUCKY ROUND': 'RONDA DE LA SUERTE',
@@ -137,4 +110,67 @@ export default {
 	'Numbers still to pick: {count}': 'Números por elegir: {count}',
 	'Play a chosen number of rounds one after another, with the same numbers or a new Random Pick each round. Autoplay stops at the loss, win or profit limit chosen, in the bonus modes too.':
 		'Juega un número elegido de rondas seguidas, con los mismos números o una nueva elección al azar en cada ronda. El juego auto se detiene en el límite de pérdida, de ganancia o de beneficio elegido, también en los modos bonus.',
+	// math v3: lucky values multiply the win, extra balls, a top win per mode
+	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier × the lucky multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
+		'Elige {sizes} de los {board} números del tablero. Se sortean {draws} números, uno a uno, sin repetirse: cada número sorteado que elegiste es un acierto. La ronda gana el valor de su número de aciertos ({table}) × el multiplicador de racha × el multiplicador de la suerte. Los valores son múltiplos de la apuesta base; una ronda sin aciertos no gana nada. La ganancia más alta es {max} ({top}).',
+	'Streak level = your best run of hits in a row.':
+		'Nivel de racha = tu mejor serie de aciertos seguidos.',
+	'In {levels} a miss ends the run, never the streak level already reached. A lucky ball leaves the run as it is. The order of the draw decides the multiplier.':
+		'En {levels}, un fallo termina la serie, nunca el nivel de racha ya alcanzado. Una bola de la suerte deja la serie como está. El orden del sorteo decide el multiplicador.',
+	'A run is never longer than the numbers played: with {few} numbers the highest streak level is {few} ({multiplier}). Level {last} or more gives {top}.':
+		'Una serie nunca es más larga que los números jugados: con {few} números el nivel de racha más alto es {few} ({multiplier}). El nivel {last} o más da {top}.',
+	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. Its tile shows a multiplier: {values}. If it is drawn it is a lucky ball: it is not a hit, and it does not break the run.':
+		'Antes del sorteo, el juego marca {usual} número de la suerte entre los números que no elegiste. Su casilla muestra un multiplicador: {values}. Si sale sorteado, es una bola de la suerte: no es un acierto y no rompe la serie.',
+	'Lucky multiplier = the values of the lucky balls drawn, added up: {a} and {b} drawn give {sum}. With no lucky ball drawn it is {none}.':
+		'Multiplicador de la suerte = los valores de las bolas de la suerte sorteadas, sumados: {a} y {b} sorteados dan {sum}. Sin ninguna bola de la suerte sorteada es {none}.',
+	'With {count} lucky balls of {top} the lucky multiplier is {most}, the highest.':
+		'Con {count} bolas de la suerte de {top}, el multiplicador de la suerte es {most}, el más alto.',
+	'While the chain is alive after the last ball, extra balls are drawn until one misses.':
+		'Mientras la cadena sigue viva tras la última bola, se sortean bolas extra hasta que una falla.',
+	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
+		'La cadena sigue viva cuando la serie es de 1 o más tras la última bola del sorteo. Entonces se sortea una bola más, y otra mientras cada una sea un acierto o una bola de la suerte. La primera bola extra que falla termina la ronda; se sortean como máximo {max} bolas extra.',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
+		'Las bolas extra cuentan como cualquier otra: sus aciertos son aciertos, alargan la serie y sus bolas de la suerte se suman al multiplicador de la suerte. Las bolas extra funcionan igual en todos los modos.',
+	'EXTRA BALLS': 'BOLAS EXTRA',
+	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
+		'Cada modo tiene una ganancia tope, su GANANCIA MÁXIMA. Una ronda que ganaría más que la ganancia tope de su modo gana la ganancia tope.',
+	'CHAIN ALIVE': 'CADENA VIVA',
+	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
+		'Una bola de la suerte multiplica la ganancia por el valor de su casilla, hasta {top}.',
+	'Win = value for the hits × streak multiplier × lucky multiplier':
+		'Ganancia = valor por los aciertos × multiplicador de racha × multiplicador de la suerte',
+	'best run of hits': 'mejor serie de aciertos',
+	LUCKY: 'SUERTE',
+	'lucky balls drawn': 'bolas de la suerte sorteadas',
+	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
+		'Una ronda puede ganar como máximo {max} en este modo; una ronda que ganaría más gana {max}.',
+	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
+		'= tu mejor serie de aciertos seguidos; una bola de la suerte deja la serie como está.',
+	'LUCKY MULTIPLIER': 'MULTIPLICADOR DE LA SUERTE',
+	'Lucky multiplier': 'Multiplicador de la suerte',
+	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
+		'= los valores de las bolas de la suerte sorteadas, sumados; {none} si no sale ninguna.',
+	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
+		'Números de la suerte marcados: {kilau}, o {most} en una ronda de la suerte ({one} de cada {every} rondas).',
+	'Lucky numbers marked: {kilau} in every round.':
+		'Números de la suerte marcados: {kilau} en cada ronda.',
+	'At most {max} extra balls. Their hits and lucky balls count like any other.':
+		'Como máximo {max} bolas extra. Sus aciertos y bolas de la suerte cuentan como cualquier otra.',
+	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
+		'{level}, {picks} números, {picks} aciertos y una bola de la suerte de {lucky}: la tabla de pagos da {value}. Con una mejor serie de {run} aciertos, el multiplicador de racha es {multiplier}, así que la ronda gana {value} × {multiplier} × {lucky} = {win}.',
+	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
+	'Most rounds win something small.': 'La mayoría de las rondas gana algo pequeño.',
+	'Fewer rounds win, and more of them win the {amount} back.':
+		'Ganan menos rondas, y más de ellas recuperan la apuesta.',
+	'Wins are rarer and usually worth the {amount} or more.':
+		'Las ganancias son más raras y suelen valer la apuesta o más.',
+	'Most wins are small; nearly everything is kept for the top win.':
+		'La mayoría de las ganancias son pequeñas; casi todo se reserva para la ganancia tope.',
+	'With {picks} numbers: RTP {rtp}, at most {max}.':
+		'Con {picks} números: RTP {rtp}, como máximo {max}.',
+	'A mode is its risk and its numbers, as the math names it: {modes}.':
+		'Un modo es su riesgo y sus números, como lo nombra la matemática: {modes}.',
+	'{level} is {modes}.': '{level} es {modes}.',
+	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
+		'La probabilidad de cada número de aciertos es la misma en todos los riesgos; solo cambia la tabla de pagos. {first} da ganancias más frecuentes y pequeñas; {last}, menos frecuentes y más grandes.',
 };

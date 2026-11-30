@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { stateConfig, stateI18nDerived, stateUrlDerived } from 'state-shared';
-	import { UiInfoSection, i18nDerived } from 'components-ui-html';
+	import { i18nDerived } from 'components-ui-html/src/i18n/i18nDerived';
+	import UiInfoSection from 'components-ui-html/src/components/UiInfoSection.svelte';
 	import { fitText } from 'components-ui-html/src/components/fitText';
 
 	import config from '../game/config';
@@ -11,7 +12,8 @@
 	// The rules, as the math implements them (math-sdk/games/keno_chain/readme.txt), kept short
 	// after Keno Xtreme's info page (user, 2026-11-27): what the game is in one paragraph, a line
 	// per risk and per bonus mode, the board's tiles, the buttons, and the return and top prize of
-	// every mode as two small grids. Costs, prizes, the return and the ladder come from the config.
+	// every mode as two small grids. Costs, prizes, the return, the ladder, the lucky values and the
+	// extra balls come from the config (math v3: lucky values multiply, extra balls, a top win per mode).
 	const t = stateI18nDerived.translate;
 	const social = stateUrlDerived.social();
 	const amount = stakeWord(social);
@@ -30,15 +32,19 @@
 				: t('{list} or {last}', { list: list(items.slice(0, -1)), last: items[items.length - 1] });
 	const basic = config.levels.filter((level) => !isPremium(level as Level)) as Level[];
 	const premium = config.levels.filter((level) => isPremium(level as Level)) as Level[];
-	// the sizes a level plays, written out: they have gaps (3, 4, 5, 6, 8, 10)
-	const picks = config.levelPicks[basic[0]] as readonly Picks[];
-	const sizes = t('{list} or {last}', {
-		list: list(picks.slice(0, -1).map(String)),
-		last: picks[picks.length - 1],
-	});
+	// the sizes a level plays, written out: they have gaps (4, 6, 8, 10)
+	const sizesOf = (level: Level) => config.levelPicks[level] as readonly Picks[];
+	const picks = sizesOf(basic[0]);
+	const sizes = joined(picks.map(String), 'or');
+	// every size the given levels play, smallest first: the rows of a grid
+	const sizesOfAll = (levels: Level[]) =>
+		[...new Set(levels.flatMap(sizesOf))].sort((a, b) => a - b) as Picks[];
+	const plays = (level: Level, size: Picks) => sizesOf(level).includes(size);
 	const mode = (level: Level, size: Picks) => config.betModes[modeName(level, size)];
+	// the math's own name of a mode, as Engine wants it shown: CALM_4, CHAINMAX_10
+	const mathName = (level: Level, size: Picks) => modeName(level, size).toUpperCase();
 	const topWin = (level: Level) =>
-		Math.max(...config.levelPicks[level].map((size) => mode(level, size as Picks).maxWin));
+		Math.max(...sizesOf(level).map((size) => mode(level, size).maxWin));
 	const [one, every] = config.kilauRound.share;
 	const roundLevels = list(config.kilauRound.levels.map(levelLabel));
 	// the mode that reaches the game's highest win
@@ -46,7 +52,7 @@
 		premium.find((level) => topWin(level) === config.wincap) ?? premium[premium.length - 1];
 
 	const about = t(
-		'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).',
+		'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier × the lucky multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).',
 		{
 			sizes,
 			board: config.boardNumbers,
@@ -66,29 +72,68 @@
 		{ state: 'picked', name: t('Your number') },
 		{ state: 'hit', name: t('Hit') },
 		{ state: 'miss', name: t('Miss') },
-		{ state: 'kilau', name: t('Lucky number') },
-		{ state: 'glow', name: t('Lucky ball') },
+		{ state: 'kilau', name: t('Lucky number'), value: config.luckyValues[0] },
+		{ state: 'glow', name: t('Lucky ball'), value: config.luckyValues[2] },
 	];
 
+	// a multiplier as the board and the ladder write it: ×5
+	const x = (value: number) => `×${value}`;
+	const ladderTop = config.ladder.length;
 	const streak = [
-		t('Streak level = your best run of hits in a row + the lucky balls drawn.'),
+		t('Streak level = your best run of hits in a row.'),
 		t(
-			'In {levels} a miss ends the run, never the streak level already reached. The order of the draw decides the multiplier.',
+			'In {levels} a miss ends the run, never the streak level already reached. A lucky ball leaves the run as it is. The order of the draw decides the multiplier.',
 			{ levels: joined(basic.map(levelLabel), 'and') },
 		),
 		t(
-			'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round.',
+			'A run is never longer than the numbers played: with {few} numbers the highest streak level is {few} ({multiplier}). Level {last} or more gives {top}.',
+			{
+				few: picks[0],
+				multiplier: x(config.ladder[Math.min(picks[0], ladderTop) - 1]),
+				last: ladderTop,
+				top: x(config.ladder[ladderTop - 1]),
+			},
 		),
 	];
 
+	// the lucky values, and the most lucky balls a round can draw (a lucky round, or Golden Chain)
+	const values = config.luckyValues as readonly number[];
+	const luckyTop = values[values.length - 1];
+	const mostLucky = Math.max(
+		config.kilauRound.numbers,
+		...config.levels.map((l) => config.levelKilau[l as Level]),
+	);
 	const lucky = [
 		t(
-			'Before the draw the game marks {usual} lucky number among the numbers you did not choose. If it is drawn it is a lucky ball: the streak level goes up by one and the run goes on.',
-			{ usual: config.levelKilau[basic[0]] },
+			'Before the draw the game marks {usual} lucky number among the numbers you did not choose. Its tile shows a multiplier: {values}. If it is drawn it is a lucky ball: it is not a hit, and it does not break the run.',
+			{
+				usual: config.levelKilau[basic[0]],
+				values: joined(values.map(x), 'or'),
+			},
 		),
+		t(
+			'Lucky multiplier = the values of the lucky balls drawn, added up: {a} and {b} drawn give {sum}. With no lucky ball drawn it is {none}.',
+			{ a: x(values[0]), b: x(values[2]), sum: x(values[0] + values[2]), none: x(1) },
+		),
+		t('With {count} lucky balls of {top} the lucky multiplier is {most}, the highest.', {
+			count: mostLucky,
+			top: x(luckyTop),
+			most: x(mostLucky * luckyTop),
+		}),
 		t(
 			'Lucky round: {one} round in {every} marks {numbers} lucky numbers ({levels}). The game server decides which rounds.',
 			{ one, every, numbers: config.kilauRound.numbers, levels: roundLevels },
+		),
+	];
+
+	const extra = [
+		t('While the chain is alive after the last ball, extra balls are drawn until one misses.'),
+		t(
+			'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.',
+			{ max: config.maxExtra },
+		),
+		t(
+			'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.',
 		),
 	];
 
@@ -96,8 +141,24 @@
 		social
 			? t('Can be played for {cost} the play amount.', { cost: times(config.levelCost[level]) })
 			: t('Costs {cost} the {amount}.', { cost: times(config.levelCost[level]), amount });
+	// what each risk feels like: the four were weighted to play differently
+	const feels: Partial<Record<Level, string>> = {
+		calm: t('Most rounds win something small.'),
+		bold: t('Fewer rounds win, and more of them win the {amount} back.', { amount }),
+		wild: t('Wins are rarer and usually worth the {amount} or more.', { amount }),
+		yolo: t('Most wins are small; nearly everything is kept for the top win.'),
+	};
+
 	const bonus = premium.map((level) => {
-		const size = config.levelPicks[level][0];
+		// a bonus mode plays more than one size: the numbers picked on the board choose which
+		const size = joined(sizesOf(level).map(String), 'or');
+		const facts = sizesOf(level).map((picks) =>
+			t('With {picks} numbers: RTP {rtp}, at most {max}.', {
+				picks,
+				rtp: percent(mode(level, picks).rtp),
+				max: times(mode(level, picks).maxWin),
+			}),
+		);
 		const marks =
 			config.levelKilau[level] > config.levelKilau[basic[0]]
 				? t('{count} lucky numbers in every round.', { count: config.levelKilau[level] })
@@ -112,6 +173,7 @@
 				),
 				marks,
 				price(level),
+				...facts,
 				t('Own win table. Stays on until you choose a risk.'),
 			]
 				.filter(Boolean)
@@ -154,6 +216,21 @@
 	const server = t(
 		"The game server decides the draw, the lucky numbers and the lucky rounds. Your numbers take the place of the numbers the server played; the hits, the lucky balls, their order and the win are the server's. A replay, or a round resumed on another device, shows the server's own numbers, which can differ from yours; the result is the same.",
 	);
+	// the math's names of the modes, every one: the 1× modes as risk_numbers, then each bonus mode's
+	const modeNames = [
+		t('A mode is its risk and its numbers, as the math names it: {modes}.', {
+			modes: list(basic.flatMap((level) => sizesOf(level).map((size) => mathName(level, size)))),
+		}),
+		...premium.map((level) =>
+			t('{level} is {modes}.', {
+				level: levelLabel(level),
+				modes: joined(
+					sizesOf(level).map((size) => mathName(level, size)),
+					'and',
+				),
+			}),
+		),
+	].join(' ');
 	// Engine's template disclaimer, word for word: reviewers check that every point of it is there
 	const disclaimer = t(
 		'Malfunction voids all wins and plays. A consistent internet connection is required. In the event of a disconnection, reload the game to finish any uncompleted rounds. The expected return is calculated over many plays. The game display is not representative of any physical device and is for illustrative purposes only. Winnings are settled according to the amount received from the Remote Game Server and not from events within the web browser. TM and © 2026 Engine.',
@@ -176,8 +253,9 @@
 							<svg class="token" viewBox="0 0 40 40"><path d={TOKEN} /></svg>
 						{/if}
 						<span class="num">7</span>
-						{#if tile.state === 'kilau'}
-							<svg class="up" viewBox="0 0 12 12"><path d="M6 1.5 11 8H8v2.5H4V8H1z" /></svg>
+						{#if tile.value}
+							<!-- the multiplier a lucky number carries, as the board writes it -->
+							<span class="value">×{tile.value}</span>
 						{/if}
 					</span>
 				</span>
@@ -190,15 +268,16 @@
 <UiInfoSection title={t('RISK')}>
 	<dl class="lines">
 		{#each basic as level}
-			<div>
+			<div data-level={level}>
 				<dt>{levelName(level)}</dt>
 				<dd>{t('{max} max win', { max: times(topWin(level)) })}</dd>
+				{#if feels[level]}<dd class="feel">{feels[level]}</dd>{/if}
 			</div>
 		{/each}
 	</dl>
 	<p class="quiet">
 		{t(
-			'The chance of every number of hits is the same in all three; only the win table differs. {first} wins more often and smaller, {last} less often and larger.',
+			'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.',
 			{ first: levelLabel(basic[0]), last: levelLabel(basic[basic.length - 1]) },
 		)}
 	</p>
@@ -213,6 +292,12 @@
 
 <UiInfoSection title={t('LUCKY NUMBERS')}>
 	{#each lucky as line}
+		<p>{line}</p>
+	{/each}
+</UiInfoSection>
+
+<UiInfoSection title={t('EXTRA BALLS')}>
+	{#each extra as line}
 		<p>{line}</p>
 	{/each}
 </UiInfoSection>
@@ -239,56 +324,48 @@
 	</dl>
 </UiInfoSection>
 
-{#snippet grid(title: string, value: (level: Level, size: Picks) => string)}
+<!-- a row per count of numbers, a column per level: every mode of the levels given, one cell each -->
+{#snippet grid(title: string, levels: Level[], value: (level: Level, size: Picks) => string)}
 	<table class="grid">
 		<caption>{title}</caption>
 		<thead>
 			<tr>
 				<th scope="col">{t('NUMBERS')}</th>
-				{#each basic as level}
+				{#each levels as level}
 					<th scope="col">{levelName(level)}</th>
 				{/each}
 			</tr>
 		</thead>
 		<tbody>
-			{#each picks as size}
+			{#each sizesOfAll(levels) as size}
 				<tr>
 					<th scope="row">{size}</th>
-					{#each basic as level}
-						<td data-mode={modeName(level, size)}>{value(level, size)}</td>
+					{#each levels as level}
+						{#if plays(level, size)}
+							<td data-mode={modeName(level, size)}>{value(level, size)}</td>
+						{:else}
+							<td class="none">–</td>
+						{/if}
 					{/each}
 				</tr>
 			{/each}
 		</tbody>
-		<tfoot>
-			{#each premium as level}
-				{@const size = config.levelPicks[level][0] as Picks}
-				<tr data-mode={modeName(level, size)}>
-					<th scope="row" colspan={basic.length}>{levelName(level)}</th>
-					<td>{value(level, size)}</td>
-				</tr>
-			{/each}
-		</tfoot>
 	</table>
 {/snippet}
 
 <UiInfoSection title={t('RTP AND MAX WIN')}>
-	<div class="grids">
-		{@render grid(t('RTP'), (level, size) => percent(mode(level, size).rtp))}
-		{@render grid(t('MAX WIN'), (level, size) => times(mode(level, size).maxWin))}
-	</div>
-	<p class="quiet">
+	{#each [basic, premium] as levels}
+		<div class="grids" data-test="mode-grids">
+			{@render grid(t('RTP'), levels, (level, size) => percent(mode(level, size).rtp))}
+			{@render grid(t('MAX WIN'), levels, (level, size) => times(mode(level, size).maxWin))}
+		</div>
+	{/each}
+	<p>
 		{t(
-			'A mode is its risk and its numbers: {example}. {chain} is {chainMode}, {chainmax} is {chainmaxMode}.',
-			{
-				example: `${modeName(basic[0], picks[0]).toUpperCase()}, ${modeName(basic[basic.length - 1], picks[picks.length - 1]).toUpperCase()}`,
-				chain: levelLabel(premium[0]),
-				chainMode: modeName(premium[0], config.levelPicks[premium[0]][0] as Picks).toUpperCase(),
-				chainmax: levelLabel(premium[1]),
-				chainmaxMode: modeName(premium[1], config.levelPicks[premium[1]][0] as Picks).toUpperCase(),
-			},
+			"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.",
 		)}
 	</p>
+	<p class="quiet" data-test="mode-names">{modeNames}</p>
 </UiInfoSection>
 
 <UiInfoSection title={t('GENERAL')}>
@@ -375,13 +452,19 @@
 			translate: -50% -50%;
 		}
 
-		.up {
+		/* the lucky value: a gold plate along the tile's foot, the number lifted over it */
+		.value {
 			position: absolute;
-			right: 7%;
-			top: 7%;
-			width: 26%;
-			height: 26%;
-			fill: $gold;
+			z-index: 3;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			background-color: $gold;
+			color: #2e2100;
+			font-size: 0.56em;
+			font-weight: 800;
+			line-height: 1.5;
+			text-align: center;
 		}
 
 		&.picked,
@@ -417,6 +500,11 @@
 				background: #080c16 repeating-conic-gradient(#111829 0 25%, transparent 0 50%) 0 0 / 4px 4px;
 				color: #ff5d62;
 			}
+		}
+
+		&.kilau .num,
+		&.glow .num {
+			translate: 0 -22%;
 		}
 
 		&.kilau {
@@ -457,6 +545,7 @@
 			display: flex;
 			align-items: baseline;
 			justify-content: space-between;
+			flex-wrap: wrap;
 			gap: 0.2em 1em;
 			padding: 0.45em 0;
 			border-top: 1px solid $line;
@@ -475,6 +564,13 @@
 
 		dd {
 			font-variant-numeric: tabular-nums;
+		}
+
+		/* what the risk feels like: a line of its own under its name */
+		dd.feel {
+			flex-basis: 100%;
+			color: var(--ui-text-muted);
+			font-size: 0.93em;
 		}
 
 		dt b {
@@ -531,6 +627,7 @@
 	/* the return and the top prize of every mode: two grids, side by side where there is room */
 	.grids {
 		display: grid;
+		margin-bottom: 1.2em;
 		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
 		gap: 1.2em 2.4em;
 	}
@@ -565,18 +662,24 @@
 			font-size: 0.73em;
 			font-weight: 600;
 			letter-spacing: 0.1em;
+			vertical-align: bottom;
+			/* a long bonus name (UNBROKEN CHAIN) may take two lines */
+			white-space: normal;
 		}
 
-		tbody th,
-		tfoot th {
+		tbody th {
 			color: var(--ui-text);
 			font-weight: 700;
 			letter-spacing: 0.04em;
 		}
 
-		tbody tr,
-		tfoot tr {
+		tbody tr {
 			border-top: 1px solid $line;
+		}
+
+		/* a count of numbers this level does not play */
+		td.none {
+			color: var(--ui-text-disabled);
 		}
 	}
 </style>

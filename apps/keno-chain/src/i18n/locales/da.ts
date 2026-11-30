@@ -1,8 +1,6 @@
 export default {
 	'{list} and {last}': '{list} og {last}',
 	'{list} or {last}': '{list} eller {last}',
-	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
-		'Vælg {sizes} af de {board} tal på spillepladen. {draws} tal trækkes ét ad gangen uden gentagelser: hvert trukket tal, du har valgt, er en træffer. Runden vinder værdien for sit antal træffere ({table}) × stimemultiplikatoren. Værdierne er multipla af grundindsatsen; en runde uden træffere vinder intet. Den højeste gevinst er {max} ({top}).',
 	"The base bet is the bet before a bonus mode's cost.":
 		'Grundindsatsen er indsatsen før en bonustilstands pris.',
 	'Your number': 'Dit tal',
@@ -10,14 +8,6 @@ export default {
 	Miss: 'Bom',
 	'Lucky number': 'Lykketal',
 	'Lucky ball': 'Lykkekugle',
-	'Streak level = your best run of hits in a row + the lucky balls drawn.':
-		'Stimeniveau = din bedste serie af træffere i træk + de trukne lykkekugler.',
-	'In {levels} a miss ends the run, never the streak level already reached. The order of the draw decides the multiplier.':
-		'I {levels} afslutter et bom serien, aldrig det stimeniveau, der allerede er nået. Rækkefølgen i trækningen afgør multiplikatoren.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round.':
-		'Det højeste stimeniveau er antallet af spillede tal plus de markerede lykketal, så med få tal kræver de øverste stimeniveauer en lykkerunde.',
-	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. If it is drawn it is a lucky ball: the streak level goes up by one and the run goes on.':
-		'Før trækningen markerer spillet {usual} lykketal blandt de tal, du ikke har valgt. Hvis det trækkes, er det en lykkekugle: stimeniveauet stiger med én, og serien fortsætter.',
 	'Lucky round: {one} round in {every} marks {numbers} lucky numbers ({levels}). The game server decides which rounds.':
 		'Lykkerunde: {one} ud af {every} runder markerer {numbers} lykketal ({levels}). Spilserveren afgør, hvilke runder det er.',
 	'Can be played for {cost} the play amount.': 'Kan spilles for {cost} spillebeløbet.',
@@ -50,8 +40,6 @@ export default {
 	'THE BOARD': 'SPILLEPLADEN',
 	RISK: 'RISIKO',
 	'{max} max win': 'Maks. gevinst {max}',
-	'The chance of every number of hits is the same in all three; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'Chancen for hvert antal træffere er den samme i alle tre; kun gevinsttabellen er forskellig. {first} vinder oftere og mindre, {last} sjældnere og større.',
 	'STREAK MULTIPLIER': 'STIMEMULTIPLIKATOR',
 	'LUCKY NUMBERS': 'LYKKETAL',
 	'BONUS MODES': 'BONUSTILSTANDE',
@@ -60,8 +48,6 @@ export default {
 	'RTP AND MAX WIN': 'RTP OG MAKS. GEVINST',
 	RTP: 'RTP',
 	'MAX WIN': 'MAKS. GEVINST',
-	'A mode is its risk and its numbers: {example}. {chain} is {chainMode}, {chainmax} is {chainmaxMode}.':
-		'En tilstand består af dens risiko og dens antal tal: {example}. {chain} er {chainMode}, {chainmax} er {chainmaxMode}.',
 	GENERAL: 'GENERELT',
 	'GENERAL DISCLAIMER': 'GENEREL ANSVARSFRASKRIVELSE',
 	hit: 'træffer',
@@ -78,8 +64,6 @@ export default {
 	'CHAIN YOUR HITS': 'TRÆFFERE I TRÆK',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Træffere i træk hæver multiplikatoren, op til {top}.',
-	'A lucky ball adds a streak level and never breaks the chain.':
-		'En lykkekugle giver et stimeniveau mere og bryder aldrig kæden.',
 	'PRESS TO START': 'TRYK FOR AT STARTE',
 	'Replay: the numbers can differ, the result is the same':
 		'Genspilning: tallene kan afvige, resultatet er det samme',
@@ -88,11 +72,8 @@ export default {
 	'{level} plays {max} numbers': '{level} spiller {max} tal',
 	'Pick {sizes} or {max} numbers': 'Vælg {sizes} eller {max} tal',
 	'pick {count} more': 'vælg {count} til',
-	'Win = value for the hits × multiplier': 'Gevinst = værdi for træfferne × multiplikator',
 	HITS: 'TRÆFFERE',
 	'value in the win table': 'værdi i gevinsttabellen',
-	MULTIPLIER: 'MULTIPLIKATOR',
-	'from the streak': 'fra stimen',
 	WIN: 'GEVINST',
 	'× the base {amount}': '× grundindsatsen',
 	'{draws} numbers drawn': '{draws} tal trukket',
@@ -101,17 +82,9 @@ export default {
 	'IN PLAY': 'I SPIL',
 	'NUMBERS PLAYED': 'SPILLEDE TAL',
 	'Your {count} numbers': 'Dine {count} tal',
-	'{hits} hits': 'Træffere: {hits}',
-	'Plays {count} numbers.': 'Spiller {count} tal.',
 	'Streak level': 'Stimeniveau',
-	'= your best run of hits in a row + the lucky balls drawn.':
-		'= din bedste serie af træffere i træk + de trukne lykkekugler.',
 	'Example:': 'Eksempel:',
-	'{level}, {picks} numbers, {picks} hits: the win table gives {value}. With a best run of {run} hits the multiplier is {multiplier}, so the round wins {win}.':
-		'{level}, {picks} tal, {picks} træffere: gevinsttabellen giver {value}. Med en bedste serie på {run} træffere er multiplikatoren {multiplier}, så runden vinder {win}.',
 	'A round with no hit wins nothing.': 'En runde uden træffere vinder intet.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round ({one} round in {every} in {levels}).':
-		'Det højeste stimeniveau er antallet af spillede tal plus de markerede lykketal, så med få tal kræver de øverste stimeniveauer en lykkerunde ({one} ud af {every} runder i {levels}).',
 	'{hits} OF {picks} HIT': 'TRÆFFERE: {hits} AF {picks}',
 	STREAK: 'STIME',
 	'LUCKY ROUND': 'LYKKERUNDE',
@@ -137,4 +110,65 @@ export default {
 	'Numbers still to pick: {count}': 'Tal tilbage at vælge: {count}',
 	'Play a chosen number of rounds one after another, with the same numbers or a new Random Pick each round. Autoplay stops at the loss, win or profit limit chosen, in the bonus modes too.':
 		'Spil et valgt antal runder efter hinanden, med de samme tal eller et nyt tilfældigt valg hver runde. Autospil stopper ved den valgte tabs-, gevinst- eller profitgrænse, også i bonustilstandene.',
+	// math v3: lucky values multiply the win, extra balls, a top win per mode
+	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier × the lucky multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
+		'Vælg {sizes} af de {board} tal på spillepladen. {draws} tal trækkes ét ad gangen uden gentagelser: hvert trukket tal, du har valgt, er en træffer. Runden vinder værdien for sit antal træffere ({table}) × stimemultiplikatoren × lykkemultiplikatoren. Værdierne er multipla af grundindsatsen; en runde uden træffere vinder intet. Den højeste gevinst er {max} ({top}).',
+	'Streak level = your best run of hits in a row.':
+		'Stimeniveau = din bedste serie af træffere i træk.',
+	'In {levels} a miss ends the run, never the streak level already reached. A lucky ball leaves the run as it is. The order of the draw decides the multiplier.':
+		'I {levels} afslutter et bom serien, aldrig det stimeniveau, der allerede er nået. En lykkekugle lader serien være, som den er. Rækkefølgen i trækningen afgør multiplikatoren.',
+	'A run is never longer than the numbers played: with {few} numbers the highest streak level is {few} ({multiplier}). Level {last} or more gives {top}.':
+		'En serie er aldrig længere end antallet af spillede tal: med {few} tal er det højeste stimeniveau {few} ({multiplier}). Niveau {last} eller mere giver {top}.',
+	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. Its tile shows a multiplier: {values}. If it is drawn it is a lucky ball: it is not a hit, and it does not break the run.':
+		'Før trækningen markerer spillet {usual} lykketal blandt de tal, du ikke har valgt. Dets felt viser en multiplikator: {values}. Hvis det trækkes, er det en lykkekugle: den er ikke en træffer og bryder ikke serien.',
+	'Lucky multiplier = the values of the lucky balls drawn, added up: {a} and {b} drawn give {sum}. With no lucky ball drawn it is {none}.':
+		'Lykkemultiplikator = værdierne af de trukne lykkekugler, lagt sammen: {a} og {b} trukket giver {sum}. Uden en trukket lykkekugle er den {none}.',
+	'With {count} lucky balls of {top} the lucky multiplier is {most}, the highest.':
+		'Med {count} lykkekugler på {top} er lykkemultiplikatoren {most}, den højeste.',
+	'While the chain is alive after the last ball, extra balls are drawn until one misses.':
+		'Mens kæden lever efter den sidste kugle, trækkes der ekstrakugler, indtil én er et bom.',
+	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
+		'Kæden lever, når serien er 1 eller mere efter trækningens sidste kugle. Så trækkes én kugle mere, og endnu én, så længe hver er en træffer eller en lykkekugle. Den første ekstrakugle, der er et bom, afslutter runden; der trækkes højst {max} ekstrakugler.',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
+		'Ekstrakugler tæller som alle andre: deres træffere er træffere, de forlænger serien, og deres lykkekugler lægges til lykkemultiplikatoren. Ekstrakugler virker ens i alle tilstande.',
+	'EXTRA BALLS': 'EKSTRAKUGLER',
+	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
+		'Hver tilstand har en topgevinst, dens MAKS. GEVINST. En runde, der ville vinde mere end sin tilstands topgevinst, vinder topgevinsten.',
+	'CHAIN ALIVE': 'KÆDEN LEVER',
+	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
+		'En lykkekugle ganger gevinsten med værdien på sit felt, op til {top}.',
+	'Win = value for the hits × streak multiplier × lucky multiplier':
+		'Gevinst = værdi for træfferne × stimemultiplikator × lykkemultiplikator',
+	'best run of hits': 'bedste serie af træffere',
+	LUCKY: 'LYKKE',
+	'lucky balls drawn': 'trukne lykkekugler',
+	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
+		'En runde kan højst vinde {max} i denne tilstand; en runde, der ville vinde mere, vinder {max}.',
+	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
+		'= din bedste serie af træffere i træk; en lykkekugle lader serien være, som den er.',
+	'LUCKY MULTIPLIER': 'LYKKEMULTIPLIKATOR',
+	'Lucky multiplier': 'Lykkemultiplikator',
+	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
+		'= værdierne af de trukne lykkekugler, lagt sammen; {none} uden trukne lykkekugler.',
+	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
+		'Markerede lykketal: {kilau}, eller {most} i en lykkerunde ({one} ud af {every} runder).',
+	'Lucky numbers marked: {kilau} in every round.': 'Markerede lykketal: {kilau} i hver runde.',
+	'At most {max} extra balls. Their hits and lucky balls count like any other.':
+		'Højst {max} ekstrakugler. Deres træffere og lykkekugler tæller som alle andre.',
+	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
+		'{level}, {picks} tal, {picks} træffere og en lykkekugle på {lucky}: gevinsttabellen giver {value}. Med en bedste serie på {run} træffere er stimemultiplikatoren {multiplier}, så runden vinder {value} × {multiplier} × {lucky} = {win}.',
+	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
+	'Most rounds win something small.': 'De fleste runder vinder lidt.',
+	'Fewer rounds win, and more of them win the {amount} back.':
+		'Færre runder vinder, og flere af dem vinder indsatsen tilbage.',
+	'Wins are rarer and usually worth the {amount} or more.':
+		'Gevinster er sjældnere og som regel indsatsen værd eller mere.',
+	'Most wins are small; nearly everything is kept for the top win.':
+		'De fleste gevinster er små; næsten alt er gemt til topgevinsten.',
+	'With {picks} numbers: RTP {rtp}, at most {max}.': 'Med {picks} tal: RTP {rtp}, højst {max}.',
+	'A mode is its risk and its numbers, as the math names it: {modes}.':
+		'En tilstand består af dens risiko og dens antal tal, som matematikken kalder den: {modes}.',
+	'{level} is {modes}.': '{level} er {modes}.',
+	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
+		'Chancen for hvert antal træffere er den samme ved alle risici; kun gevinsttabellen er forskellig. {first} vinder oftere og mindre, {last} sjældnere og større.',
 };

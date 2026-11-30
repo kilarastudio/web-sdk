@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { EnableSpaceHold } from 'components-shared';
+	import EnableSpaceHold from 'components-shared/src/components/EnableSpaceHold.svelte';
 	import {
 		stateBet,
 		stateConfig,
@@ -9,7 +9,8 @@
 		stateUi,
 		stateUrlDerived,
 	} from 'state-shared';
-	import { UI, i18nDerived } from 'components-ui-html';
+	import { i18nDerived } from 'components-ui-html/src/i18n/i18nDerived';
+	import UiRoot from 'components-ui-html/src/components/UiRoot.svelte';
 	// the shell's own controls, each with its rules (limits, jurisdiction switches, menus); the
 	// package exports its HUDs, not their parts
 	import UiFadeContainer from 'components-ui-html/src/components/UiFadeContainer.svelte';
@@ -37,7 +38,7 @@
 	import KenoChoices from './KenoChoices.svelte';
 	import KenoActions from './KenoActions.svelte';
 	import KenoPlay from './KenoPlay.svelte';
-	import StreakMeter from './StreakMeter.svelte';
+	import HaulMeter from './HaulMeter.svelte';
 	import DrawPips from './DrawPips.svelte';
 	import PayStrip from './PayStrip.svelte';
 	import ResultCard from './ResultCard.svelte';
@@ -58,13 +59,16 @@
 	const editable = $derived(idle && !replay);
 	const ready = $derived(context.stateGameDerived.ready());
 	const win = $derived(context.stateGame.win);
+	// the regular draw is over and extra balls are being drawn
+	const aliveBanner = $derived(!!context.stateGame.round?.extra && !context.stateGame.round.done);
 
 	// the measures of both layouts, in the unit
 	const TALL = { column: 39, gap: 0.6, lip: 0.4, tileFont: 1.95, tile: [4.1, 5.2] };
 	const WIDE = {
 		// the panel's width in its own unit, which is the game's unit × the panel's scale
 		panel: 27,
-		stage: 66,
+		// the board, the haul shaft beside it and the surface's own padding
+		stage: 78,
 		inner: 60,
 		gap: 1,
 		lip: 0.6,
@@ -79,13 +83,14 @@
 	const GAP_WIDE = 3.2;
 	const PAD_WIDE = 3;
 	const PAD_WIDE_DOWN = 1.6;
-	const LARGEST_WIDE = 16;
-	// Wide: the controls are drawn at 0.72 of the game's unit, since beside the board they read as
-	// too large at its size (user, 2026-11-27). On a small wide screen (a laptop under 700px tall,
-	// Stake's mini players, a phone on its side) that left their words at 2 to 5px, so there the
-	// scale grows until the controls' own unit is PANEL_MIN px: at most to PANEL_SCALE_MOST, and
-	// never taller than the game beside them (user, 2026-11-27).
-	const PANEL_SCALE = 0.72;
+	const LARGEST_WIDE = 22;
+	// Wide: the controls are drawn at the game's own unit. They were at 0.72 of it until Engine's
+	// reviewers marked the bet bar down twice (2026-11-28): small words beside the board and a
+	// third of the column empty. The user agreed to the full size the same day. On a small wide
+	// screen (a laptop under 700px tall, Stake's mini players, a phone on its side) the scale still
+	// grows until the controls' own unit is PANEL_MIN px: at most to PANEL_SCALE_MOST, and never
+	// taller than the game beside them.
+	const PANEL_SCALE = 1;
 	const PANEL_SCALE_MOST = 1.3;
 	const PANEL_MIN = 8;
 	const ROWS = 5;
@@ -199,7 +204,8 @@
 	const modeCost = $derived(config.levelCost[context.stateGameDerived.level()]);
 
 	// the last results, as multiples of the base bet (the win table's unit)
-	const recent = $derived(context.stateGame.recent.slice(tall ? -3 : -6));
+	// tall: two, so the name and its mark keep their room beside them
+	const recent = $derived(context.stateGame.recent.slice(tall ? -2 : -6));
 	// two decimals, none from 100× up, so a large win keeps to its chip
 	const ratio = (value: number) => {
 		const digits = value >= 100 ? 0 : 2;
@@ -296,7 +302,20 @@
 {/snippet}
 
 {#snippet logo()}
-	<div class="logo" aria-label="Keno Chain">KENO<span>CHAIN</span></div>
+	<div class="logo" aria-label="Keno Chain">
+		<!-- the mark: two links of the chain -->
+		<svg viewBox="0 0 44 30" aria-hidden="true">
+			<path
+				d="M11 3h8a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8v-8a8 8 0 0 1 8-8zm0 6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2z"
+				fill="#f3f5fb"
+			/>
+			<path
+				d="M25 3h8a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8h6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2h-6a8 8 0 0 1 8-8z"
+				fill="#ffc93c"
+			/>
+		</svg>
+		KENO<span>CHAIN</span>
+	</div>
 {/snippet}
 
 {#snippet recentResults()}
@@ -357,7 +376,7 @@
 	</div>
 {/snippet}
 
-<UI>
+<UiRoot>
 	<UiFadeContainer>
 		<div
 			class="hud"
@@ -386,13 +405,28 @@
 					{#if !tall}
 						{@render recentResults()}
 					{/if}
-					<StreakMeter />
-					<DrawPips />
-					<div class="board">
-						<KenoBoard {editable} {unit} {...board} />
-						<ResultCard />
+					{#if tall}
+						<HaulMeter vertical={false} />
+					{/if}
+					<div class="play-area">
+						<div class="draw">
+							<DrawPips />
+							<div class="board">
+								{#if aliveBanner}
+									<div class="alive-banner" data-test="chain-alive">
+										<b>{stateI18nDerived.translate('CHAIN ALIVE')}</b>
+										<span>{stateI18nDerived.translate('EXTRA BALLS')}</span>
+									</div>
+								{/if}
+								<KenoBoard {editable} {unit} {...board} />
+								<ResultCard />
+							</div>
+							<PayStrip />
+						</div>
+						{#if !tall}
+							<div class="shaft-column"><HaulMeter vertical /></div>
+						{/if}
 					</div>
-					<PayStrip />
 				</div>
 
 				<!--
@@ -429,9 +463,15 @@
 						{@render money()}
 						<KenoPlay ready={ready || !idle} replay={false} />
 						<div class="toggles foot three">
-							<ButtonAutoSpin />
-							<ButtonTurbo />
-							{@render menuButton()}
+							<div class="captioned">
+								<ButtonAutoSpin /><small use:fitText>{i18nDerived.autoSpin()}</small>
+							</div>
+							<div class="captioned">
+								<ButtonTurbo /><small use:fitText>{i18nDerived.turbo()}</small>
+							</div>
+							<div class="captioned">
+								{@render menuButton()}<small use:fitText>{i18nDerived.menu()}</small>
+							</div>
 						</div>
 					{/if}
 				</div>
@@ -451,7 +491,7 @@
 			{/if}
 		</div>
 	</UiFadeContainer>
-</UI>
+</UiRoot>
 
 <style lang="scss">
 	/*
@@ -461,19 +501,21 @@
 		wins. Nothing is pixelated.
 	*/
 	.hud {
-		--bg: #0e1422;
-		--panel: #121929;
-		--line: #243049;
-		--field: #1c2537;
-		--field-hover: #27334b;
-		--tile: #28344c;
-		--tile-lip: #171f2f;
-		--tile-hover: #344363;
-		--sunk: #0c1220;
+		/* the deep sea of the scene behind (Scene.svelte): surfaces are dark water, a little of the
+		   scene shows through them, so the screen is never still */
+		--bg: #06182c;
+		--panel: rgba(5, 17, 33, 0.74);
+		--line: #1d3d5e;
+		--field: #123050;
+		--field-hover: #1a4470;
+		--tile: rgba(34, 76, 116, 0.86);
+		--tile-lip: rgba(6, 22, 40, 0.9);
+		--tile-hover: #2f6497;
+		--sunk: rgba(3, 10, 20, 0.92);
 		--sunk-edge: #010204;
 		--text: #f3f5fb;
-		--muted: #95a3bc;
-		--faint: #5d6b86;
+		--muted: #a4bdd6;
+		--faint: #6a8aaa;
 		--pick: #9b87ff;
 		--pick-lip: #6450d6;
 		--pick-ink: #150c40;
@@ -525,7 +567,6 @@
 		align-items: center;
 		box-sizing: border-box;
 		padding: calc(var(--u) * 0.6) calc(var(--u) * 1) calc(var(--u) * 1);
-		background-color: var(--bg);
 		color: var(--text);
 		line-height: 1.45;
 		pointer-events: auto;
@@ -562,6 +603,13 @@
 		span {
 			margin-left: 0.3em;
 			color: var(--gold);
+		}
+
+		svg {
+			flex: none;
+			width: 1.4em;
+			height: 0.95em;
+			margin-right: 0.3em;
 		}
 	}
 
@@ -634,6 +682,94 @@
 
 	.board {
 		position: relative;
+	}
+
+	.play-area {
+		display: flex;
+		align-items: stretch;
+		gap: 1.8em;
+		min-width: 0;
+	}
+
+	.draw {
+		flex: none;
+		display: flex;
+		flex-direction: column;
+		gap: 0.8em;
+		width: 39em;
+		min-width: 0;
+	}
+
+	.shaft-column {
+		flex: none;
+		width: 10em;
+	}
+
+	/* the chain is alive: a gold plate over the board's top edge while the extra balls are drawn */
+	.alive-banner {
+		position: absolute;
+		z-index: 7;
+		left: 50%;
+		top: 0;
+		display: flex;
+		align-items: baseline;
+		gap: 0.6em;
+		padding: 0.25em 1em 0.3em;
+		background-color: var(--gold);
+		color: var(--gold-ink);
+		font-size: 1.5em;
+		line-height: 1.3;
+		white-space: nowrap;
+		transform: translate(-50%, -60%);
+		animation: alive-in 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+
+		b {
+			font-weight: 800;
+			letter-spacing: 0.06em;
+		}
+
+		span {
+			font-size: 0.75em;
+			font-weight: 700;
+			letter-spacing: 0.08em;
+		}
+	}
+
+	@keyframes alive-in {
+		from {
+			transform: translate(-50%, -60%) scale(0.6);
+			opacity: 0;
+		}
+	}
+
+	/* the play bar is the one thing to press: it breathes while the game waits for it */
+	.hud :global(.play:not(:disabled):not(.running)) {
+		animation: play-wait 1.5s ease-in-out infinite alternate;
+	}
+
+	@keyframes play-wait {
+		to {
+			filter: brightness(1.16);
+		}
+	}
+
+	.captioned {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.3em;
+		min-width: 0;
+
+		small {
+			overflow: hidden;
+			color: var(--muted);
+			font-size: calc(1.05em * var(--ui-fit, 1));
+			font-weight: 600;
+			letter-spacing: 0.06em;
+			text-align: center;
+			text-transform: uppercase;
+			white-space: nowrap;
+		}
 	}
 
 	.panel {
@@ -773,6 +909,10 @@
 			width: 39em;
 		}
 
+		.logo {
+			font-size: 2.2em;
+		}
+
 		.body {
 			flex-direction: column;
 			gap: 1.1em;
@@ -819,8 +959,10 @@
 			--ui-button-size: calc(var(--u) * 4.6);
 
 			width: 27em;
-			gap: 1.4em;
-			padding: 0.6em 0 0;
+			gap: 1.2em;
+			/* the controls stand on a sheet of dark water, as the game beside them does */
+			padding: 1.6em 1.6em 1.4em;
+			background-color: var(--panel);
 			font-size: calc(1em * var(--panel-scale));
 		}
 
@@ -832,16 +974,21 @@
 		.stage {
 			align-self: flex-start;
 			box-sizing: border-box;
-			width: 66em;
+			width: 78em;
 			gap: 1.5em;
 			padding: 2.2em 3em 2.8em;
-			background-color: var(--panel);
+			/* thinner than the controls' sheet: the sea moves behind the board */
+			background-color: rgba(5, 17, 33, 0.5);
 		}
 
 		/* the 40 numbers stand apart from the meter and the draw over them and the win table under
 		   them (user, 2026-11-27) */
 		.board {
 			margin: 1.5em 0;
+		}
+
+		.draw {
+			width: 60em;
 		}
 
 		/* the last results keep their row over the game, also while there are none */

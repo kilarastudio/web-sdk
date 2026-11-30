@@ -1,8 +1,6 @@
 export default {
 	'{list} and {last}': '{list} dan {last}',
 	'{list} or {last}': '{list} atau {last}',
-	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
-		'Pilih {sizes} dari {board} angka di papan. {draws} angka diundi satu per satu, tanpa ada yang terulang: setiap angka pilihan yang keluar berarti kena. Ronde menang sebesar nilai untuk jumlah kenanya ({table}) × pengali streak. Nilai adalah kelipatan {amount} dasar; ronde tanpa kena tidak menang apa-apa. Kemenangan tertinggi {max} ({top}).',
 	"The base bet is the bet before a bonus mode's cost.":
 		'Taruhan dasar adalah taruhan sebelum biaya mode bonus.',
 	'Your number': 'Angka pilihan',
@@ -10,14 +8,6 @@ export default {
 	Miss: 'Meleset',
 	'Lucky number': 'Angka hoki',
 	'Lucky ball': 'Bola hoki',
-	'Streak level = your best run of hits in a row + the lucky balls drawn.':
-		'Level streak = rentetan kena terpanjang + bola hoki yang keluar.',
-	'In {levels} a miss ends the run, never the streak level already reached. The order of the draw decides the multiplier.':
-		'Di {levels}, angka meleset memutus rentetan, tapi level streak yang sudah tercapai tidak pernah turun. Urutan undian yang menentukan pengali.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round.':
-		'Level streak tertinggi = jumlah angka yang dimainkan + angka hoki yang ditandai. Jadi kalau angkanya sedikit, level streak teratas hanya bisa dicapai di ronde hoki.',
-	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. If it is drawn it is a lucky ball: the streak level goes up by one and the run goes on.':
-		'Sebelum undian, game menandai {usual} angka hoki di antara angka yang tidak Anda pilih. Kalau angka itu keluar, jadilah bola hoki: level streak naik satu dan rentetan berlanjut.',
 	'Lucky round: {one} round in {every} marks {numbers} lucky numbers ({levels}). The game server decides which rounds.':
 		'Ronde hoki: {one} dari {every} ronde menandai {numbers} angka hoki ({levels}). Server game yang menentukan rondenya.',
 	'Can be played for {cost} the play amount.': 'Bisa dimainkan seharga {cost} jumlah main.',
@@ -51,8 +41,6 @@ export default {
 	'THE BOARD': 'PAPAN',
 	RISK: 'RISIKO',
 	'{max} max win': 'Menang maks {max}',
-	'The chance of every number of hits is the same in all three; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'Peluang setiap jumlah kena sama di ketiganya; yang beda hanya tabel hadiahnya. {first} lebih sering menang dengan nilai kecil, {last} lebih jarang tapi lebih besar.',
 	'STREAK MULTIPLIER': 'PENGALI STREAK',
 	'LUCKY NUMBERS': 'ANGKA HOKI',
 	'BONUS MODES': 'MODE BONUS',
@@ -61,8 +49,6 @@ export default {
 	'RTP AND MAX WIN': 'RTP DAN MENANG MAKS',
 	RTP: 'RTP',
 	'MAX WIN': 'MENANG MAKS',
-	'A mode is its risk and its numbers: {example}. {chain} is {chainMode}, {chainmax} is {chainmaxMode}.':
-		'Nama mode = risikonya + jumlah angkanya: {example}. {chain} adalah {chainMode}, {chainmax} adalah {chainmaxMode}.',
 	GENERAL: 'UMUM',
 	'GENERAL DISCLAIMER': 'PENAFIAN UMUM',
 	hit: 'kena',
@@ -79,8 +65,6 @@ export default {
 	'CHAIN YOUR HITS': 'KENA BERUNTUN',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Kena beruntun menaikkan pengali, hingga {top}.',
-	'A lucky ball adds a streak level and never breaks the chain.':
-		'Bola hoki menambah satu level streak dan tidak pernah memutus rentetan.',
 	'PRESS TO START': 'TEKAN UNTUK MULAI',
 	'Replay: the numbers can differ, the result is the same':
 		'Replay: angkanya bisa berbeda, hasilnya sama',
@@ -89,11 +73,8 @@ export default {
 	'{level} plays {max} numbers': '{level} memainkan {max} angka',
 	'Pick {sizes} or {max} numbers': 'Pilih {sizes} atau {max} angka',
 	'pick {count} more': 'pilih {count} lagi',
-	'Win = value for the hits × multiplier': 'Menang = nilai untuk jumlah kena × pengali',
 	HITS: 'KENA',
 	'value in the win table': 'nilai di tabel hadiah',
-	MULTIPLIER: 'PENGALI',
-	'from the streak': 'dari streak',
 	WIN: 'MENANG',
 	'× the base {amount}': '× {amount} dasar',
 	'{draws} numbers drawn': '{draws} angka diundi',
@@ -102,17 +83,9 @@ export default {
 	'IN PLAY': 'SEDANG DIMAINKAN',
 	'NUMBERS PLAYED': 'ANGKA DIMAINKAN',
 	'Your {count} numbers': '{count} angka pilihan Anda',
-	'{hits} hits': '{hits} kena',
-	'Plays {count} numbers.': 'Memainkan {count} angka.',
 	'Streak level': 'Level streak',
-	'= your best run of hits in a row + the lucky balls drawn.':
-		'= rentetan kena terpanjang + bola hoki yang keluar.',
 	'Example:': 'Contoh:',
-	'{level}, {picks} numbers, {picks} hits: the win table gives {value}. With a best run of {run} hits the multiplier is {multiplier}, so the round wins {win}.':
-		'{level}, {picks} angka, {picks} kena: tabel hadiah memberi {value}. Dengan rentetan terpanjang {run} kena, pengalinya {multiplier}, jadi ronde menang {win}.',
 	'A round with no hit wins nothing.': 'Ronde tanpa kena tidak menang apa-apa.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round ({one} round in {every} in {levels}).':
-		'Level streak tertinggi = jumlah angka yang dimainkan + angka hoki yang ditandai. Jadi kalau angkanya sedikit, level streak teratas hanya bisa dicapai di ronde hoki ({one} dari {every} ronde di {levels}).',
 	'{hits} OF {picks} HIT': '{hits} DARI {picks} KENA',
 	STREAK: 'STREAK',
 	'LUCKY ROUND': 'RONDE HOKI',
@@ -137,4 +110,67 @@ export default {
 	'Numbers still to pick: {count}': 'Angka yang masih perlu dipilih: {count}',
 	'Play a chosen number of rounds one after another, with the same numbers or a new Random Pick each round. Autoplay stops at the loss, win or profit limit chosen, in the bonus modes too.':
 		'Mainkan sejumlah ronde pilihan secara berturut-turut, dengan angka yang sama atau Pilih Acak baru tiap ronde. Main otomatis berhenti di batas kekalahan, kemenangan, atau keuntungan yang dipilih, juga di mode bonus.',
+	// math v3: lucky values multiply the win, extra balls, a top win per mode
+	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier × the lucky multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
+		'Pilih {sizes} dari {board} angka di papan. {draws} angka diundi satu per satu, tanpa ada yang terulang: setiap angka pilihan yang keluar berarti kena. Ronde menang sebesar nilai untuk jumlah kenanya ({table}) × pengali streak × pengali hoki. Nilai adalah kelipatan {amount} dasar; ronde tanpa kena tidak menang apa-apa. Kemenangan tertinggi {max} ({top}).',
+	'Streak level = your best run of hits in a row.':
+		'Level streak = rentetan kena beruntun terpanjang Anda.',
+	'In {levels} a miss ends the run, never the streak level already reached. A lucky ball leaves the run as it is. The order of the draw decides the multiplier.':
+		'Di {levels}, angka meleset memutus rentetan, tapi level streak yang sudah tercapai tidak pernah turun. Bola hoki membiarkan rentetan apa adanya. Urutan undian yang menentukan pengali.',
+	'A run is never longer than the numbers played: with {few} numbers the highest streak level is {few} ({multiplier}). Level {last} or more gives {top}.':
+		'Rentetan tidak pernah lebih panjang dari jumlah angka yang dimainkan: dengan {few} angka, level streak tertinggi adalah {few} ({multiplier}). Level {last} atau lebih memberi {top}.',
+	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. Its tile shows a multiplier: {values}. If it is drawn it is a lucky ball: it is not a hit, and it does not break the run.':
+		'Sebelum undian, game menandai {usual} angka hoki di antara angka yang tidak Anda pilih. Kotaknya menampilkan pengali: {values}. Kalau angka itu keluar, jadilah bola hoki: bola hoki bukan kena dan tidak memutus rentetan.',
+	'Lucky multiplier = the values of the lucky balls drawn, added up: {a} and {b} drawn give {sum}. With no lucky ball drawn it is {none}.':
+		'Pengali hoki = nilai bola hoki yang keluar, dijumlahkan: {a} dan {b} keluar menjadi {sum}. Tanpa bola hoki yang keluar, pengalinya {none}.',
+	'With {count} lucky balls of {top} the lucky multiplier is {most}, the highest.':
+		'Dengan {count} bola hoki bernilai {top}, pengali hoki menjadi {most}, yang tertinggi.',
+	'While the chain is alive after the last ball, extra balls are drawn until one misses.':
+		'Selama rentetan masih hidup setelah bola terakhir, bola ekstra terus diundi sampai ada yang meleset.',
+	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
+		'Rentetan masih hidup bila panjangnya 1 atau lebih setelah bola terakhir undian. Satu bola lagi lalu diundi, dan satu lagi selama setiap bola kena atau bola hoki. Bola ekstra pertama yang meleset mengakhiri ronde; paling banyak {max} bola ekstra diundi.',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
+		'Bola ekstra dihitung seperti bola lain: kenanya tetap kena, bola ekstra memperpanjang rentetan, dan bola hokinya menambah pengali hoki. Bola ekstra berlaku sama di setiap mode.',
+	'EXTRA BALLS': 'BOLA EKSTRA',
+	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
+		'Setiap mode punya kemenangan puncak, yaitu MENANG MAKS-nya. Ronde yang seharusnya menang lebih dari kemenangan puncak modenya menang sebesar kemenangan puncak.',
+	'CHAIN ALIVE': 'RENTETAN HIDUP',
+	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
+		'Bola hoki mengalikan kemenangan dengan nilai di kotaknya, hingga {top}.',
+	'Win = value for the hits × streak multiplier × lucky multiplier':
+		'Menang = nilai untuk jumlah kena × pengali streak × pengali hoki',
+	'best run of hits': 'rentetan kena terpanjang',
+	LUCKY: 'HOKI',
+	'lucky balls drawn': 'bola hoki yang keluar',
+	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
+		'Di mode ini satu ronde bisa menang paling banyak {max}; ronde yang seharusnya menang lebih, menang {max}.',
+	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
+		'= rentetan kena beruntun terpanjang Anda; bola hoki membiarkan rentetan apa adanya.',
+	'LUCKY MULTIPLIER': 'PENGALI HOKI',
+	'Lucky multiplier': 'Pengali hoki',
+	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
+		'= nilai bola hoki yang keluar, dijumlahkan; {none} bila tidak ada yang keluar.',
+	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
+		'Angka hoki yang ditandai: {kilau}, atau {most} di ronde hoki ({one} dari {every} ronde).',
+	'Lucky numbers marked: {kilau} in every round.':
+		'Angka hoki yang ditandai: {kilau} di setiap ronde.',
+	'At most {max} extra balls. Their hits and lucky balls count like any other.':
+		'Paling banyak {max} bola ekstra. Kena dan bola hokinya dihitung seperti bola lain.',
+	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
+		'{level}, {picks} angka, {picks} kena dan satu bola hoki {lucky}: tabel hadiah memberi {value}. Dengan rentetan terpanjang {run} kena, pengali streak-nya {multiplier}, jadi ronde menang {value} × {multiplier} × {lucky} = {win}.',
+	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
+	'Most rounds win something small.': 'Sebagian besar ronde menang sedikit.',
+	'Fewer rounds win, and more of them win the {amount} back.':
+		'Lebih sedikit ronde yang menang, tapi lebih banyak di antaranya yang mengembalikan {amount}.',
+	'Wins are rarer and usually worth the {amount} or more.':
+		'Kemenangan lebih jarang dan biasanya senilai {amount} atau lebih.',
+	'Most wins are small; nearly everything is kept for the top win.':
+		'Sebagian besar kemenangan kecil; hampir semuanya disimpan untuk kemenangan puncak.',
+	'With {picks} numbers: RTP {rtp}, at most {max}.':
+		'Dengan {picks} angka: RTP {rtp}, paling banyak {max}.',
+	'A mode is its risk and its numbers, as the math names it: {modes}.':
+		'Nama mode = risikonya + jumlah angkanya, sesuai nama di math-nya: {modes}.',
+	'{level} is {modes}.': '{level} adalah {modes}.',
+	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
+		'Peluang setiap jumlah kena sama di setiap risiko; yang beda hanya tabel hadiahnya. {first} lebih sering menang dengan nilai kecil, {last} lebih jarang tapi lebih besar.',
 };

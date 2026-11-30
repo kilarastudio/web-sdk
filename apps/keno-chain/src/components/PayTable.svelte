@@ -1,8 +1,6 @@
 <script lang="ts">
-	import _ from 'lodash';
-
 	import { stateI18nDerived, stateUrlDerived } from 'state-shared';
-	import { UiInfoSection } from 'components-ui-html';
+	import UiInfoSection from 'components-ui-html/src/components/UiInfoSection.svelte';
 	import { fitText } from 'components-ui-html/src/components/fitText';
 
 	import config from '../game/config';
@@ -14,8 +12,8 @@
 	// The win tables, read from the math's own (config.ts, written by scripts/sync_math_config.py).
 	// One level is shown at a time, starting with the one in play: a row per number of hits, a
 	// column per count of numbers the level plays, the column of the numbers picked now lit in the
-	// pick colour. A level that plays one count only (the bonus modes) shows its values as the
-	// game's own pay row does.
+	// pick colour; the bonus modes play two counts (8 or 10), so every level is such a grid. Under
+	// every column, the mode's top win (math v3: a round is capped at it); then the streak ladder, the lucky values and the extra balls, all from the config.
 	const context = getContext();
 	const t = stateI18nDerived.translate;
 	const { times } = stateI18nDerived;
@@ -23,6 +21,9 @@
 	const amount = stakeWord(social);
 
 	const levels = config.levels as readonly Level[];
+	// the tabs: the risks in a row, the bonus modes in a row under them (CSS vars below)
+	const risks = levels.filter((level) => !isPremium(level)).length;
+	const bonuses = levels.length - risks;
 	let shown = $state<Level>(context.stateGameDerived.level());
 	const picks = $derived(config.levelPicks[shown] as readonly Picks[]);
 	const playing = $derived(shown === context.stateGameDerived.level());
@@ -32,7 +33,10 @@
 	);
 	const table = (size: Picks) =>
 		config.betModes[modeName(shown, size)].payTable as readonly number[];
-	const rows = $derived(_.range(Math.max(...picks), 0, -1));
+	const rows = $derived.by(() => {
+		const most = Math.max(...picks);
+		return Array.from({ length: most }, (_, i) => most - i);
+	});
 	// what a cell is: no such number of hits, nothing won, less than the round's base, the
 	// column's top prize, or any other win
 	const kind = (size: Picks, hits: number) => {
@@ -43,15 +47,30 @@
 		return win < 1 ? 'low' : 'win';
 	};
 
+	const maxWin = (size: Picks) => config.betModes[modeName(shown, size)].maxWin;
 	const [one, every] = config.kilauRound.share;
-	const roundLevels = config.kilauRound.levels
-		.map((level) => LEVEL_LABELS[level as Level])
-		.join(', ');
 
-	// a worked round, from the first level's own table: every number hit, a run of three
-	const sample = config.betModes[modeName(levels[0], 5)];
-	const sampleValue = sample.payTable[sample.picks];
+	// a multiplier as the board and the ladder write it: ×5
+	const x = (value: number) => `×${value}`;
+	const values = config.luckyValues as readonly number[];
+	const luckyTop = values[values.length - 1];
+	const ladderTop = config.ladder.length;
+	// the lucky numbers the level shown marks: usually, and at most (a lucky round)
+	const marks = $derived(config.betModes[modeName(shown, picks[0])]);
+
+	// a worked round, from the first level's own table: every number hit, a run of three and a
+	// lucky ball of the third value, with the first count of numbers longer than the run
 	const sampleLevel = 3;
+	const sampleSize = (config.levelPicks[levels[0]] as readonly Picks[]).find(
+		(size) => size > sampleLevel,
+	) as Picks;
+	const sample = config.betModes[modeName(levels[0], sampleSize)];
+	const sampleValue = sample.payTable[sample.picks];
+	const sampleLucky = values[2];
+	const sampleWin = Math.min(
+		sampleValue * ladderMultiplier(sampleLevel) * sampleLucky,
+		sample.maxWin,
+	);
 
 	// The word over the hits column can be longer than the column (ПОПАДАНИЯ, BONS NUMÉROS): the
 	// column is then as wide as the word, up to a quarter of the table, and the value columns
@@ -72,10 +91,10 @@
 	};
 </script>
 
-<!-- a word too long for its box on a narrow sheet (MULTIPLICADOR) shrinks, all three boxes alike -->
+<!-- a word too long for its box on a narrow sheet (GLÜCKSKUGELN) shrinks, all four boxes alike -->
 <div
 	class="formula"
-	aria-label={t('Win = value for the hits × multiplier')}
+	aria-label={t('Win = value for the hits × streak multiplier × lucky multiplier')}
 	use:fitText={{ items: 'b, span' }}
 >
 	<div>
@@ -84,8 +103,13 @@
 	</div>
 	<i>×</i>
 	<div class="gold">
-		<b>{t('MULTIPLIER')}</b>
-		<span>{t('from the streak')}</span>
+		<b>{t('STREAK')}</b>
+		<span>{t('best run of hits')}</span>
+	</div>
+	<i>×</i>
+	<div class="gold">
+		<b>{t('LUCKY')}</b>
+		<span>{t('lucky balls drawn')}</span>
 	</div>
 	<i>=</i>
 	<div class="win">
@@ -96,7 +120,13 @@
 
 <section class="levels">
 	<!-- on the narrowest phones a bonus mode's name and cost shrink to their tab, every tab alike -->
-	<div class="tabs" role="tablist" use:fitText={{ items: '.label' }}>
+	<div
+		class="tabs"
+		role="tablist"
+		style:--risks={risks}
+		style:--bonuses={bonuses}
+		use:fitText={{ items: '.label' }}
+	>
 		{#each levels as level}
 			<button
 				type="button"
@@ -124,83 +154,143 @@
 		{#if playing}<span class="now">{t('IN PLAY')}</span>{/if}
 	</p>
 
-	{#if picks.length > 1}
-		<!-- six columns on the narrowest phones: the values shrink to their cells, all alike -->
-		<table data-test="pay-table" use:hitsColumn use:fitText={{ items: 'td' }}>
-			<thead>
-				<tr class="over">
-					<td></td>
-					<th colspan={picks.length} scope="colgroup">{t('NUMBERS PLAYED')}</th>
-				</tr>
+	<!-- a column per count of numbers (four for a risk, two for a bonus mode); on the narrowest
+	     phones the values shrink to their cells, all alike -->
+	<table
+		data-test="pay-table"
+		style:--cols={picks.length}
+		use:hitsColumn
+		use:fitText={{ items: 'td' }}
+	>
+		<thead>
+			<tr class="over">
+				<td></td>
+				<th colspan={picks.length} scope="colgroup">{t('NUMBERS PLAYED')}</th>
+			</tr>
+			<tr>
+				<th scope="col" class="hits" use:fitText><span>{t('HITS')}</span></th>
+				{#each picks as size}
+					<th scope="col" class="size" class:mine={size === mine}>{size}</th>
+				{/each}
+			</tr>
+		</thead>
+		<tbody>
+			{#each rows as hits}
 				<tr>
-					<th scope="col" class="hits" use:fitText><span>{t('HITS')}</span></th>
+					<th scope="row">{hits}</th>
 					{#each picks as size}
-						<th scope="col" class="size" class:mine={size === mine}>{size}</th>
+						{@const cell = kind(size, hits)}
+						<td class={cell} class:mine={size === mine}>
+							{#if cell === 'zero'}–{:else if cell !== 'none'}{times(table(size)[hits])}{/if}
+						</td>
 					{/each}
 				</tr>
-			</thead>
-			<tbody>
-				{#each rows as hits}
-					<tr>
-						<th scope="row">{hits}</th>
-						{#each picks as size}
-							{@const cell = kind(size, hits)}
-							<td class={cell} class:mine={size === mine}>
-								{#if cell === 'zero'}–{:else if cell !== 'none'}{times(table(size)[hits])}{/if}
-							</td>
-						{/each}
-					</tr>
-				{/each}
-			</tbody>
-		</table>
-		{#if mine}
-			<p class="note">
-				<i></i>{t('Your {count} numbers', { count: mine })}
-			</p>
-		{/if}
-	{:else}
-		<div class="strip" data-test="pay-table">
-			{#each table(picks[0]) as value, hits}
-				{#if value > 0}
-					<div class:top={hits === picks[0]}>
-						<b>{times(value)}</b>
-						<span>{t('{hits} hits', { hits })}</span>
-					</div>
-				{/if}
 			{/each}
-		</div>
-		<p class="note">{t('Plays {count} numbers.', { count: picks[0] })}</p>
+		</tbody>
+		<tfoot>
+			<tr>
+				<th scope="row" use:fitText><span>{t('MAX WIN')}</span></th>
+				{#each picks as size}
+					<td class:mine={size === mine}>{times(maxWin(size))}</td>
+				{/each}
+			</tr>
+		</tfoot>
+	</table>
+	{#if mine}
+		<p class="note">
+			<i></i>{t('Your {count} numbers', { count: mine })}
+		</p>
 	{/if}
+	<p class="note">
+		{t(
+			"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.",
+		)}
+	</p>
 </section>
 
-<UiInfoSection title={t('MULTIPLIER')}>
+<UiInfoSection title={t('STREAK MULTIPLIER')}>
 	<LadderStairs />
 	<ul>
 		<li>
 			<strong>{t('Streak level')}</strong>
-			{t('= your best run of hits in a row + the lucky balls drawn.')}
+			{t('= your best run of hits in a row; a lucky ball leaves the run as it is.')}
 		</li>
+		<li>
+			{t(
+				'A run is never longer than the numbers played: with {few} numbers the highest streak level is {few} ({multiplier}). Level {last} or more gives {top}.',
+				{
+					few: config.pickSizes[0],
+					multiplier: x(config.ladder[Math.min(config.pickSizes[0], ladderTop) - 1]),
+					last: ladderTop,
+					top: x(config.ladder[ladderTop - 1]),
+				},
+			)}
+		</li>
+	</ul>
+</UiInfoSection>
+
+<UiInfoSection title={t('LUCKY MULTIPLIER')}>
+	<div class="lucky" data-test="lucky-values">
+		{#each values as value}<b>{x(value)}</b>{/each}
+	</div>
+	<ul>
+		<li>
+			<strong>{t('Lucky multiplier')}</strong>
+			{t('= the values of the lucky balls drawn, added up; {none} with none drawn.', {
+				none: x(1),
+			})}
+		</li>
+		<li>
+			{marks.kilauMost > marks.kilau
+				? t('Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).', {
+						kilau: marks.kilau,
+						most: marks.kilauMost,
+						one,
+						every,
+					})
+				: t('Lucky numbers marked: {kilau} in every round.', { kilau: marks.kilau })}
+		</li>
+		<li>
+			{t('With {count} lucky balls of {top} the lucky multiplier is {most}, the highest.', {
+				count: marks.kilauMost,
+				top: x(luckyTop),
+				most: x(marks.kilauMost * luckyTop),
+			})}
+		</li>
+	</ul>
+</UiInfoSection>
+
+<UiInfoSection title={t('EXTRA BALLS')}>
+	<ul>
+		<li>
+			{t('While the chain is alive after the last ball, extra balls are drawn until one misses.')}
+		</li>
+		<li>
+			{t('At most {max} extra balls. Their hits and lucky balls count like any other.', {
+				max: config.maxExtra,
+			})}
+		</li>
+	</ul>
+</UiInfoSection>
+
+<UiInfoSection title={t('WIN')}>
+	<ul>
 		<li>
 			<strong>{t('Example:')}</strong>
 			{t(
-				'{level}, {picks} numbers, {picks} hits: the win table gives {value}. With a best run of {run} hits the multiplier is {multiplier}, so the round wins {win}.',
+				'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.',
 				{
 					level: LEVEL_LABELS[levels[0]],
 					picks: sample.picks,
+					lucky: x(sampleLucky),
 					value: times(sampleValue),
 					run: sampleLevel,
-					multiplier: `×${ladderMultiplier(sampleLevel)}`,
-					win: times(sampleValue * ladderMultiplier(sampleLevel)),
+					multiplier: x(ladderMultiplier(sampleLevel)),
+					win: times(sampleWin),
 				},
 			)}
 		</li>
 		<li>{t('A round with no hit wins nothing.')}</li>
-		<li>
-			{t(
-				'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round ({one} round in {every} in {levels}).',
-				{ one, every, levels: roundLevels },
-			)}
-		</li>
 	</ul>
 </UiInfoSection>
 
@@ -212,7 +302,9 @@
 
 	.formula {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+		grid-template-columns:
+			minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto
+			minmax(0, 1fr);
 		align-items: stretch;
 		gap: 0.5em;
 		max-width: 620px;
@@ -265,19 +357,22 @@
 		container-type: inline-size;
 	}
 
-	/* three risks in a row and the two bonus modes under them; one row where there is room */
+	/* the risks in a row and the bonus modes under them; one row where there is room. The grid has
+	   risks × bonuses columns: a risk spans bonuses of them, a bonus mode risks of them */
 	.tabs {
 		display: grid;
-		grid-template-columns: repeat(6, minmax(0, 1fr));
+		grid-template-columns: repeat(calc(var(--risks) * var(--bonuses)), minmax(0, 1fr));
 		gap: 2px;
 
 		@container (min-width: 640px) {
-			grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(2, minmax(0, 1.7fr));
+			grid-template-columns:
+				repeat(var(--risks), minmax(0, 1fr))
+				repeat(var(--bonuses), minmax(0, 1.7fr));
 		}
 	}
 
 	button {
-		grid-column: span 2;
+		grid-column: span var(--bonuses);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -298,7 +393,7 @@
 			color 0.12s;
 
 		&.premium {
-			grid-column: span 3;
+			grid-column: span var(--risks);
 		}
 
 		@container (min-width: 640px) {
@@ -374,8 +469,10 @@
 		}
 	}
 
+	/* a table of few columns (a bonus mode's two) keeps its values near their hits */
 	table {
 		width: 100%;
+		max-width: calc(8em + var(--cols, 4) * 8em);
 		border-collapse: collapse;
 		table-layout: fixed;
 		font-variant-numeric: tabular-nums;
@@ -433,6 +530,27 @@
 		border-top: 1px solid rgba(255, 255, 255, 0.07);
 	}
 
+	/* the top win of every column: a line of its own under the table, in gold */
+	tfoot tr {
+		border-top: 2px solid rgba(255, 255, 255, 0.14);
+	}
+
+	tfoot th {
+		color: var(--ui-text-muted);
+		font-size: calc(0.73em * var(--ui-fit, 1));
+		font-weight: 600;
+		letter-spacing: 0.1em;
+
+		span {
+			display: inline-block;
+		}
+	}
+
+	tfoot td {
+		color: $gold;
+		font-weight: 700;
+	}
+
 	td {
 		color: var(--ui-text);
 		font-size: calc(var(--cell-font, 1em) * var(--ui-fit, 1));
@@ -479,37 +597,21 @@
 		}
 	}
 
-	/* a level with one count of numbers: value over hits, as in the pay row under the board */
-	.strip {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(5.2em, 1fr));
+	/* the values a lucky number can show, as gold plates like the board's */
+	.lucky {
+		display: flex;
+		flex-wrap: wrap;
 		gap: 2px;
+		margin-bottom: 0.6em;
 		font-variant-numeric: tabular-nums;
 
-		div {
-			display: grid;
-			grid-template-rows: 2.6em 1.9em;
-			background-color: var(--ui-field);
-			text-align: center;
-		}
-
 		b {
-			align-self: center;
-			font-size: 1.07em;
-			font-weight: 700;
-		}
-
-		span {
-			display: grid;
-			place-items: center;
-			background-color: rgba(0, 0, 0, 0.2);
-			color: var(--ui-text-muted);
-			font-size: 0.87em;
-			font-weight: 600;
-		}
-
-		.top b {
-			color: $gold;
+			min-width: 3.4em;
+			padding: 0.35em 0.6em;
+			background-color: $gold;
+			color: #2e2100;
+			font-weight: 800;
+			text-align: center;
 		}
 	}
 

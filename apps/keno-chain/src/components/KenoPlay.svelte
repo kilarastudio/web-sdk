@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { OnHotkey } from 'components-shared';
+	import OnHotkey from 'components-shared/src/components/OnHotkey.svelte';
 	import {
 		stateBetDerived,
 		stateConfig,
@@ -7,7 +7,7 @@
 		stateReplayDerived,
 		stateUrlDerived,
 	} from 'state-shared';
-	import { i18nDerived } from 'components-ui-html';
+	import { i18nDerived } from 'components-ui-html/src/i18n/i18nDerived';
 	// the shell's own play logic (what a press does in each state); the package does not export it
 	import ButtonBetProvider from 'components-ui-html/src/components/ButtonBetProvider.svelte';
 	import { numberToCurrencyString } from 'utils-shared/amount';

@@ -1,8 +1,6 @@
 export default {
 	'{list} and {last}': '{list} và {last}',
 	'{list} or {last}': '{list} hoặc {last}',
-	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
-		'Chọn {sizes} trong {board} số trên bảng số. {draws} số được rút lần lượt từng số, không trùng lặp: mỗi số được rút mà bạn đã chọn là một lần trúng. Vòng chơi thắng giá trị ứng với số lần trúng ({table}) × hệ số chuỗi. Giá trị là bội số của {amount} cơ bản; vòng không có lần trúng nào thì không thắng. Mức thắng cao nhất là {max} ({top}).',
 	"The base bet is the bet before a bonus mode's cost.":
 		'Mức cược cơ bản là mức cược chưa tính chi phí của chế độ thưởng.',
 	'Your number': 'Số của bạn',
@@ -10,14 +8,6 @@ export default {
 	Miss: 'Trượt',
 	'Lucky number': 'Số may mắn',
 	'Lucky ball': 'Bóng may mắn',
-	'Streak level = your best run of hits in a row + the lucky balls drawn.':
-		'Cấp chuỗi = mạch trúng liên tiếp cao nhất + số bóng may mắn được rút.',
-	'In {levels} a miss ends the run, never the streak level already reached. The order of the draw decides the multiplier.':
-		'Ở {levels}, một lần trượt sẽ cắt đứt mạch, nhưng không bao giờ làm giảm cấp chuỗi đã đạt. Thứ tự rút số quyết định hệ số.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round.':
-		'Cấp chuỗi cao nhất bằng số lượng số đã chơi cộng số may mắn được đánh dấu, nên khi chơi ít số, các cấp chuỗi cao nhất cần đến vòng may mắn.',
-	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. If it is drawn it is a lucky ball: the streak level goes up by one and the run goes on.':
-		'Trước khi rút số, trò chơi đánh dấu {usual} số may mắn trong các số bạn không chọn. Nếu số đó được rút, nó là bóng may mắn: cấp chuỗi tăng một và mạch tiếp tục.',
 	'Lucky round: {one} round in {every} marks {numbers} lucky numbers ({levels}). The game server decides which rounds.':
 		'Vòng may mắn: cứ {every} vòng có {one} vòng đánh dấu {numbers} số may mắn ({levels}). Máy chủ trò chơi quyết định vòng nào.',
 	'Can be played for {cost} the play amount.': 'Có thể chơi với {cost} mức chơi.',
@@ -51,8 +41,6 @@ export default {
 	'THE BOARD': 'BẢNG SỐ',
 	RISK: 'RỦI RO',
 	'{max} max win': 'Thắng tối đa {max}',
-	'The chance of every number of hits is the same in all three; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'Xác suất của mỗi số lần trúng là như nhau ở cả ba mức rủi ro; chỉ bảng thưởng khác nhau. {first} thắng thường xuyên hơn nhưng nhỏ hơn, {last} ít thường xuyên hơn nhưng lớn hơn.',
 	'STREAK MULTIPLIER': 'HỆ SỐ CHUỖI',
 	'LUCKY NUMBERS': 'SỐ MAY MẮN',
 	'BONUS MODES': 'CHẾ ĐỘ THƯỞNG',
@@ -61,8 +49,6 @@ export default {
 	'RTP AND MAX WIN': 'RTP VÀ THẮNG TỐI ĐA',
 	RTP: 'RTP',
 	'MAX WIN': 'THẮNG TỐI ĐA',
-	'A mode is its risk and its numbers: {example}. {chain} is {chainMode}, {chainmax} is {chainmaxMode}.':
-		'Mỗi chế độ gồm mức rủi ro và số lượng số: {example}. {chain} là {chainMode}, {chainmax} là {chainmaxMode}.',
 	GENERAL: 'THÔNG TIN CHUNG',
 	'GENERAL DISCLAIMER': 'MIỄN TRỪ TRÁCH NHIỆM CHUNG',
 	hit: 'trúng',
@@ -79,8 +65,6 @@ export default {
 	'CHAIN YOUR HITS': 'NỐI CHUỖI TRÚNG',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Trúng liên tiếp sẽ tăng hệ số, tối đa {top}.',
-	'A lucky ball adds a streak level and never breaks the chain.':
-		'Bóng may mắn thêm một cấp chuỗi và không bao giờ cắt đứt mạch.',
 	'PRESS TO START': 'NHẤN ĐỂ BẮT ĐẦU',
 	'Replay: the numbers can differ, the result is the same':
 		'Phát lại: các số có thể khác, kết quả vẫn như nhau',
@@ -89,11 +73,8 @@ export default {
 	'{level} plays {max} numbers': '{level} chơi {max} số',
 	'Pick {sizes} or {max} numbers': 'Chọn {sizes} hoặc {max} số',
 	'pick {count} more': 'chọn thêm {count}',
-	'Win = value for the hits × multiplier': 'Thắng = giá trị theo số lần trúng × hệ số',
 	HITS: 'TRÚNG',
 	'value in the win table': 'giá trị trong bảng thưởng',
-	MULTIPLIER: 'HỆ SỐ',
-	'from the streak': 'từ chuỗi',
 	WIN: 'THẮNG',
 	'× the base {amount}': '× {amount} cơ bản',
 	'{draws} numbers drawn': 'Rút {draws} số',
@@ -102,17 +83,9 @@ export default {
 	'IN PLAY': 'ĐANG CHƠI',
 	'NUMBERS PLAYED': 'SỐ LƯỢNG SỐ CHƠI',
 	'Your {count} numbers': '{count} số của bạn',
-	'{hits} hits': '{hits} lần trúng',
-	'Plays {count} numbers.': 'Chơi {count} số.',
 	'Streak level': 'Cấp chuỗi',
-	'= your best run of hits in a row + the lucky balls drawn.':
-		'= mạch trúng liên tiếp cao nhất + số bóng may mắn được rút.',
 	'Example:': 'Ví dụ:',
-	'{level}, {picks} numbers, {picks} hits: the win table gives {value}. With a best run of {run} hits the multiplier is {multiplier}, so the round wins {win}.':
-		'{level}, {picks} số, {picks} lần trúng: bảng thưởng cho {value}. Với mạch cao nhất là {run} lần trúng, hệ số là {multiplier}, nên vòng chơi thắng {win}.',
 	'A round with no hit wins nothing.': 'Vòng không có lần trúng nào thì không thắng.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round ({one} round in {every} in {levels}).':
-		'Cấp chuỗi cao nhất bằng số lượng số đã chơi cộng số may mắn được đánh dấu, nên khi chơi ít số, các cấp chuỗi cao nhất cần đến vòng may mắn ({one} trong {every} vòng ở {levels}).',
 	'{hits} OF {picks} HIT': 'TRÚNG {hits}/{picks}',
 	STREAK: 'CHUỖI',
 	'LUCKY ROUND': 'VÒNG MAY MẮN',
@@ -137,4 +110,66 @@ export default {
 	'Numbers still to pick: {count}': 'Số còn phải chọn: {count}',
 	'Play a chosen number of rounds one after another, with the same numbers or a new Random Pick each round. Autoplay stops at the loss, win or profit limit chosen, in the bonus modes too.':
 		'Chơi liên tiếp số vòng bạn đã chọn, giữ nguyên số hoặc chọn ngẫu nhiên mới mỗi vòng. Tự động chơi dừng ở giới hạn thua, thắng hoặc lợi nhuận đã chọn, kể cả trong chế độ thưởng.',
+	// math v3: lucky values multiply the win, extra balls, a top win per mode
+	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier × the lucky multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
+		'Chọn {sizes} trong {board} số trên bảng số. {draws} số được rút lần lượt từng số, không trùng lặp: mỗi số được rút mà bạn đã chọn là một lần trúng. Vòng chơi thắng giá trị ứng với số lần trúng ({table}) × hệ số chuỗi × hệ số may mắn. Giá trị là bội số của {amount} cơ bản; vòng không có lần trúng nào thì không thắng. Mức thắng cao nhất là {max} ({top}).',
+	'Streak level = your best run of hits in a row.':
+		'Cấp chuỗi = mạch trúng liên tiếp dài nhất của bạn.',
+	'In {levels} a miss ends the run, never the streak level already reached. A lucky ball leaves the run as it is. The order of the draw decides the multiplier.':
+		'Ở {levels}, một lần trượt sẽ cắt đứt mạch, nhưng không bao giờ làm giảm cấp chuỗi đã đạt. Bóng may mắn giữ nguyên mạch. Thứ tự rút số quyết định hệ số.',
+	'A run is never longer than the numbers played: with {few} numbers the highest streak level is {few} ({multiplier}). Level {last} or more gives {top}.':
+		'Mạch không bao giờ dài hơn số lượng số đã chơi: với {few} số, cấp chuỗi cao nhất là {few} ({multiplier}). Cấp {last} trở lên cho {top}.',
+	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. Its tile shows a multiplier: {values}. If it is drawn it is a lucky ball: it is not a hit, and it does not break the run.':
+		'Trước khi rút số, trò chơi đánh dấu {usual} số may mắn trong các số bạn không chọn. Ô của nó hiện một hệ số: {values}. Nếu số đó được rút, nó là bóng may mắn: nó không phải lần trúng và không cắt đứt mạch.',
+	'Lucky multiplier = the values of the lucky balls drawn, added up: {a} and {b} drawn give {sum}. With no lucky ball drawn it is {none}.':
+		'Hệ số may mắn = tổng giá trị của các bóng may mắn được rút: rút được {a} và {b} thì là {sum}. Không rút được bóng may mắn nào thì là {none}.',
+	'With {count} lucky balls of {top} the lucky multiplier is {most}, the highest.':
+		'Với {count} bóng may mắn {top}, hệ số may mắn là {most}, mức cao nhất.',
+	'While the chain is alive after the last ball, extra balls are drawn until one misses.':
+		'Khi mạch vẫn còn sau quả bóng cuối, bóng thêm được rút cho đến khi có một quả trượt.',
+	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
+		'Mạch vẫn còn khi độ dài mạch từ 1 trở lên sau quả bóng cuối của lượt rút. Khi đó rút thêm một quả, và thêm nữa chừng nào mỗi quả là lần trúng hoặc bóng may mắn. Quả bóng thêm đầu tiên bị trượt kết thúc vòng chơi; rút tối đa {max} bóng thêm.',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
+		'Bóng thêm được tính như mọi quả khác: lần trúng của chúng là lần trúng, chúng kéo dài mạch, và bóng may mắn của chúng cộng vào hệ số may mắn. Bóng thêm hoạt động như nhau ở mọi chế độ.',
+	'EXTRA BALLS': 'BÓNG THÊM',
+	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
+		'Mỗi chế độ có một mức thắng trần, là THẮNG TỐI ĐA của nó. Vòng chơi lẽ ra thắng nhiều hơn mức thắng trần của chế độ sẽ thắng mức thắng trần.',
+	'CHAIN ALIVE': 'MẠCH VẪN CÒN',
+	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
+		'Bóng may mắn nhân mức thắng với giá trị trên ô của nó, tối đa {top}.',
+	'Win = value for the hits × streak multiplier × lucky multiplier':
+		'Thắng = giá trị theo số lần trúng × hệ số chuỗi × hệ số may mắn',
+	'best run of hits': 'mạch trúng dài nhất',
+	LUCKY: 'MAY MẮN',
+	'lucky balls drawn': 'bóng may mắn được rút',
+	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
+		'Ở chế độ này, một vòng chơi thắng tối đa {max}; vòng chơi lẽ ra thắng nhiều hơn sẽ thắng {max}.',
+	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
+		'= mạch trúng liên tiếp dài nhất của bạn; bóng may mắn giữ nguyên mạch.',
+	'LUCKY MULTIPLIER': 'HỆ SỐ MAY MẮN',
+	'Lucky multiplier': 'Hệ số may mắn',
+	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
+		'= tổng giá trị của các bóng may mắn được rút; {none} nếu không rút được quả nào.',
+	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
+		'Số may mắn được đánh dấu: {kilau}, hoặc {most} trong vòng may mắn ({one} trong {every} vòng).',
+	'Lucky numbers marked: {kilau} in every round.':
+		'Số may mắn được đánh dấu: {kilau} trong mỗi vòng.',
+	'At most {max} extra balls. Their hits and lucky balls count like any other.':
+		'Tối đa {max} bóng thêm. Lần trúng và bóng may mắn của chúng được tính như mọi quả khác.',
+	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
+		'{level}, {picks} số, {picks} lần trúng và một bóng may mắn {lucky}: bảng thưởng cho {value}. Với mạch cao nhất là {run} lần trúng, hệ số chuỗi là {multiplier}, nên vòng chơi thắng {value} × {multiplier} × {lucky} = {win}.',
+	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
+	'Most rounds win something small.': 'Hầu hết các vòng đều thắng một chút.',
+	'Fewer rounds win, and more of them win the {amount} back.':
+		'Ít vòng thắng hơn, nhưng nhiều vòng trong số đó thắng lại {amount}.',
+	'Wins are rarer and usually worth the {amount} or more.':
+		'Thắng hiếm hơn và thường bằng {amount} trở lên.',
+	'Most wins are small; nearly everything is kept for the top win.':
+		'Hầu hết các lần thắng đều nhỏ; gần như mọi thứ được dành cho mức thắng trần.',
+	'With {picks} numbers: RTP {rtp}, at most {max}.': 'Với {picks} số: RTP {rtp}, tối đa {max}.',
+	'A mode is its risk and its numbers, as the math names it: {modes}.':
+		'Mỗi chế độ gồm mức rủi ro và số lượng số, theo tên trong mô hình toán: {modes}.',
+	'{level} is {modes}.': '{level} là {modes}.',
+	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
+		'Xác suất của mỗi số lần trúng là như nhau ở mọi mức rủi ro; chỉ bảng thưởng khác nhau. {first} thắng thường xuyên hơn nhưng nhỏ hơn, {last} ít thường xuyên hơn nhưng lớn hơn.',
 };

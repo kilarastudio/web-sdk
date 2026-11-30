@@ -37,9 +37,15 @@
 	const selected = $derived(round?.selected ?? context.stateGame.picked);
 	const drawn = $derived(round?.drawn ?? []);
 	const kilau = $derived(round?.kilau ?? []);
+	const values = $derived(round?.kilauValues ?? {});
+	// the ball that landed last: its tile shows the ball arriving
 	const hidden = $derived(context.stateGame.hidden);
 	// while the draw runs the numbers not in play step back
 	const live = $derived(!!round && !round.done);
+	const lastDrawn = $derived(live || round?.done ? drawn[drawn.length - 1] : undefined);
+	// a tile's place, so the idle gleam can cross the board as a wave
+	const column = (n: number) => (n - 1) % COLUMNS;
+	const row = (n: number) => Math.floor((n - 1) / COLUMNS);
 
 	const tileState = (n: number) => {
 		const isDrawn = drawn.includes(n);
@@ -196,6 +202,9 @@
 				type="button"
 				class="tile {state}"
 				class:wait={round?.waiting && selected.includes(n) && !drawn.includes(n)}
+				class:fresh={n === lastDrawn}
+				style:--c={column(n)}
+				style:--r={row(n)}
 				data-n={n}
 				data-state={state}
 				aria-pressed={state === 'picked' || state === 'hit'}
@@ -204,7 +213,7 @@
 				onclick={() => context.stateGameDerived.toggle(n)}
 			>
 				<span class="face">
-					{#if state === 'hit' || state === 'glow'}
+					{#if state === 'hit'}
 						<!-- a token leaves in a short fade (a new round, or the numbers changed), never in a cut -->
 						<svg
 							class="token {state}"
@@ -224,10 +233,14 @@
 						</svg>
 					{/if}
 					<span class="num">{n}</span>
-					{#if state === 'kilau'}
-						<svg class="up" viewBox="0 0 12 12" aria-hidden="true">
-							<path d="M6 1.5 11 8H8v2.5H4V8H1z" />
-						</svg>
+					{#if (state === 'kilau' || state === 'glow') && values[n]}
+						<!-- the multiplier this lucky number carries -->
+						<span class="value" data-test="lucky-value">×{values[n]}</span>
+					{/if}
+					{#if drawn.includes(n)}
+						<!-- the ball that was drawn: it drops onto the tile and leaves a ring in the water -->
+						<i class="ball"></i>
+						<i class="ring"></i>
 					{/if}
 				</span>
 			</button>
@@ -407,7 +420,7 @@
 		}
 	}
 
-	/* a lucky number: not one of the picks; if it is drawn the multiplier climbs one step */
+	/* a lucky number: not one of the picks; if it is drawn the win is multiplied by its value */
 	.tile.kilau {
 		background-color: var(--gold-dim);
 		/* over before the first ball (KILAU_MARK, 180 ms), which may be this very number */
@@ -420,27 +433,169 @@
 		}
 	}
 
-	.up {
+	/* the multiplier a lucky number carries: a gold plate along the tile's foot */
+	.value {
 		position: absolute;
-		z-index: 2;
-		right: 7%;
-		top: 7%;
-		width: 26%;
-		height: 26%;
-		fill: var(--gold);
+		z-index: 3;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background-color: var(--gold);
+		color: var(--gold-ink);
+		font-size: 0.56em;
+		font-weight: 800;
+		line-height: 1.5;
+		text-align: center;
+	}
+
+	.tile.kilau .num,
+	.tile.glow .num {
+		translate: 0 -22%;
+	}
+
+	/* drawn: the whole tile turns to the win colour, and its plate to the dark of the win's ink */
+	.tile.glow .value {
+		background-color: var(--gold-ink);
+		color: var(--gold);
+	}
+
+	/* the plate swells once when its ball is drawn */
+	.tile.glow.fresh .value {
+		animation: value-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+	}
+
+	@keyframes value-pop {
+		from {
+			scale: 1.5;
+			translate: 0 -30%;
+		}
+	}
+
+	/* the ball drops in from above and is gone as its token (or the sunk tile) takes its place */
+	.ball {
+		position: absolute;
+		z-index: 5;
+		left: 50%;
+		top: 50%;
+		width: 1.1em;
+		height: 1.1em;
+		margin: -0.55em;
+		border-radius: 50%;
+		background-color: #fff;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.tile.fresh .ball {
+		animation: ball-in 0.2s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+	}
+
+	@keyframes ball-in {
+		from {
+			transform: translateY(-190%) scale(1.25);
+			opacity: 0.95;
+		}
+		80% {
+			opacity: 0.95;
+		}
+		to {
+			transform: translateY(0) scale(0.6);
+			opacity: 0;
+		}
+	}
+
+	/* and a ring spreads from where it landed, past the tile's edge */
+	.ring {
+		position: absolute;
+		z-index: 5;
+		left: 50%;
+		top: 50%;
+		width: 2.3em;
+		height: 2.3em;
+		margin: -1.15em;
+		border-radius: 50%;
+		box-shadow: inset 0 0 0 2px currentColor;
+		color: var(--faint);
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.tile.hit .ring {
+		color: var(--hit);
+	}
+
+	.tile.glow .ring {
+		color: var(--gold);
+	}
+
+	.tile.fresh .ring {
+		animation: ring-out 0.52s 0.14s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+	}
+
+	@keyframes ring-out {
+		from {
+			transform: scale(0.3);
+			opacity: 0.95;
+		}
+		to {
+			transform: scale(1.5);
+			opacity: 0;
+		}
+	}
+
+	/* between rounds the picked numbers are not still: light crosses them in a slow wave */
+	.board:not(.live) .tile.picked .face::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			105deg,
+			transparent 30%,
+			rgba(255, 255, 255, 0.5) 50%,
+			transparent 70%
+		);
+		background-size: 300% 100%;
+		animation: gleam 3.2s calc((var(--c) + var(--r)) * 0.12s) linear infinite;
+	}
+
+	@keyframes gleam {
+		from {
+			background-position: 150% 0;
+		}
+		45%,
+		to {
+			background-position: -50% 0;
+		}
+	}
+
+	/* a lucky number waiting to be drawn breathes */
+	.tile.kilau .face {
+		animation: lucky-wait 1.1s ease-in-out infinite alternate;
+	}
+
+	@keyframes lucky-wait {
+		to {
+			background-color: #4a3a0c;
+		}
 	}
 
 	.tile.glow {
 		background-color: var(--gold-lip);
 
 		.face {
-			background-color: var(--gold-face);
+			background-color: var(--gold);
+			animation: glow-in 0.3s cubic-bezier(0.3, 1.45, 0.55, 1) both;
 		}
 
 		.num {
 			color: var(--gold-ink);
-			font-size: 0.9em;
 			font-weight: 700;
+		}
+	}
+
+	@keyframes glow-in {
+		from {
+			scale: 0.7;
 		}
 	}
 
@@ -507,6 +662,18 @@
 		.tile.kilau,
 		.lines path {
 			animation-duration: 0.01s;
+		}
+
+		.ball,
+		.ring,
+		.board .tile.picked .face::after {
+			display: none;
+			animation: none;
+		}
+
+		.tile.kilau .face,
+		.tile.glow.fresh .value {
+			animation: none;
 		}
 
 		.sheen {

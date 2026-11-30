@@ -5,7 +5,7 @@ Run after the math changes, from web-sdk:
 
 Reads, from math-sdk/games/keno_chain:
 - game_config.py: the board, pick sizes and Kilau numbers per level, the Kilau rounds, draws, the
-  ladder and every pay table (the same object the books were made with);
+  ladder, the extra balls, the lucky values and every pay table (the same object the books were made with);
 - library/publish_files: each mode's cost (index.json), and its exact RTP and top prize, worked
   out from its lookup table (the weights the RGS draws with), not from the nominal 96.7% target.
 So costs, pay tables, RTP and max win can never drift from the books the game plays.
@@ -55,7 +55,7 @@ for entry in index["modes"]:
         # the exact return of the published lookup table, to 6 decimals
         "rtp": round(float(rtp), 6),
         "maxWin": top / 100,
-        # index = number of hits, in multiples of the base bet, before the streak multiplier
+        # index = number of hits, in multiples of the base bet, before the multipliers
         "payTable": math.pay_tables[level][picks],
     }
 
@@ -79,6 +79,10 @@ config = {
     "levelCost": math.level_cost,
     # multiplier for streak level 1, 2, ... top; every level above the top pays the top
     "ladder": ladder,
+    # extra balls: drawn after the regular draw while the chain is alive, until one misses
+    "maxExtra": math.max_extra,
+    # the multiplier a lucky number can show on its tile; the values of the lucky balls drawn add up
+    "luckyValues": sorted(math.lucky_values),
     "wincap": math.wincap,
     "betModes": bet_modes,
 }

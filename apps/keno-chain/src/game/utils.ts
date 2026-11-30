@@ -1,5 +1,6 @@
 import { stateBet, stateBetDerived } from 'state-shared';
-import { createPlayBookUtils } from 'utils-book';
+// the module itself: the package's index also carries a slot's multi-book utils
+import { createPlayBookUtils } from 'utils-book/src/createPlayBookUtils';
 import { waitForTimeout } from 'utils-shared/wait';
 
 import { eventEmitter } from './eventEmitter';

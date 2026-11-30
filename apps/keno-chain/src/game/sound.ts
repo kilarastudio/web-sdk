@@ -250,6 +250,15 @@ export const createKit = (context: BaseAudioContext, volume: () => number) => {
 			bell(bright, t + gap * 2, note(36), 0.1, 0.6);
 		},
 
+		// The chain is alive after the regular draw: a low chain of two notes rising a fifth and a
+		// bell over them, so the extra balls are heard as a second act.
+		alive: (at = 0) => {
+			const t = now(at);
+			partial(bright, t, note(0), 0.16, 0.3);
+			partial(bright, t + 0.12, note(7), 0.16, 0.34);
+			bell(bright, t + 0.24, note(19), 0.12, 0.6);
+		},
+
 		// The last ball's held beat: a tone and a breath of air rise for as long as the open numbers
 		// swell, and stop as the ball lands. Returns what ends it early (the draw was skipped).
 		suspense: (duration: number, at = 0) => {
@@ -384,6 +393,7 @@ export const sound = {
 	miss: play((k, fast: boolean) => k.miss(fast)),
 	hit: play((k, level: number, raised: boolean, fast: boolean) => k.hit(level, raised, fast)),
 	lucky: play((k, fast: boolean) => k.lucky(fast)),
+	alive: play((k) => k.alive()),
 	win: play((k, size: number, top: boolean) => k.win(size, top)),
 	// returns what ends the held beat early
 	suspense: (duration: number): (() => void) => {

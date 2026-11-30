@@ -1,5 +1,3 @@
-import _ from 'lodash';
-
 import config from './config';
 
 // The rules the frontend needs, as math-sdk/games/keno_chain/readme.txt states them. Nothing
@@ -10,7 +8,19 @@ export type Level = (typeof config.levels)[number];
 export type Picks = (typeof config.pickSizes)[number];
 export type ModeName = keyof typeof config.betModes;
 
-export const NUMBERS = _.range(1, config.boardNumbers + 1);
+export const NUMBERS = Array.from({ length: config.boardNumbers }, (_, i) => i + 1);
+
+export const ascending = (numbers: readonly number[]) => [...numbers].sort((a, b) => a - b);
+
+// a shuffled copy (Fisher-Yates)
+export const shuffle = <T>(items: readonly T[]) => {
+	const result = [...items];
+	for (let i = result.length - 1; i > 0; i -= 1) {
+		const j = Math.floor(Math.random() * (i + 1));
+		[result[i], result[j]] = [result[j], result[i]];
+	}
+	return result;
+};
 
 export const modeName = (level: Level, picks: Picks) => `${level}_${picks}` as ModeName;
 
@@ -42,6 +52,7 @@ export const KILAU = 2;
 export const ladderMultiplier = (level: number) =>
 	level < 1 ? 1 : config.ladder[Math.min(level, config.ladder.length) - 1];
 
+// kilau keeps the book's order, so the i-th lucky number shows the book's i-th value
 type Board = { selected: number[]; kilau: number[]; numbers: number[] };
 
 // Live play: the player's numbers stand in for the book's. The i-th smallest of the book's
@@ -50,8 +61,8 @@ type Board = { selected: number[]; kilau: number[]; numbers: number[] };
 // lucky numbers are among the other numbers and move with them. The draw order, hits, lucky
 // balls and win are the book's.
 export const relabel = (book: Board, picked: number[]): Board => {
-	const bookSelected = _.sortBy(book.selected);
-	const playerSelected = _.sortBy(picked);
+	const bookSelected = ascending(book.selected);
+	const playerSelected = ascending(picked);
 	if (bookSelected.length !== playerSelected.length) {
 		throw new Error(`relabel: the book picks ${bookSelected.length}, the player ${picked.length}`);
 	}
@@ -69,23 +80,29 @@ export const relabel = (book: Board, picked: number[]): Board => {
 	};
 };
 
-// The meter after each ball, from the round's draw order. Low and High: the run is the hits drawn
-// one after another, a miss ends it. Chain and Chain Max: a hit raises the run by one, a miss
-// lowers it by one, never below zero. A lucky ball leaves the run and adds one step for the rest
-// of the round. The meter level is the run plus the lucky balls so far; the best run plus the
-// Lucky balls sets the multiplier.
-export const streakSteps = (level: Level, pattern: number[]) => {
+// The meter after each ball, from the round's draw order. Calm, Bold and Wild: the run is the
+// hits drawn one after another, a miss ends it. Chain and Chain Max: a hit raises the run by one,
+// a miss lowers it by one, never below zero. A lucky ball leaves the run alone and adds the value
+// on its tile to the lucky multiplier. The best run sets the streak multiplier.
+// values: the value of each ball that is a lucky ball, by its place in the draw.
+export const streakSteps = (
+	level: Level,
+	pattern: number[],
+	values: (number | undefined)[] = [],
+) => {
 	let run = 0;
 	let bestRun = 0;
 	let hits = 0;
 	let kilauHits = 0;
+	let luckySum = 0;
 
-	return pattern.map((ball) => {
+	return pattern.map((ball, i) => {
 		if (ball === HIT) {
 			hits += 1;
 			run += 1;
 		} else if (ball === KILAU) {
 			kilauHits += 1;
+			luckySum += values[i] ?? 0;
 		} else {
 			run = isPremium(level) ? Math.max(0, run - 1) : 0;
 		}
@@ -93,19 +110,21 @@ export const streakSteps = (level: Level, pattern: number[]) => {
 		return {
 			hits,
 			kilauHits,
+			luckySum,
 			bestRun,
 			run,
-			// a round with no hit yet has nothing to multiply: the meter stays empty
-			current: hits ? run + kilauHits : 0,
-			best: hits ? bestRun + kilauHits : 0,
+			// the meter's level now, and the best it reached
+			current: run,
+			best: bestRun,
 		};
 	});
 };
 
-// The highest meter level a round can reach: every pick hit in a row plus every lucky ball. With
-// a mode's usual count of lucky numbers it is what an ordinary round reaches, with kilauMost a lucky round.
-export const topLevel = (picks: number, kilau: number) =>
-	Math.min(picks + kilau, config.ladder.length);
+// The values of the lucky balls drawn multiply the win by their sum; with none drawn, by 1.
+export const luckyMultiplier = (luckySum: number) => Math.max(1, luckySum);
+
+// The highest streak level a mode can reach: every pick hit in a row.
+export const topLevel = (picks: number) => Math.min(picks, config.ladder.length);
 
 // The hits that make the run in play, and those of the best run so far (the chain that sets the
 // multiplier), from the numbers drawn and what each ball was. A lucky ball leaves both alone.
@@ -150,5 +169,5 @@ export const playedSize = (level: Level, count: number) => {
 export const randomPick = (level: Level, count: number) => {
 	const sizes = levelPicks(level);
 	const size = count === 0 || isPremium(level) ? sizes[sizes.length - 1] : playedSize(level, count);
-	return _.shuffle(NUMBERS).slice(0, size);
+	return shuffle(NUMBERS).slice(0, size);
 };

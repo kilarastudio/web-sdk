@@ -1,8 +1,6 @@
 export default {
 	'{list} and {last}': '{list} и {last}',
 	'{list} or {last}': '{list} или {last}',
-	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
-		'Выберите {sizes} чисел из {board} на поле. Затем по одному и без повторов выпадают числа, всего {draws}: каждое выпавшее число, которое вы выбрали, — это попадание. Раунд выигрывает значение для своего количества попаданий ({table}) × множитель серии. Значения указаны как множители базовой ставки; раунд без попаданий не приносит выигрыша. Наибольший выигрыш — {max} ({top}).',
 	"The base bet is the bet before a bonus mode's cost.":
 		'Базовая ставка — это ставка без учёта стоимости бонусного режима.',
 	'Your number': 'Ваше число',
@@ -10,14 +8,6 @@ export default {
 	Miss: 'Промах',
 	'Lucky number': 'Счастливое число',
 	'Lucky ball': 'Счастливый шар',
-	'Streak level = your best run of hits in a row + the lucky balls drawn.':
-		'Уровень серии = ваша лучшая цепочка попаданий подряд + выпавшие счастливые шары.',
-	'In {levels} a miss ends the run, never the streak level already reached. The order of the draw decides the multiplier.':
-		'В режимах {levels} промах обрывает цепочку, но не снижает уже достигнутый уровень серии. Множитель зависит от порядка выпадения чисел.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round.':
-		'Наивысший уровень серии равен количеству чисел в игре плюс количество отмеченных счастливых чисел, поэтому при малом количестве чисел верхние уровни серии достижимы только в счастливом раунде.',
-	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. If it is drawn it is a lucky ball: the streak level goes up by one and the run goes on.':
-		'Перед розыгрышем игра отмечает счастливые числа среди невыбранных вами чисел (в обычном раунде: {usual}). Если счастливое число выпадает, это счастливый шар: уровень серии растёт на единицу, а цепочка продолжается.',
 	'Lucky round: {one} round in {every} marks {numbers} lucky numbers ({levels}). The game server decides which rounds.':
 		'Счастливый раунд: в {one} из {every} раундов отмечается больше счастливых чисел, всего {numbers} ({levels}). Какие раунды станут счастливыми, решает игровой сервер.',
 	'Can be played for {cost} the play amount.': 'Можно сыграть за {cost} суммы игры.',
@@ -51,8 +41,6 @@ export default {
 	'THE BOARD': 'ПОЛЕ',
 	RISK: 'РИСК',
 	'{max} max win': 'Макс. выигрыш {max}',
-	'The chance of every number of hits is the same in all three; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'Шанс на любое количество попаданий во всех трёх одинаков; различается только таблица выигрышей. {first} выигрывает чаще, но меньше, {last} — реже, но крупнее.',
 	'STREAK MULTIPLIER': 'МНОЖИТЕЛЬ СЕРИИ',
 	'LUCKY NUMBERS': 'СЧАСТЛИВЫЕ ЧИСЛА',
 	'BONUS MODES': 'БОНУСНЫЕ РЕЖИМЫ',
@@ -61,8 +49,6 @@ export default {
 	'RTP AND MAX WIN': 'RTP И МАКС. ВЫИГРЫШ',
 	RTP: 'RTP',
 	'MAX WIN': 'МАКС. ВЫИГРЫШ',
-	'A mode is its risk and its numbers: {example}. {chain} is {chainMode}, {chainmax} is {chainmaxMode}.':
-		'Название режима — это риск и количество чисел: {example}. {chain} — это {chainMode}, {chainmax} — это {chainmaxMode}.',
 	GENERAL: 'ОБЩЕЕ',
 	'GENERAL DISCLAIMER': 'ОТКАЗ ОТ ОТВЕТСТВЕННОСТИ',
 	hit: 'попадание',
@@ -79,8 +65,6 @@ export default {
 	'CHAIN YOUR HITS': 'СОБИРАЙТЕ ЦЕПОЧКИ',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Попадания подряд повышают множитель — до {top}.',
-	'A lucky ball adds a streak level and never breaks the chain.':
-		'Счастливый шар добавляет уровень серии и никогда не обрывает цепочку.',
 	'PRESS TO START': 'НАЖМИТЕ, ЧТОБЫ НАЧАТЬ',
 	'Replay: the numbers can differ, the result is the same':
 		'Повтор: числа могут отличаться, результат тот же',
@@ -89,11 +73,8 @@ export default {
 	'{level} plays {max} numbers': '{level}: чисел в игре — {max}',
 	'Pick {sizes} or {max} numbers': 'Выберите {sizes} или {max} чисел',
 	'pick {count} more': 'выберите ещё: {count}',
-	'Win = value for the hits × multiplier': 'Выигрыш = значение за попадания × множитель',
 	HITS: 'ПОПАДАНИЯ',
 	'value in the win table': 'значение в таблице выигрышей',
-	MULTIPLIER: 'МНОЖИТЕЛЬ',
-	'from the streak': 'от серии',
 	WIN: 'ВЫИГРЫШ',
 	'× the base {amount}': '× базовой ставки',
 	'{draws} numbers drawn': 'Выпадает чисел: {draws}',
@@ -102,17 +83,9 @@ export default {
 	'IN PLAY': 'В ИГРЕ',
 	'NUMBERS PLAYED': 'ЧИСЕЛ В ИГРЕ',
 	'Your {count} numbers': 'Ваше количество чисел: {count}',
-	'{hits} hits': 'Попаданий: {hits}',
-	'Plays {count} numbers.': 'Чисел в игре: {count}.',
 	'Streak level': 'Уровень серии',
-	'= your best run of hits in a row + the lucky balls drawn.':
-		'= ваша лучшая цепочка попаданий подряд + выпавшие счастливые шары.',
 	'Example:': 'Пример:',
-	'{level}, {picks} numbers, {picks} hits: the win table gives {value}. With a best run of {run} hits the multiplier is {multiplier}, so the round wins {win}.':
-		'{level}, чисел: {picks}, попаданий: {picks} — таблица выигрышей даёт {value}. При лучшей цепочке длиной {run} множитель равен {multiplier}, поэтому раунд выигрывает {win}.',
 	'A round with no hit wins nothing.': 'Раунд без попаданий не приносит выигрыша.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round ({one} round in {every} in {levels}).':
-		'Наивысший уровень серии равен количеству чисел в игре плюс количество отмеченных счастливых чисел, поэтому при малом количестве чисел верхние уровни серии достижимы только в счастливом раунде ({one} из {every} раундов в режимах {levels}).',
 	'{hits} OF {picks} HIT': 'ПОПАДАНИЙ: {hits} ИЗ {picks}',
 	STREAK: 'СЕРИЯ',
 	'LUCKY ROUND': 'СЧАСТЛИВЫЙ РАУНД',
@@ -138,4 +111,66 @@ export default {
 	'Numbers still to pick: {count}': 'Осталось выбрать: {count}',
 	'Play a chosen number of rounds one after another, with the same numbers or a new Random Pick each round. Autoplay stops at the loss, win or profit limit chosen, in the bonus modes too.':
 		'Сыграйте выбранное количество раундов подряд — с теми же числами или с новым случайным выбором в каждом раунде. Автоигра останавливается на выбранном лимите проигрыша, выигрыша или прибыли, в том числе в бонусных режимах.',
+	// math v3: lucky values multiply the win, extra balls, a top win per mode
+	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier × the lucky multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
+		'Выберите {sizes} чисел из {board} на поле. Затем по одному и без повторов выпадают числа, всего {draws}: каждое выпавшее число, которое вы выбрали, — это попадание. Раунд выигрывает значение для своего количества попаданий ({table}) × множитель серии × счастливый множитель. Значения указаны как множители базовой ставки; раунд без попаданий не приносит выигрыша. Наибольший выигрыш — {max} ({top}).',
+	'Streak level = your best run of hits in a row.':
+		'Уровень серии = ваша лучшая цепочка попаданий подряд.',
+	'In {levels} a miss ends the run, never the streak level already reached. A lucky ball leaves the run as it is. The order of the draw decides the multiplier.':
+		'В режимах {levels} промах обрывает цепочку, но не снижает уже достигнутый уровень серии. Счастливый шар оставляет цепочку как есть. Множитель зависит от порядка выпадения чисел.',
+	'A run is never longer than the numbers played: with {few} numbers the highest streak level is {few} ({multiplier}). Level {last} or more gives {top}.':
+		'Цепочка не бывает длиннее числа сыгранных чисел: при {few} числах наивысший уровень серии — {few} ({multiplier}). Уровень {last} и выше даёт {top}.',
+	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. Its tile shows a multiplier: {values}. If it is drawn it is a lucky ball: it is not a hit, and it does not break the run.':
+		'Перед розыгрышем игра отмечает счастливые числа среди невыбранных вами чисел (в обычном раунде: {usual}). На клетке счастливого числа указан множитель: {values}. Если счастливое число выпадает, это счастливый шар: он не считается попаданием и не обрывает цепочку.',
+	'Lucky multiplier = the values of the lucky balls drawn, added up: {a} and {b} drawn give {sum}. With no lucky ball drawn it is {none}.':
+		'Счастливый множитель = сумма значений выпавших счастливых шаров: выпали {a} и {b} — получается {sum}. Если счастливый шар не выпал, он равен {none}.',
+	'With {count} lucky balls of {top} the lucky multiplier is {most}, the highest.':
+		'При счастливых шарах по {top} (шаров: {count}) счастливый множитель равен {most} — это максимум.',
+	'While the chain is alive after the last ball, extra balls are drawn until one misses.':
+		'Пока цепочка жива после последнего шара, выпадают дополнительные шары, пока один из них не окажется промахом.',
+	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
+		'Цепочка жива, если после последнего шара розыгрыша её длина 1 или больше. Тогда выпадает ещё один шар, и следующий — пока каждый является попаданием или счастливым шаром. Первый дополнительный шар-промах завершает раунд; дополнительных шаров не больше {max}.',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
+		'Дополнительные шары считаются как любые другие: их попадания — это попадания, они удлиняют цепочку, а их счастливые шары прибавляются к счастливому множителю. Дополнительные шары работают одинаково во всех режимах.',
+	'EXTRA BALLS': 'ДОПОЛНИТЕЛЬНЫЕ ШАРЫ',
+	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
+		'У каждого режима есть предельный выигрыш — его МАКС. ВЫИГРЫШ. Раунд, который выиграл бы больше предельного выигрыша своего режима, выигрывает предельный выигрыш.',
+	'CHAIN ALIVE': 'ЦЕПОЧКА ЖИВА',
+	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
+		'Счастливый шар умножает выигрыш на значение на своей клетке — до {top}.',
+	'Win = value for the hits × streak multiplier × lucky multiplier':
+		'Выигрыш = значение за попадания × множитель серии × счастливый множитель',
+	'best run of hits': 'лучшая цепочка попаданий',
+	LUCKY: 'СЧАСТЛИВЫЙ',
+	'lucky balls drawn': 'выпавшие счастливые шары',
+	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
+		'В этом режиме раунд может выиграть не больше {max}; раунд, который выиграл бы больше, выигрывает {max}.',
+	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
+		'= ваша лучшая цепочка попаданий подряд; счастливый шар оставляет цепочку как есть.',
+	'LUCKY MULTIPLIER': 'СЧАСТЛИВЫЙ МНОЖИТЕЛЬ',
+	'Lucky multiplier': 'Счастливый множитель',
+	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
+		'= сумма значений выпавших счастливых шаров; {none}, если ни один не выпал.',
+	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
+		'Отмечено счастливых чисел: {kilau}, в счастливом раунде — {most} ({one} из {every} раундов).',
+	'Lucky numbers marked: {kilau} in every round.':
+		'Отмечено счастливых чисел: {kilau} в каждом раунде.',
+	'At most {max} extra balls. Their hits and lucky balls count like any other.':
+		'Дополнительных шаров — не больше {max}. Их попадания и счастливые шары считаются как любые другие.',
+	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
+		'{level}, чисел: {picks}, попаданий: {picks} и счастливый шар {lucky} — таблица выигрышей даёт {value}. При лучшей цепочке длиной {run} множитель серии равен {multiplier}, поэтому раунд выигрывает {value} × {multiplier} × {lucky} = {win}.',
+	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
+	'Most rounds win something small.': 'Большинство раундов приносят небольшой выигрыш.',
+	'Fewer rounds win, and more of them win the {amount} back.':
+		'Выигрывает меньше раундов, но больше из них возвращают ставку.',
+	'Wins are rarer and usually worth the {amount} or more.':
+		'Выигрыши реже и обычно стоят ставки или больше.',
+	'Most wins are small; nearly everything is kept for the top win.':
+		'Большинство выигрышей небольшие; почти всё оставлено для предельного выигрыша.',
+	'With {picks} numbers: RTP {rtp}, at most {max}.': 'Чисел: {picks} — RTP {rtp}, не больше {max}.',
+	'A mode is its risk and its numbers, as the math names it: {modes}.':
+		'Название режима — это риск и количество чисел, как его называет математика: {modes}.',
+	'{level} is {modes}.': '{level} — это {modes}.',
+	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
+		'Шанс на любое количество попаданий при любом риске одинаков; различается только таблица выигрышей. {first} выигрывает чаще, но меньше, {last} — реже, но крупнее.',
 };

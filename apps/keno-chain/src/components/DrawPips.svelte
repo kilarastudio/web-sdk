@@ -1,6 +1,4 @@
 <script lang="ts">
-	import _ from 'lodash';
-
 	import config from '../game/config';
 	import { HIT, KILAU, MISS, linked } from '../game/keno';
 	import { getContext } from '../game/context';
@@ -10,18 +8,22 @@
 	// joined, and that is the chain.
 	const context = getContext();
 	const round = $derived(context.stateGame.round);
-	const draws = $derived(round?.draws ?? config.levelDraws[context.stateGameDerived.level()]);
+	const regular = $derived(round?.draws ?? config.levelDraws[context.stateGameDerived.level()]);
+	// the extra balls drawn so far stand after the regular draw, set apart
+	const draws = $derived(regular + (round?.extraBalls ?? 0));
 	const links = $derived(linked(round?.pattern ?? []));
 </script>
 
 <div class="pips" data-test="draw-pips" data-drawn={round?.drawn.length ?? 0} aria-hidden="true">
-	{#each _.range(draws) as index}
+	{#each { length: draws }, index}
 		{@const ball = round?.pattern[index]}
 		<i
 			class:hit={ball === HIT}
 			class:kilau={ball === KILAU}
 			class:miss={ball === MISS}
 			class:link={links[index]}
+			class:extra={index >= regular}
+			class:first-extra={index === regular}
 		></i>
 	{/each}
 </div>
@@ -68,6 +70,16 @@
 			transform: scale(1.2);
 		}
 
+		/* an extra ball: its square is framed in the win colour, and the first stands apart */
+		&.extra::after {
+			box-shadow: 0 0 0 2px var(--gold);
+			animation: pip-in 0.25s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+		}
+
+		&.first-extra {
+			margin-left: 0.9em;
+		}
+
 		&.link::before {
 			content: '';
 			position: absolute;
@@ -79,6 +91,12 @@
 			background-color: var(--hit);
 			transform-origin: right;
 			animation: link-in 0.18s ease-out both;
+		}
+	}
+
+	@keyframes pip-in {
+		from {
+			scale: 0;
 		}
 	}
 

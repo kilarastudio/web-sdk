@@ -1,8 +1,6 @@
 export default {
 	'{list} and {last}': '{list} و {last}',
 	'{list} or {last}': '{list} أو {last}',
-	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
-		'اختر {sizes} من أرقام اللوحة (عددها {board}). ثم تُسحب الأرقام واحدًا تلو الآخر دون تكرار (عددها {draws})، وكل رقم مسحوب من اختيارك إصابة. تربح الجولة القيمة المقابلة لعدد إصاباتها ({table}) × مضاعف التتابع. القيم مضاعفات {amount} الأساسي، والجولة بلا أي إصابة لا تربح شيئًا. أعلى فوز هو {max} ({top}).',
 	"The base bet is the bet before a bonus mode's cost.":
 		'الرهان الأساسي هو الرهان قبل إضافة تكلفة وضع المكافأة.',
 	'Your number': 'رقمك',
@@ -10,14 +8,6 @@ export default {
 	Miss: 'إخفاق',
 	'Lucky number': 'رقم الحظ',
 	'Lucky ball': 'كرة الحظ',
-	'Streak level = your best run of hits in a row + the lucky balls drawn.':
-		'مستوى التتابع = أطول سلسلة إصابات متتالية لديك + كرات الحظ المسحوبة.',
-	'In {levels} a miss ends the run, never the streak level already reached. The order of the draw decides the multiplier.':
-		'في {levels} ينهي الإخفاق السلسلة، لكنه لا يُنقص أبدًا مستوى التتابع الذي بلغته. ترتيب السحب هو ما يحدد المضاعف.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round.':
-		'أعلى مستوى تتابع يساوي عدد الأرقام الملعوبة مضافًا إليه عدد أرقام الحظ المحددة، لذا فمع أرقام قليلة لا تُبلغ أعلى مستويات التتابع إلا في جولة الحظ.',
-	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. If it is drawn it is a lucky ball: the streak level goes up by one and the run goes on.':
-		'قبل السحب تحدد اللعبة أرقام الحظ من بين الأرقام التي لم تخترها (في الجولة العادية: {usual}). إذا سُحب رقم الحظ صار كرة حظ: يرتفع مستوى التتابع درجة واحدة وتستمر السلسلة.',
 	'Lucky round: {one} round in {every} marks {numbers} lucky numbers ({levels}). The game server decides which rounds.':
 		'جولة الحظ: بمعدل {one} من كل {every} من الجولات، تُحدَّد أرقام حظ عددها {numbers} ({levels}). ويقرر خادم اللعبة أي الجولات تكون جولات حظ.',
 	'Can be played for {cost} the play amount.': 'يمكن اللعب به مقابل {cost} مبلغ اللعب.',
@@ -50,8 +40,6 @@ export default {
 	'THE BOARD': 'اللوحة',
 	RISK: 'المخاطرة',
 	'{max} max win': 'أقصى فوز {max}',
-	'The chance of every number of hits is the same in all three; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'فرصة كل عدد من الإصابات متساوية في الثلاثة؛ ولا يختلف سوى جدول الأرباح. {first} يربح أكثر تكرارًا وبمبالغ أصغر، بينما {last} أقل تكرارًا وبمبالغ أكبر.',
 	'STREAK MULTIPLIER': 'مضاعف التتابع',
 	'LUCKY NUMBERS': 'أرقام الحظ',
 	'BONUS MODES': 'أوضاع المكافأة',
@@ -60,8 +48,6 @@ export default {
 	'RTP AND MAX WIN': 'RTP وأقصى فوز',
 	RTP: 'RTP',
 	'MAX WIN': 'أقصى فوز',
-	'A mode is its risk and its numbers: {example}. {chain} is {chainMode}, {chainmax} is {chainmaxMode}.':
-		'اسم الوضع هو مخاطرته وعدد أرقامه: {example}. {chain} هو {chainMode}، و {chainmax} هو {chainmaxMode}.',
 	GENERAL: 'معلومات عامة',
 	'GENERAL DISCLAIMER': 'إخلاء مسؤولية عام',
 	hit: 'إصابة',
@@ -77,8 +63,6 @@ export default {
 		'العب بعدد من الأرقام بين {min} و{max}، بالمخاطرة التي تختارها: {levels}.',
 	'CHAIN YOUR HITS': 'اصنع سلسلة إصابات',
 	'Hits in a row raise the multiplier, up to {top}.': 'الإصابات المتتالية ترفع المضاعف حتى {top}.',
-	'A lucky ball adds a streak level and never breaks the chain.':
-		'كرة الحظ تضيف مستوى تتابع ولا تكسر السلسلة أبدًا.',
 	'PRESS TO START': 'اضغط للبدء',
 	'Replay: the numbers can differ, the result is the same':
 		'إعادة عرض: قد تختلف الأرقام، والنتيجة واحدة',
@@ -87,11 +71,8 @@ export default {
 	'{level} plays {max} numbers': '{level}: عدد الأرقام {max}',
 	'Pick {sizes} or {max} numbers': 'اختر {sizes} أو {max} من الأرقام',
 	'pick {count} more': 'المتبقي للاختيار: {count}',
-	'Win = value for the hits × multiplier': 'الفوز = قيمة الإصابات × المضاعف',
 	HITS: 'الإصابات',
 	'value in the win table': 'القيمة في جدول الأرباح',
-	MULTIPLIER: 'المضاعف',
-	'from the streak': 'من التتابع',
 	WIN: 'الفوز',
 	'× the base {amount}': '× {amount} الأساسي',
 	'{draws} numbers drawn': 'الأرقام المسحوبة: {draws}',
@@ -100,17 +81,9 @@ export default {
 	'IN PLAY': 'قيد اللعب',
 	'NUMBERS PLAYED': 'الأرقام الملعوبة',
 	'Your {count} numbers': 'عدد أرقامك: {count}',
-	'{hits} hits': 'الإصابات: {hits}',
-	'Plays {count} numbers.': 'عدد الأرقام: {count}.',
 	'Streak level': 'مستوى التتابع',
-	'= your best run of hits in a row + the lucky balls drawn.':
-		'= أطول سلسلة إصابات متتالية لديك + كرات الحظ المسحوبة.',
 	'Example:': 'مثال:',
-	'{level}, {picks} numbers, {picks} hits: the win table gives {value}. With a best run of {run} hits the multiplier is {multiplier}, so the round wins {win}.':
-		'{level}، الأرقام: {picks}، الإصابات: {picks}: يمنح جدول الأرباح {value}. ومع أطول سلسلة طولها {run} يكون المضاعف {multiplier}، فتربح الجولة {win}.',
 	'A round with no hit wins nothing.': 'الجولة بلا أي إصابة لا تربح شيئًا.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round ({one} round in {every} in {levels}).':
-		'أعلى مستوى تتابع يساوي عدد الأرقام الملعوبة مضافًا إليه عدد أرقام الحظ المحددة، لذا فمع أرقام قليلة لا تُبلغ أعلى مستويات التتابع إلا في جولة الحظ ({one} من كل {every} من الجولات في {levels}).',
 	'{hits} OF {picks} HIT': 'الإصابات: {hits} من {picks}',
 	STREAK: 'التتابع',
 	'LUCKY ROUND': 'جولة الحظ',
@@ -135,4 +108,66 @@ export default {
 	'Numbers still to pick: {count}': 'المتبقي للاختيار: {count}',
 	'Play a chosen number of rounds one after another, with the same numbers or a new Random Pick each round. Autoplay stops at the loss, win or profit limit chosen, in the bonus modes too.':
 		'العب عددًا تختاره من الجولات المتتالية، بالأرقام نفسها أو باختيار عشوائي جديد في كل جولة. يتوقف اللعب التلقائي عند حد الخسارة أو الفوز أو الربح الذي تختاره، وفي أوضاع المكافأة أيضًا.',
+	// math v3: lucky values multiply the win, extra balls, a top win per mode
+	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier × the lucky multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
+		'اختر {sizes} من أرقام اللوحة (عددها {board}). ثم تُسحب الأرقام واحدًا تلو الآخر دون تكرار (عددها {draws})، وكل رقم مسحوب من اختيارك إصابة. تربح الجولة القيمة المقابلة لعدد إصاباتها ({table}) × مضاعف التتابع × مضاعف الحظ. القيم مضاعفات {amount} الأساسي، والجولة بلا أي إصابة لا تربح شيئًا. أعلى فوز هو {max} ({top}).',
+	'Streak level = your best run of hits in a row.':
+		'مستوى التتابع = أطول سلسلة إصابات متتالية لديك.',
+	'In {levels} a miss ends the run, never the streak level already reached. A lucky ball leaves the run as it is. The order of the draw decides the multiplier.':
+		'في {levels} ينهي الإخفاق السلسلة، لكنه لا يُنقص أبدًا مستوى التتابع الذي بلغته. كرة الحظ تترك السلسلة كما هي. ترتيب السحب هو ما يحدد المضاعف.',
+	'A run is never longer than the numbers played: with {few} numbers the highest streak level is {few} ({multiplier}). Level {last} or more gives {top}.':
+		'لا تكون السلسلة أطول أبدًا من عدد الأرقام الملعوبة: إذا كانت الأرقام {few} فأعلى مستوى تتابع هو {few} ({multiplier}). المستوى {last} فما فوق يمنح {top}.',
+	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. Its tile shows a multiplier: {values}. If it is drawn it is a lucky ball: it is not a hit, and it does not break the run.':
+		'قبل السحب تحدد اللعبة أرقام الحظ من بين الأرقام التي لم تخترها (في الجولة العادية: {usual}). تعرض خانة رقم الحظ مضاعفًا: {values}. إذا سُحب رقم الحظ صار كرة حظ: ليست إصابة، ولا تكسر السلسلة.',
+	'Lucky multiplier = the values of the lucky balls drawn, added up: {a} and {b} drawn give {sum}. With no lucky ball drawn it is {none}.':
+		'مضاعف الحظ = مجموع قيم كرات الحظ المسحوبة: سحب {a} و{b} يعطي {sum}. وإن لم تُسحب أي كرة حظ فهو {none}.',
+	'With {count} lucky balls of {top} the lucky multiplier is {most}, the highest.':
+		'مع كرات حظ قيمة كل منها {top} (عددها {count}) يصبح مضاعف الحظ {most}، وهو الأعلى.',
+	'While the chain is alive after the last ball, extra balls are drawn until one misses.':
+		'ما دامت السلسلة حية بعد الكرة الأخيرة، تُسحب كرات إضافية حتى تُخفق إحداها.',
+	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
+		'تكون السلسلة حية إذا كان طولها 1 أو أكثر بعد آخر كرة في السحب. عندها تُسحب كرة أخرى، ثم أخرى ما دامت كل كرة إصابة أو كرة حظ. أول كرة إضافية تُخفق تُنهي الجولة، وعدد الكرات الإضافية لا يتجاوز {max}.',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
+		'تُحتسب الكرات الإضافية مثل غيرها: إصاباتها إصابات، وتُطيل السلسلة، وتُضاف كرات الحظ منها إلى مضاعف الحظ. تعمل الكرات الإضافية بالطريقة نفسها في كل الأوضاع.',
+	'EXTRA BALLS': 'كرات إضافية',
+	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
+		'لكل وضع فوز أقصى، هو أقصى فوز له. الجولة التي كانت ستربح أكثر من الفوز الأقصى لوضعها تربح الفوز الأقصى.',
+	'CHAIN ALIVE': 'السلسلة حية',
+	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
+		'كرة الحظ تضاعف الفوز بالقيمة الموجودة على خانتها، حتى {top}.',
+	'Win = value for the hits × streak multiplier × lucky multiplier':
+		'الفوز = قيمة الإصابات × مضاعف التتابع × مضاعف الحظ',
+	'best run of hits': 'أطول سلسلة إصابات',
+	LUCKY: 'الحظ',
+	'lucky balls drawn': 'كرات الحظ المسحوبة',
+	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
+		'يمكن للجولة أن تربح {max} على الأكثر في هذا الوضع؛ والجولة التي كانت ستربح أكثر تربح {max}.',
+	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
+		'= أطول سلسلة إصابات متتالية لديك؛ كرة الحظ تترك السلسلة كما هي.',
+	'LUCKY MULTIPLIER': 'مضاعف الحظ',
+	'Lucky multiplier': 'مضاعف الحظ',
+	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
+		'= مجموع قيم كرات الحظ المسحوبة؛ و{none} إن لم تُسحب أي منها.',
+	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
+		'أرقام الحظ المحددة: {kilau}، أو {most} في جولة الحظ ({one} من كل {every} من الجولات).',
+	'Lucky numbers marked: {kilau} in every round.': 'أرقام الحظ المحددة: {kilau} في كل جولة.',
+	'At most {max} extra balls. Their hits and lucky balls count like any other.':
+		'الكرات الإضافية: {max} على الأكثر. إصاباتها وكرات الحظ منها تُحتسب مثل غيرها.',
+	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
+		'{level}، الأرقام: {picks}، الإصابات: {picks}، وكرة حظ بقيمة {lucky}: يمنح جدول الأرباح {value}. ومع أطول سلسلة طولها {run} يكون مضاعف التتابع {multiplier}، فتربح الجولة {value} × {multiplier} × {lucky} = {win}.',
+	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
+	'Most rounds win something small.': 'معظم الجولات تربح شيئًا صغيرًا.',
+	'Fewer rounds win, and more of them win the {amount} back.':
+		'عدد أقل من الجولات يربح، ويستعيد المزيد منها {amount}.',
+	'Wins are rarer and usually worth the {amount} or more.':
+		'الأرباح أندر، وعادةً ما تساوي {amount} أو أكثر.',
+	'Most wins are small; nearly everything is kept for the top win.':
+		'معظم الأرباح صغيرة؛ ويُدَّخر كل شيء تقريبًا للفوز الأقصى.',
+	'With {picks} numbers: RTP {rtp}, at most {max}.':
+		'مع {picks} أرقام: RTP {rtp}، وبحد أقصى {max}.',
+	'A mode is its risk and its numbers, as the math names it: {modes}.':
+		'اسم الوضع هو مخاطرته وعدد أرقامه، كما تسمّيه الرياضيات: {modes}.',
+	'{level} is {modes}.': '{level} هو {modes}.',
+	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
+		'فرصة كل عدد من الإصابات متساوية في كل مستويات المخاطرة؛ ولا يختلف سوى جدول الأرباح. {first} يربح أكثر تكرارًا وبمبالغ أصغر، بينما {last} أقل تكرارًا وبمبالغ أكبر.',
 };

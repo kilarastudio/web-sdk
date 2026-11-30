@@ -1,8 +1,6 @@
 export default {
 	'{list} and {last}': '{list}と{last}',
 	'{list} or {last}': '{list}または{last}',
-	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
-		'ボード上の{board}個の数字から{sizes}個を選びます。{draws}個の数字が重複なしで1つずつ抽選され、選んだ数字が抽選されるとヒットです。ラウンドの配当は、ヒット数に応じた値（{table}）× ストリーク倍率です。値は基本{amount}の倍数で、ヒットのないラウンドは配当なしです。最高配当は{max}（{top}）です。',
 	"The base bet is the bet before a bonus mode's cost.":
 		'基本ベットとは、ボーナスモードの費用を含まないベットです。',
 	'Your number': '選んだ数字',
@@ -10,14 +8,6 @@ export default {
 	Miss: 'ミス',
 	'Lucky number': 'ラッキーナンバー',
 	'Lucky ball': 'ラッキーボール',
-	'Streak level = your best run of hits in a row + the lucky balls drawn.':
-		'ストリークレベル = 最高連続ヒット数 + 抽選されたラッキーボールの数。',
-	'In {levels} a miss ends the run, never the streak level already reached. The order of the draw decides the multiplier.':
-		'{levels}では、ミスで連続ヒットは途切れますが、到達したストリークレベルが下がることはありません。抽選の順番が倍率を決めます。',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round.':
-		'最高ストリークレベルは、プレイする数字の数とマークされたラッキーナンバーの数の合計です。そのため、数字が少ないと上位のストリークレベルにはラッキーラウンドが必要です。',
-	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. If it is drawn it is a lucky ball: the streak level goes up by one and the run goes on.':
-		'抽選の前に、ゲームが選んでいない数字の中からラッキーナンバーを{usual}個マークします。それが抽選されるとラッキーボールになり、ストリークレベルが1上がり、連続ヒットは続きます。',
 	'Lucky round: {one} round in {every} marks {numbers} lucky numbers ({levels}). The game server decides which rounds.':
 		'ラッキーラウンド：{every}ラウンドに{one}回、ラッキーナンバーが{numbers}個マークされます（{levels}）。どのラウンドかはゲームサーバーが決定します。',
 	'Can be played for {cost} the play amount.': 'プレイ額の{cost}でプレイできます。',
@@ -52,8 +42,6 @@ export default {
 	'THE BOARD': 'ボード',
 	RISK: 'リスク',
 	'{max} max win': '最大配当{max}',
-	'The chance of every number of hits is the same in all three; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'3つのリスクすべてで、各ヒット数の確率は同じです。異なるのは配当表だけです。{first}は小さな配当が頻繁に、{last}は大きな配当がまれに出ます。',
 	'STREAK MULTIPLIER': 'ストリーク倍率',
 	'LUCKY NUMBERS': 'ラッキーナンバー',
 	'BONUS MODES': 'ボーナスモード',
@@ -62,8 +50,6 @@ export default {
 	'RTP AND MAX WIN': 'RTPと最大配当',
 	RTP: 'RTP',
 	'MAX WIN': '最大配当',
-	'A mode is its risk and its numbers: {example}. {chain} is {chainMode}, {chainmax} is {chainmaxMode}.':
-		'モードはリスクと数字の数で表されます：{example}。{chain}は{chainMode}、{chainmax}は{chainmaxMode}です。',
 	GENERAL: '一般',
 	'GENERAL DISCLAIMER': '一般免責事項',
 	hit: 'ヒット',
@@ -79,8 +65,6 @@ export default {
 		'{min}〜{max}個の数字を、選んだリスクでプレイ：{levels}。',
 	'CHAIN YOUR HITS': 'ヒットをつなげよう',
 	'Hits in a row raise the multiplier, up to {top}.': '連続ヒットで倍率アップ、最大{top}。',
-	'A lucky ball adds a streak level and never breaks the chain.':
-		'ラッキーボールはストリークレベルを1上げ、連続ヒットを途切れさせません。',
 	'PRESS TO START': '押してスタート',
 	'Replay: the numbers can differ, the result is the same':
 		'リプレイ：数字は異なる場合がありますが、結果は同じです',
@@ -89,11 +73,8 @@ export default {
 	'{level} plays {max} numbers': '{level}は{max}個の数字をプレイ',
 	'Pick {sizes} or {max} numbers': '{sizes}または{max}個の数字を選択',
 	'pick {count} more': 'あと{count}個選択',
-	'Win = value for the hits × multiplier': '配当 = ヒット数の値 × 倍率',
 	HITS: 'ヒット数',
 	'value in the win table': '配当表の値',
-	MULTIPLIER: '倍率',
-	'from the streak': 'ストリークから',
 	WIN: '配当',
 	'× the base {amount}': '× 基本{amount}',
 	'{draws} numbers drawn': '{draws}個を抽選',
@@ -102,17 +83,9 @@ export default {
 	'IN PLAY': 'プレイ中',
 	'NUMBERS PLAYED': 'プレイする数字の数',
 	'Your {count} numbers': '選んだ数字{count}個',
-	'{hits} hits': '{hits}ヒット',
-	'Plays {count} numbers.': '{count}個の数字をプレイします。',
 	'Streak level': 'ストリークレベル',
-	'= your best run of hits in a row + the lucky balls drawn.':
-		'= 最高連続ヒット数 + 抽選されたラッキーボールの数。',
 	'Example:': '例：',
-	'{level}, {picks} numbers, {picks} hits: the win table gives {value}. With a best run of {run} hits the multiplier is {multiplier}, so the round wins {win}.':
-		'{level}、数字{picks}個、{picks}ヒット：配当表の値は{value}です。最高連続ヒット数が{run}なら倍率は{multiplier}で、ラウンドの配当は{win}です。',
 	'A round with no hit wins nothing.': 'ヒットのないラウンドは配当なしです。',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round ({one} round in {every} in {levels}).':
-		'最高ストリークレベルは、プレイする数字の数とマークされたラッキーナンバーの数の合計です。そのため、数字が少ないと上位のストリークレベルにはラッキーラウンドが必要です（{levels}では{every}ラウンドに{one}回）。',
 	'{hits} OF {picks} HIT': '{picks}個中{hits}ヒット',
 	STREAK: 'ストリーク',
 	'LUCKY ROUND': 'ラッキーラウンド',
@@ -136,4 +109,65 @@ export default {
 	'Numbers still to pick: {count}': '残りの選択数：{count}',
 	'Play a chosen number of rounds one after another, with the same numbers or a new Random Pick each round. Autoplay stops at the loss, win or profit limit chosen, in the bonus modes too.':
 		'指定した回数のラウンドを続けてプレイします。数字は毎回同じか、毎ラウンド新しくランダム選択します。オートプレイは選んだ損失・配当・利益の上限で停止し、ボーナスモードでも同様です。',
+	// math v3: lucky values multiply the win, extra balls, a top win per mode
+	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier × the lucky multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
+		'ボード上の{board}個の数字から{sizes}個を選びます。{draws}個の数字が重複なしで1つずつ抽選され、選んだ数字が抽選されるとヒットです。ラウンドの配当は、ヒット数に応じた値（{table}）× ストリーク倍率 × ラッキー倍率です。値は基本{amount}の倍数で、ヒットのないラウンドは配当なしです。最高配当は{max}（{top}）です。',
+	'Streak level = your best run of hits in a row.': 'ストリークレベル = 最高連続ヒット数。',
+	'In {levels} a miss ends the run, never the streak level already reached. A lucky ball leaves the run as it is. The order of the draw decides the multiplier.':
+		'{levels}では、ミスで連続ヒットは途切れますが、到達したストリークレベルが下がることはありません。ラッキーボールは連続ヒットをそのままにします。抽選の順番が倍率を決めます。',
+	'A run is never longer than the numbers played: with {few} numbers the highest streak level is {few} ({multiplier}). Level {last} or more gives {top}.':
+		'連続ヒット数がプレイする数字の数を超えることはありません。数字{few}個なら最高ストリークレベルは{few}（{multiplier}）です。レベル{last}以上で{top}です。',
+	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. Its tile shows a multiplier: {values}. If it is drawn it is a lucky ball: it is not a hit, and it does not break the run.':
+		'抽選の前に、ゲームが選んでいない数字の中からラッキーナンバーを{usual}個マークします。そのマスには倍率が表示されます：{values}。それが抽選されるとラッキーボールです。ヒットではなく、連続ヒットも途切れません。',
+	'Lucky multiplier = the values of the lucky balls drawn, added up: {a} and {b} drawn give {sum}. With no lucky ball drawn it is {none}.':
+		'ラッキー倍率 = 抽選されたラッキーボールの値の合計です。{a}と{b}が抽選されると{sum}です。ラッキーボールが抽選されなければ{none}です。',
+	'With {count} lucky balls of {top} the lucky multiplier is {most}, the highest.':
+		'{top}のラッキーボールが{count}個なら、ラッキー倍率は最高の{most}です。',
+	'While the chain is alive after the last ball, extra balls are drawn until one misses.':
+		'最後のボールの後もチェーンが続いていれば、ミスが出るまでエクストラボールが抽選されます。',
+	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
+		'抽選の最後のボールの後に連続ヒット数が1以上なら、チェーンは続いています。その場合もう1球抽選され、ヒットかラッキーボールである限りさらに続きます。ミスになった最初のエクストラボールでラウンドは終了します。エクストラボールは最大{max}球です。',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
+		'エクストラボールも他のボールと同じように数えられます。ヒットはヒットとなり、連続ヒットを伸ばし、ラッキーボールはラッキー倍率に加算されます。エクストラボールはすべてのモードで同じです。',
+	'EXTRA BALLS': 'エクストラボール',
+	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
+		'各モードには上限配当（最大配当）があります。モードの上限配当を超える配当になるラウンドは、上限配当となります。',
+	'CHAIN ALIVE': 'チェーン継続',
+	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
+		'ラッキーボールはマスの値で配当を掛けます。最大{top}。',
+	'Win = value for the hits × streak multiplier × lucky multiplier':
+		'配当 = ヒット数の値 × ストリーク倍率 × ラッキー倍率',
+	'best run of hits': '最高連続ヒット数',
+	LUCKY: 'ラッキー',
+	'lucky balls drawn': '抽選されたラッキーボール',
+	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
+		'このモードでは1ラウンドの配当は最大{max}です。それを超える配当になるラウンドは{max}となります。',
+	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
+		'= 最高連続ヒット数。ラッキーボールは連続ヒットをそのままにします。',
+	'LUCKY MULTIPLIER': 'ラッキー倍率',
+	'Lucky multiplier': 'ラッキー倍率',
+	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
+		'= 抽選されたラッキーボールの値の合計。抽選されなければ{none}。',
+	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
+		'マークされるラッキーナンバー：{kilau}個、ラッキーラウンドでは{most}個（{every}ラウンドに{one}回）。',
+	'Lucky numbers marked: {kilau} in every round.':
+		'マークされるラッキーナンバー：毎ラウンド{kilau}個。',
+	'At most {max} extra balls. Their hits and lucky balls count like any other.':
+		'エクストラボールは最大{max}球。そのヒットとラッキーボールは他と同じように数えられます。',
+	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
+		'{level}、数字{picks}個、{picks}ヒット、{lucky}のラッキーボール1個：配当表の値は{value}です。最高連続ヒット数が{run}ならストリーク倍率は{multiplier}で、ラウンドの配当は{value} × {multiplier} × {lucky} = {win}です。',
+	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
+	'Most rounds win something small.': 'ほとんどのラウンドで小さな配当があります。',
+	'Fewer rounds win, and more of them win the {amount} back.':
+		'配当のあるラウンドは減りますが、{amount}が戻るラウンドが増えます。',
+	'Wins are rarer and usually worth the {amount} or more.':
+		'配当はまれですが、たいてい{amount}以上になります。',
+	'Most wins are small; nearly everything is kept for the top win.':
+		'配当のほとんどは小さく、ほぼすべてが上限配当のために取ってあります。',
+	'With {picks} numbers: RTP {rtp}, at most {max}.': '{picks}個の数字：RTP {rtp}、最大{max}。',
+	'A mode is its risk and its numbers, as the math names it: {modes}.':
+		'モードはリスクと数字の数で表されます（数学モデルでの名前）：{modes}。',
+	'{level} is {modes}.': '{level}は{modes}です。',
+	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
+		'どのリスクでも、各ヒット数の確率は同じです。異なるのは配当表だけです。{first}は小さな配当が頻繁に、{last}は大きな配当がまれに出ます。',
 };

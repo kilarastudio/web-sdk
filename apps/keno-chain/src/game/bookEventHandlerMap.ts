@@ -1,6 +1,4 @@
-import _ from 'lodash';
-
-import { type BookEventHandlerMap } from 'utils-book';
+import type { BookEventHandlerMap } from 'utils-book';
 import { stateBet, stateConfig, stateUrlDerived } from 'state-shared';
 import { waitForTimeout } from 'utils-shared/wait';
 
@@ -12,7 +10,9 @@ import {
 	HIT,
 	KILAU,
 	MISS,
+	ascending,
 	ladderMultiplier,
+	luckyMultiplier,
 	modeName,
 	relabel,
 	streakSteps,
@@ -20,15 +20,21 @@ import {
 } from './keno';
 import type { BookEventContext, BookEvent, BookEventOfType } from './typesBookEvent';
 
-// One number every 150 ms, 40 ms in turbo, at an even beat: holding the draw on hits made the
-// rhythm irregular, which read as stutter (user, 2026-11-27), so a hit is marked by its token,
-// its sound and the meter, not by a pause. The stop button shows the rest at once.
-const DRAW_INTERVAL = 150;
-const DRAW_INTERVAL_TURBO = 40;
+// One number every 190 ms, 45 ms in turbo, at an even beat: holding the draw on hits made the
+// rhythm irregular, which read as stutter (user, 2026-11-27), so a hit is marked by its ball, its
+// token, its sound and the meter, not by a pause. The stop button shows the rest at once.
+const DRAW_INTERVAL = 190;
+const DRAW_INTERVAL_TURBO = 45;
 // the last ball lands (its token takes 280 ms) before the result covers the board; the card fades
 // in, so it is seen about two beats of the draw after the last ball
-const HOLD_AFTER_DRAW = 240;
+const HOLD_AFTER_DRAW = 320;
 const HOLD_AFTER_DRAW_TURBO = 120;
+// Extra balls are the round's second act: the board says the chain is alive, holds for a breath,
+// and each extra ball takes a slow beat of its own.
+const ALIVE_HOLD = 760;
+const ALIVE_HOLD_TURBO = 180;
+const EXTRA_INTERVAL = 560;
+const EXTRA_INTERVAL_TURBO = 140;
 const KILAU_MARK = 180;
 const KILAU_MARK_TURBO = 90;
 // A lucky round marks its 3 numbers one after another at the draw's own beat, and the first ball
@@ -54,10 +60,15 @@ const pause = async (ms: number) => {
 const check = (
 	bookEvent: BookEventOfType<'draw'>,
 	shown: { selected: number[]; kilau: number[]; numbers: number[] },
+	values: Record<number, number>,
 ) => {
 	const ball = (n: number) =>
 		shown.selected.includes(n) ? HIT : shown.kilau.includes(n) ? KILAU : MISS;
-	const steps = streakSteps(bookEvent.level, bookEvent.pattern);
+	const steps = streakSteps(
+		bookEvent.level,
+		bookEvent.pattern,
+		shown.numbers.map((n) => values[n]),
+	);
 	const last = steps[steps.length - 1];
 	const problems = [
 		shown.numbers.some((n, i) => ball(n) !== bookEvent.pattern[i]) &&
@@ -67,8 +78,11 @@ const check = (
 		last.bestRun !== bookEvent.streak && `run ${last.bestRun} vs ${bookEvent.streak}`,
 		last.kilauHits !== bookEvent.kilauHits &&
 			`Lucky balls ${last.kilauHits} vs ${bookEvent.kilauHits}`,
-		ladderMultiplier(last.best) !== bookEvent.multiplier &&
+		ladderMultiplier(bookEvent.hits ? last.best : 0) !== bookEvent.multiplier &&
 			`multiplier ${ladderMultiplier(last.best)} vs ${bookEvent.multiplier}`,
+		(bookEvent.hits ? luckyMultiplier(last.luckySum) : 1) !== bookEvent.luckyMultiplier &&
+			`lucky multiplier ${last.luckySum} vs ${bookEvent.luckyMultiplier}`,
+		shown.numbers.length !== bookEvent.draws + bookEvent.extra && 'ball count differs',
 	].filter(Boolean);
 	if (problems.length) console.error('draw does not match its book', problems, bookEvent);
 	return steps;
@@ -86,7 +100,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const shown = bookBoard
 			? { selected: bookEvent.selected, kilau: bookEvent.kilau, numbers: bookEvent.numbers }
 			: relabel(bookEvent, stateGame.picked);
-		const steps = check(bookEvent, shown);
+		// the i-th lucky number shows the book's i-th value, on whichever tile it stands
+		const values = Object.fromEntries(shown.kilau.map((n, i) => [n, bookEvent.kilauValues[i]]));
+		const steps = check(bookEvent, shown, values);
 
 		const mode = modeName(bookEvent.level, bookEvent.picks as Picks);
 		const { payTable, cost } = config.betModes[mode];
@@ -98,12 +114,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			mode,
 			selected: shown.selected,
 			kilau: [],
+			kilauValues: values,
 			kilauRound: !!bookEvent.kilauRound,
 			drawn: [],
 			pattern: [],
 			draws: bookEvent.draws,
 			hits: 0,
 			kilauHits: 0,
+			luckySum: 0,
+			extra: false,
+			extraBalls: 0,
 			bestRun: 0,
 			run: 0,
 			current: 0,
@@ -113,7 +133,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		};
 		// the lucky numbers are marked on the board before the first ball: at once in an ordinary
 		// round; in a lucky round one by one, a beat apart
-		const marks = _.sortBy(shown.kilau);
+		const marks = ascending(shown.kilau);
 		if (stateGame.round.kilauRound && !turbo()) {
 			for (const [i, n] of marks.entries()) {
 				if (i > 0) await pause(DRAW_INTERVAL);
@@ -126,12 +146,25 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 		await pause(turbo() ? KILAU_MARK_TURBO : KILAU_MARK);
 
+		const last = shown.numbers.length - 1;
+		const regular = bookEvent.draws;
 		for (const [i, n] of shown.numbers.entries()) {
 			const round = stateGame.round!;
 			const ball = bookEvent.pattern[i];
-			if (i === shown.numbers.length - 1 && !turbo() && round.hits < round.selected.length) {
-				const level = Math.max(round.bestRun, round.run + 1) + round.kilauHits;
-				if (payTable[round.hits + 1] * ladderMultiplier(level) >= LAST_BALL_STAKES * cost) {
+			const isExtra = i >= regular;
+
+			if (i === regular) {
+				// the regular draw is over and the chain is alive: the board says so, and holds
+				round.extra = true;
+				if (!stateGame.skip) sound.alive();
+				await pause(turbo() ? ALIVE_HOLD_TURBO : ALIVE_HOLD);
+			}
+			// the last regular ball of a round with no extra balls, when one more hit would win ten
+			// times the round's cost or more: a held beat
+			if (i === regular - 1 && !turbo() && round.hits < round.selected.length) {
+				const level = Math.max(round.bestRun, round.run + 1);
+				const lucky = luckyMultiplier(round.luckySum);
+				if (payTable[round.hits + 1] * ladderMultiplier(level) * lucky >= LAST_BALL_STAKES * cost) {
 					round.waiting = true;
 					// the held beat is heard too: it rises until the ball lands
 					const release = stateGame.skip ? () => {} : sound.suspense(LAST_BALL_WAIT / 1000);
@@ -144,6 +177,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			const before = ladderMultiplier(round.best);
 			round.drawn.push(n);
 			round.pattern.push(ball);
+			if (isExtra) round.extraBalls += 1;
 			Object.assign(round, steps[i]);
 			if (!stateGame.skip) {
 				// a hit's note follows the meter's level, so a chain climbs; it rings fuller when
@@ -153,8 +187,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				else sound.miss(turbo());
 			}
 
-			if (i === shown.numbers.length - 1) break;
-			await pause(turbo() ? DRAW_INTERVAL_TURBO : DRAW_INTERVAL);
+			if (i === last) break;
+			if (isExtra) await pause(turbo() ? EXTRA_INTERVAL_TURBO : EXTRA_INTERVAL);
+			else if (i < regular - 1 || bookEvent.extra === 0)
+				await pause(turbo() ? DRAW_INTERVAL_TURBO : DRAW_INTERVAL);
 		}
 		stateGame.round.done = true;
 		await pause(turbo() ? HOLD_AFTER_DRAW_TURBO : HOLD_AFTER_DRAW);

@@ -1,8 +1,6 @@
 export default {
 	'{list} and {last}': '{list} und {last}',
 	'{list} or {last}': '{list} oder {last}',
-	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
-		'Wählen Sie {sizes} der {board} Zahlen auf dem Spielfeld. {draws} Zahlen werden nacheinander gezogen, ohne Wiederholung: Jede gezogene Zahl, die Sie gewählt haben, ist ein Treffer. Die Runde gewinnt den Wert für ihre Anzahl an Treffern ({table}) × den Serienmultiplikator. Die Werte sind Vielfache des Grundeinsatzes; eine Runde ohne Treffer gewinnt nichts. Der höchste Gewinn beträgt {max} ({top}).',
 	"The base bet is the bet before a bonus mode's cost.":
 		'Der Grundeinsatz ist der Einsatz vor den Kosten eines Bonusmodus.',
 	'Your number': 'Ihre Zahl',
@@ -10,14 +8,6 @@ export default {
 	Miss: 'Niete',
 	'Lucky number': 'Glückszahl',
 	'Lucky ball': 'Glückskugel',
-	'Streak level = your best run of hits in a row + the lucky balls drawn.':
-		'Serienstufe = Ihr bester Lauf von Treffern in Folge + die gezogenen Glückskugeln.',
-	'In {levels} a miss ends the run, never the streak level already reached. The order of the draw decides the multiplier.':
-		'In {levels} beendet eine Niete den Lauf, nie die bereits erreichte Serienstufe. Die Reihenfolge der Ziehung entscheidet über den Multiplikator.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round.':
-		'Die höchste Serienstufe ist die Anzahl der gespielten Zahlen plus der markierten Glückszahlen. Mit wenigen Zahlen brauchen die obersten Serienstufen daher eine Glücksrunde.',
-	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. If it is drawn it is a lucky ball: the streak level goes up by one and the run goes on.':
-		'Vor der Ziehung markiert das Spiel {usual} Glückszahl unter den Zahlen, die Sie nicht gewählt haben. Wird sie gezogen, ist sie eine Glückskugel: Die Serienstufe steigt um eins und der Lauf geht weiter.',
 	'Lucky round: {one} round in {every} marks {numbers} lucky numbers ({levels}). The game server decides which rounds.':
 		'Glücksrunde: {one} von {every} Runden markiert {numbers} Glückszahlen ({levels}). Welche Runden das sind, entscheidet der Spielserver.',
 	'Can be played for {cost} the play amount.': 'Kann für {cost} des Spielbetrags gespielt werden.',
@@ -51,8 +41,6 @@ export default {
 	'THE BOARD': 'DAS SPIELFELD',
 	RISK: 'RISIKO',
 	'{max} max win': 'Max. Gewinn {max}',
-	'The chance of every number of hits is the same in all three; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'Die Chance auf jede Trefferanzahl ist bei allen drei gleich; nur die Gewinntabelle unterscheidet sich. {first} gewinnt öfter und kleiner, {last} seltener und größer.',
 	'STREAK MULTIPLIER': 'SERIENMULTIPLIKATOR',
 	'LUCKY NUMBERS': 'GLÜCKSZAHLEN',
 	'BONUS MODES': 'BONUSMODI',
@@ -61,8 +49,6 @@ export default {
 	'RTP AND MAX WIN': 'RTP UND MAX. GEWINN',
 	RTP: 'RTP',
 	'MAX WIN': 'MAX. GEWINN',
-	'A mode is its risk and its numbers: {example}. {chain} is {chainMode}, {chainmax} is {chainmaxMode}.':
-		'Ein Modus besteht aus seinem Risiko und seiner Zahlenanzahl: {example}. {chain} ist {chainMode}, {chainmax} ist {chainmaxMode}.',
 	GENERAL: 'ALLGEMEINES',
 	'GENERAL DISCLAIMER': 'ALLGEMEINER HAFTUNGSAUSSCHLUSS',
 	hit: 'Treffer',
@@ -79,8 +65,6 @@ export default {
 	'CHAIN YOUR HITS': 'TREFFER IN SERIE',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Treffer in Folge erhöhen den Multiplikator, bis zu {top}.',
-	'A lucky ball adds a streak level and never breaks the chain.':
-		'Eine Glückskugel bringt eine Serienstufe mehr und unterbricht die Kette nie.',
 	'PRESS TO START': 'ZUM STARTEN DRÜCKEN',
 	'Replay: the numbers can differ, the result is the same':
 		'Wiederholung: Die Zahlen können abweichen, das Ergebnis ist dasselbe',
@@ -89,11 +73,8 @@ export default {
 	'{level} plays {max} numbers': '{level} spielt {max} Zahlen',
 	'Pick {sizes} or {max} numbers': '{sizes} oder {max} Zahlen wählen',
 	'pick {count} more': 'noch {count} wählen',
-	'Win = value for the hits × multiplier': 'Gewinn = Wert für die Treffer × Multiplikator',
 	HITS: 'TREFFER',
 	'value in the win table': 'Wert in der Gewinntabelle',
-	MULTIPLIER: 'MULTIPLIKATOR',
-	'from the streak': 'aus der Serie',
 	WIN: 'GEWINN',
 	'× the base {amount}': '× Grundeinsatz',
 	'{draws} numbers drawn': '{draws} Zahlen gezogen',
@@ -102,17 +83,9 @@ export default {
 	'IN PLAY': 'IM SPIEL',
 	'NUMBERS PLAYED': 'GESPIELTE ZAHLEN',
 	'Your {count} numbers': 'Ihre {count} Zahlen',
-	'{hits} hits': '{hits} Treffer',
-	'Plays {count} numbers.': 'Spielt {count} Zahlen.',
 	'Streak level': 'Serienstufe',
-	'= your best run of hits in a row + the lucky balls drawn.':
-		'= Ihr bester Lauf von Treffern in Folge + die gezogenen Glückskugeln.',
 	'Example:': 'Beispiel:',
-	'{level}, {picks} numbers, {picks} hits: the win table gives {value}. With a best run of {run} hits the multiplier is {multiplier}, so the round wins {win}.':
-		'{level}, {picks} Zahlen, {picks} Treffer: Die Gewinntabelle ergibt {value}. Bei einem besten Lauf von {run} Treffern ist der Multiplikator {multiplier}, also gewinnt die Runde {win}.',
 	'A round with no hit wins nothing.': 'Eine Runde ohne Treffer gewinnt nichts.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round ({one} round in {every} in {levels}).':
-		'Die höchste Serienstufe ist die Anzahl der gespielten Zahlen plus der markierten Glückszahlen. Mit wenigen Zahlen brauchen die obersten Serienstufen daher eine Glücksrunde ({one} von {every} Runden in {levels}).',
 	'{hits} OF {picks} HIT': '{hits} VON {picks} TREFFER',
 	STREAK: 'SERIE',
 	'LUCKY ROUND': 'GLÜCKSRUNDE',
@@ -137,4 +110,67 @@ export default {
 	'Numbers still to pick: {count}': 'Noch zu wählen: {count}',
 	'Play a chosen number of rounds one after another, with the same numbers or a new Random Pick each round. Autoplay stops at the loss, win or profit limit chosen, in the bonus modes too.':
 		'Spielt eine gewählte Anzahl Runden nacheinander, mit denselben Zahlen oder einer neuen Zufallswahl in jeder Runde. Autoplay stoppt am gewählten Verlust-, Gewinn- oder Profitlimit, auch in den Bonusmodi.',
+	// math v3: lucky values multiply the win, extra balls, a top win per mode
+	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier × the lucky multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
+		'Wählen Sie {sizes} der {board} Zahlen auf dem Spielfeld. {draws} Zahlen werden nacheinander gezogen, ohne Wiederholung: Jede gezogene Zahl, die Sie gewählt haben, ist ein Treffer. Die Runde gewinnt den Wert für ihre Anzahl an Treffern ({table}) × den Serienmultiplikator × den Glücksmultiplikator. Die Werte sind Vielfache des Grundeinsatzes; eine Runde ohne Treffer gewinnt nichts. Der höchste Gewinn beträgt {max} ({top}).',
+	'Streak level = your best run of hits in a row.':
+		'Serienstufe = Ihr bester Lauf von Treffern in Folge.',
+	'In {levels} a miss ends the run, never the streak level already reached. A lucky ball leaves the run as it is. The order of the draw decides the multiplier.':
+		'In {levels} beendet eine Niete den Lauf, nie die bereits erreichte Serienstufe. Eine Glückskugel lässt den Lauf, wie er ist. Die Reihenfolge der Ziehung entscheidet über den Multiplikator.',
+	'A run is never longer than the numbers played: with {few} numbers the highest streak level is {few} ({multiplier}). Level {last} or more gives {top}.':
+		'Ein Lauf ist nie länger als die Anzahl der gespielten Zahlen: Mit {few} Zahlen ist die höchste Serienstufe {few} ({multiplier}). Ab Stufe {last} gilt {top}.',
+	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. Its tile shows a multiplier: {values}. If it is drawn it is a lucky ball: it is not a hit, and it does not break the run.':
+		'Vor der Ziehung markiert das Spiel {usual} Glückszahl unter den Zahlen, die Sie nicht gewählt haben. Ihr Feld zeigt einen Multiplikator: {values}. Wird sie gezogen, ist sie eine Glückskugel: Sie ist kein Treffer und unterbricht den Lauf nicht.',
+	'Lucky multiplier = the values of the lucky balls drawn, added up: {a} and {b} drawn give {sum}. With no lucky ball drawn it is {none}.':
+		'Glücksmultiplikator = die Werte der gezogenen Glückskugeln, zusammengezählt: {a} und {b} gezogen ergeben {sum}. Ohne gezogene Glückskugel ist er {none}.',
+	'With {count} lucky balls of {top} the lucky multiplier is {most}, the highest.':
+		'Mit {count} Glückskugeln zu {top} ist der Glücksmultiplikator {most}, der höchste.',
+	'While the chain is alive after the last ball, extra balls are drawn until one misses.':
+		'Lebt die Kette nach der letzten Kugel noch, werden Extrakugeln gezogen, bis eine davon eine Niete ist.',
+	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
+		'Die Kette lebt, wenn der Lauf nach der letzten Kugel der Ziehung bei 1 oder mehr steht. Dann wird eine weitere Kugel gezogen, und noch eine, solange jede ein Treffer oder eine Glückskugel ist. Die erste Extrakugel, die eine Niete ist, beendet die Runde; es werden höchstens {max} Extrakugeln gezogen.',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
+		'Extrakugeln zählen wie alle anderen: Ihre Treffer sind Treffer, sie verlängern den Lauf, und ihre Glückskugeln erhöhen den Glücksmultiplikator. Extrakugeln funktionieren in jedem Modus gleich.',
+	'EXTRA BALLS': 'EXTRAKUGELN',
+	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
+		'Jeder Modus hat einen Höchstgewinn, seinen MAX. GEWINN. Eine Runde, die mehr als den Höchstgewinn ihres Modus gewinnen würde, gewinnt den Höchstgewinn.',
+	'CHAIN ALIVE': 'KETTE LEBT',
+	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
+		'Eine Glückskugel multipliziert den Gewinn mit dem Wert auf ihrem Feld, bis zu {top}.',
+	'Win = value for the hits × streak multiplier × lucky multiplier':
+		'Gewinn = Wert für die Treffer × Serienmultiplikator × Glücksmultiplikator',
+	'best run of hits': 'bester Lauf von Treffern',
+	LUCKY: 'GLÜCK',
+	'lucky balls drawn': 'gezogene Glückskugeln',
+	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
+		'Eine Runde kann in diesem Modus höchstens {max} gewinnen; eine Runde, die mehr gewinnen würde, gewinnt {max}.',
+	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
+		'= Ihr bester Lauf von Treffern in Folge; eine Glückskugel lässt den Lauf, wie er ist.',
+	'LUCKY MULTIPLIER': 'GLÜCKSMULTIPLIKATOR',
+	'Lucky multiplier': 'Glücksmultiplikator',
+	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
+		'= die Werte der gezogenen Glückskugeln, zusammengezählt; {none} ohne gezogene Glückskugel.',
+	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
+		'Markierte Glückszahlen: {kilau}, in einer Glücksrunde {most} ({one} von {every} Runden).',
+	'Lucky numbers marked: {kilau} in every round.':
+		'Markierte Glückszahlen: {kilau} in jeder Runde.',
+	'At most {max} extra balls. Their hits and lucky balls count like any other.':
+		'Höchstens {max} Extrakugeln. Ihre Treffer und Glückskugeln zählen wie alle anderen.',
+	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
+		'{level}, {picks} Zahlen, {picks} Treffer und eine Glückskugel zu {lucky}: Die Gewinntabelle ergibt {value}. Bei einem besten Lauf von {run} Treffern ist der Serienmultiplikator {multiplier}, also gewinnt die Runde {value} × {multiplier} × {lucky} = {win}.',
+	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
+	'Most rounds win something small.': 'Die meisten Runden gewinnen etwas Kleines.',
+	'Fewer rounds win, and more of them win the {amount} back.':
+		'Weniger Runden gewinnen, und mehr davon bringen den Einsatz zurück.',
+	'Wins are rarer and usually worth the {amount} or more.':
+		'Gewinne sind seltener und meist den Einsatz wert oder mehr.',
+	'Most wins are small; nearly everything is kept for the top win.':
+		'Die meisten Gewinne sind klein; fast alles ist für den Höchstgewinn aufgespart.',
+	'With {picks} numbers: RTP {rtp}, at most {max}.':
+		'Mit {picks} Zahlen: RTP {rtp}, höchstens {max}.',
+	'A mode is its risk and its numbers, as the math names it: {modes}.':
+		'Ein Modus besteht aus seinem Risiko und seiner Zahlenanzahl, so benennt ihn die Mathematik: {modes}.',
+	'{level} is {modes}.': '{level} ist {modes}.',
+	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
+		'Die Chance auf jede Trefferanzahl ist bei jedem Risiko gleich; nur die Gewinntabelle unterscheidet sich. {first} gewinnt öfter und kleiner, {last} seltener und größer.',
 };

@@ -1,4 +1,3 @@
-import _ from 'lodash';
 import { stateBet, stateBetDerived, stateUrlDerived } from 'state-shared';
 
 import config from './config';
@@ -11,6 +10,7 @@ import {
 	parseMode,
 	playedSize,
 	randomPick,
+	shuffle,
 	type Level,
 	type ModeName,
 	type Picks,
@@ -25,6 +25,8 @@ export type Round = {
 	selected: number[];
 	// the lucky numbers marked so far (all of them before the first ball)
 	kilau: number[];
+	// the multiplier each lucky number shows on its tile
+	kilauValues: Record<number, number>;
 	// this round marks 3 lucky numbers in a level that usually marks 1
 	kilauRound: boolean;
 	drawn: number[];
@@ -32,6 +34,12 @@ export type Round = {
 	draws: number;
 	hits: number;
 	kilauHits: number;
+	// the values of the lucky balls drawn so far, added up (0: none drawn)
+	luckySum: number;
+	// the regular draw is over and the chain is alive: extra balls are being drawn
+	extra: boolean;
+	// how many extra balls were drawn
+	extraBalls: number;
 	bestRun: number;
 	run: number;
 	current: number;
@@ -178,7 +186,7 @@ const clear = () => editSelection([]);
 const autoPick = () => {
 	if (stateGame.autoNumbers !== 'random' || !stateBetDerived.hasAutoBetCounter() || !ready())
 		return;
-	editSelection(_.shuffle(NUMBERS).slice(0, count()));
+	editSelection(shuffle(NUMBERS).slice(0, count()));
 };
 
 // a round is about to play: the whole selection shows

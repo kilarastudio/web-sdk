@@ -1,8 +1,6 @@
 export default {
 	'{list} and {last}': '{list} ve {last}',
 	'{list} or {last}': '{list} veya {last}',
-	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
-		'Tahtadaki {board} sayıdan {sizes} tanesini seçin. {draws} sayı, tekrarsız olarak tek tek çekilir: seçtiğiniz her çekilen sayı bir isabettir. Tur, isabet sayısına karşılık gelen değeri ({table}) × seri çarpanını kazanır. Değerler ana bahsin katlarıdır; isabetsiz bir tur hiçbir şey kazanmaz. En yüksek kazanç {max} ({top}).',
 	"The base bet is the bet before a bonus mode's cost.":
 		'Ana bahis, bir bonus modunun maliyeti eklenmeden önceki bahistir.',
 	'Your number': 'Sayınız',
@@ -10,14 +8,6 @@ export default {
 	Miss: 'Iska',
 	'Lucky number': 'Şanslı sayı',
 	'Lucky ball': 'Şanslı top',
-	'Streak level = your best run of hits in a row + the lucky balls drawn.':
-		'Seri seviyesi = art arda en iyi isabet diziniz + çekilen şanslı toplar.',
-	'In {levels} a miss ends the run, never the streak level already reached. The order of the draw decides the multiplier.':
-		'{levels} risklerinde bir ıska diziyi bitirir, ulaşılan seri seviyesini ise asla düşürmez. Çarpanı çekilişin sırası belirler.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round.':
-		'En yüksek seri seviyesi, oynanan sayılar artı işaretlenen şanslı sayılardır; bu yüzden az sayıyla en yüksek seri seviyeleri için şanslı tur gerekir.',
-	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. If it is drawn it is a lucky ball: the streak level goes up by one and the run goes on.':
-		'Çekilişten önce oyun, seçmediğiniz sayılar arasından {usual} şanslı sayı işaretler. Bu sayı çekilirse şanslı top olur: seri seviyesi bir artar ve dizi devam eder.',
 	'Lucky round: {one} round in {every} marks {numbers} lucky numbers ({levels}). The game server decides which rounds.':
 		'Şanslı tur: her {every} turdan {one} tanesi {numbers} şanslı sayı işaretler ({levels}). Hangi turların şanslı olacağına oyun sunucusu karar verir.',
 	'Can be played for {cost} the play amount.': '{cost} oyun tutarıyla oynanabilir.',
@@ -50,8 +40,6 @@ export default {
 	'THE BOARD': 'TAHTA',
 	RISK: 'RİSK',
 	'{max} max win': 'Maks. kazanç {max}',
-	'The chance of every number of hits is the same in all three; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'Her isabet sayısının olasılığı üçünde de aynıdır; yalnızca ödeme tablosu farklıdır. {first} daha sık ve daha küçük, {last} daha seyrek ve daha büyük kazandırır.',
 	'STREAK MULTIPLIER': 'SERİ ÇARPANI',
 	'LUCKY NUMBERS': 'ŞANSLI SAYILAR',
 	'BONUS MODES': 'BONUS MODLARI',
@@ -60,8 +48,6 @@ export default {
 	'RTP AND MAX WIN': 'RTP VE MAKSİMUM KAZANÇ',
 	RTP: 'RTP',
 	'MAX WIN': 'MAKSİMUM KAZANÇ',
-	'A mode is its risk and its numbers: {example}. {chain} is {chainMode}, {chainmax} is {chainmaxMode}.':
-		'Bir mod, riski ve sayılarından oluşur: {example}. {chain}: {chainMode}, {chainmax}: {chainmaxMode}.',
 	GENERAL: 'GENEL',
 	'GENERAL DISCLAIMER': 'GENEL UYARI',
 	hit: 'isabet',
@@ -78,8 +64,6 @@ export default {
 	'CHAIN YOUR HITS': 'İSABETLERİ ZİNCİRLEYİN',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Art arda isabetler çarpanı {top} değerine kadar yükseltir.',
-	'A lucky ball adds a streak level and never breaks the chain.':
-		'Şanslı top bir seri seviyesi ekler ve diziyi asla bozmaz.',
 	'PRESS TO START': 'BAŞLAMAK İÇİN BASIN',
 	'Replay: the numbers can differ, the result is the same':
 		'Tekrar: sayılar farklı olabilir, sonuç aynıdır',
@@ -88,11 +72,8 @@ export default {
 	'{level} plays {max} numbers': '{level} {max} sayı oynar',
 	'Pick {sizes} or {max} numbers': '{sizes} veya {max} sayı seçin',
 	'pick {count} more': '{count} tane daha seçin',
-	'Win = value for the hits × multiplier': 'Kazanç = isabet değeri × çarpan',
 	HITS: 'İSABET',
 	'value in the win table': 'ödeme tablosundaki değer',
-	MULTIPLIER: 'ÇARPAN',
-	'from the streak': 'seriden',
 	WIN: 'KAZANÇ',
 	'× the base {amount}': '× ana bahis',
 	'{draws} numbers drawn': '{draws} sayı çekilir',
@@ -101,17 +82,9 @@ export default {
 	'IN PLAY': 'OYUNDA',
 	'NUMBERS PLAYED': 'OYNANAN SAYILAR',
 	'Your {count} numbers': 'Sayılarınız: {count}',
-	'{hits} hits': '{hits} isabet',
-	'Plays {count} numbers.': '{count} sayı oynar.',
 	'Streak level': 'Seri seviyesi',
-	'= your best run of hits in a row + the lucky balls drawn.':
-		'= art arda en iyi isabet diziniz + çekilen şanslı toplar.',
 	'Example:': 'Örnek:',
-	'{level}, {picks} numbers, {picks} hits: the win table gives {value}. With a best run of {run} hits the multiplier is {multiplier}, so the round wins {win}.':
-		'{level}, {picks} sayı, {picks} isabet: ödeme tablosu {value} verir. En iyi dizi {run} isabet olduğunda çarpan {multiplier} olur, yani tur {win} kazanır.',
 	'A round with no hit wins nothing.': 'İsabetsiz bir tur hiçbir şey kazanmaz.',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round ({one} round in {every} in {levels}).':
-		'En yüksek seri seviyesi, oynanan sayılar artı işaretlenen şanslı sayılardır; bu yüzden az sayıyla en yüksek seri seviyeleri için şanslı tur gerekir ({levels} risklerinde her {every} turdan {one} tanesi).',
 	'{hits} OF {picks} HIT': '{picks} SAYIDAN {hits} İSABET',
 	STREAK: 'SERİ',
 	'LUCKY ROUND': 'ŞANSLI TUR',
@@ -136,4 +109,65 @@ export default {
 	'Numbers still to pick: {count}': 'Seçilecek sayı: {count}',
 	'Play a chosen number of rounds one after another, with the same numbers or a new Random Pick each round. Autoplay stops at the loss, win or profit limit chosen, in the bonus modes too.':
 		'Seçtiğiniz sayıda turu art arda oynayın; her turda aynı sayılarla ya da yeni bir rastgele seçimle. Oto oyun, seçtiğiniz kayıp, kazanç veya kâr limitinde durur; bonus modlarında da.',
+	// math v3: lucky values multiply the win, extra balls, a top win per mode
+	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier × the lucky multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
+		'Tahtadaki {board} sayıdan {sizes} tanesini seçin. {draws} sayı, tekrarsız olarak tek tek çekilir: seçtiğiniz her çekilen sayı bir isabettir. Tur, isabet sayısına karşılık gelen değeri ({table}) × seri çarpanını × şanslı çarpanı kazanır. Değerler ana bahsin katlarıdır; isabetsiz bir tur hiçbir şey kazanmaz. En yüksek kazanç {max} ({top}).',
+	'Streak level = your best run of hits in a row.':
+		'Seri seviyesi = art arda isabetlerden oluşan en iyi diziniz.',
+	'In {levels} a miss ends the run, never the streak level already reached. A lucky ball leaves the run as it is. The order of the draw decides the multiplier.':
+		'{levels} risklerinde bir ıska diziyi bitirir, ulaşılan seri seviyesini ise asla düşürmez. Şanslı top diziyi olduğu gibi bırakır. Çarpanı çekilişin sırası belirler.',
+	'A run is never longer than the numbers played: with {few} numbers the highest streak level is {few} ({multiplier}). Level {last} or more gives {top}.':
+		'Bir dizi, oynanan sayı adedinden asla uzun olamaz: {few} sayıyla en yüksek seri seviyesi {few} ({multiplier}) olur. Seviye {last} ve üstü {top} verir.',
+	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. Its tile shows a multiplier: {values}. If it is drawn it is a lucky ball: it is not a hit, and it does not break the run.':
+		'Çekilişten önce oyun, seçmediğiniz sayılar arasından {usual} şanslı sayı işaretler. Karesinde bir çarpan görünür: {values}. Bu sayı çekilirse şanslı top olur: isabet sayılmaz ve diziyi bozmaz.',
+	'Lucky multiplier = the values of the lucky balls drawn, added up: {a} and {b} drawn give {sum}. With no lucky ball drawn it is {none}.':
+		'Şanslı çarpan = çekilen şanslı topların değerlerinin toplamı: {a} ve {b} çekilirse {sum} olur. Hiç şanslı top çekilmezse {none} olur.',
+	'With {count} lucky balls of {top} the lucky multiplier is {most}, the highest.':
+		'{top} değerinde {count} şanslı topla şanslı çarpan {most} olur; en yüksek değer budur.',
+	'While the chain is alive after the last ball, extra balls are drawn until one misses.':
+		'Son toptan sonra zincir hâlâ canlıysa, biri ıska olana kadar ekstra toplar çekilir.',
+	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
+		'Çekilişin son topundan sonra dizi 1 veya daha fazlaysa zincir canlıdır. O zaman bir top daha çekilir ve her biri isabet ya da şanslı top olduğu sürece bir tane daha. Iska olan ilk ekstra top turu bitirir; en fazla {max} ekstra top çekilir.',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
+		'Ekstra toplar diğerleri gibi sayılır: isabetleri isabettir, diziyi uzatırlar ve şanslı topları şanslı çarpana eklenir. Ekstra toplar her modda aynı şekilde işler.',
+	'EXTRA BALLS': 'EKSTRA TOPLAR',
+	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
+		'Her modun bir tavan kazancı vardır: MAKSİMUM KAZANÇ. Modunun tavan kazancından fazla kazanacak bir tur, tavan kazancı kazanır.',
+	'CHAIN ALIVE': 'ZİNCİR CANLI',
+	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
+		'Şanslı top, kazancı karesindeki değerle çarpar, en fazla {top}.',
+	'Win = value for the hits × streak multiplier × lucky multiplier':
+		'Kazanç = isabet değeri × seri çarpanı × şanslı çarpan',
+	'best run of hits': 'en iyi isabet dizisi',
+	LUCKY: 'ŞANSLI',
+	'lucky balls drawn': 'çekilen şanslı toplar',
+	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
+		'Bu modda bir tur en fazla {max} kazanabilir; daha fazla kazanacak bir tur {max} kazanır.',
+	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
+		'= art arda isabetlerden oluşan en iyi diziniz; şanslı top diziyi olduğu gibi bırakır.',
+	'LUCKY MULTIPLIER': 'ŞANSLI ÇARPAN',
+	'Lucky multiplier': 'Şanslı çarpan',
+	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
+		'= çekilen şanslı topların değerlerinin toplamı; hiç çekilmezse {none}.',
+	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
+		'İşaretlenen şanslı sayılar: {kilau}, şanslı turda {most} (her {every} turdan {one} tanesi).',
+	'Lucky numbers marked: {kilau} in every round.': 'İşaretlenen şanslı sayılar: her turda {kilau}.',
+	'At most {max} extra balls. Their hits and lucky balls count like any other.':
+		'En fazla {max} ekstra top. İsabetleri ve şanslı topları diğerleri gibi sayılır.',
+	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
+		'{level}, {picks} sayı, {picks} isabet ve {lucky} değerinde bir şanslı top: ödeme tablosu {value} verir. En iyi dizi {run} isabet olduğunda seri çarpanı {multiplier} olur, yani tur {value} × {multiplier} × {lucky} = {win} kazanır.',
+	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
+	'Most rounds win something small.': 'Turların çoğu küçük bir şey kazanır.',
+	'Fewer rounds win, and more of them win the {amount} back.':
+		'Daha az tur kazanır ve bunların daha fazlası bahsi geri kazandırır.',
+	'Wins are rarer and usually worth the {amount} or more.':
+		'Kazançlar daha seyrektir ve genellikle bahis kadar ya da daha fazladır.',
+	'Most wins are small; nearly everything is kept for the top win.':
+		'Kazançların çoğu küçüktür; neredeyse her şey tavan kazanç için saklanır.',
+	'With {picks} numbers: RTP {rtp}, at most {max}.': '{picks} sayı ile: RTP {rtp}, en fazla {max}.',
+	'A mode is its risk and its numbers, as the math names it: {modes}.':
+		'Bir mod, riski ve sayılarından oluşur; matematikteki adıyla: {modes}.',
+	'{level} is {modes}.': '{level}: {modes}.',
+	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
+		'Her isabet sayısının olasılığı her riskte aynıdır; yalnızca ödeme tablosu farklıdır. {first} daha sık ve daha küçük, {last} daha seyrek ve daha büyük kazandırır.',
 };

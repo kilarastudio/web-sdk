@@ -7,7 +7,7 @@
 	connection, anything unknown). The error code sits small under the button for support.
 
 	It can show before the HUD exists (during the studio intro or loading screen), so it carries its
-	own copy of the HUD tokens and font instead of relying on UI.svelte.
+	own copy of the HUD tokens and font instead of relying on UiRoot.svelte.
 -->
 <script lang="ts">
 	import { fade, scale } from 'svelte/transition';
@@ -85,7 +85,7 @@
 
 <style lang="scss">
 	.error-modal {
-		/* the HUD tokens from UI.svelte, so the panel matches it before the HUD mounts */
+		/* the HUD tokens from UiRoot.svelte, so the panel matches it before the HUD mounts */
 		--ui-accent: #9b87ff;
 		--ui-text: #f3f4f6;
 		--ui-text-muted: #8a92a0;

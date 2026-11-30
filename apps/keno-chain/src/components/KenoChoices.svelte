@@ -66,7 +66,7 @@
 		onclick={pressBonus}
 	>
 		{#if armed}
-			<span class="lines" use:fitText>
+			<span class="lines" use:fitText={{ smallest: 0.36 }}>
 				<span class="name">{LEVEL_LABELS[level]}</span>
 				<span class="value">
 					{numberToCurrencyString(stateBet.betAmount * config.levelCost[level])}

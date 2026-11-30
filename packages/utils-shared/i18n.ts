@@ -1,4 +1,3 @@
-import _ from 'lodash';
 import type { Messages } from '@lingui/core';
 
 import type { Language } from 'state-shared';
@@ -10,9 +9,12 @@ export type Catalog = Record<string, string>;
 // Merge catalogs from the most general to the most specific: a later map wins on a shared key,
 // so pass the shared UI first and the game after it.
 export const mergeMessagesMaps = (messagesMapList: Partial<Record<Language, Catalog>>[]) => {
-	const merged = messagesMapList
-		.filter(Boolean)
-		.reduce((acc, current) => _.merge(acc, current), {} as MessagesMap);
+	const merged = {} as MessagesMap;
+	for (const messagesMap of messagesMapList.filter(Boolean)) {
+		for (const [lang, catalog] of Object.entries(messagesMap) as [Language, Catalog][]) {
+			merged[lang] = { ...merged[lang], ...catalog };
+		}
+	}
 
 	return merged;
 };

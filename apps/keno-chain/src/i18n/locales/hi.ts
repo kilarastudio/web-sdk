@@ -1,8 +1,6 @@
 export default {
 	'{list} and {last}': '{list} और {last}',
 	'{list} or {last}': '{list} या {last}',
-	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
-		'बोर्ड के {board} नंबरों में से {sizes} नंबर चुनें। {draws} नंबर एक-एक करके, बिना दोहराए, ड्रॉ होते हैं: आपका चुना हुआ हर ड्रॉ हुआ नंबर एक हिट है। राउंड अपने हिट की संख्या का मान ({table}) × स्ट्रीक गुणक जीतता है। मान मूल {amount} के गुणज हैं; बिना हिट वाला राउंड कुछ नहीं जीतता। सबसे बड़ी जीत {max} ({top}) है।',
 	"The base bet is the bet before a bonus mode's cost.":
 		'मूल दांव, बोनस मोड की लागत जोड़ने से पहले का दांव है।',
 	'Your number': 'आपका नंबर',
@@ -10,14 +8,6 @@ export default {
 	Miss: 'मिस',
 	'Lucky number': 'लकी नंबर',
 	'Lucky ball': 'लकी बॉल',
-	'Streak level = your best run of hits in a row + the lucky balls drawn.':
-		'स्ट्रीक लेवल = लगातार हिट की आपकी सबसे लंबी चेन + ड्रॉ हुई लकी बॉल।',
-	'In {levels} a miss ends the run, never the streak level already reached. The order of the draw decides the multiplier.':
-		'{levels} में मिस चेन तोड़ देता है, पर पहले से पाया गया स्ट्रीक लेवल कभी नहीं घटता। गुणक ड्रॉ के क्रम से तय होता है।',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round.':
-		'सबसे ऊँचा स्ट्रीक लेवल = खेले गए नंबर + चिह्नित लकी नंबर, इसलिए कम नंबरों के साथ ऊपरी स्ट्रीक लेवल के लिए लकी राउंड चाहिए।',
-	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. If it is drawn it is a lucky ball: the streak level goes up by one and the run goes on.':
-		'ड्रॉ से पहले गेम उन नंबरों में से {usual} लकी नंबर चिह्नित करता है जिन्हें आपने नहीं चुना। अगर वह ड्रॉ होता है, तो वह लकी बॉल है: स्ट्रीक लेवल एक बढ़ जाता है और चेन जारी रहती है।',
 	'Lucky round: {one} round in {every} marks {numbers} lucky numbers ({levels}). The game server decides which rounds.':
 		'लकी राउंड: हर {every} में से {one} राउंड में {numbers} लकी नंबर चिह्नित होते हैं ({levels})। कौन-से राउंड, यह गेम सर्वर तय करता है।',
 	'Can be played for {cost} the play amount.': 'प्ले राशि के {cost} पर खेला जा सकता है।',
@@ -50,8 +40,6 @@ export default {
 	'THE BOARD': 'बोर्ड',
 	RISK: 'जोखिम',
 	'{max} max win': 'अधिकतम जीत {max}',
-	'The chance of every number of hits is the same in all three; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'हिट की हर संख्या की संभावना तीनों में एक जैसी है; केवल जीत तालिका अलग है। {first} ज़्यादा बार और छोटी जीत देता है, {last} कम बार और बड़ी।',
 	'STREAK MULTIPLIER': 'स्ट्रीक गुणक',
 	'LUCKY NUMBERS': 'लकी नंबर',
 	'BONUS MODES': 'बोनस मोड',
@@ -60,8 +48,6 @@ export default {
 	'RTP AND MAX WIN': 'RTP और अधिकतम जीत',
 	RTP: 'RTP',
 	'MAX WIN': 'अधिकतम जीत',
-	'A mode is its risk and its numbers: {example}. {chain} is {chainMode}, {chainmax} is {chainmaxMode}.':
-		'मोड का नाम उसका जोखिम और उसके नंबर हैं: {example}। {chain} का नाम {chainMode} है, {chainmax} का {chainmaxMode}।',
 	GENERAL: 'सामान्य',
 	'GENERAL DISCLAIMER': 'सामान्य अस्वीकरण',
 	hit: 'हिट',
@@ -77,8 +63,6 @@ export default {
 		'अपने चुने हुए जोखिम पर {min} से {max} नंबर खेलें: {levels}।',
 	'CHAIN YOUR HITS': 'हिट की चेन बनाएँ',
 	'Hits in a row raise the multiplier, up to {top}.': 'लगातार हिट गुणक को {top} तक बढ़ाते हैं।',
-	'A lucky ball adds a streak level and never breaks the chain.':
-		'लकी बॉल एक स्ट्रीक लेवल जोड़ती है और चेन कभी नहीं तोड़ती।',
 	'PRESS TO START': 'शुरू करने के लिए दबाएँ',
 	'Replay: the numbers can differ, the result is the same':
 		'रीप्ले: नंबर अलग हो सकते हैं, परिणाम वही है',
@@ -87,11 +71,8 @@ export default {
 	'{level} plays {max} numbers': '{level} में {max} नंबर खेले जाते हैं',
 	'Pick {sizes} or {max} numbers': '{sizes} या {max} नंबर चुनें',
 	'pick {count} more': '{count} और चुनें',
-	'Win = value for the hits × multiplier': 'जीत = हिट का मान × गुणक',
 	HITS: 'हिट',
 	'value in the win table': 'जीत तालिका में मान',
-	MULTIPLIER: 'गुणक',
-	'from the streak': 'स्ट्रीक से',
 	WIN: 'जीत',
 	'× the base {amount}': '× मूल {amount}',
 	'{draws} numbers drawn': '{draws} नंबर ड्रॉ',
@@ -100,17 +81,9 @@ export default {
 	'IN PLAY': 'खेल में',
 	'NUMBERS PLAYED': 'खेले गए नंबर',
 	'Your {count} numbers': 'आपके {count} नंबर',
-	'{hits} hits': '{hits} हिट',
-	'Plays {count} numbers.': '{count} नंबर खेलता है।',
 	'Streak level': 'स्ट्रीक लेवल',
-	'= your best run of hits in a row + the lucky balls drawn.':
-		'= लगातार हिट की आपकी सबसे लंबी चेन + ड्रॉ हुई लकी बॉल।',
 	'Example:': 'उदाहरण:',
-	'{level}, {picks} numbers, {picks} hits: the win table gives {value}. With a best run of {run} hits the multiplier is {multiplier}, so the round wins {win}.':
-		'{level}, {picks} नंबर, {picks} हिट: जीत तालिका {value} देती है। {run} हिट की सबसे लंबी चेन के साथ गुणक {multiplier} है, इसलिए राउंड {win} जीतता है।',
 	'A round with no hit wins nothing.': 'बिना हिट वाला राउंड कुछ नहीं जीतता।',
-	'The highest streak level is the numbers played plus the lucky numbers marked, so with few numbers the top streak levels need a lucky round ({one} round in {every} in {levels}).':
-		'सबसे ऊँचा स्ट्रीक लेवल = खेले गए नंबर + चिह्नित लकी नंबर, इसलिए कम नंबरों के साथ ऊपरी स्ट्रीक लेवल के लिए लकी राउंड चाहिए ({levels} में हर {every} में से {one} राउंड)।',
 	'{hits} OF {picks} HIT': '{picks} में से {hits} हिट',
 	STREAK: 'स्ट्रीक',
 	'LUCKY ROUND': 'लकी राउंड',
@@ -135,4 +108,66 @@ export default {
 	'Numbers still to pick: {count}': 'चुनने बाकी नंबर: {count}',
 	'Play a chosen number of rounds one after another, with the same numbers or a new Random Pick each round. Autoplay stops at the loss, win or profit limit chosen, in the bonus modes too.':
 		'चुनी गई संख्या में राउंड एक के बाद एक खेलें, हर राउंड में वही नंबर या नया रैंडम चुनाव। ऑटोप्ले चुनी गई हानि, जीत या मुनाफ़ा सीमा पर रुक जाता है, बोनस मोड में भी।',
+	// math v3: lucky values multiply the win, extra balls, a top win per mode
+	'Pick {sizes} of the {board} numbers on the board. {draws} numbers are drawn, one at a time, without repeats: every drawn number you chose is a hit. The round wins the value for its number of hits ({table}) × the streak multiplier × the lucky multiplier. Values are times the base {amount}; a round with no hit wins nothing. The highest win is {max} ({top}).':
+		'बोर्ड के {board} नंबरों में से {sizes} नंबर चुनें। {draws} नंबर एक-एक करके, बिना दोहराए, ड्रॉ होते हैं: आपका चुना हुआ हर ड्रॉ हुआ नंबर एक हिट है। राउंड अपने हिट की संख्या का मान ({table}) × स्ट्रीक गुणक × लकी गुणक जीतता है। मान मूल {amount} के गुणज हैं; बिना हिट वाला राउंड कुछ नहीं जीतता। सबसे बड़ी जीत {max} ({top}) है।',
+	'Streak level = your best run of hits in a row.':
+		'स्ट्रीक लेवल = लगातार हिट की आपकी सबसे लंबी चेन।',
+	'In {levels} a miss ends the run, never the streak level already reached. A lucky ball leaves the run as it is. The order of the draw decides the multiplier.':
+		'{levels} में मिस चेन तोड़ देता है, पर पहले से पाया गया स्ट्रीक लेवल कभी नहीं घटता। लकी बॉल चेन को जैसी है वैसी छोड़ देती है। गुणक ड्रॉ के क्रम से तय होता है।',
+	'A run is never longer than the numbers played: with {few} numbers the highest streak level is {few} ({multiplier}). Level {last} or more gives {top}.':
+		'चेन कभी खेले गए नंबरों से लंबी नहीं होती: {few} नंबरों के साथ सबसे ऊँचा स्ट्रीक लेवल {few} ({multiplier}) है। लेवल {last} या उससे ऊपर {top} देता है।',
+	'Before the draw the game marks {usual} lucky number among the numbers you did not choose. Its tile shows a multiplier: {values}. If it is drawn it is a lucky ball: it is not a hit, and it does not break the run.':
+		'ड्रॉ से पहले गेम उन नंबरों में से {usual} लकी नंबर चिह्नित करता है जिन्हें आपने नहीं चुना। उसकी टाइल पर एक गुणक दिखता है: {values}। अगर वह ड्रॉ होता है, तो वह लकी बॉल है: वह हिट नहीं है, और चेन नहीं तोड़ती।',
+	'Lucky multiplier = the values of the lucky balls drawn, added up: {a} and {b} drawn give {sum}. With no lucky ball drawn it is {none}.':
+		'लकी गुणक = ड्रॉ हुई लकी बॉल के मानों का जोड़: {a} और {b} ड्रॉ होने पर {sum}। कोई लकी बॉल ड्रॉ न हो तो यह {none} है।',
+	'With {count} lucky balls of {top} the lucky multiplier is {most}, the highest.':
+		'{top} वाली {count} लकी बॉल के साथ लकी गुणक {most} है, जो सबसे ऊँचा है।',
+	'While the chain is alive after the last ball, extra balls are drawn until one misses.':
+		'आखिरी बॉल के बाद चेन जीवित रहने पर एक्स्ट्रा बॉल तब तक ड्रॉ होती हैं जब तक कोई मिस न हो।',
+	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
+		'ड्रॉ की आखिरी बॉल के बाद चेन 1 या उससे ज़्यादा हो तो चेन जीवित है। तब एक और बॉल ड्रॉ होती है, और जब तक हर बॉल हिट या लकी बॉल हो, एक और। मिस होने वाली पहली एक्स्ट्रा बॉल राउंड खत्म करती है; अधिकतम {max} एक्स्ट्रा बॉल ड्रॉ होती हैं।',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
+		'एक्स्ट्रा बॉल बाकी बॉल की तरह गिनी जाती हैं: उनके हिट हिट हैं, वे चेन बढ़ाती हैं, और उनकी लकी बॉल लकी गुणक में जुड़ती हैं। एक्स्ट्रा बॉल हर मोड में एक जैसी काम करती हैं।',
+	'EXTRA BALLS': 'एक्स्ट्रा बॉल',
+	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
+		'हर मोड की एक शीर्ष जीत है, उसकी अधिकतम जीत। जो राउंड अपने मोड की शीर्ष जीत से ज़्यादा जीतता, वह शीर्ष जीत जीतता है।',
+	'CHAIN ALIVE': 'चेन जीवित',
+	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
+		'लकी बॉल जीत को अपनी टाइल के मान से गुणा करती है, {top} तक।',
+	'Win = value for the hits × streak multiplier × lucky multiplier':
+		'जीत = हिट का मान × स्ट्रीक गुणक × लकी गुणक',
+	'best run of hits': 'हिट की सबसे लंबी चेन',
+	LUCKY: 'लकी',
+	'lucky balls drawn': 'ड्रॉ हुई लकी बॉल',
+	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
+		'इस मोड में एक राउंड अधिकतम {max} जीत सकता है; जो राउंड ज़्यादा जीतता, वह {max} जीतता है।',
+	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
+		'= लगातार हिट की आपकी सबसे लंबी चेन; लकी बॉल चेन को जैसी है वैसी छोड़ देती है।',
+	'LUCKY MULTIPLIER': 'लकी गुणक',
+	'Lucky multiplier': 'लकी गुणक',
+	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
+		'= ड्रॉ हुई लकी बॉल के मानों का जोड़; कोई ड्रॉ न हो तो {none}।',
+	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
+		'चिह्नित लकी नंबर: {kilau}, या लकी राउंड में {most} (हर {every} में से {one} राउंड)।',
+	'Lucky numbers marked: {kilau} in every round.': 'चिह्नित लकी नंबर: हर राउंड में {kilau}।',
+	'At most {max} extra balls. Their hits and lucky balls count like any other.':
+		'अधिकतम {max} एक्स्ट्रा बॉल। उनके हिट और लकी बॉल बाकी की तरह गिने जाते हैं।',
+	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
+		'{level}, {picks} नंबर, {picks} हिट और {lucky} की एक लकी बॉल: जीत तालिका {value} देती है। {run} हिट की सबसे लंबी चेन के साथ स्ट्रीक गुणक {multiplier} है, इसलिए राउंड {value} × {multiplier} × {lucky} = {win} जीतता है।',
+	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
+	'Most rounds win something small.': 'ज़्यादातर राउंड कुछ छोटा जीतते हैं।',
+	'Fewer rounds win, and more of them win the {amount} back.':
+		'कम राउंड जीतते हैं, और उनमें से ज़्यादा {amount} वापस जीतते हैं।',
+	'Wins are rarer and usually worth the {amount} or more.':
+		'जीत कम मिलती है और आमतौर पर {amount} के बराबर या उससे ज़्यादा होती है।',
+	'Most wins are small; nearly everything is kept for the top win.':
+		'ज़्यादातर जीत छोटी हैं; लगभग सब कुछ शीर्ष जीत के लिए रखा गया है।',
+	'With {picks} numbers: RTP {rtp}, at most {max}.':
+		'{picks} नंबरों के साथ: RTP {rtp}, अधिकतम {max}।',
+	'A mode is its risk and its numbers, as the math names it: {modes}.':
+		'मोड का नाम उसका जोखिम और उसके नंबर हैं, जैसा गणित उसे कहता है: {modes}।',
+	'{level} is {modes}.': '{level} का नाम {modes} है।',
+	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
+		'हिट की हर संख्या की संभावना हर जोखिम में एक जैसी है; केवल जीत तालिका अलग है। {first} ज़्यादा बार और छोटी जीत देता है, {last} कम बार और बड़ी।',
 };

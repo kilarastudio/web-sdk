@@ -3,13 +3,59 @@
 This game's own look and feel. What it shares with every Kilara game is in
 `docs/kilara/style-kilara.md`; how it is built is in `docs/kilara/game-workflow.md`.
 
-Status 2026-11-27: the grey box is replaced by the game's own screen, taken from the playable
+Status 2026-11-28: see the next section; what follows it is the screen as built 2026-11-27, still
+true except where that section says otherwise. Status 2026-11-27: the grey box is replaced by the game's own screen, taken from the playable
 prototype `output/kilara-keno/ui-design/keno-chain-prototype-pixel.html` (the "pixel" variant: flat
 square blocks on navy, smooth type and line icons). Math is v2, tag `keno-chain-math-v2` (`math-sdk/games/keno_chain`:
 three volatility levels, Calm, Bold and Wild, each with 3, 4, 5, 6, 8 or 10 numbers; Chain 10× and
 Chain Max 100× with 10 numbers; lucky rounds). The screen follows it since 2026-11-27.
 Market convention comes first here (Stake's Keno frame and colour meanings); where it and the
 studio style differ, the market wins (user, 2026-11-26).
+
+## 2026-11-28: the look after Engine's rejection
+
+Engine's three reviewers failed the build of 2026-11-27 (Poor animations ×2, Poor bet UI bar ×2,
+Low quality assets, Weak Burst concept, Limited gameplay depth; report
+`reports/review/keno-chain-2026-11-28-engine-result.md`). The user's decisions the same day, which
+replace what the sections below say where they differ:
+
+- **Math v3** (`math-sdk/games/keno_chain/MATH.md`): extra balls while the chain is alive, and
+  lucky numbers that carry ×2, ×3, ×5 or ×10. Win = hits value × streak multiplier × lucky
+  multiplier, up to the mode's top win.
+- **A world, drawn in SVG for now** ("untuk sekarang buat art dengan full ilustrasi SVG dulu,
+  sebelum diganti dengan art gambar"): the deep sea a chain hauls from (`Scene.svelte`). Light
+  shafts, the surface seen from below, bubbles, drifting specks, kelp, a ray and a school of fish
+  far off, and a lantern fish. Flat shapes in two or three tones, no outlines. It is always in
+  motion: measured idle motion at 1280×800 is 2.7 to 4.2 (welcome, empty board, picked board,
+  after a round), where the rejected build measured 0.0 and reviewers tag under 1.8. Surfaces are
+  dark water the scene shows through. Image art is to replace the SVG later; no art direction
+  for that is decided.
+- **The streak is a thing** (`HaulMeter.svelte`, replaces the stairs): a chain hauling a diving
+  bell up a shaft beside the board. A hit that follows a hit hauls it one mark higher, a miss drops
+  it; at the end of the round it is hauled to the best mark and stays. Tall screens keep the
+  marks in a row with the bell riding along them. The readout is streak × lucky.
+- **Lucky numbers** show their value on a gold plate along the tile's foot (no arrow); drawn, the
+  whole tile turns gold.
+- **The draw**: a ball drops onto each drawn tile and leaves a ring; one ball every 190 ms (45 ms
+  in turbo), still at an even beat. **Extra balls are a second act**: a gold plate CHAIN ALIVE ·
+  EXTRA BALLS over the board, a held breath (760 ms), then one ball every 560 ms; their squares
+  in the draw row are framed gold and stand apart.
+- **Wins move the world**: a round that pays its cost sends a surge of bubbles up the screen and
+  lets light in; more from 3×, a flood of gold light from 10×. The water also lightens as the
+  bell climbs. A large win's amount swells slowly on its card.
+- **Between rounds** nothing is still: light crosses the picked numbers in a slow wave, the play
+  bar breathes, the bell hangs and sways, a lucky number waiting to be drawn breathes.
+- **Controls at the game's full size** on wide screens (they were at 0.72, which the user had
+  asked for three times; after the reviewers' tag the user said "ikuti saran kamu"): the column
+  stands on its own sheet of dark water, and autoplay, turbo and menu carry their names. Wide
+  screens may now grow to a unit of 22 px (was 16), so a large monitor is filled.
+- The name has a mark: two links of a chain, white and gold.
+- The welcome screen stands in the same sea and shows four features, each picture playing what
+  it shows; the fourth is EXTRA BALLS.
+
+Not decided by the user: every drawing in the scene (the lantern fish, the bell, the kelp), the
+timings above, the wording of the two new welcome lines. No tile or cover art was made for the
+new look.
 
 ## How the screen is built
 

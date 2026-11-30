@@ -11,7 +11,7 @@
 	import { waitForTimeout } from 'utils-shared/wait';
 	import { fitText } from 'components-ui-html/src/components/fitText';
 
-	import { ladderMultiplier } from '../game/keno';
+	import { ladderMultiplier, luckyMultiplier } from '../game/keno';
 	import { sound } from '../game/sound';
 	import { getContext } from '../game/context';
 
@@ -54,6 +54,8 @@
 				picks: round.selected.length,
 			})}{#if ladderMultiplier(round.best) > 1}&nbsp;· {t('STREAK')} ×{ladderMultiplier(
 					round.best,
+				)}{/if}{#if luckyMultiplier(round.luckySum) > 1}&nbsp;· {t('LUCKY')} ×{luckyMultiplier(
+					round.luckySum,
 				)}{/if}{#if win.max}&nbsp;· {t('MAX WIN')}{/if}
 		</small>
 		<b data-test="win-amount">{bookEventAmountToCountUpCurrencyString(win.shown, win.amount)}</b>
@@ -89,6 +91,8 @@
 
 			b {
 				color: var(--gold);
+				/* a large win does not stand still: its amount swells slowly while it is shown */
+				animation: big-amount 0.9s 0.3s ease-in-out infinite alternate;
 			}
 		}
 	}
@@ -110,6 +114,12 @@
 		line-height: 1.15;
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
+	}
+
+	@keyframes big-amount {
+		to {
+			scale: 1.07;
+		}
 	}
 
 	@keyframes result-in {

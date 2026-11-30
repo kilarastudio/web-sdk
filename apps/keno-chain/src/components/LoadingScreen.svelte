@@ -1,26 +1,26 @@
 <script lang="ts">
-	import { OnHotkey } from 'components-shared';
-	import { GameLoader } from 'components-ui-html';
+	import OnHotkey from 'components-shared/src/components/OnHotkey.svelte';
+	import GameLoader from 'components-ui-html/src/components/GameLoader.svelte';
 	import { stateI18nDerived } from 'state-shared';
 
 	import config from '../game/config';
-	import { getContext } from '../game/context';
 	import { isPremium, levelPicks, type Level } from '../game/keno';
 	import { LEVEL_LABELS } from '../game/betModeMeta';
 	import { loaderHtml } from '../game/loader';
 	import { sound } from '../game/sound';
 
 	// The game opens in three steps, after the Kilara Studio intro: the loading screen (HTML, already
-	// in the page from the server; GameLoader carries its bar on and fades it out when it is full),
-	// then this welcome screen, the first to stand on the game's navy: the name, the most a round
-	// of the 1× game can win, and the three things that make the game, each drawn with the board's
-	// own tiles. A press anywhere, or Space, opens the game.
+	// in the page from the server; GameLoader carries its bar on and fades it out when it is full:
+	// the game has no assets to wait for, so the bar fills as soon as the scripts run),
+	// then this welcome screen, the first to stand in the game's sea (Scene.svelte moves behind
+	// it): the name, the most a round of the 1× game can win, and the four things that make the
+	// game, each drawn with the board's own tiles and in motion. A press anywhere, or Space, opens
+	// the game.
 	type Props = {
 		onloaded: () => void;
 	};
 
 	const props: Props = $props();
-	const context = getContext();
 	const t = stateI18nDerived.translate;
 
 	let filled = $state(false);
@@ -34,6 +34,7 @@
 			.map((mode) => mode.maxWin),
 	);
 	const topMultiplier = config.ladder[config.ladder.length - 1];
+	const topLucky = Math.max(...config.luckyValues);
 
 	const start = () => {
 		if (!filled || pressed) return;
@@ -44,17 +45,24 @@
 	};
 </script>
 
-<GameLoader
-	html={loaderHtml()}
-	progress={context.stateApp.loadingProgress}
-	loaded={context.stateApp.loaded}
-	onend={() => (filled = true)}
-/>
+<GameLoader html={loaderHtml()} progress={100} loaded onend={() => (filled = true)} />
 
 {#if filled}
 	<button type="button" class="welcome" class:leaving={pressed} data-test="welcome" onclick={start}>
 		<span class="column">
-			<span class="logo" aria-label="Keno Chain">KENO<span>CHAIN</span></span>
+			<span class="logo" aria-label="Keno Chain">
+				<svg viewBox="0 0 44 30" aria-hidden="true">
+					<path
+						d="M11 3h8a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8v-8a8 8 0 0 1 8-8zm0 6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2z"
+						fill="#f3f5fb"
+					/>
+					<path
+						d="M25 3h8a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8h6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2h-6a8 8 0 0 1 8-8z"
+						fill="#ffc93c"
+					/>
+				</svg>
+				KENO<span>CHAIN</span>
+			</span>
 			<span class="top">
 				{t('WIN UP TO {amount}', { amount: stateI18nDerived.times(topWin) })}
 			</span>
@@ -87,11 +95,24 @@
 				</span>
 				<span class="feature">
 					<span class="art" aria-hidden="true">
-						<i class="hit"></i><i class="lucky"><u></u></i><i class="hit"></i>
+						<i class="hit"></i><i class="lucky"><u>×{topLucky}</u></i><i class="hit"></i>
 					</span>
 					<span class="title">{t('LUCKY NUMBERS')}</span>
 					<span class="text">
-						{t('A lucky ball adds a streak level and never breaks the chain.')}
+						{t('A lucky ball multiplies the win by the value on its tile, up to {top}.', {
+							top: `×${topLucky}`,
+						})}
+					</span>
+				</span>
+				<span class="feature">
+					<span class="art extra" aria-hidden="true">
+						<i></i><i class="hit"></i><i class="hit more"></i><i class="hit more"></i>
+					</span>
+					<span class="title">{t('EXTRA BALLS')}</span>
+					<span class="text">
+						{t(
+							'While the chain is alive after the last ball, extra balls are drawn until one misses.',
+						)}
 					</span>
 				</span>
 			</span>
@@ -104,9 +125,9 @@
 
 <style lang="scss">
 	.welcome {
-		--u: min(calc(100vw / 34), calc(100dvh / 66), 18px);
-		--tile: #28344c;
-		--tile-lip: #171f2f;
+		--u: min(calc(100vw / 34), calc(100dvh / 82), 18px);
+		--tile: #224c74;
+		--tile-lip: #061628;
 
 		position: fixed;
 		inset: 0;
@@ -117,7 +138,8 @@
 		margin: 0;
 		padding: calc(var(--u) * 2);
 		border: 0;
-		background: #0e1422;
+		/* dark water over the scene, which keeps moving behind it */
+		background: rgba(4, 12, 26, 0.6);
 		color: #f3f5fb;
 		font: inherit;
 		font-size: var(--u);
@@ -153,6 +175,13 @@
 		span {
 			margin-left: 0.18em;
 			color: #ffc93c;
+		}
+
+		svg {
+			width: 1.4em;
+			height: 0.95em;
+			margin-right: 0.25em;
+			vertical-align: -0.05em;
 		}
 	}
 
@@ -193,30 +222,66 @@
 			box-shadow: 0 0.3em 0 var(--tile-lip);
 		}
 
+		/* every picture plays what it shows, over and over: picks light up, hits land */
 		.pick {
 			background: #9b87ff;
 			box-shadow: 0 0.3em 0 #6450d6;
+			animation: art-pick 2.4s ease-in-out infinite;
+
+			&:nth-of-type(4) {
+				animation-delay: 0.25s;
+			}
+
+			&:nth-of-type(5) {
+				animation-delay: 0.5s;
+			}
 		}
 
 		.hit {
 			background: #3fe082;
 			box-shadow: 0 0.3em 0 #1c9f55;
+			animation: art-hit 2.4s ease-in-out infinite;
+
+			&:nth-of-type(2) {
+				animation-delay: 0.3s;
+			}
+
+			&:nth-of-type(3) {
+				animation-delay: 0.6s;
+			}
+
+			&:nth-of-type(4) {
+				animation-delay: 0.9s;
+			}
+		}
+
+		/* the extra balls stand a little apart, framed in the win colour */
+		.more {
+			outline: 0.16em solid #ffc93c;
+			outline-offset: 0.12em;
+		}
+
+		&.extra i:nth-of-type(3) {
+			margin-left: 0.5em;
 		}
 
 		.lucky {
 			background: #ffcf45;
 			box-shadow: 0 0.3em 0 #c2850a;
 
-			/* the lucky number's token: a flat octagon, as on the board */
+			animation: art-lucky 1.2s ease-in-out infinite alternate;
+
+			/* the multiplier the lucky number carries, as on the board */
 			u {
 				position: absolute;
-				top: 50%;
-				left: 50%;
-				width: 1.1em;
-				height: 1.1em;
-				background: #2e2100;
-				clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%);
-				transform: translate(-50%, -50%);
+				inset: 0;
+				display: grid;
+				place-items: center;
+				color: #2e2100;
+				font-size: 1.15em;
+				font-style: normal;
+				font-weight: 800;
+				text-decoration: none;
 			}
 		}
 
@@ -283,10 +348,43 @@
 		}
 	}
 
-	/* wide screens (the same ones the game lays out wide): the three features side by side */
+	@keyframes art-pick {
+		0%,
+		60%,
+		100% {
+			transform: none;
+			filter: none;
+		}
+		20% {
+			transform: translateY(-0.3em);
+			filter: brightness(1.25);
+		}
+	}
+
+	@keyframes art-hit {
+		0%,
+		50%,
+		100% {
+			transform: none;
+			filter: none;
+		}
+		14% {
+			transform: scale(1.14);
+			filter: brightness(1.3);
+		}
+	}
+
+	@keyframes art-lucky {
+		to {
+			transform: scale(1.12);
+			filter: brightness(1.2);
+		}
+	}
+
+	/* wide screens (the same ones the game lays out wide): the four features side by side */
 	@media (min-aspect-ratio: 27 / 20) {
 		.welcome {
-			--u: min(calc(100vw / 104), calc(100dvh / 46), 18px);
+			--u: min(calc(100vw / 124), calc(100dvh / 46), 18px);
 		}
 
 		.features {
@@ -296,12 +394,13 @@
 		}
 
 		.feature {
-			width: 28em;
+			width: 26em;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.prompt {
+		.prompt,
+		.art i {
 			animation: none;
 		}
 	}

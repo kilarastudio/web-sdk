@@ -28,7 +28,7 @@
 	// the modes that are armed for the next rounds first, then the ones that are bought outright
 	const modes = $derived(
 		(['activate', 'buy'] as const).flatMap((type) =>
-			stateMetaDerived.betModeMetaList().filter((mode) => mode.type === type),
+			stateMetaDerived.betModeMetaList().filter((mode) => mode.type === type && !mode.unlisted),
 		),
 	);
 
