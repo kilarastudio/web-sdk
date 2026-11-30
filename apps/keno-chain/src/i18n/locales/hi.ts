@@ -76,14 +76,11 @@ export default {
 	WIN: 'जीत',
 	'× the base {amount}': '× मूल {amount}',
 	'{draws} numbers drawn': '{draws} नंबर ड्रॉ',
-	'{cost} the play amount': 'प्ले राशि का {cost}',
-	'costs {cost} the {amount}': 'लागत: {amount} का {cost}',
 	'IN PLAY': 'खेल में',
 	'NUMBERS PLAYED': 'खेले गए नंबर',
 	'Your {count} numbers': 'आपके {count} नंबर',
 	'Streak level': 'स्ट्रीक लेवल',
 	'Example:': 'उदाहरण:',
-	'A round with no hit wins nothing.': 'बिना हिट वाला राउंड कुछ नहीं जीतता।',
 	'{hits} OF {picks} HIT': '{picks} में से {hits} हिट',
 	STREAK: 'स्ट्रीक',
 	'LUCKY ROUND': 'लकी राउंड',
@@ -148,9 +145,6 @@ export default {
 	'Lucky multiplier': 'लकी गुणक',
 	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
 		'= ड्रॉ हुई लकी बॉल के मानों का जोड़; कोई ड्रॉ न हो तो {none}।',
-	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
-		'चिह्नित लकी नंबर: {kilau}, या लकी राउंड में {most} (हर {every} में से {one} राउंड)।',
-	'Lucky numbers marked: {kilau} in every round.': 'चिह्नित लकी नंबर: हर राउंड में {kilau}।',
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'अधिकतम {max} एक्स्ट्रा बॉल। उनके हिट और लकी बॉल बाकी की तरह गिने जाते हैं।',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':

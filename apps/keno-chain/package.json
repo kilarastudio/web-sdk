@@ -25,6 +25,7 @@
 		"vite": "8.3.5",
 		"@sveltejs/kit": "3.1.0",
 		"@lingui/core": "6.10.0",
+		"pixi.js": "8.22.0",
 		"rgs-requests": "workspace:*",
 		"state-shared": "workspace:*",
 		"components-shared": "workspace:*",

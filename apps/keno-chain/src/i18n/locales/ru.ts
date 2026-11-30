@@ -78,14 +78,11 @@ export default {
 	WIN: 'ВЫИГРЫШ',
 	'× the base {amount}': '× базовой ставки',
 	'{draws} numbers drawn': 'Выпадает чисел: {draws}',
-	'{cost} the play amount': '{cost} суммы игры',
-	'costs {cost} the {amount}': 'стоимость — {cost} ставки',
 	'IN PLAY': 'В ИГРЕ',
 	'NUMBERS PLAYED': 'ЧИСЕЛ В ИГРЕ',
 	'Your {count} numbers': 'Ваше количество чисел: {count}',
 	'Streak level': 'Уровень серии',
 	'Example:': 'Пример:',
-	'A round with no hit wins nothing.': 'Раунд без попаданий не приносит выигрыша.',
 	'{hits} OF {picks} HIT': 'ПОПАДАНИЙ: {hits} ИЗ {picks}',
 	STREAK: 'СЕРИЯ',
 	'LUCKY ROUND': 'СЧАСТЛИВЫЙ РАУНД',
@@ -151,10 +148,6 @@ export default {
 	'Lucky multiplier': 'Счастливый множитель',
 	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
 		'= сумма значений выпавших счастливых шаров; {none}, если ни один не выпал.',
-	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
-		'Отмечено счастливых чисел: {kilau}, в счастливом раунде — {most} ({one} из {every} раундов).',
-	'Lucky numbers marked: {kilau} in every round.':
-		'Отмечено счастливых чисел: {kilau} в каждом раунде.',
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'Дополнительных шаров — не больше {max}. Их попадания и счастливые шары считаются как любые другие.',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':

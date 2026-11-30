@@ -95,6 +95,7 @@
 		margin-bottom: calc(var(--play-lip) / 2.2 / var(--ctl, 1));
 		padding: 0;
 		border: none;
+		border-radius: var(--rad);
 		background-color: var(--play);
 		box-shadow: 0 calc(var(--play-lip) / 2.2 / var(--ctl, 1)) 0 var(--play-edge);
 		color: var(--play-ink);

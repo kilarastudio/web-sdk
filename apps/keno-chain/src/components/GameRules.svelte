@@ -1,18 +1,21 @@
 <script lang="ts">
 	import { stateConfig, stateI18nDerived, stateUrlDerived } from 'state-shared';
 	import { i18nDerived } from 'components-ui-html/src/i18n/i18nDerived';
-	import UiInfoSection from 'components-ui-html/src/components/UiInfoSection.svelte';
 	import { fitText } from 'components-ui-html/src/components/fitText';
 
 	import config from '../game/config';
 	import { LEVEL_LABELS, LEVEL_NAMES, stakeWord } from '../game/betModeMeta';
 	import { isPremium, modeName, type Level, type Picks } from '../game/keno';
+	import { sentences } from '../game/sentences';
+	import InfoBlock from './InfoBlock.svelte';
 	import LadderStairs from './LadderStairs.svelte';
 
 	// The rules, as the math implements them (math-sdk/games/keno_chain/readme.txt), kept short
-	// after Keno Xtreme's info page (user, 2026-11-27): what the game is in one paragraph, a line
-	// per risk and per bonus mode, the board's tiles, the buttons, and the return and top prize of
-	// every mode as two small grids. Costs, prizes, the return, the ladder, the lucky values and the
+	// after Keno Xtreme's info page (user, 2026-11-27) and laid out to be read at a glance (user,
+	// 2026-11-30): a card per topic, two abreast where there is room, every paragraph as its
+	// sentences, one short line each (sentences.ts), next to the picture it explains: the board's
+	// tiles, the ladder, the lucky plates, the buttons, and the return and top prize of every mode
+	// as small grids. Costs, prizes, the return, the ladder, the lucky values and the
 	// extra balls come from the config (math v3: lucky values multiply, extra balls, a top win per mode).
 	const t = stateI18nDerived.translate;
 	const social = stateUrlDerived.social();
@@ -166,7 +169,7 @@
 		return {
 			level,
 			name: levelName(level),
-			text: [
+			lines: sentences(
 				t(
 					'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.',
 					{ size, draws: config.levelDraws[level] },
@@ -175,9 +178,7 @@
 				price(level),
 				...facts,
 				t('Own win table. Stays on until you choose a risk.'),
-			]
-				.filter(Boolean)
-				.join(' '),
+			),
 		};
 	});
 
@@ -237,92 +238,11 @@
 	);
 </script>
 
-<UiInfoSection title={t('ABOUT')}>
-	<p>{about}</p>
-	{#if base}<p class="quiet">{base}</p>{/if}
-</UiInfoSection>
-
-<UiInfoSection title={t('THE BOARD')}>
-	<!-- five names in a row: a long word (Glückszahl, on a narrow phone) shrinks, all five alike -->
-	<div class="tiles" role="list" use:fitText={{ items: 'strong' }}>
-		{#each tiles as tile}
-			<div class="item" role="listitem">
-				<span class="tile {tile.state}" aria-hidden="true">
-					<span class="face">
-						{#if tile.state === 'hit' || tile.state === 'glow'}
-							<svg class="token" viewBox="0 0 40 40"><path d={TOKEN} /></svg>
-						{/if}
-						<span class="num">7</span>
-						{#if tile.value}
-							<!-- the multiplier a lucky number carries, as the board writes it -->
-							<span class="value">×{tile.value}</span>
-						{/if}
-					</span>
-				</span>
-				<strong>{tile.name}</strong>
-			</div>
-		{/each}
-	</div>
-</UiInfoSection>
-
-<UiInfoSection title={t('RISK')}>
-	<dl class="lines">
-		{#each basic as level}
-			<div data-level={level}>
-				<dt>{levelName(level)}</dt>
-				<dd>{t('{max} max win', { max: times(topWin(level)) })}</dd>
-				{#if feels[level]}<dd class="feel">{feels[level]}</dd>{/if}
-			</div>
-		{/each}
-	</dl>
-	<p class="quiet">
-		{t(
-			'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.',
-			{ first: levelLabel(basic[0]), last: levelLabel(basic[basic.length - 1]) },
-		)}
-	</p>
-</UiInfoSection>
-
-<UiInfoSection title={t('STREAK MULTIPLIER')}>
-	<LadderStairs />
-	{#each streak as line}
-		<p>{line}</p>
-	{/each}
-</UiInfoSection>
-
-<UiInfoSection title={t('LUCKY NUMBERS')}>
-	{#each lucky as line}
-		<p>{line}</p>
-	{/each}
-</UiInfoSection>
-
-<UiInfoSection title={t('EXTRA BALLS')}>
-	{#each extra as line}
-		<p>{line}</p>
-	{/each}
-</UiInfoSection>
-
-<UiInfoSection title={t('BONUS MODES')}>
-	<dl class="lines stacked">
-		{#each bonus as item}
-			<div data-level={item.level}>
-				<dt>{item.name} <b>{times(config.levelCost[item.level])}</b></dt>
-				<dd>{item.text}</dd>
-			</div>
-		{/each}
-	</dl>
-</UiInfoSection>
-
-<UiInfoSection title={t('HOW TO PLAY')}>
-	<dl class="buttons">
-		{#each buttons as button}
-			<div>
-				<dt>{button.label}</dt>
-				<dd>{button.text}</dd>
-			</div>
-		{/each}
-	</dl>
-</UiInfoSection>
+{#snippet points(lines: string[], quiet = false)}
+	<ul class="points" class:quiet>
+		{#each lines as line}<li>{line}</li>{/each}
+	</ul>
+{/snippet}
 
 <!-- a row per count of numbers, a column per level: every mode of the levels given, one cell each -->
 {#snippet grid(title: string, levels: Level[], value: (level: Level, size: Picks) => string)}
@@ -353,28 +273,135 @@
 	</table>
 {/snippet}
 
-<UiInfoSection title={t('RTP AND MAX WIN')}>
-	{#each [basic, premium] as levels}
-		<div class="grids" data-test="mode-grids">
-			{@render grid(t('RTP'), levels, (level, size) => percent(mode(level, size).rtp))}
-			{@render grid(t('MAX WIN'), levels, (level, size) => times(mode(level, size).maxWin))}
-		</div>
-	{/each}
-	<p>
-		{t(
-			"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.",
-		)}
-	</p>
-	<p class="quiet" data-test="mode-names">{modeNames}</p>
-</UiInfoSection>
+<div class="sheet">
+	<div class="blocks">
+		<InfoBlock title={t('ABOUT')}>
+			{@render points(sentences(about))}
+			{#if base}{@render points([base], true)}{/if}
+		</InfoBlock>
 
-<UiInfoSection title={t('GENERAL')}>
-	<p class="quiet">{server}</p>
-</UiInfoSection>
+		<InfoBlock title={t('THE BOARD')}>
+			<!-- five names in a row: a long word (Glückszahl, on a narrow phone) shrinks, all five alike -->
+			<div class="tiles" role="list" use:fitText={{ items: 'strong' }}>
+				{#each tiles as tile}
+					<div class="item" role="listitem">
+						<span class="tile {tile.state}" aria-hidden="true">
+							<span class="face">
+								{#if tile.state === 'hit'}
+									<!-- the pearl a hit leaves on the board -->
+									<svg class="token" viewBox="0 0 40 40">
+										<circle cx="20" cy="20" r="20" fill="#c9c2e0" />
+										<circle cx="17.5" cy="17.5" r="16.4" fill="#f4f0ea" />
+										<ellipse
+											cx="12.5"
+											cy="11"
+											rx="5.4"
+											ry="3"
+											transform="rotate(-38 12.5 11)"
+											fill="#fff"
+										/>
+									</svg>
+								{:else if tile.state === 'glow'}
+									<svg class="token" viewBox="0 0 40 40"><path d={TOKEN} /></svg>
+								{/if}
+								<span class="num">7</span>
+								{#if tile.value}
+									<!-- the multiplier a lucky number carries, as the board writes it -->
+									<span class="value">×{tile.value}</span>
+								{/if}
+							</span>
+						</span>
+						<strong>{tile.name}</strong>
+					</div>
+				{/each}
+			</div>
+		</InfoBlock>
 
-<UiInfoSection title={t('GENERAL DISCLAIMER')}>
-	<p class="quiet" data-test="disclaimer">{disclaimer}</p>
-</UiInfoSection>
+		<InfoBlock title={t('RISK')}>
+			<dl class="lines">
+				{#each basic as level}
+					<div data-level={level}>
+						<dt>{levelName(level)}</dt>
+						<dd class="max">{t('{max} max win', { max: times(topWin(level)) })}</dd>
+						{#if feels[level]}<dd class="feel">{feels[level]}</dd>{/if}
+					</div>
+				{/each}
+			</dl>
+			{@render points(
+				sentences(
+					t(
+						'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.',
+						{ first: levelLabel(basic[0]), last: levelLabel(basic[basic.length - 1]) },
+					),
+				),
+				true,
+			)}
+		</InfoBlock>
+
+		<InfoBlock title={t('BONUS MODES')}>
+			<dl class="lines stacked">
+				{#each bonus as item}
+					<div data-level={item.level}>
+						<dt>{item.name} <b>{times(config.levelCost[item.level])}</b></dt>
+						<dd>{@render points(item.lines)}</dd>
+					</div>
+				{/each}
+			</dl>
+		</InfoBlock>
+
+		<InfoBlock title={t('STREAK MULTIPLIER')}>
+			<LadderStairs />
+			{@render points(sentences(...streak))}
+		</InfoBlock>
+
+		<InfoBlock title={t('LUCKY NUMBERS')}>
+			<div class="lucky" data-test="lucky-values">
+				{#each values as value}<b>{x(value)}</b>{/each}
+			</div>
+			{@render points(sentences(...lucky))}
+		</InfoBlock>
+
+		<InfoBlock title={t('EXTRA BALLS')}>
+			{@render points(sentences(...extra))}
+		</InfoBlock>
+
+		<InfoBlock title={t('GENERAL')}>
+			{@render points(sentences(server))}
+		</InfoBlock>
+
+		<InfoBlock title={t('HOW TO PLAY')} wide>
+			<dl class="buttons">
+				{#each buttons as button}
+					<div>
+						<dt>{button.label}</dt>
+						<dd>{button.text}</dd>
+					</div>
+				{/each}
+			</dl>
+		</InfoBlock>
+
+		<InfoBlock title={t('RTP AND MAX WIN')} wide>
+			{#each [basic, premium] as levels}
+				<div class="grids" data-test="mode-grids">
+					{@render grid(t('RTP'), levels, (level, size) => percent(mode(level, size).rtp))}
+					{@render grid(t('MAX WIN'), levels, (level, size) => times(mode(level, size).maxWin))}
+				</div>
+			{/each}
+			{@render points(
+				sentences(
+					t(
+						"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.",
+					),
+				),
+			)}
+			<div data-test="mode-names">{@render points(sentences(modeNames), true)}</div>
+		</InfoBlock>
+
+		<InfoBlock title={t('GENERAL DISCLAIMER')} wide>
+			<div data-test="disclaimer">{@render points(sentences(disclaimer), true)}</div>
+		</InfoBlock>
+	</div>
+</div>
 
 <style lang="scss">
 	/* the game's own colours, as on the board (KenoTable) */
@@ -383,17 +410,46 @@
 	$hit: #3fe082;
 	$line: rgba(255, 255, 255, 0.07);
 
+	.sheet {
+		min-width: 0;
+		container-type: inline-size;
+	}
+
+	/* the topics: one under the other, two abreast where there is room */
+	.blocks {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 10px;
+
+		@container (min-width: 760px) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
 	dl {
 		margin: 0;
 	}
 
-	dd {
-		margin: 0;
+	/* the values a lucky number can show, as gold plates like the board's */
+	.lucky {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px;
+		font-variant-numeric: tabular-nums;
+
+		b {
+			min-width: 3.4em;
+			padding: 0.35em 0.6em;
+			border-radius: var(--rad-s);
+			background-color: $gold;
+			color: #2e2100;
+			font-weight: 800;
+			text-align: center;
+		}
 	}
 
-	.quiet {
-		color: var(--ui-text-muted);
-		font-size: 0.93em;
+	dd {
+		margin: 0;
 	}
 
 	/* the five tiles in a row, each over its name; they wrap on a narrow sheet */
@@ -401,6 +457,8 @@
 		display: grid;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: 0.8em 0.4em;
+		/* in the middle of a card taller than the row (next to a longer one) */
+		margin-block: auto;
 
 		.item {
 			display: flex;
@@ -423,6 +481,7 @@
 		flex: none;
 		width: 2.9em;
 		height: 2.9em;
+		border-radius: var(--rad);
 		background-color: #171f2f;
 		font-size: 1em;
 		font-weight: 600;
@@ -433,6 +492,7 @@
 			inset: 0 0 0.24em 0;
 			display: grid;
 			place-items: center;
+			border-radius: var(--rad);
 			background-color: #28344c;
 			color: #f3f5fb;
 		}
@@ -459,6 +519,7 @@
 			left: 0;
 			right: 0;
 			bottom: 0;
+			border-radius: 0 0 var(--rad) var(--rad);
 			background-color: $gold;
 			color: #2e2100;
 			font-size: 0.56em;
@@ -482,12 +543,8 @@
 				background-color: #6f5be0;
 			}
 
-			.token {
-				fill: $hit;
-			}
-
 			.num {
-				color: #06381a;
+				color: #150c40;
 				font-weight: 700;
 			}
 		}
@@ -539,7 +596,6 @@
 	.lines {
 		display: flex;
 		flex-direction: column;
-		max-width: 520px;
 
 		div {
 			display: flex;
@@ -566,6 +622,11 @@
 			font-variant-numeric: tabular-nums;
 		}
 
+		dd.max {
+			color: $gold;
+			font-weight: 700;
+		}
+
 		/* what the risk feels like: a line of its own under its name */
 		dd.feel {
 			flex-basis: 100%;
@@ -586,20 +647,29 @@
 			div {
 				flex-direction: column;
 				align-items: stretch;
-				padding: 0.6em 0;
+				gap: 0.5em;
+				padding: 0.8em 0;
 			}
 
 			div:first-child {
 				padding-top: 0;
+			}
+
+			div:last-child {
+				padding-bottom: 0;
 			}
 		}
 	}
 
 	/* a button as the screen writes it, then what it does */
 	.buttons {
-		display: flex;
-		flex-direction: column;
-		gap: 0.4em;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.5em 2.4em;
+
+		@container (min-width: 760px) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 
 		div {
 			display: flex;
@@ -611,6 +681,7 @@
 			flex: none;
 			min-width: 6.6em;
 			padding: 0.3em 0.6em;
+			border-radius: var(--rad-s);
 			background-color: var(--ui-field);
 			color: var(--ui-text);
 			font-size: 0.87em;
@@ -627,7 +698,6 @@
 	/* the return and the top prize of every mode: two grids, side by side where there is room */
 	.grids {
 		display: grid;
-		margin-bottom: 1.2em;
 		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
 		gap: 1.2em 2.4em;
 	}

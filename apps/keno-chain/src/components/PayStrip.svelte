@@ -101,6 +101,7 @@
 			display: grid;
 			grid-template-rows: 2.5em 2em;
 			overflow: hidden;
+			border-radius: var(--rad-s);
 			background-color: var(--field);
 			text-align: center;
 			transition: background-color 0.12s;
@@ -130,6 +131,7 @@
 		span i {
 			width: 0.52em;
 			height: 0.52em;
+			border-radius: 0.12em;
 			background-color: var(--faint);
 		}
 
@@ -165,6 +167,7 @@
 		height: calc(4.5em / 1.4);
 		margin: 0;
 		padding: 0 0.7em;
+		border-radius: var(--rad-s);
 		background-color: var(--field);
 		color: var(--muted);
 		font-size: 1.4em;

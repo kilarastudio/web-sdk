@@ -97,6 +97,7 @@
 		column-gap: 0.6em;
 		height: 4.4em;
 		padding: 0 1.2em;
+		border-radius: var(--rad);
 		background-color: var(--field);
 		transition:
 			background-color 0.12s,
@@ -157,6 +158,7 @@
 			height: 100%;
 			margin: 0;
 			border: none;
+			border-radius: inherit;
 			opacity: 0;
 			font-family: inherit;
 			/* 16px keeps iOS from zooming the page when the list opens */
@@ -180,6 +182,7 @@
 		   the controls besides Play (user, 2026-11-27: the bonus button stands out) */
 		padding: 0 1em 0.4em;
 		border: none;
+		border-radius: var(--rad);
 		background-color: var(--gold);
 		box-shadow: inset 0 -0.4em 0 var(--gold-edge);
 		color: var(--gold-ink);

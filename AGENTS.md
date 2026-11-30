@@ -18,7 +18,9 @@ Saat pekerjaan mengubah tampilan atau animasi yang dapat diperiksa di Storybook,
 
 UI Kilara memakai sudut siku. Jangan memakai `border-radius` (CSS), `roundRect`, atau radius lain pada panel, dock, tombol ikon, field, menu, modal, kartu, scrollbar, maupun persegi Pixi.
 
-Satu-satunya pengecualian adalah bentuk lingkaran utuh, yaitu `border-radius: 50%` pada tombol bulat (hanya spin/stop; buy bonus kotak), titik Kilau, dan kenop switch, serta potongan atau gambar lingkaran seperti notch dock dan `Circle`. Bentuk pil (`999px`) tidak termasuk pengecualian.
+Pengecualian per game: **Keno Chain** (`apps/keno-chain`) memakai sudut membulat sejak 30 November 2026, atas permintaan pengguna ("buat menjadi smooth supaya cocok dengan tema laut"). Shell bersama mendapat radius lewat variabel `--ui-radius` yang bawaannya 0, sehingga game lain tetap siku.
+
+Di luar itu, satu-satunya pengecualian adalah bentuk lingkaran utuh, yaitu `border-radius: 50%` pada tombol bulat (hanya spin/stop; buy bonus kotak), titik Kilau, dan kenop switch, serta potongan atau gambar lingkaran seperti notch dock dan `Circle`. Bentuk pil (`999px`) tidak termasuk pengecualian.
 
 # Logo Kilara: dikunci
 
@@ -27,3 +29,12 @@ Logo "Tegas" sudah final (dikunci 10 November 2026). Jangan menggambar ulang, me
 - Bentuk logo ada di `packages/components-ui-html/src/components/kilaraLogo.ts`. File ini dibuat oleh `brand/logo/source/kilara_logo.py` di workspace stake-engine. Jangan mengedit `kilaraLogo.ts` dengan tangan; ubah generatornya, lalu jalankan ulang.
 - `UiLogo` (HUD) dan `StudioIntro` (intro studio) memakai data yang sama.
 - Animasi intro: huruf naik dari garis dasar, titik Kilau jatuh dan memantul, lalu STUDIO muncul. Tanpa kilap atau cahaya.
+
+# Simbol reel: harus bisa dibedakan sekilas
+
+Berlaku untuk setiap slot Kilara sejak 30 November 2026. Aturan lengkapnya ada di `docs/kilara/style-kilara.md` (bagian "Reel symbols"); baca juga `docs/kilara/game-workflow.md` sebelum membuat game baru.
+
+- Sebelum simbol digambar atau di-generate, tulis tabel simbol di `apps/<game>/docs/style.md`: hue, kecerahan, dan siluet tiap simbol. Model gambar mengikuti tabel itu dan tidak memilih palet sendiri.
+- Simbol tinggi berjauhan dalam hue dan kecerahan, dan tidak ada dua yang satu keluarga hue. Simbol rendah juga berbeda bentuk, bukan hanya warna. Simbol spesial (wild, scatter, multiplier) berbeda bentuk dan kecerahan dari semua simbol bayar.
+- Background dan board lebih kalem daripada simbol. Detail tidak boleh menjadi penentu simbol mana itu.
+- Sebelum art simbol ditunjukkan atau dikunci, cek seluruh set berdampingan di ukuran sel ponsel di atas background asli: grayscale, motion blur seperti saat spin, dan simulasi buta warna (deuteranopia, protanopia). Pasangan yang bisa tertukar digambar ulang lebih dulu.

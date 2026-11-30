@@ -77,14 +77,11 @@ export default {
 	WIN: 'KAZANÇ',
 	'× the base {amount}': '× ana bahis',
 	'{draws} numbers drawn': '{draws} sayı çekilir',
-	'{cost} the play amount': '{cost} oyun tutarı',
-	'costs {cost} the {amount}': 'maliyeti {cost} bahis',
 	'IN PLAY': 'OYUNDA',
 	'NUMBERS PLAYED': 'OYNANAN SAYILAR',
 	'Your {count} numbers': 'Sayılarınız: {count}',
 	'Streak level': 'Seri seviyesi',
 	'Example:': 'Örnek:',
-	'A round with no hit wins nothing.': 'İsabetsiz bir tur hiçbir şey kazanmaz.',
 	'{hits} OF {picks} HIT': '{picks} SAYIDAN {hits} İSABET',
 	STREAK: 'SERİ',
 	'LUCKY ROUND': 'ŞANSLI TUR',
@@ -149,9 +146,6 @@ export default {
 	'Lucky multiplier': 'Şanslı çarpan',
 	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
 		'= çekilen şanslı topların değerlerinin toplamı; hiç çekilmezse {none}.',
-	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
-		'İşaretlenen şanslı sayılar: {kilau}, şanslı turda {most} (her {every} turdan {one} tanesi).',
-	'Lucky numbers marked: {kilau} in every round.': 'İşaretlenen şanslı sayılar: her turda {kilau}.',
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'En fazla {max} ekstra top. İsabetleri ve şanslı topları diğerleri gibi sayılır.',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':

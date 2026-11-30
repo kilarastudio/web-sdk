@@ -5,13 +5,13 @@
 	import { ladderMultiplier, luckyMultiplier, topLevel } from '../game/keno';
 	import { getContext } from '../game/context';
 
-	// The streak, as the thing the game is named after: a chain hauling a diving bell up from the
-	// sea floor. Every hit that follows a hit hauls the bell one mark higher, and each mark is a
+	// The streak, as the thing the game is named after: a chain hauling an anchor up from the
+	// sea floor. Every hit that follows a hit hauls the anchor one mark higher, and each mark is a
 	// multiplier; a miss lets it drop (to the floor, or one mark in Unbroken Chain and Golden
 	// Chain). The highest mark it reached stays lit: that is the round's streak multiplier. The
 	// lucky balls drawn add up to a second multiplier, shown beside it.
-	// Wide screens: a shaft beside the board, the bell rising in it. Tall screens: the marks in a
-	// row over the board, the bell riding along them.
+	// Wide screens: a shaft beside the board, the anchor rising in it. Tall screens: the marks in a
+	// row over the board, the anchor riding along them.
 	type Props = { vertical: boolean };
 
 	const props: Props = $props();
@@ -21,7 +21,7 @@
 	const round = $derived(context.stateGame.round);
 	const steps = config.ladder.length;
 	const best = $derived(Math.min(round?.best ?? 0, steps));
-	// while the draw runs the bell hangs where the run stands; when the round is over it is hauled
+	// while the draw runs the anchor hangs where the run stands; when the round is over it is hauled
 	// to the best mark it reached and stays there: that is the multiplier the round won with
 	const current = $derived(Math.min((round?.done ? round.best : round?.current) ?? 0, steps));
 	const streak = $derived(ladderMultiplier(round?.hits ? best : 0));
@@ -32,7 +32,7 @@
 	const kilauRound = $derived(!!round?.kilauRound);
 	const alive = $derived(!!round?.extra && !round.done);
 
-	// the bell drops slower than it is hauled
+	// the anchor drops slower than it is hauled
 	let before = 0;
 	let dropping = $state(false);
 	$effect(() => {
@@ -43,19 +43,8 @@
 	const GOLD = ['#5f4a12', '#7d6014', '#9c7917', '#bb921c', '#d9aa24', '#f0bc30', '#ffc93c'];
 </script>
 
-{#snippet bell()}
-	<svg class="bell" viewBox="0 0 60 70" aria-hidden="true">
-		<!-- shackle, dome, band, skirt, and the porthole with its light -->
-		<path d="M24 12a6 6 0 1 1 12 0v6h-4v-6a2 2 0 1 0-4 0v6h-4z" fill="#c9a23a" />
-		<path d="M8 44c0-16 9-28 22-28s22 12 22 28z" fill="#e0b84a" />
-		<path d="M30 16c13 0 22 12 22 28h-9c0-14-5-24-13-28z" fill="#b98a1e" />
-		<path d="M4 44h52v9H4z" fill="#8a6412" />
-		<path d="M8 53h44l4 13H4z" fill="#c9a23a" />
-		<path d="M38 53h14l4 13H42z" fill="#a67a18" />
-		<circle cx="26" cy="35" r="9.5" fill="#6b4c0c" />
-		<circle class="port" cx="26" cy="35" r="7" />
-		<circle cx="23.5" cy="32.5" r="2.2" fill="#fff" opacity="0.7" />
-	</svg>
+{#snippet anchor()}
+	<img class="anchor" src="./assets/ui/anchor.webp" alt="" draggable="false" />
 {/snippet}
 
 <div
@@ -66,7 +55,7 @@
 	style:--level={current}
 	style:--best={best}
 	style:--steps={steps}
-	style:--glow={Math.min(1, 0.25 + best * 0.12)}
+	style:--chain="url('./assets/ui/chain.webp')"
 	data-test="streak-meter"
 	data-best={round?.best ?? 0}
 	data-top={top}
@@ -87,14 +76,10 @@
 		</div>
 		<div class="shaft">
 			<!-- the winch at the surface -->
-			<svg class="winch" viewBox="0 0 80 34" aria-hidden="true">
-				<path d="M0 0h80v8H0z" fill="#1c3558" />
-				<path d="M6 8h68v5H6z" fill="#12263f" />
-				<circle class="wheel" cx="40" cy="18" r="13" fill="#c9a23a" />
-				<circle cx="40" cy="18" r="8" fill="#8a6412" />
-				<path class="spokes" d="M40 7v22M29 18h22" stroke="#e0b84a" stroke-width="3" />
-				<circle cx="40" cy="18" r="3" fill="#ffe9a8" />
-			</svg>
+<div class="winch" aria-hidden="true">
+				<img class="beam" src="./assets/ui/winch-beam.webp" alt="" draggable="false" />
+				<img class="wheel" src="./assets/ui/winch-wheel.webp" alt="" draggable="false" />
+			</div>
 			<div class="rail"><i></i></div>
 			<ol class="marks">
 				{#each config.ladder as step, index}
@@ -113,7 +98,7 @@
 			</ol>
 			<div class="rig">
 				<div class="chain"></div>
-				<div class="load">{@render bell()}</div>
+				<div class="load">{@render anchor()}</div>
 			</div>
 			<div class="floor"></div>
 		</div>
@@ -140,7 +125,7 @@
 					</li>
 				{/each}
 			</ol>
-			<div class="rider">{@render bell()}</div>
+			<div class="rider">{@render anchor()}</div>
 		</div>
 		{#key total}
 			<span class="total" class:up={total > 1} data-test="multiplier">×{total}</span>
@@ -211,31 +196,16 @@
 		}
 	}
 
-	.bell {
+	.anchor {
 		display: block;
 		width: 100%;
 		height: 100%;
-		overflow: visible;
+		object-fit: contain;
+		object-position: 50% 0;
+		user-select: none;
 	}
 
-	/* the porthole's light grows with the best mark reached */
-	.port {
-		fill: #ffe38a;
-		opacity: var(--glow);
-		transition: opacity 0.3s;
-		animation: port 2.2s ease-in-out infinite alternate;
-	}
-
-	@keyframes port {
-		from {
-			fill: #ffd96b;
-		}
-		to {
-			fill: #fff6cf;
-		}
-	}
-
-	/* ---- tall screens: the marks in a row, the bell riding along them ---- */
+	/* ---- tall screens: the marks in a row, the anchor riding along them ---- */
 	.track {
 		position: relative;
 		flex: 1;
@@ -257,6 +227,7 @@
 		align-items: flex-end;
 		justify-content: center;
 		height: calc((1.9em + 0.4em * var(--i)) / 1.3);
+		border-radius: var(--rad-s);
 		background-color: var(--field);
 		color: var(--muted);
 		font-size: 1.3em;
@@ -282,7 +253,7 @@
 		}
 	}
 
-	/* the bell hangs over the step the run stands on; before the first hit it waits at the left */
+	/* the anchor hangs over the step the run stands on; before the first hit it waits at the left */
 	.rider {
 		position: absolute;
 		bottom: calc(1.9em + 0.4em * max(var(--level) - 1, 0) + 0.2em);
@@ -356,9 +327,9 @@
 	}
 
 	.shaft {
-		--bell-h: 6.6em;
-		--bell-w: 5.6em;
-		--winch: 2.6em;
+		--load-h: 5.6em;
+		--load-w: 5.6em;
+		--winch: 3.1em;
 
 		position: relative;
 		flex: 1;
@@ -367,28 +338,47 @@
 
 	.winch {
 		position: absolute;
+		z-index: 1;
 		left: 0;
 		top: 0;
-		width: var(--bell-w);
+		width: var(--load-w);
 		height: var(--winch);
-		overflow: visible;
+
+		img {
+			position: absolute;
+			left: 50%;
+			user-select: none;
+		}
+
+		.beam {
+			top: 0.35em;
+			width: 100%;
+			transform: translateX(-50%);
+		}
+
+		/* the wheel turns while the anchor moves */
+		.wheel {
+			bottom: 0;
+			width: 2.9em;
+			height: 2.9em;
+			margin-left: -1.45em;
+			transform: rotate(calc(var(--level) * 100deg));
+			transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+		}
 	}
 
-	/* the wheel turns while the bell moves, and idles a little between rounds */
-	.spokes {
-		transform-box: fill-box;
-		transform-origin: center;
-		transform: rotate(calc(var(--level) * 135deg));
-		transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+	.dropping .winch .wheel {
+		transition: transform 0.5s cubic-bezier(0.55, 0, 0.9, 0.7);
 	}
 
 	/* the rail the marks stand on */
 	.rail {
 		position: absolute;
-		left: calc(var(--bell-w) + 0.7em);
+		left: calc(var(--load-w) + 0.7em);
 		top: var(--winch);
 		bottom: 0.6em;
 		width: 0.3em;
+		border-radius: 0.15em;
 		background-color: var(--field);
 
 		/* lit up to the best mark */
@@ -398,9 +388,10 @@
 			right: 0;
 			bottom: 0;
 			height: calc(
-				(100% - var(--bell-h)) * var(--best) / var(--steps) + var(--bell-h) / 2 *
+				(100% - var(--load-h)) * var(--best) / var(--steps) + var(--load-h) / 2 *
 					min(var(--best), 1)
 			);
+			border-radius: inherit;
 			background-color: var(--gold);
 			transition: height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 		}
@@ -408,7 +399,7 @@
 
 	.marks {
 		position: absolute;
-		left: calc(var(--bell-w) + 0.7em);
+		left: calc(var(--load-w) + 0.7em);
 		right: 0;
 		top: var(--winch);
 		bottom: 0.6em;
@@ -421,14 +412,15 @@
 		position: absolute;
 		left: 0;
 		right: 0;
-		/* a mark stands where the bell's middle is at that level */
-		bottom: calc((100% - var(--bell-h)) * var(--i) / var(--steps) + var(--bell-h) / 2);
+		/* a mark stands where the anchor's middle is at that level */
+		bottom: calc((100% - var(--load-h)) * var(--i) / var(--steps) + var(--load-h) / 2);
 		transform: translateY(50%);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		margin-left: 0.3em;
 		height: 1.7em;
+		border-radius: var(--rad-s);
 		background-color: var(--field);
 		color: var(--muted);
 		font-size: 1.25em;
@@ -471,15 +463,15 @@
 		}
 	}
 
-	/* the chain and the bell move as one: the chain is as long as the bell hangs low */
+	/* the chain and the anchor move as one: the chain is as long as the anchor hangs low */
 	.rig {
 		position: absolute;
 		left: 0;
-		top: calc(var(--winch) - 0.5em);
+		top: calc(var(--winch) - 0.4em);
 		bottom: calc(
-			0.6em + (100% - var(--winch) - 0.6em - var(--bell-h)) * var(--level) / var(--steps)
+			0.6em + (100% - var(--winch) - 0.6em - var(--load-h)) * var(--level) / var(--steps)
 		);
-		width: var(--bell-w);
+		width: var(--load-w);
 		display: flex;
 		flex-direction: column;
 		transition: bottom 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.18);
@@ -492,10 +484,11 @@
 	.chain {
 		flex: 1;
 		min-height: 0;
-		width: 1.1em;
-		margin: 0 auto;
-		/* links, drawn from the bell upwards so they move with it */
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 40'%3E%3Cpath d='M11 1a6 6 0 0 1 6 6v8a6 6 0 0 1-12 0V7a6 6 0 0 1 6-6zm0 4a2 2 0 0 0-2 2v8a2 2 0 0 0 4 0V7a2 2 0 0 0-2-2z' fill='%23c9a23a'/%3E%3Cpath d='M9 17h4v22H9z' fill='%238a6412'/%3E%3C/svg%3E");
+		width: 1.25em;
+		/* the last link runs into the anchor's ring */
+		margin: 0 auto -0.5em;
+		/* links, drawn from the anchor upwards so they move with it */
+		background-image: var(--chain);
 		background-size: 100% auto;
 		background-repeat: repeat-y;
 		background-position: bottom;
@@ -503,8 +496,8 @@
 
 	.load {
 		flex: none;
-		width: var(--bell-w);
-		height: var(--bell-h);
+		width: var(--load-w);
+		height: var(--load-h);
 		transform-origin: 50% 0;
 		animation: hang 3.4s ease-in-out infinite alternate;
 	}
@@ -532,8 +525,9 @@
 		position: absolute;
 		left: -0.4em;
 		bottom: 0;
-		width: calc(var(--bell-w) + 0.8em);
+		width: calc(var(--load-w) + 0.8em);
 		height: 0.6em;
+		border-radius: var(--rad-s);
 		background-color: #0a2038;
 	}
 

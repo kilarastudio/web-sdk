@@ -78,14 +78,11 @@ export default {
 	WIN: '配当',
 	'× the base {amount}': '× 基本{amount}',
 	'{draws} numbers drawn': '{draws}個を抽選',
-	'{cost} the play amount': 'プレイ額の{cost}',
-	'costs {cost} the {amount}': '費用は{amount}の{cost}',
 	'IN PLAY': 'プレイ中',
 	'NUMBERS PLAYED': 'プレイする数字の数',
 	'Your {count} numbers': '選んだ数字{count}個',
 	'Streak level': 'ストリークレベル',
 	'Example:': '例：',
-	'A round with no hit wins nothing.': 'ヒットのないラウンドは配当なしです。',
 	'{hits} OF {picks} HIT': '{picks}個中{hits}ヒット',
 	STREAK: 'ストリーク',
 	'LUCKY ROUND': 'ラッキーラウンド',
@@ -148,10 +145,6 @@ export default {
 	'Lucky multiplier': 'ラッキー倍率',
 	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
 		'= 抽選されたラッキーボールの値の合計。抽選されなければ{none}。',
-	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
-		'マークされるラッキーナンバー：{kilau}個、ラッキーラウンドでは{most}個（{every}ラウンドに{one}回）。',
-	'Lucky numbers marked: {kilau} in every round.':
-		'マークされるラッキーナンバー：毎ラウンド{kilau}個。',
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'エクストラボールは最大{max}球。そのヒットとラッキーボールは他と同じように数えられます。',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':

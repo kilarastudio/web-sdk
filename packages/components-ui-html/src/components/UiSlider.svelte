@@ -58,6 +58,7 @@
 		align-items: center;
 		gap: 4px;
 		height: var(--sheet-control, 48px);
+		border-radius: var(--ui-radius, 0);
 		background-color: var(--ui-field);
 	}
 
@@ -69,6 +70,7 @@
 		height: 100%;
 		padding: 0;
 		border: none;
+		border-radius: var(--ui-radius, 0);
 		background: none;
 		color: var(--ui-text);
 		cursor: pointer;
@@ -132,6 +134,7 @@
 	@mixin track {
 		height: 4px;
 		border: none;
+		border-radius: min(var(--ui-radius, 0px), 2px);
 		background: linear-gradient(
 			to right,
 			var(--ui-text) var(--level),
@@ -145,7 +148,7 @@
 		width: var(--knob);
 		height: var(--knob);
 		border: none;
-		border-radius: 0;
+		border-radius: min(var(--ui-radius, 0px), calc(var(--knob) / 4));
 		background: var(--ui-text);
 	}
 

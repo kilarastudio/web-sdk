@@ -55,6 +55,7 @@
 		justify-content: center;
 		height: calc(2em + 0.5em * var(--i));
 		padding-bottom: 0.25em;
+		border-radius: var(--rad-s);
 		font-size: 1.07em;
 		font-weight: 700;
 		line-height: 1.2;

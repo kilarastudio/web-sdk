@@ -49,6 +49,7 @@
 			width: 0.8em;
 			height: 0.8em;
 			margin: -0.4em;
+			border-radius: calc(var(--rad-s) * 0.5);
 			background-color: var(--field);
 			transition:
 				background-color 0.14s,

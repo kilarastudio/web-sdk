@@ -469,6 +469,9 @@ importers:
       components-ui-html:
         specifier: workspace:*
         version: link:../../packages/components-ui-html
+      pixi.js:
+        specifier: 8.22.0
+        version: 8.22.0
       rgs-requests:
         specifier: workspace:*
         version: link:../../packages/rgs-requests

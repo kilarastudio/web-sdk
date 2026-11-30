@@ -63,6 +63,7 @@
 		align-items: stretch;
 		min-width: 0;
 		height: calc(var(--sheet-control, 48px) * 1.15);
+		border-radius: var(--ui-radius, 0);
 		background-color: var(--ui-field);
 	}
 
@@ -99,6 +100,7 @@
 		height: 100%;
 		padding: 0;
 		border: none;
+		border-radius: var(--ui-radius, 0);
 		background: none;
 		color: var(--ui-text);
 		cursor: pointer;

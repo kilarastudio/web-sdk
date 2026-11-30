@@ -50,6 +50,7 @@
 		height: calc(var(--sheet-control, 48px) * 0.88);
 		padding: 0 6px;
 		border: none;
+		border-radius: var(--ui-radius, 0);
 		background-color: var(--ui-field);
 		color: var(--ui-text);
 		font-family: inherit;
@@ -83,8 +84,9 @@
 		}
 
 		&.chosen {
-			background-color: var(--ui-text);
-			color: #0e1014;
+			/* a game with a colour of its own for the chosen option sets --ui-chosen (and -ink) */
+			background-color: var(--ui-chosen, var(--ui-text));
+			color: var(--ui-chosen-ink, #0e1014);
 			font-weight: 800;
 		}
 

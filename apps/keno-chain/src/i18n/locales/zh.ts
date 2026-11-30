@@ -73,14 +73,11 @@ export default {
 	WIN: '赢得',
 	'× the base {amount}': '× 基础{amount}',
 	'{draws} numbers drawn': '开出{draws}个号码',
-	'{cost} the play amount': '游戏金额的{cost}',
-	'costs {cost} the {amount}': '费用为{amount}的{cost}',
 	'IN PLAY': '使用中',
 	'NUMBERS PLAYED': '所玩号码数',
 	'Your {count} numbers': '已选{count}个号码',
 	'Streak level': '连击等级',
 	'Example:': '示例：',
-	'A round with no hit wins nothing.': '没有命中的一局不赢奖。',
 	'{hits} OF {picks} HIT': '选{picks}中{hits}',
 	STREAK: '连击',
 	'LUCKY ROUND': '幸运局',
@@ -143,9 +140,6 @@ export default {
 	'Lucky multiplier': '幸运倍数',
 	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
 		'= 开出的幸运球数值之和；未开出时为{none}。',
-	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
-		'标记的幸运号码：{kilau}个，幸运局中为{most}个（每{every}局有{one}局）。',
-	'Lucky numbers marked: {kilau} in every round.': '标记的幸运号码：每局{kilau}个。',
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'最多追加{max}球。其命中和幸运球与其他球一样计算。',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':

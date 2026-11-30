@@ -78,14 +78,11 @@ export default {
 	WIN: '당첨',
 	'× the base {amount}': '× 기본 {amount}',
 	'{draws} numbers drawn': '번호 {draws}개 추첨',
-	'{cost} the play amount': '플레이 금액의 {cost}',
-	'costs {cost} the {amount}': '비용: {amount}의 {cost}',
 	'IN PLAY': '플레이 중',
 	'NUMBERS PLAYED': '플레이하는 번호 수',
 	'Your {count} numbers': '내 번호 {count}개',
 	'Streak level': '스트릭 레벨',
 	'Example:': '예시:',
-	'A round with no hit wins nothing.': '적중이 없는 라운드는 당첨금이 없습니다.',
 	'{hits} OF {picks} HIT': '{picks}개 중 {hits}개 적중',
 	STREAK: '스트릭',
 	'LUCKY ROUND': '럭키 라운드',
@@ -149,9 +146,6 @@ export default {
 	'Lucky multiplier': '럭키 배수',
 	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
 		'= 추첨된 럭키 볼 값의 합. 추첨되지 않으면 {none}.',
-	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
-		'표시되는 럭키 넘버: {kilau}개, 럭키 라운드에서는 {most}개({every}라운드 중 {one}라운드).',
-	'Lucky numbers marked: {kilau} in every round.': '표시되는 럭키 넘버: 매 라운드 {kilau}개.',
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'엑스트라 볼은 최대 {max}개. 적중과 럭키 볼은 다른 볼과 똑같이 계산됩니다.',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':

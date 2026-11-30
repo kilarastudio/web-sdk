@@ -119,6 +119,10 @@
 	right in the dock, floating over the game, or in the menu.
 -->
 <style lang="scss">
+	/*
+		Corners: square unless a game sets --ui-radius (and --ui-radius-large for sheets, cards and
+		modals) on the HUD or :root. Nothing else changes with it; true circles stay circles.
+	*/
 	.ui-button {
 		--size: var(--ui-button-size);
 
@@ -132,6 +136,7 @@
 		height: var(--size);
 		padding: 0;
 		border: none;
+		border-radius: var(--ui-radius, 0);
 		background-color: var(--ui-button-bg);
 		color: var(--ui-text);
 		font-family: inherit;
@@ -179,6 +184,7 @@
 				position: absolute;
 				inset: 0;
 				z-index: -1;
+				border-radius: inherit;
 				background-color: var(--ui-button-bg);
 				transition: background-color 0.15s;
 				-webkit-mask: var(--ui-button-mask, none);

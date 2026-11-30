@@ -30,7 +30,7 @@
 	const ROWS = NUMBERS.length / COLUMNS;
 
 	// What a tile shows, with the meanings players know from Stake's Keno: picked by the player (or
-	// the book, in a replay) is violet; drawn and picked (a hit) carries a green token; drawn and not
+	// the book, in a replay) is violet; drawn and picked (a hit) carries a pearl; drawn and not
 	// picked (a miss) sinks dark with a red number; or nothing yet. A lucky number (marked for the
 	// round, never one of the picks) has a frame in the win colour and, once drawn, a token in it.
 	const round = $derived(context.stateGame.round);
@@ -183,9 +183,6 @@
 			};
 		});
 	});
-
-	// the token of a drawn number: a flat regular octagon
-	const TOKEN = 'M11.72 0h16.56L40 11.72v16.56L28.28 40H11.72L0 28.28V11.72z';
 </script>
 
 <div
@@ -215,21 +212,18 @@
 				<span class="face">
 					{#if state === 'hit'}
 						<!-- a token leaves in a short fade (a new round, or the numbers changed), never in a cut -->
-						<svg
-							class="token {state}"
-							viewBox="0 0 40 40"
-							aria-hidden="true"
-							out:fade={{ duration: 110 }}
-						>
-							<clipPath id="token-{n}"><path d={TOKEN} /></clipPath>
-							<path d={TOKEN} />
-							<!-- the gleam: a wide band of light and a thin one after it cross the face -->
-							<g clip-path="url(#token-{n})">
-								<g class="sheen">
-									<path d="M-18 0h10l-11 40h-10z" />
-									<path class="thin" d="M-4 0h3l-11 40h-3z" />
-								</g>
-							</g>
+						<!-- the pearl: three flat tones, a shaded rim low on the right, its body, a patch of light -->
+						<svg class="token" viewBox="0 0 40 40" aria-hidden="true" out:fade={{ duration: 110 }}>
+							<circle cx="20" cy="20" r="20" fill="#c9c2e0" />
+							<circle cx="17.5" cy="17.5" r="16.4" fill="#f4f0ea" />
+							<ellipse
+								cx="12.5"
+								cy="11"
+								rx="5.4"
+								ry="3"
+								transform="rotate(-38 12.5 11)"
+								fill="#fff"
+							/>
 						</svg>
 					{/if}
 					<span class="num">{n}</span>
@@ -262,7 +256,7 @@
 		position: relative;
 	}
 
-	/* 8 × 5 flat square tiles, each with a hard edge under it */
+	/* 8 × 5 flat tiles with soft corners, each with a hard edge under it that follows its shape */
 	.board {
 		display: grid;
 		grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -275,6 +269,7 @@
 		min-width: 0;
 		padding: 0;
 		border: none;
+		border-radius: var(--rad);
 		background-color: var(--tile-lip);
 		color: inherit;
 		font-family: inherit;
@@ -296,6 +291,7 @@
 		inset: 0 0 calc(var(--lip) / var(--tile-font-units)) 0;
 		display: grid;
 		place-items: center;
+		border-radius: var(--rad);
 		background-color: var(--tile);
 		color: var(--text);
 		/* a tile sinks, rises and takes a press in one short eased move, never in a jump */
@@ -350,15 +346,15 @@
 		}
 	}
 
-	/* drawn and picked: a flat octagon, with no edge or shadow, lands on the tile, and light gleams
-	   across its face once, as on a cut stone */
+	/* drawn and picked: a pearl lands on the tile (user, 2026-11-30: a pearl, not the green stone;
+	   drawn flat in SVG like the rest of the board, not painted), and brightens once as it settles. The number stands on it in dark ink. */
 	.tile.hit {
 		.face {
 			background-color: var(--pick-hit);
 		}
 
 		.num {
-			color: var(--hit-ink);
+			color: var(--pick-ink);
 			font-size: 0.9em;
 			font-weight: 700;
 		}
@@ -369,42 +365,22 @@
 		z-index: 1;
 		left: 50%;
 		top: 50%;
-		/* a regular octagon, as large as fits this box: on a tall tile the tile's width sets its size */
+		/* as large as fits this box, and always round: on a tall tile the tile's width sets its size */
 		width: 94%;
-		height: 90%;
+		height: 92%;
 		translate: -50% -50%;
 		/* it grows in and settles in one move: the curve itself carries it a little past its size
 		   and back, so there is no pose it stops in on the way */
 		animation:
 			token-in 0.28s cubic-bezier(0.3, 1.45, 0.55, 1) both,
-			token-show 0.1s linear both;
-
-		&.hit {
-			fill: var(--hit);
-		}
-
-		&.glow {
-			fill: var(--gold-token);
-		}
-
-		/* once it has landed, light crosses its face: nothing leaves the token */
-		.sheen {
-			fill: #fff;
-			animation: sheen 0.6s 0.2s cubic-bezier(0.4, 0, 0.3, 1) both;
-
-			path {
-				opacity: 0.45;
-			}
-
-			.thin {
-				opacity: 0.85;
-			}
-		}
+			token-show 0.1s linear both,
+			token-lustre 0.6s 0.2s cubic-bezier(0.4, 0, 0.3, 1) both;
 	}
 
-	@keyframes sheen {
-		to {
-			transform: translateX(76px);
+	/* once it has landed its lustre rises and falls back: nothing leaves the pearl */
+	@keyframes token-lustre {
+		40% {
+			filter: brightness(1.22);
 		}
 	}
 
@@ -440,6 +416,8 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
+		/* along the face's rounded foot */
+		border-radius: 0 0 var(--rad) var(--rad);
 		background-color: var(--gold);
 		color: var(--gold-ink);
 		font-size: 0.56em;
@@ -548,6 +526,7 @@
 		content: '';
 		position: absolute;
 		inset: 0;
+		border-radius: inherit;
 		background: linear-gradient(
 			105deg,
 			transparent 30%,
@@ -674,10 +653,6 @@
 		.tile.kilau .face,
 		.tile.glow.fresh .value {
 			animation: none;
-		}
-
-		.sheen {
-			display: none;
 		}
 
 		.tile.wait .face {

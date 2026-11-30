@@ -2,7 +2,6 @@ import { stateI18nDerived, type BetModeMeta, type BetModeData } from 'state-shar
 
 import config from './config';
 import { isPremium, type Level, type ModeName } from './keno';
-import { CHAIN_PICTURES } from './modePictures';
 
 // Every mode as the shell knows it, keyed by the math's mode name (the name the RGS plays and the
 // replay link carries). Calm, Bold, Wild and Yolo cost 1× and are chosen freely. Unbroken Chain costs 10× and Golden
@@ -39,11 +38,11 @@ export const modeTitle = (name: string) => {
 		: name.toUpperCase();
 };
 
-// The bonus modes' pictures on their cards: the lobby tile's chain of square links.
-const picture = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
+// The bonus modes' emblems on their cards, painted like the game's logo, without words: a closed
+// ring of chain (Unbroken Chain) and three gold links (Golden Chain).
 const MODE_PICTURES: Partial<Record<Level, string>> = {
-	chain: picture(CHAIN_PICTURES.chain),
-	chainmax: picture(CHAIN_PICTURES.chainmax),
+	chain: './assets/ui/bonus-unbroken.webp',
+	chainmax: './assets/ui/bonus-golden.webp',
 };
 
 // Social play must not show "bet": the word for the stake in each kind of play.

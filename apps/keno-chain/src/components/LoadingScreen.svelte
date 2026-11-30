@@ -36,6 +36,10 @@
 	const topMultiplier = config.ladder[config.ladder.length - 1];
 	const topLucky = Math.max(...config.luckyValues);
 
+	// "WIN UP TO {amount}" in the player's language, taken apart around the amount, so the amount
+	// can stand alone as the screen's largest line
+	const MARK = '\u0001';
+	const [before, after] = t('WIN UP TO {amount}', { amount: MARK }).split(MARK);
 	const start = () => {
 		if (!filled || pressed) return;
 		pressed = true;
@@ -51,20 +55,20 @@
 	<button type="button" class="welcome" class:leaving={pressed} data-test="welcome" onclick={start}>
 		<span class="column">
 			<span class="logo" aria-label="Keno Chain">
-				<svg viewBox="0 0 44 30" aria-hidden="true">
-					<path
-						d="M11 3h8a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8v-8a8 8 0 0 1 8-8zm0 6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2z"
-						fill="#f3f5fb"
-					/>
-					<path
-						d="M25 3h8a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8h6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2h-6a8 8 0 0 1 8-8z"
-						fill="#ffc93c"
-					/>
-				</svg>
-				KENO<span>CHAIN</span>
+				<img src="./assets/ui/logo.webp" alt="" draggable="false" />
 			</span>
-			<span class="top">
-				{t('WIN UP TO {amount}', { amount: stateI18nDerived.times(topWin) })}
+			<span
+				class="top"
+				style:--links="url('./assets/ui/chain-h.webp')"
+				aria-label={t('WIN UP TO {amount}', { amount: stateI18nDerived.times(topWin) })}
+			>
+				{#if before.trim()}<span class="lead" aria-hidden="true">{before.trim()}</span>{/if}
+				<span class="amount" aria-hidden="true">
+					<i class="links"></i>
+					<span class="figure">{stateI18nDerived.times(topWin)}</span>
+					<i class="links"></i>
+				</span>
+				{#if after.trim()}<span class="lead" aria-hidden="true">{after.trim()}</span>{/if}
 			</span>
 
 			<span class="features">
@@ -125,7 +129,7 @@
 
 <style lang="scss">
 	.welcome {
-		--u: min(calc(100vw / 34), calc(100dvh / 82), 18px);
+		--u: min(calc(100vw / 34), calc(100dvh / 96), 18px);
 		--tile: #224c74;
 		--tile-lip: #061628;
 
@@ -167,42 +171,96 @@
 
 	.logo {
 		font-size: 4.6em;
-		font-weight: 700;
 		line-height: 1;
-		letter-spacing: 0.02em;
-		white-space: nowrap;
 
-		span {
-			margin-left: 0.18em;
-			color: #ffc93c;
-		}
-
-		svg {
-			width: 1.4em;
-			height: 0.95em;
-			margin-right: 0.25em;
-			vertical-align: -0.05em;
+		img {
+			display: block;
+			height: 2.3em;
+			width: auto;
+			aspect-ratio: 1024 / 530;
+			/* the chain runs under the letters: keep it clear of the line under the name */
+			margin: -0.6em auto -0.25em;
+			user-select: none;
 		}
 	}
 
+	/* the top win: the screen's largest line, in the logo's gold, hung between two chains */
 	.top {
-		margin-top: 1em;
-		padding: 0.35em 0.9em;
-		background: #2a2210;
-		box-shadow: inset 0 0 0 0.1em #4a3a0c;
-		color: #ffc93c;
-		font-size: 1.5em;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		margin-top: 1.6em;
+	}
+
+	.lead {
+		color: #f6efd9;
+		font-size: 1.7em;
 		font-weight: 700;
-		letter-spacing: 0.06em;
+		letter-spacing: 0.32em;
+		/* the tracking's last gap, taken back so the line stands centred */
+		margin-right: -0.32em;
+	}
+
+	.amount {
+		display: flex;
+		align-items: center;
+		gap: 1.4em;
+	}
+
+	.links {
+		display: block;
+		width: 12em;
+		height: 2.4em;
+		background: var(--links) center / auto 100% repeat-x;
+		opacity: 0.9;
+	}
+
+	.figure {
+		font-size: 7.4em;
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -0.01em;
+		font-variant-numeric: tabular-nums;
+		/* gold as in the logo, and a light that passes over it now and again */
+		background:
+			linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.85) 50%, transparent 58%)
+				200% 0 / 250% 100% no-repeat,
+			linear-gradient(#fff6c4 8%, #ffd24a 45%, #f39a12 92%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		/* the lip under the figures, then the logo's navy edge */
+		filter: drop-shadow(0 0.045em 0 #a35a00) drop-shadow(0 0.05em 0 #04122a)
+			drop-shadow(0 0 0.04em #04122a);
+		animation: sheen 5s ease-in-out 1s infinite;
+	}
+
+	@keyframes sheen {
+		0% {
+			background-position:
+				200% 0,
+				0 0;
+		}
+		22%,
+		100% {
+			background-position:
+				-100% 0,
+				0 0;
+		}
 	}
 
 	.features {
-		gap: 2.4em;
-		margin: 3.4em 0 3.6em;
+		gap: 1.2em;
+		margin: 3em 0 3em;
 	}
 
 	.feature {
-		max-width: 30em;
+		box-sizing: border-box;
+		width: 30em;
+		max-width: 100%;
+		padding: 1.5em 1.4em 1.4em;
+		border-radius: 1.2em;
+		background: rgba(5, 17, 33, 0.5);
 	}
 
 	.art {
@@ -218,6 +276,7 @@
 			display: block;
 			width: 2.5em;
 			height: 2.2em;
+			border-radius: 0.4em;
 			background: var(--tile);
 			box-shadow: 0 0.3em 0 var(--tile-lip);
 		}
@@ -237,9 +296,24 @@
 			}
 		}
 
+		/* a hit: the picked tile with the board's pearl on it */
 		.hit {
-			background: #3fe082;
-			box-shadow: 0 0.3em 0 #1c9f55;
+			background: #9b87ff;
+			box-shadow: 0 0.3em 0 #6450d6;
+
+			&::after {
+				content: '';
+				position: absolute;
+				left: 50%;
+				top: 50%;
+				width: 1.5em;
+				height: 1.5em;
+				margin: -0.75em;
+				border-radius: 50%;
+				background: #f4f0ea;
+				box-shadow: inset -0.14em -0.14em 0 #c9c2e0;
+			}
+
 			animation: art-hit 2.4s ease-in-out infinite;
 
 			&:nth-of-type(2) {
@@ -295,6 +369,7 @@
 				left: -0.75em;
 				width: 1.05em;
 				height: 0.36em;
+				border-radius: 0.1em;
 				background: #ffc93c;
 				transform: translateY(-50%);
 				z-index: 1;
@@ -304,6 +379,7 @@
 				display: block;
 				width: 0.9em;
 				margin-left: -0.25em;
+				border-radius: 0.2em;
 				background: #ffc93c;
 
 				&:nth-of-type(1) {
@@ -335,8 +411,8 @@
 	}
 
 	.prompt {
-		color: #95a3bc;
-		font-size: 1.5em;
+		color: #f6efd9;
+		font-size: 1.7em;
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		animation: prompt 1.6s ease-in-out infinite;
@@ -389,16 +465,28 @@
 
 		.features {
 			flex-direction: row;
-			align-items: flex-start;
-			gap: 3em;
+			align-items: stretch;
+			gap: 1.4em;
 		}
 
 		.feature {
-			width: 26em;
+			width: 27em;
+		}
+	}
+
+	/* tall screens: the amount takes the width, without the chains */
+	@media (max-aspect-ratio: 27 / 20) {
+		.links {
+			display: none;
+		}
+
+		.figure {
+			font-size: 6em;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		.figure,
 		.prompt,
 		.art i {
 			animation: none;

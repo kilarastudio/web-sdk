@@ -303,18 +303,8 @@
 
 {#snippet logo()}
 	<div class="logo" aria-label="Keno Chain">
-		<!-- the mark: two links of the chain -->
-		<svg viewBox="0 0 44 30" aria-hidden="true">
-			<path
-				d="M11 3h8a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8v-8a8 8 0 0 1 8-8zm0 6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2z"
-				fill="#f3f5fb"
-			/>
-			<path
-				d="M25 3h8a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8h6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2h-6a8 8 0 0 1 8-8z"
-				fill="#ffc93c"
-			/>
-		</svg>
-		KENO<span>CHAIN</span>
+		<!-- the painted name: Keno, its o the first link of a chain -->
+		<img src="./assets/ui/logo.webp" alt="" draggable="false" />
 	</div>
 {/snippet}
 
@@ -495,7 +485,7 @@
 
 <style lang="scss">
 	/*
-		One dark look, by choice: flat square blocks on navy, 1px lines, smooth type and line icons.
+		One dark look, by choice: flat rounded blocks on navy, 1px lines, smooth type and line icons.
 		The tiles keep the meanings players know from Stake's Keno: violet is picked, green is a hit,
 		a drawn tile that was not picked sinks dark with a red number; gold is the multiplier and the
 		wins. Nothing is pixelated.
@@ -505,6 +495,8 @@
 		   scene shows through them, so the screen is never still */
 		--bg: #06182c;
 		--panel: rgba(5, 17, 33, 0.74);
+		/* the two sheets of the wide screen: the controls and the game */
+		--sheet: rgba(5, 17, 33, 0.5);
 		--line: #1d3d5e;
 		--field: #123050;
 		--field-hover: #1a4470;
@@ -544,6 +536,13 @@
 		--play-h: 5.6em;
 		--play-lip: 0.4em;
 
+		/* soft corners, as water wears them (user, 2026-11-30: smooth, for the sea), in the game's
+		   unit so they scale with the screen: small for chips, pips and cells, the middle one for
+		   tiles, buttons and fields, large for the two sheets and the cards */
+		--rad-s: calc(var(--hud-u) * 0.45);
+		--rad: calc(var(--hud-u) * 0.8);
+		--rad-l: calc(var(--hud-u) * 1.4);
+
 		/* the shell's buttons and labels, on this screen's colours; their sizes are lengths in --u */
 		--ui-text: var(--text);
 		--ui-text-muted: var(--muted);
@@ -559,6 +558,8 @@
 		--ui-shadow: none;
 		--ui-font-size: calc(var(--u) * 1.5);
 		--ui-button-size: calc(var(--u) * 4.6);
+		--ui-radius: var(--rad);
+		--ui-radius-large: var(--rad-l);
 
 		position: absolute;
 		inset: 0;
@@ -596,20 +597,17 @@
 		align-items: center;
 		margin-right: auto;
 		font-size: 2.4em;
-		font-weight: 700;
 		line-height: 1;
-		white-space: nowrap;
 
-		span {
-			margin-left: 0.3em;
-			color: var(--gold);
-		}
-
-		svg {
+		/* drawn larger than the line it stands on, so the letters match the old name's weight */
+		img {
 			flex: none;
-			width: 1.4em;
-			height: 0.95em;
-			margin-right: 0.3em;
+			display: block;
+			height: 2.4em;
+			width: auto;
+			aspect-ratio: 1024 / 530;
+			margin: -0.7em 0;
+			user-select: none;
 		}
 	}
 
@@ -624,6 +622,7 @@
 			flex: none;
 			min-width: 3.68em;
 			padding: 0 0.48em;
+			border-radius: var(--rad-s);
 			background-color: var(--field);
 			color: var(--muted);
 			font-size: 1.25em;
@@ -715,6 +714,7 @@
 		align-items: baseline;
 		gap: 0.6em;
 		padding: 0.25em 1em 0.3em;
+		border-radius: var(--rad);
 		background-color: var(--gold);
 		color: var(--gold-ink);
 		font-size: 1.5em;
@@ -826,6 +826,7 @@
 		display: flex;
 		align-items: center;
 		min-width: 0;
+		border-radius: var(--rad);
 		background-color: var(--field);
 		transition: opacity 0.15s;
 
@@ -909,8 +910,19 @@
 			width: 39em;
 		}
 
+		/* the painted name stands whole inside the head: the head is as tall as the name, which no
+		   longer hangs over its edges (it was cut off at the top of the screen; user, 2026-11-30) */
+		.head {
+			height: 5.2em;
+		}
+
 		.logo {
 			font-size: 2.2em;
+
+			img {
+				height: calc(5.2em / 2.2);
+				margin: 0;
+			}
 		}
 
 		.body {
@@ -960,15 +972,24 @@
 
 			width: 27em;
 			gap: 1.2em;
-			/* the controls stand on a sheet of dark water, as the game beside them does */
+			/* the controls stand on a sheet of dark water, the same water as the game beside them:
+			   one tone for both, so neither reads darker (user, 2026-11-30) */
 			padding: 1.6em 1.6em 1.4em;
-			background-color: var(--panel);
+			border-radius: var(--rad-l);
+			background-color: var(--sheet);
 			font-size: calc(1em * var(--panel-scale));
 		}
 
+		/* centred on the sheet, with the same clear space over it as between it and the bet */
 		.logo {
-			margin: 0 0 0.6em;
-			font-size: 3.4em;
+			justify-content: center;
+			margin: 0 0 0.4em;
+			font-size: 1em;
+
+			img {
+				height: 6.4em;
+				margin: 0;
+			}
 		}
 
 		.stage {
@@ -977,8 +998,9 @@
 			width: 78em;
 			gap: 1.5em;
 			padding: 2.2em 3em 2.8em;
-			/* thinner than the controls' sheet: the sea moves behind the board */
-			background-color: rgba(5, 17, 33, 0.5);
+			border-radius: var(--rad-l);
+			/* thin enough that the sea moves behind the board */
+			background-color: var(--sheet);
 		}
 
 		/* the 40 numbers stand apart from the meter and the draw over them and the win table under
@@ -1024,13 +1046,23 @@
 			padding-top: 2em;
 		}
 
+		/* three equal buttons across the sheet's own width, with clear water between them: each
+		   fills its column, so the row ends where the fields above it end (user, 2026-11-30) */
 		.toggles.three {
-			--ui-button-width: calc(var(--u) * 8.46);
+			--ui-button-width: 100%;
 
 			display: grid;
 			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: 0.8em;
+			gap: 1.2em;
 			justify-items: stretch;
+
+			small {
+				font-size: calc(0.92em * var(--ui-fit, 1));
+			}
+
+			.captioned {
+				gap: 0.5em;
+			}
 		}
 	}
 
@@ -1061,6 +1093,7 @@
 		min-width: calc(var(--ui-font-size) * 9.5);
 		padding: calc(var(--u) * 0.8);
 		border: 1px solid var(--line);
+		border-radius: var(--rad-l);
 		background-color: var(--panel);
 	}
 

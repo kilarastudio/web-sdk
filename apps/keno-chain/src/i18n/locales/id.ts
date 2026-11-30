@@ -78,14 +78,11 @@ export default {
 	WIN: 'MENANG',
 	'× the base {amount}': '× {amount} dasar',
 	'{draws} numbers drawn': '{draws} angka diundi',
-	'{cost} the play amount': '{cost} jumlah main',
-	'costs {cost} the {amount}': 'biaya {cost} {amount}',
 	'IN PLAY': 'SEDANG DIMAINKAN',
 	'NUMBERS PLAYED': 'ANGKA DIMAINKAN',
 	'Your {count} numbers': '{count} angka pilihan Anda',
 	'Streak level': 'Level streak',
 	'Example:': 'Contoh:',
-	'A round with no hit wins nothing.': 'Ronde tanpa kena tidak menang apa-apa.',
 	'{hits} OF {picks} HIT': '{hits} DARI {picks} KENA',
 	STREAK: 'STREAK',
 	'LUCKY ROUND': 'RONDE HOKI',
@@ -150,10 +147,6 @@ export default {
 	'Lucky multiplier': 'Pengali hoki',
 	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
 		'= nilai bola hoki yang keluar, dijumlahkan; {none} bila tidak ada yang keluar.',
-	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
-		'Angka hoki yang ditandai: {kilau}, atau {most} di ronde hoki ({one} dari {every} ronde).',
-	'Lucky numbers marked: {kilau} in every round.':
-		'Angka hoki yang ditandai: {kilau} di setiap ronde.',
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'Paling banyak {max} bola ekstra. Kena dan bola hokinya dihitung seperti bola lain.',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':

@@ -4,7 +4,7 @@
 //
 // The studio's order for every game: the Kilara Studio intro, then this screen on the same solid
 // dark as the intro (Malam), then the welcome screen, the first to stand on the game's own navy.
-// One centred column: the game's name as the game screen writes it, a flat square bar that fills
+// One centred column: the game's name as the game screen writes it, a flat round-ended bar that fills
 // in the game's gold, and a small "by kilara" close under it.
 // Plain module, no DOM or Pixi: the server imports it.
 import { gameLoaderBar, gameLoaderHtml } from 'components-ui-html/src/components/gameLoaderShell';
@@ -20,8 +20,8 @@ import {
 
 const MALAM = '#0e1014';
 const WHITE = '#ffffff';
-const TEXT = '#f3f5fb';
 const GOLD = '#ffc93c';
+const GOLD_LIGHT = '#ffe08a';
 const TROUGH = '#1c2537';
 
 // the column shows once the intro has faded right out, so the two logos never overlap
@@ -30,9 +30,9 @@ const SHOW_FADE = 300;
 
 const [, , WORDMARK_WIDTH, WORDMARK_HEIGHT] = WORDMARK_VIEWBOX.split(' ').map(Number);
 const CREDIT_HEIGHT = 1.5;
+// the painted name (static/assets/ui/logo.webp), width over height
+const LOGO_RATIO = 1024 / 530;
 
-// The system font, as bold as the game writes its name, so nothing swaps when the game's font
-// arrives.
 const STYLE = `
 #kilara-game-loader {
 	/* one unit: the column fitted to the screen */
@@ -56,23 +56,23 @@ const STYLE = `
 }
 
 #kilara-game-loader .keno-loader-name {
-	margin: 0 0 calc(var(--u) * 2.6);
-	color: ${TEXT};
-	font: 700 calc(var(--u) * 4.4) / 1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-	letter-spacing: 0.02em;
-	white-space: nowrap;
-}
-
-#kilara-game-loader .keno-loader-name b {
-	color: ${GOLD};
-	font-weight: inherit;
+	display: block;
+	height: calc(var(--u) * 10);
+	width: calc(var(--u) * 10 * ${LOGO_RATIO});
+	margin: calc(var(--u) * -2) 0 calc(var(--u) * 1.6);
 }
 
 #kilara-game-loader .keno-loader-bar {
 	flex: none;
 	width: calc(var(--u) * 22);
-	height: calc(var(--u) * 0.8);
+	height: calc(var(--u) * 1.1);
 	margin-bottom: calc(var(--u) * 1.6);
+	border-radius: 999px;
+}
+
+/* the fill's leading edge is round too: the mask that uncovers it is a pill */
+#kilara-game-loader .keno-loader-bar .kilara-loader-mask {
+	border-radius: 999px;
 }
 
 /* "by" sits on the wordmark's baseline: an svg's baseline is its bottom edge */
@@ -105,7 +105,7 @@ export const loaderHtml = () =>
 	gameLoaderHtml({
 		style: STYLE,
 		content:
-			'<p class="keno-loader-name">KENO <b>CHAIN</b></p>' +
-			gameLoaderBar({ trough: block(TROUGH), fill: block(GOLD), className: 'keno-loader-bar' }) +
+			'<img class="keno-loader-name" src="./assets/ui/logo.webp" alt="Keno Chain" />' +
+			gameLoaderBar({ trough: block(TROUGH), fill: block(`linear-gradient(${GOLD_LIGHT}, ${GOLD})`), className: 'keno-loader-bar' }) +
 			credit,
 	});

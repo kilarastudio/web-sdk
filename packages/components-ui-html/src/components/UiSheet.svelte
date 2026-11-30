@@ -125,6 +125,7 @@
 		/* a game may give its sheets more room where the screen has it (--ui-sheet-max-height, --ui-sheet-large) */
 		max-height: min(100%, var(--ui-sheet-max-height, 760px));
 		/* the same see-through Malam as the HUD's dock, the game blurred behind it */
+		border-radius: var(--ui-radius-large, 0);
 		background-color: var(--ui-surface);
 		backdrop-filter: blur(14px);
 		-webkit-backdrop-filter: blur(14px);
@@ -175,6 +176,9 @@
 		height: var(--sheet-bar);
 		padding: 0;
 		border: none;
+		/* in the panel's top right corner: that corner follows the panel's */
+		border-radius: var(--ui-radius, 0) var(--ui-radius-large, 0) var(--ui-radius, 0)
+			var(--ui-radius, 0);
 		background: none;
 		color: var(--ui-text-muted);
 		cursor: pointer;
@@ -225,7 +229,13 @@
 		}
 
 		&::-webkit-scrollbar-thumb {
+			border-radius: var(--ui-radius, 0);
 			background: var(--ui-text-muted);
+		}
+
+		/* the last part of the panel keeps to its rounded foot */
+		&:last-child {
+			border-radius: 0 0 var(--ui-radius-large, 0) var(--ui-radius-large, 0);
 		}
 	}
 
@@ -235,6 +245,7 @@
 		gap: 12px;
 		padding: 12px var(--sheet-pad) calc(var(--sheet-pad) + env(safe-area-inset-bottom, 0px));
 		/* a step darker than the panel, so the action reads as standing apart from the list */
+		border-radius: 0 0 var(--ui-radius-large, 0) var(--ui-radius-large, 0);
 		background-color: rgba(14, 16, 20, 0.45);
 	}
 
@@ -267,11 +278,18 @@
 		.panel.large {
 			max-width: none;
 			max-height: 100%;
+			/* standing on the screen's foot: only its top corners are rounded */
+			border-radius: var(--ui-radius-large, 0) var(--ui-radius-large, 0) 0 0;
 			animation-name: sheet-up;
 		}
 
 		.body {
 			padding-bottom: calc(var(--sheet-pad) + env(safe-area-inset-bottom, 0px));
+		}
+
+		.body:last-child,
+		.footer {
+			border-radius: 0;
 		}
 
 		/* with a footer, the footer carries the safe area */

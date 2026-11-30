@@ -18,12 +18,16 @@
 	import LoadingScreen from './LoadingScreen.svelte';
 	import KenoTable from './KenoTable.svelte';
 	import Scene from './Scene.svelte';
+	import ScenePixi from './ScenePixi.svelte';
 	import PayTable from './PayTable.svelte';
 	import GameRules from './GameRules.svelte';
 
 	// The whole game is HTML and SVG drawn by code, over an illustrated scene of the deep sea
 	// (Scene.svelte): no canvas, no image or sound files.
 	const context = getContext();
+	// The painted scene moved by Pixi (ScenePixi.svelte) is the one shown; ?scene=svg brings back
+	// the earlier drawn one (Scene.svelte) for comparison until it is removed.
+	const pixiScene = new URLSearchParams(location.search).get('scene') !== 'svg';
 
 	stateMeta.betModeMeta = betModeMeta(stateUrlDerived.social());
 
@@ -57,7 +61,11 @@
 <EnableHotkey />
 <EnableGameActor />
 
-<Scene />
+{#if pixiScene}
+	<ScenePixi />
+{:else}
+	<Scene />
+{/if}
 
 {#if context.stateLayout.showLoadingScreen}
 	<LoadingScreen onloaded={() => (context.stateLayout.showLoadingScreen = false)} />
@@ -113,8 +121,25 @@
 	:global(:root) {
 		--ui-bonus-title-scale: 0.74;
 		--ui-bonus-title-wrap: nowrap;
+		/* the menus' buttons in the game's colours, not the shell's white: the main action is the
+		   Play button's green, a chosen option the board's violet for a picked number */
+		--ui-primary: #2fdc6f;
+		--ui-primary-hover: #55e88b;
+		--ui-primary-active: #17964a;
+		--ui-primary-ink: #052412;
+		--ui-chosen: #9b87ff;
+		--ui-chosen-ink: #150c40;
+		/* the bonus emblems are painted, not pixel art */
+		--ui-bonus-image-rendering: auto;
 		/* the paytable and the info: larger where the screen has room (user, 2026-11-27) */
 		--ui-sheet-large: 1080px;
 		--ui-sheet-max-height: 920px;
+		/* soft corners for the menus, sheets and the bonus screen, which stand outside the HUD (its
+		   own, in its unit, are in KenoTable); the shared shell stays square for the other games */
+		--rad-s: 4px;
+		--rad: 8px;
+		--rad-l: 14px;
+		--ui-radius: var(--rad);
+		--ui-radius-large: var(--rad-l);
 	}
 </style>

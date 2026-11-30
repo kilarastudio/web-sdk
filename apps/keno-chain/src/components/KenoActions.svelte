@@ -69,6 +69,7 @@
 		height: calc(4.6em / 1.4 / var(--ctl, 1));
 		padding: 0 0.4em;
 		border: none;
+		border-radius: var(--rad);
 		background-color: var(--field);
 		color: var(--text);
 		font-family: inherit;

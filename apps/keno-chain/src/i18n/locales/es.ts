@@ -78,14 +78,11 @@ export default {
 	WIN: 'GANANCIA',
 	'× the base {amount}': '× la apuesta base',
 	'{draws} numbers drawn': '{draws} números sorteados',
-	'{cost} the play amount': '{cost} el importe de juego',
-	'costs {cost} the {amount}': 'cuesta {cost} la apuesta',
 	'IN PLAY': 'EN JUEGO',
 	'NUMBERS PLAYED': 'NÚMEROS JUGADOS',
 	'Your {count} numbers': 'Tus números: {count}',
 	'Streak level': 'Nivel de racha',
 	'Example:': 'Ejemplo:',
-	'A round with no hit wins nothing.': 'Una ronda sin aciertos no gana nada.',
 	'{hits} OF {picks} HIT': 'ACIERTOS: {hits} DE {picks}',
 	STREAK: 'RACHA',
 	'LUCKY ROUND': 'RONDA DE LA SUERTE',
@@ -150,10 +147,6 @@ export default {
 	'Lucky multiplier': 'Multiplicador de la suerte',
 	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
 		'= los valores de las bolas de la suerte sorteadas, sumados; {none} si no sale ninguna.',
-	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
-		'Números de la suerte marcados: {kilau}, o {most} en una ronda de la suerte ({one} de cada {every} rondas).',
-	'Lucky numbers marked: {kilau} in every round.':
-		'Números de la suerte marcados: {kilau} en cada ronda.',
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'Como máximo {max} bolas extra. Sus aciertos y bolas de la suerte cuentan como cualquier otra.',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':

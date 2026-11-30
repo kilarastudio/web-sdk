@@ -76,14 +76,11 @@ export default {
 	WIN: 'الفوز',
 	'× the base {amount}': '× {amount} الأساسي',
 	'{draws} numbers drawn': 'الأرقام المسحوبة: {draws}',
-	'{cost} the play amount': '{cost} مبلغ اللعب',
-	'costs {cost} the {amount}': 'التكلفة {cost} {amount}',
 	'IN PLAY': 'قيد اللعب',
 	'NUMBERS PLAYED': 'الأرقام الملعوبة',
 	'Your {count} numbers': 'عدد أرقامك: {count}',
 	'Streak level': 'مستوى التتابع',
 	'Example:': 'مثال:',
-	'A round with no hit wins nothing.': 'الجولة بلا أي إصابة لا تربح شيئًا.',
 	'{hits} OF {picks} HIT': 'الإصابات: {hits} من {picks}',
 	STREAK: 'التتابع',
 	'LUCKY ROUND': 'جولة الحظ',
@@ -148,9 +145,6 @@ export default {
 	'Lucky multiplier': 'مضاعف الحظ',
 	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
 		'= مجموع قيم كرات الحظ المسحوبة؛ و{none} إن لم تُسحب أي منها.',
-	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
-		'أرقام الحظ المحددة: {kilau}، أو {most} في جولة الحظ ({one} من كل {every} من الجولات).',
-	'Lucky numbers marked: {kilau} in every round.': 'أرقام الحظ المحددة: {kilau} في كل جولة.',
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'الكرات الإضافية: {max} على الأكثر. إصاباتها وكرات الحظ منها تُحتسب مثل غيرها.',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':

@@ -73,6 +73,7 @@
 		max-width: 100%;
 		padding: 1em 1.8em 1.2em;
 		border: 2px solid var(--field-hover);
+		border-radius: var(--rad-l);
 		background-color: rgba(11, 16, 27, 0.96);
 		text-align: center;
 		transform: translate(-50%, -50%);

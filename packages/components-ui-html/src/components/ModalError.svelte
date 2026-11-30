@@ -119,6 +119,7 @@
 		max-height: 100%;
 		padding: 32px 24px 20px;
 		overflow-y: auto;
+		border-radius: var(--ui-radius-large, 0);
 		/* the same fill as the action dock (UiBar) */
 		background-color: var(--ui-surface);
 		box-shadow: var(--ui-shadow);
@@ -241,8 +242,9 @@
 		height: 56px;
 		padding: 0;
 		border: none;
-		background-color: var(--ui-text);
-		color: #0e1014;
+		border-radius: var(--ui-radius, 0);
+		background-color: var(--ui-primary, var(--ui-text));
+		color: var(--ui-primary-ink, #0e1014);
 		font-family: inherit;
 		font-size: 18px;
 		font-weight: 800;
@@ -259,12 +261,12 @@
 
 		@media (hover: hover) {
 			&:hover {
-				background-color: #ffffff;
+				background-color: var(--ui-primary-hover, #ffffff);
 			}
 		}
 
 		&:active {
-			background-color: #d9dbe0;
+			background-color: var(--ui-primary-active, #d9dbe0);
 
 			span {
 				transform: translateY(2px);

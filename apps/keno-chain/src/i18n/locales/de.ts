@@ -78,14 +78,11 @@ export default {
 	WIN: 'GEWINN',
 	'× the base {amount}': '× Grundeinsatz',
 	'{draws} numbers drawn': '{draws} Zahlen gezogen',
-	'{cost} the play amount': '{cost} des Spielbetrags',
-	'costs {cost} the {amount}': 'kostet {cost} des Einsatzes',
 	'IN PLAY': 'IM SPIEL',
 	'NUMBERS PLAYED': 'GESPIELTE ZAHLEN',
 	'Your {count} numbers': 'Ihre {count} Zahlen',
 	'Streak level': 'Serienstufe',
 	'Example:': 'Beispiel:',
-	'A round with no hit wins nothing.': 'Eine Runde ohne Treffer gewinnt nichts.',
 	'{hits} OF {picks} HIT': '{hits} VON {picks} TREFFER',
 	STREAK: 'SERIE',
 	'LUCKY ROUND': 'GLÜCKSRUNDE',
@@ -150,10 +147,6 @@ export default {
 	'Lucky multiplier': 'Glücksmultiplikator',
 	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
 		'= die Werte der gezogenen Glückskugeln, zusammengezählt; {none} ohne gezogene Glückskugel.',
-	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
-		'Markierte Glückszahlen: {kilau}, in einer Glücksrunde {most} ({one} von {every} Runden).',
-	'Lucky numbers marked: {kilau} in every round.':
-		'Markierte Glückszahlen: {kilau} in jeder Runde.',
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'Höchstens {max} Extrakugeln. Ihre Treffer und Glückskugeln zählen wie alle anderen.',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':

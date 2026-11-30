@@ -57,6 +57,64 @@ Not decided by the user: every drawing in the scene (the lantern fish, the bell,
 timings above, the wording of the two new welcome lines. No tile or cover art was made for the
 new look.
 
+## 2026-11-30: image art for the scene
+
+Decisions by the user, 2026-11-30:
+
+- **Style: painted** ("gaya A"): hand-painted game background, painterly brushwork, soft far
+  edges and crisp near ones, layered depth. Chosen over flat graphic and stylised 3D from a
+  comparison of four image models (`output/kilara-keno/background/key-v2/compare-models.jpg`).
+- **No anchor in the background**: the anchor will be an object in the game itself. The chain was
+  removed with it (my reading; the user named only the anchor).
+- **Canvas or Pixi is allowed** now that the art is image art.
+- Image model: GPT Image 2.6 Sunburst, not 2.5.
+
+- **Logo: "Keno" + chain** (concept A of four, `output/kilara-keno/logo/v1/sheet.jpg`; B, the o
+  as a chain link, was tried in the game first and swapped for A the same day): the painted word
+  Keno in cream to cyan with a brass chain of five links under it as an underline. It replaces the
+  written name KENO CHAIN and the two-link SVG mark on the loading screen, the welcome screen and
+  the game screen. Game file `static/assets/ui/logo.webp` (1024 x 530), master
+  `output/kilara-keno/logo/ship/keno-chain-logo-a.png`. Sizes on each screen are my choice.
+
+- **Key image approved** (user, 2026-11-30): a clean painted plate (water, surface, sand, low
+  rocks; no creatures, plants or light rays in the picture) with kelp, corals, a sponge and sea
+  grass as separate pictures laid on it. Wide and tall plates are separate pictures. Masters in
+  `output/kilara-keno/background/plate-v1` and `objects-v1`; game files in `static/assets/scene`.
+- **The lantern fish** is the game's one character: the second GPT candidate
+  (`objects-v1/fish-gpt-2.png`), side view, no teeth. It swims behind the board (user's idea).
+- **Not approved as final**: `ScenePixi.svelte`. It is the scene shown since the user opened the
+  game over Tailscale without the flag and saw the old one (2026-11-30); `?scene=svg` shows
+  `Scene.svelte` instead. Pixi moves the pictures: the water wobbles, light shafts lean, kelp and corals bend
+  from the foot, bubbles rise, the fish is one picture bent like a swimming fish with its lamp
+  alight.
+- **After the user's first look (2026-11-30)**: on wide screens the game keeps to the top and
+  leaves the sea floor under it open (`sceneLayout.svelte.ts`; not on screens under 600 px tall);
+  the fish swims in that open water, about six tenths as tall as it, and no longer behind the board, so the
+  panels keep their own opacity. The sea plants are about a quarter smaller. Phones have no fish.
+- **The fish's acts** (the moments are the user's request, each act is my choice): the round
+  starts, it looks up at the board; a hit, a hop; a lucky ball, a higher hop and its lamp flares;
+  extra balls, it paces fast with a flickering lamp; nothing won, it droops; a win, a wiggle; 3
+  times the cost or more, a full turn; 10 times or more, it shoots across the screen and turns
+  over on the way.
+- **Rounded corners** (user, 2026-11-30: "UI jangan buat terlalu kaku tanpa border radius ...
+  buat menjadi smooth supaya cocok dengan tema laut"): the square corners were Pratala's
+  direction; Keno Chain's surfaces are rounded. The shared shell follows through `--ui-radius`,
+  which is 0 for every other game.
+
+- **A hit leaves a pearl** on its tile, not the green octagon (user, 2026-11-30). It is drawn flat
+  in SVG, three tones (shaded rim, body, a patch of light), because it is part of the board: the
+  user turned down a painted one ("karena in game, mutiaranya flat svg saja"). The number stands
+  on it in the picked tile's dark ink. The draw row, the chain lines and the win stay green.
+
+- **No fish** (user, 2026-11-30, after seeing it swim under the game and react to the round:
+  "hilangkan saja ikannya"). The game has no character. The version with the fish and its acts
+  is kept in `output/kilara-keno/background/proto-v1/ScenePixi-with-fish.svelte`; the notes above
+  about the fish describe that version. With the fish gone the game stands in the middle of
+  wide screens again (user, the same day), so the open floor under it and `sceneLayout.ts` are gone too.
+
+Not decided: the bonus modes' colour grades, the scene's other reactions to a round, whether
+the fish is cut into parts.
+
 ## How the screen is built
 
 - The game has its own HUD (`src/components/KenoTable.svelte`), not `UiBurst`: it reuses the

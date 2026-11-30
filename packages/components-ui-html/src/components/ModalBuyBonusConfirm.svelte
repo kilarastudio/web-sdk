@@ -105,8 +105,9 @@
 		width: 5.4em;
 		height: 5.4em;
 		object-fit: contain;
-		/* the games' mode pictures are pixel art: scaled without smoothing */
-		image-rendering: pixelated;
+		/* the games' mode pictures are pixel art, scaled without smoothing; a game with painted
+		   pictures sets --ui-bonus-image-rendering to auto */
+		image-rendering: var(--ui-bonus-image-rendering, pixelated);
 	}
 
 	p {
@@ -144,6 +145,7 @@
 
 	.cost {
 		padding: 0.7em 0.9em;
+		border-radius: var(--ui-radius, 0);
 		background-color: var(--ui-field);
 	}
 

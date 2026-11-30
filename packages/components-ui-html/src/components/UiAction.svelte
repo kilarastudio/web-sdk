@@ -40,6 +40,7 @@
 		height: var(--sheet-control, 48px);
 		padding: 0 1.2em;
 		border: none;
+		border-radius: var(--ui-radius, 0);
 		font-family: inherit;
 		font-size: 1em;
 		font-weight: 800;
@@ -67,17 +68,19 @@
 	}
 
 	.primary {
-		background-color: var(--ui-text);
-		color: #0e1014;
+		/* a game with a colour of its own for the main action sets --ui-primary (and -hover, -active,
+		   -ink); white by default */
+		background-color: var(--ui-primary, var(--ui-text));
+		color: var(--ui-primary-ink, #0e1014);
 
 		@media (hover: hover) {
 			&:hover:not(:disabled) {
-				background-color: #ffffff;
+				background-color: var(--ui-primary-hover, #ffffff);
 			}
 		}
 
 		&:active:not(:disabled) {
-			background-color: #d9dbe0;
+			background-color: var(--ui-primary-active, #d9dbe0);
 		}
 	}
 

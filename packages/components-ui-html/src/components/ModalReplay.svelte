@@ -129,6 +129,7 @@
 		border-width: 0 0.9em;
 
 		&.total {
+			border-radius: var(--ui-radius, 0);
 			background-color: var(--ui-field);
 		}
 

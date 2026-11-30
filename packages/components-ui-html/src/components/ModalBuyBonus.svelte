@@ -208,6 +208,7 @@
 		height: 3em;
 		padding: 0;
 		border: none;
+		border-radius: var(--ui-radius, 0);
 		background-color: rgba(14, 16, 20, 0.62);
 		color: var(--ui-text);
 		cursor: pointer;
@@ -249,6 +250,7 @@
 		min-width: 0;
 		padding: 1.1em 0.9em 0.9em;
 		border: none;
+		border-radius: var(--ui-radius-large, 0);
 		background-color: var(--ui-surface);
 		color: inherit;
 		font-family: inherit;
@@ -264,7 +266,7 @@
 				background-color: rgba(30, 32, 37, 0.92);
 
 				.action {
-					background-color: #ffffff;
+					background-color: var(--ui-primary-hover, #ffffff);
 				}
 			}
 		}
@@ -302,8 +304,9 @@
 		width: min(62%, 8.5em);
 		aspect-ratio: 1;
 		object-fit: contain;
-		/* the games' mode pictures are pixel art: scaled without smoothing */
-		image-rendering: pixelated;
+		/* the games' mode pictures are pixel art, scaled without smoothing; a game with painted
+		   pictures sets --ui-bonus-image-rendering to auto */
+		image-rendering: var(--ui-bonus-image-rendering, pixelated);
 	}
 
 	/* a game with long mode names sets --ui-bonus-title-scale (below 1) so they keep to one line */
@@ -369,8 +372,9 @@
 		place-items: center;
 		align-self: stretch;
 		height: 2.8em;
-		background-color: var(--ui-text);
-		color: #0e1014;
+		border-radius: var(--ui-radius, 0);
+		background-color: var(--ui-primary, var(--ui-text));
+		color: var(--ui-primary-ink, #0e1014);
 		font-weight: 800;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
@@ -415,6 +419,7 @@
 	.bet {
 		position: relative;
 		width: min(100%, calc(var(--u) * 20));
+		border-radius: var(--ui-radius, 0);
 		background-color: var(--ui-surface);
 	}
 

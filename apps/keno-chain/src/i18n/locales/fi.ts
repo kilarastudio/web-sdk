@@ -77,14 +77,11 @@ export default {
 	WIN: 'VOITTO',
 	'× the base {amount}': '× peruspanos',
 	'{draws} numbers drawn': 'Arvottavia numeroita: {draws}',
-	'{cost} the play amount': '{cost} pelisumma',
-	'costs {cost} the {amount}': 'hinta {cost} panos',
 	'IN PLAY': 'PELISSÄ',
 	'NUMBERS PLAYED': 'PELATUT NUMEROT',
 	'Your {count} numbers': 'Omat numerosi: {count}',
 	'Streak level': 'Putkitaso',
 	'Example:': 'Esimerkki:',
-	'A round with no hit wins nothing.': 'Kierros ilman osumia ei voita mitään.',
 	'{hits} OF {picks} HIT': 'OSUMIA {hits}/{picks}',
 	STREAK: 'PUTKI',
 	'LUCKY ROUND': 'ONNENKIERROS',
@@ -149,10 +146,6 @@ export default {
 	'Lucky multiplier': 'Onnenkerroin',
 	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
 		'= arvottujen onnenpallojen arvot yhteenlaskettuina; {none}, jos niitä ei arvota.',
-	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
-		'Merkityt onnennumerot: {kilau}, onnenkierroksella {most} ({one}/{every} kierroksista).',
-	'Lucky numbers marked: {kilau} in every round.':
-		'Merkityt onnennumerot: {kilau} joka kierroksella.',
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'Lisäpalloja enintään {max}. Niiden osumat ja onnenpallot lasketaan kuten muutkin.',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':

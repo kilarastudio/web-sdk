@@ -78,14 +78,11 @@ export default {
 	WIN: 'THẮNG',
 	'× the base {amount}': '× {amount} cơ bản',
 	'{draws} numbers drawn': 'Rút {draws} số',
-	'{cost} the play amount': '{cost} mức chơi',
-	'costs {cost} the {amount}': 'chi phí bằng {cost} {amount}',
 	'IN PLAY': 'ĐANG CHƠI',
 	'NUMBERS PLAYED': 'SỐ LƯỢNG SỐ CHƠI',
 	'Your {count} numbers': '{count} số của bạn',
 	'Streak level': 'Cấp chuỗi',
 	'Example:': 'Ví dụ:',
-	'A round with no hit wins nothing.': 'Vòng không có lần trúng nào thì không thắng.',
 	'{hits} OF {picks} HIT': 'TRÚNG {hits}/{picks}',
 	STREAK: 'CHUỖI',
 	'LUCKY ROUND': 'VÒNG MAY MẮN',
@@ -150,10 +147,6 @@ export default {
 	'Lucky multiplier': 'Hệ số may mắn',
 	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
 		'= tổng giá trị của các bóng may mắn được rút; {none} nếu không rút được quả nào.',
-	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
-		'Số may mắn được đánh dấu: {kilau}, hoặc {most} trong vòng may mắn ({one} trong {every} vòng).',
-	'Lucky numbers marked: {kilau} in every round.':
-		'Số may mắn được đánh dấu: {kilau} trong mỗi vòng.',
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'Tối đa {max} bóng thêm. Lần trúng và bóng may mắn của chúng được tính như mọi quả khác.',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':

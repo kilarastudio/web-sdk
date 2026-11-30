@@ -77,14 +77,11 @@ export default {
 	WIN: 'GEVINST',
 	'× the base {amount}': '× grundindsatsen',
 	'{draws} numbers drawn': '{draws} tal trukket',
-	'{cost} the play amount': '{cost} spillebeløbet',
-	'costs {cost} the {amount}': 'koster {cost} indsatsen',
 	'IN PLAY': 'I SPIL',
 	'NUMBERS PLAYED': 'SPILLEDE TAL',
 	'Your {count} numbers': 'Dine {count} tal',
 	'Streak level': 'Stimeniveau',
 	'Example:': 'Eksempel:',
-	'A round with no hit wins nothing.': 'En runde uden træffere vinder intet.',
 	'{hits} OF {picks} HIT': 'TRÆFFERE: {hits} AF {picks}',
 	STREAK: 'STIME',
 	'LUCKY ROUND': 'LYKKERUNDE',
@@ -150,9 +147,6 @@ export default {
 	'Lucky multiplier': 'Lykkemultiplikator',
 	'= the values of the lucky balls drawn, added up; {none} with none drawn.':
 		'= værdierne af de trukne lykkekugler, lagt sammen; {none} uden trukne lykkekugler.',
-	'Lucky numbers marked: {kilau}, or {most} in a lucky round ({one} round in {every}).':
-		'Markerede lykketal: {kilau}, eller {most} i en lykkerunde ({one} ud af {every} runder).',
-	'Lucky numbers marked: {kilau} in every round.': 'Markerede lykketal: {kilau} i hver runde.',
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'Højst {max} ekstrakugler. Deres træffere og lykkekugler tæller som alle andre.',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
