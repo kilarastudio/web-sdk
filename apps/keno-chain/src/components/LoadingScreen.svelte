@@ -8,10 +8,11 @@
 	import { LEVEL_LABELS } from '../game/betModeMeta';
 	import { loaderHtml } from '../game/loader';
 	import { sound } from '../game/sound';
+	import { assetsLoaded, assetsProgress, loadAssets } from '../game/assets.svelte';
 
 	// The game opens in three steps, after the Kilara Studio intro: the loading screen (HTML, already
-	// in the page from the server; GameLoader carries its bar on and fades it out when it is full:
-	// the game has no assets to wait for, so the bar fills as soon as the scripts run),
+	// in the page from the server; GameLoader carries its bar on with the assets' progress and fades
+	// it out when every picture and recording is in: game/assets.svelte.ts),
 	// then this welcome screen, the first to stand in the game's sea (ScenePixi.svelte moves behind
 	// it): the name, the most a round can win, and the four things that make the game, each drawn
 	// with the board's own painted tiles and brass chain and in motion: picking numbers, the
@@ -24,6 +25,10 @@
 
 	const props: Props = $props();
 	const t = stateI18nDerived.translate;
+
+	// every picture and recording is fetched while the loading screen stands: its bar is their
+	// progress, and the welcome screen comes when they are all in
+	loadAssets();
 
 	let filled = $state(false);
 	let pressed = $state(false);
@@ -51,7 +56,12 @@
 	};
 </script>
 
-<GameLoader html={loaderHtml()} progress={100} loaded onend={() => (filled = true)} />
+<GameLoader
+	html={loaderHtml()}
+	progress={assetsProgress()}
+	loaded={assetsLoaded()}
+	onend={() => (filled = true)}
+/>
 
 {#if filled}
 	<button

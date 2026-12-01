@@ -374,6 +374,13 @@ studio's order for every game:
 1. The Kilara Studio intro (`StudioIntro`, written into the page by `hooks.server.ts`).
 2. The loading screen (`game/loader.ts`, HTML, on the intro's Malam): KENO CHAIN, a flat gold bar,
    "by kilara".
+   While it stands every picture and recording of the game is fetched (`game/assets.svelte.ts`:
+   23 pictures decoded and kept, 5 recordings kept as bytes and decoded at the first press); its
+   bar is their progress and the welcome screen comes when all are in, so nothing is fetched
+   after the player enters (checked on the build: 0 requests after the welcome screen through a
+   round, the menus, the bonus sheet and a bonus round). A file that fails or takes more than
+   12 s does not hold the game. Added 2026-12-01 at the user's request; before it a tile's
+   picture came with its first use and the recordings after the first press.
 3. The welcome screen (`LoadingScreen.svelte`, HTML, over the game's sea): the logo, the most
    any round can win (from the config, the bonus modes included), and four features on cards of
    the game's own field (painted stone, thin brass line): pick your numbers, chain your hits,

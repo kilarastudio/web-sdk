@@ -1,5 +1,7 @@
 import { stateSoundDerived } from 'state-shared';
 
+import { recordingFile, takeRecording, type Recording } from './assets.svelte';
+
 // The game's sounds are made here, not loaded: one small instrument played by the browser's own
 // synth, so every sound starts on the frame of the animation it belongs to.
 //
@@ -44,12 +46,12 @@ import { stateSoundDerived } from 'state-shared';
 //   end faded into its start. It is no tune (a round lasts two seconds and is played again and
 //   again), sits well under the effects, follows the music volume, and stops while the page is
 //   hidden.
-// The recordings (static/assets/audio, made with ElevenLabs) load after the first press; until
-// they are there, and where they fail to load, the game sounds as it did without them.
+// The recordings (static/assets/audio, made with ElevenLabs) are fetched with the loading screen
+// and decoded at the first press; until they are there, and where they fail to load, the game
+// sounds as it did without them.
 
 const SAMPLES = ['chain', 'clank', 'bigwin', 'surge'] as const;
 type Sample = (typeof SAMPLES)[number];
-const file = (name: string) => `./assets/audio/${name}.mp3`;
 
 const ROOT = 261.63; // C4
 const SCALE = [0, 2, 4, 7, 9];
@@ -443,8 +445,12 @@ let live: AudioContext | null = null;
 
 const loaded: Partial<Record<Sample, AudioBuffer>> = {};
 
-const load = async (context: AudioContext, name: string) => {
-	const response = await fetch(file(name));
+// A recording as sound: the bytes the loading screen fetched (game/assets.svelte.ts), or the file
+// itself where it did not get them.
+const load = async (context: AudioContext, name: Recording) => {
+	const ready = takeRecording(name);
+	if (ready) return context.decodeAudioData(ready);
+	const response = await fetch(recordingFile(name));
 	if (!response.ok) throw new Error(`${name}: ${response.status}`);
 	return context.decodeAudioData(await response.arrayBuffer());
 };
