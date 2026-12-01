@@ -1,46 +1,59 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { dev } from '$app/env';
 
 	import { EnablePixiExtension } from 'components-pixi';
 	import { EnableHotkey } from 'components-shared';
-	import { MainContainer } from 'components-layout';
 	import { App } from 'pixi-svelte';
-	import { stateMeta, stateModal, stateUrlDerived } from 'state-shared';
+	import { stateConfig, stateMeta, stateModal, stateUrlDerived } from 'state-shared';
 
 	import { UI, UiGameName, GameVersion, Modals } from 'components-ui-html';
 
 	import { version as gameVersion } from '../../package.json';
 	import { getContext } from '../game/context';
 	import { betModeMeta } from '../game/betModeMeta';
+	import { MAX_RENDER_RESOLUTION } from '../game/art.svelte';
+	import { exposeDebug } from '../game/debug';
 	import EnableSound from './EnableSound.svelte';
 	import EnableGameActor from './EnableGameActor.svelte';
 	import ResumeBet from './ResumeBet.svelte';
 	import Sound from './Sound.svelte';
 	import Background from './Background.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
-	import BoardFrame from './BoardFrame.svelte';
 	import Board from './Board.svelte';
-	import Anticipations from './Anticipations.svelte';
-	import ClusterWinAmounts from './ClusterWinAmounts.svelte';
-	import TumbleBoard from './TumbleBoard.svelte';
-	import TumbleWinAmount from './TumbleWinAmount.svelte';
-	import Footprints from './Footprints.svelte';
-	import Rabbits from './Rabbits.svelte';
 	import Win from './Win.svelte';
 	import FreeSpinIntro from './FreeSpinIntro.svelte';
-	import FreeSpinCounter from './FreeSpinCounter.svelte';
 	import FreeSpinOutro from './FreeSpinOutro.svelte';
-	import Transition from './Transition.svelte';
 	import PayTable from './PayTable.svelte';
 	import GameRules from './GameRules.svelte';
 
-	// Grey box: the whole game with squares and words in place of art. Every screen and every
-	// mode plays from the math's books; nothing here is meant to be kept as a look.
+	// Guide version: the game plays its math (Flop Wild) end to end with the lead's SVG guide art,
+	// loaded by path from static/assets/svg so the final art drops in without code changes.
 	const context = getContext();
 
 	stateMeta.betModeMeta = betModeMeta(stateUrlDerived.social());
 
-	onMount(() => (context.stateLayout.showLoadingScreen = true));
+	onMount(() => {
+		context.stateLayout.showLoadingScreen = true;
+		if (dev) exposeDebug();
+	});
+
+	// The HUD is mounted from the loading screen on (below); meanwhile Space only leaves the
+	// loading screen, the spin button's Space is held off until play.
+	let spacebarHeld: { jurisdiction: object; was: boolean } | undefined;
+	$effect(() => {
+		const jurisdiction = stateConfig.jurisdiction;
+		if (context.stateLayout.showLoadingScreen) {
+			if (spacebarHeld?.jurisdiction !== jurisdiction) {
+				spacebarHeld = { jurisdiction, was: jurisdiction.disabledSpacebar };
+				jurisdiction.disabledSpacebar = true;
+			}
+		} else if (spacebarHeld) {
+			if (spacebarHeld.jurisdiction === jurisdiction)
+				jurisdiction.disabledSpacebar = spacebarHeld.was;
+			spacebarHeld = undefined;
+		}
+	});
 
 	context.eventEmitter.subscribeOnMount({
 		buyBonusConfirm: () => {
@@ -49,7 +62,8 @@
 	});
 </script>
 
-<App>
+<!-- up to 3× so the vector art stays sharp on a 3× phone -->
+<App maxResolution={MAX_RENDER_RESOLUTION}>
 	<EnableSound />
 	<EnableHotkey />
 	<EnableGameActor />
@@ -67,39 +81,29 @@
 		-->
 		<Sound />
 
-		<MainContainer>
-			<BoardFrame />
-		</MainContainer>
-
-		<MainContainer>
-			<Board />
-			<Anticipations />
-		</MainContainer>
-
-		<MainContainer>
-			<TumbleBoard />
-			<!-- footprints lie over the symbols, the rabbits stand on the footprints -->
-			<Footprints />
-			<Rabbits />
-			<ClusterWinAmounts />
-			<TumbleWinAmount />
-			<FreeSpinCounter />
-		</MainContainer>
+		<Board />
 
 		<Win />
 		<FreeSpinIntro />
 		<FreeSpinOutro />
-		<Transition />
 	{/if}
 </App>
 
-{#if !context.stateLayout.showLoadingScreen}
+<!--
+	The HUD is mounted from the loading screen on, hidden and inert, so the board is laid out round
+	it from the first frame.
+-->
+<div
+	class="hud"
+	class:waiting={context.stateLayout.showLoadingScreen}
+	inert={context.stateLayout.showLoadingScreen}
+>
 	<UI>
 		{#snippet gameName()}
 			<UiGameName name="FLOPPY RABBIT" />
 		{/snippet}
 	</UI>
-{/if}
+</div>
 
 <Modals>
 	{#snippet payTable()}
@@ -112,3 +116,15 @@
 		<GameVersion version={gameVersion} />
 	{/snippet}
 </Modals>
+
+<style>
+	.hud.waiting {
+		visibility: hidden;
+	}
+
+	/* the mode pictures are the game's flat vector art, not pixel art */
+	:global(:root) {
+		--ui-bonus-image-rendering: auto;
+		--ui-bonus-title-scale: 0.82;
+	}
+</style>

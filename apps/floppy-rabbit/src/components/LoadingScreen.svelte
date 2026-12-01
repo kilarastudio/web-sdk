@@ -1,41 +1,111 @@
 <script lang="ts">
-	import { Text } from 'pixi-svelte';
-	import { MainContainer } from 'components-layout';
+	import { onMount } from 'svelte';
+
+	import { Container, Rectangle, Text } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
-	import { FONT, GREY } from '../game/constants';
+	import {
+		art,
+		artLoad,
+		getBackgroundLayout,
+		loadBackgroundLayout,
+		renderResolution,
+	} from '../game/art.svelte';
+	import { FONT, PALETTE } from '../game/constants';
+	import { backgroundKeys } from './Background.svelte';
 	import PressToContinue from './PressToContinue.svelte';
 
-	// Grey box: the name of the game and what this build is. Nothing to load yet.
+	// The game's name and a bar while the art loads: the background of the screen's format (both
+	// times of day, so Flop Time never waits for its sky), the symbols and the rabbit. Then a
+	// press starts the game.
 	type Props = {
 		onloaded: () => void;
 	};
 
 	const props: Props = $props();
 	const context = getContext();
-	const center = $derived({
-		x: context.stateLayoutDerived.mainLayout().width * 0.5,
-		y: context.stateLayoutDerived.mainLayout().height * 0.5,
+	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
+	const unit = $derived(Math.min(canvas.width / 800, canvas.height / 800));
+
+
+	const BAR = { width: 360, height: 14 };
+
+	onMount(() => {
+		(async () => {
+			const font = document.fonts
+				?.load(`800 64px 'Geist Variable'`)
+				.catch(() => undefined);
+			await loadBackgroundLayout();
+			const format = context.stateLayoutDerived.layoutType() === 'portrait' ? 'tall' : 'wide';
+			const place = getBackgroundLayout()[format];
+			const [width, height] = place.size;
+			const cover = Math.max(canvas.width / width, canvas.height / height);
+			const full = Math.min(1.5, cover * renderResolution());
+			const sprite = (size: number) => (viewBox: { width: number }) =>
+				(size * cover * renderResolution()) / viewBox.width;
+			const board = Math.min(
+				2.5,
+				Math.max(0.3, context.stateLayoutDerived.boardLayout().scale * renderResolution() * 1.05),
+			);
+			const list: { key: string; resolution: number | ((viewBox: { width: number }) => number) }[] =
+				[];
+			for (const name of ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'S'])
+				list.push({ key: `symbols/${name}`, resolution: board });
+			for (const pose of ['land', 'flop', 'bigflop'])
+				for (const sleep of ['', '-asleep'])
+					list.push({ key: `rabbit/${pose}${sleep}`, resolution: board });
+			for (const set of ['base', 'flop'] as const) {
+				const keys = backgroundKeys(set, format);
+				list.push(
+					{ key: keys.sky, resolution: full },
+					{ key: keys.land, resolution: full },
+					{ key: keys.hammock, resolution: full },
+				);
+				const sun = place.sun[set];
+				if (sun) list.push({ key: keys.sun, resolution: sprite(sun[2]) });
+				const moon = place.moon[set];
+				if (moon) list.push({ key: keys.moon, resolution: sprite(moon.start[2]) });
+				for (const [name, , , size] of place.clouds)
+					list.push({ key: keys.cloud(name), resolution: sprite(size) });
+			}
+			await art.requestAll(list, (share) => (artLoad.share = share));
+			await font;
+			artLoad.ready = true;
+		})();
 	});
 </script>
 
-<MainContainer>
+<Container x={canvas.width / 2} y={canvas.height / 2} scale={unit}>
 	<Text
 		anchor={0.5}
-		x={center.x}
-		y={center.y - 40}
+		y={-70}
 		text="FLOPPY RABBIT"
-		style={{ fontFamily: FONT, fontSize: 84, fontWeight: '800', fill: GREY.text }}
+		style={{
+			fontFamily: FONT,
+			fontSize: 76,
+			fontWeight: '800',
+			fill: PALETTE.kertas,
+			letterSpacing: 3,
+			stroke: { color: PALETTE.outline, width: 10, join: 'round' },
+		}}
 	/>
-	<Text
+	<Rectangle
 		anchor={0.5}
-		x={center.x}
-		y={center.y + 40}
-		text="grey box"
-		style={{ fontFamily: FONT, fontSize: 34, fontWeight: '500', fill: GREY.muted }}
+		y={30}
+		width={BAR.width}
+		height={BAR.height}
+		backgroundColor={PALETTE.outline}
+		backgroundAlpha={0.55}
 	/>
-</MainContainer>
+	<Rectangle
+		x={-BAR.width / 2}
+		y={30 - BAR.height / 2}
+		width={Math.max(0.01, BAR.width * artLoad.share)}
+		height={BAR.height}
+		backgroundColor={PALETTE.kertas}
+	/>
+</Container>
 
-{#if context.stateApp.loaded}
+{#if artLoad.ready && context.stateApp.loaded}
 	<PressToContinue onpress={() => props.onloaded()} />
 {/if}

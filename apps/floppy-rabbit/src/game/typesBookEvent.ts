@@ -2,9 +2,14 @@ import type { BetType } from 'rgs-requests';
 
 import type { SymbolName, RawSymbol, GameType, Position } from './types';
 
+// The books' events (math-sdk/games/floppy_rabbit/game_events.py; their order is the one
+// verify_books.py checks). Positions count the padding row above the board, so the visible rows
+// are 1 to 4.
+
 type BookEventReveal = {
 	index: number;
 	type: 'reveal';
+	// six symbols per reel: the padding row above, the four visible rows, the padding row below
 	board: RawSymbol[][];
 	paddingPositions: number[];
 	anticipation: number[];
@@ -17,18 +22,19 @@ type BookEventWinInfo = {
 	totalWin: number;
 	wins: {
 		symbol: SymbolName;
+		kind: number;
 		win: number;
 		positions: Position[];
 		meta: {
+			// the symbol's ways, and how many of them run through a rabbit (those pay × Fluffle)
+			ways: number;
+			fluffleWays: number;
 			globalMult: number;
-			clusterMult: number;
 			winWithoutMult: number;
-			overlay: Position;
 		};
 	}[];
 };
 
-type BookEventSetTumbleWin = { index: number; type: 'updateTumbleWin'; amount: number };
 type BookEventSetTotalWin = { index: number; type: 'setTotalWin'; amount: number };
 type BookEventSetWin = { index: number; type: 'setWin'; amount: number; winLevel: number };
 type BookEventFinalWin = { index: number; type: 'finalWin'; amount: number };
@@ -62,41 +68,31 @@ type BookEventFreeSpinEnd = {
 	winLevel: number;
 };
 
-type BookEventTumbleBoard = {
-	index: number;
-	type: 'tumbleBoard';
-	explodingSymbols: Position[];
-	newSymbols: RawSymbol[][];
-};
-
-// Floppy Rabbit's own events (math-sdk/games/floppy_rabbit/game_events.py). Positions count the
-// padding row, like winInfo; `footprints` is the grid afterwards, [reel][row] without padding.
+// Flop Time starts: the rabbits the pillows bring, asleep. Each rabbit's cells, the cell it
+// landed on first; `fluffle` is the multiplier they make.
 type BookEventRabbitsEnter = {
 	index: number;
 	type: 'rabbitsEnter';
-	rabbits: Position[];
-	footprints: number[][];
+	rabbits: Position[][];
+	fluffle: number;
 };
 
-type BookEventRabbitHop = {
-	index: number;
-	type: 'rabbitHop';
-	rabbit: number;
-	from: Position | null;
-	to: Position;
-	value: number;
-	footprints: number[][];
-};
-
+// A rabbit lands on `at` and falls onto `cells` (none: no room, it stays on one cell), which
+// turn wild. `guaranteed`: the never-alone rule brought it, it was not on the revealed board. In
+// Flop Time it falls asleep: `asleep` and `fluffle` are the counts afterwards (0 and 1 in the
+// base game).
 type BookEventRabbitFlop = {
 	index: number;
 	type: 'rabbitFlop';
-	rabbit: number;
 	at: Position;
-	footprints: number[][];
+	cells: Position[];
+	bigFlop: boolean;
+	guaranteed: boolean;
+	asleep: number;
+	fluffle: number;
 };
 
-// customised
+// customised: a round resumed in the middle of Flop Time
 type BookEventCreateBonusSnapshot = {
 	index: number;
 	type: 'createBonusSnapshot';
@@ -106,7 +102,6 @@ type BookEventCreateBonusSnapshot = {
 export type BookEvent =
 	| BookEventReveal
 	| BookEventWinInfo
-	| BookEventSetTumbleWin
 	| BookEventSetTotalWin
 	| BookEventSetWin
 	| BookEventFinalWin
@@ -115,9 +110,7 @@ export type BookEvent =
 	| BookEventFreeSpinRetrigger
 	| BookEventUpdateFreeSpin
 	| BookEventFreeSpinEnd
-	| BookEventTumbleBoard
 	| BookEventRabbitsEnter
-	| BookEventRabbitHop
 	| BookEventRabbitFlop
 	| BookEventCreateBonusSnapshot;
 

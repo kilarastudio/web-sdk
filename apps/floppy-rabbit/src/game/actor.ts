@@ -7,7 +7,8 @@ import { createPrimaryMachines, createIntermediateMachines, createGameActor } fr
 import type { Bet } from './typesBookEvent';
 import { stateXstateDerived } from './stateXstate';
 import { playBet, convertTorResumableBet } from './utils';
-import { stateGameDerived } from './stateGame.svelte';
+import { beginSpin } from './board.svelte';
+import { failSpin, settleReels } from './reels.svelte';
 
 const primaryMachines = createPrimaryMachines<Bet>({
 	onResumeGameActive: (betToResume) => convertTorResumableBet(betToResume),
@@ -17,14 +18,16 @@ const primaryMachines = createPrimaryMachines<Bet>({
 			(bookEvent) => bookEvent?.type === 'reveal',
 		);
 
-		if (lastRevealEvent) stateGameDerived.enhancedBoard.settle(lastRevealEvent.board);
+		if (lastRevealEvent) settleReels(lastRevealEvent.board);
 	},
+	// the reels start at the press, while the round is on its way; in turbo autoplay the reveal
+	// starts them
 	onNewGameStart: async () => {
 		if ((stateBet.isTurbo && stateXstateDerived.isAutoBetting()) || stateBet.isSpaceHold) return;
 		stateBet.winBookEventAmount = 0;
-		await stateGameDerived.enhancedBoard.preSpin({});
+		beginSpin();
 	},
-	onNewGameError: () => stateGameDerived.enhancedBoard.settle(),
+	onNewGameError: () => failSpin(),
 	onPlayGame: async (bet) => await playBet(bet),
 	checkIsBonusGame: (bet) => checkIsMultipleRevealEvents({ bookEvents: bet.state }),
 });

@@ -1,0 +1,102 @@
+{
+ "_note": "Coordinates are in the background's own space (wide 1920x1080, tall 1080x1920); [x, y] is the sprite centre, w its width (height from the sprite's aspect). The base sun is drawn into the base sky. The background covers the screen anchored to the right and bottom edges, so on narrow screens the left part is cut first: keep sprites away from the left edge.",
+ "wide": {
+  "size": [
+   1920,
+   1080
+  ],
+  "sun": {
+   "base": null,
+   "flop": [
+    250,
+    640,
+    190
+   ]
+  },
+  "moon": {
+   "flop": {
+    "start": [
+     330,
+     330,
+     80
+    ],
+    "end": [
+     330,
+     120,
+     80
+    ]
+   }
+  },
+  "clouds": [
+   [
+    "cloud-a",
+    230,
+    400,
+    300
+   ],
+   [
+    "cloud-b",
+    980,
+    30,
+    240
+   ]
+  ],
+  "hammockPivot": [
+   1679,
+   655
+  ],
+  "sunRetriggerStep": 30
+ },
+ "tall": {
+  "size": [
+   1080,
+   1920
+  ],
+  "sun": {
+   "base": null,
+   "flop": [
+    300,
+    450,
+    130
+   ]
+  },
+  "moon": {
+   "flop": {
+    "start": [
+     480,
+     340,
+     56
+    ],
+    "end": [
+     480,
+     170,
+     56
+    ]
+   }
+  },
+  "clouds": [
+   [
+    "cloud-a",
+    300,
+    300,
+    240
+   ],
+   [
+    "cloud-b",
+    520,
+    470,
+    200
+   ]
+  ],
+  "hammockPivot": [
+   611,
+   1210
+  ],
+  "sunRetriggerStep": 30
+ },
+ "dusk": {
+  "tint": "#6b2f4f",
+  "maxAlpha": 0.4,
+  "_note": "Flop Time: alpha over the sky layer grows from 0 to maxAlpha across the free spins"
+ }
+}

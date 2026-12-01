@@ -1,244 +1,219 @@
 import _ from 'lodash';
 
 import { recordBookEvent, checkIsMultipleRevealEvents, type BookEventHandlerMap } from 'utils-book';
-import { stateBet } from 'state-shared';
+import { stateBet, stateUi } from 'state-shared';
+import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 
+import config from './config';
 import { eventEmitter } from './eventEmitter';
 import { playBookEvent } from './utils';
-import { winLevelMap, type WinLevel } from './winLevelMap';
-import { stateGame, stateGameDerived } from './stateGame.svelte';
-import { HOME_CELL, RABBITS_BY_SCATTERS } from './constants';
+import { winLevelFor } from './winLevelMap';
+import { stateGame } from './stateGame.svelte';
+import { landSpin, settleReels } from './reels.svelte';
+import {
+	flopRabbit,
+	placeSleepers,
+	rabbitsLeave,
+	sleepersEnter,
+	wakeRabbits,
+} from './rabbits.svelte';
+import {
+	beginSpin,
+	clearWin,
+	glowFluffle,
+	hideFluffle,
+	ringWin,
+	setFluffle,
+	showMessage,
+} from './board.svelte';
+import { duskFor, setWorld, sunBack, toFlopTime, toMidday } from './world.svelte';
+import { RABBITS_BY_PILLOWS, fluffleOf } from './constants';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
-import type { Position } from './types';
+import type { Cell, Position } from './types';
 
-// Book positions count the padding row above the board; the rabbits and footprints do not.
-const toCell = (position: Position): Position => ({ reel: position.reel, row: position.row - 1 });
+// Book positions count the padding row above the board; the board's cells do not.
+const toCell = (position: Position): Cell => ({ reel: position.reel, row: position.row - 1 });
 
-const animateSymbols = async ({ positions }: { positions: Position[] }) => {
-	eventEmitter.broadcast({ type: 'boardShow' });
-	await eventEmitter.broadcastAsync({
-		type: 'boardWithAnimateSymbols',
-		symbolPositions: positions,
-	});
-};
+// A win's level is measured against the base bet in every mode (winLevelMap.ts).
+const BET = BOOK_AMOUNT_MULTIPLIER;
+const MAX_WIN = config.betModes.base.max_win * BOOK_AMOUNT_MULTIPLIER;
+const levelOf = (amount: number) => winLevelFor({ amount, bet: BET, maxWin: MAX_WIN });
 
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
-		eventEmitter.broadcast({ type: 'tumbleWinAmountReset' });
 		const isBonusGame = checkIsMultipleRevealEvents({ bookEvents });
 		if (isBonusGame) {
 			eventEmitter.broadcast({ type: 'stopButtonEnable' });
 			recordBookEvent({ bookEvent });
 		}
 
-		// Footprints belong to one base game round; in Flop Time they stay.
-		if (bookEvent.gameType === 'basegame') eventEmitter.broadcast({ type: 'footprintsClear' });
 		stateGame.gameType = bookEvent.gameType;
-		await stateGameDerived.enhancedBoard.spin({ revealEvent: bookEvent });
-		eventEmitter.broadcast({ type: 'soundScatterCounterClear' });
-	},
-	rabbitHop: async (bookEvent: BookEventOfType<'rabbitHop'>) => {
-		await eventEmitter.broadcastAsync({
-			type: 'rabbitHop',
-			rabbit: bookEvent.rabbit,
-			to: toCell(bookEvent.to),
-		});
-		eventEmitter.broadcast({
-			type: 'footprintsUpdate',
-			grid: bookEvent.footprints,
-			changed: [toCell(bookEvent.to)],
-		});
+		beginSpin();
+		await landSpin({ board: bookEvent.board, anticipation: bookEvent.anticipation });
 	},
 	rabbitFlop: async (bookEvent: BookEventOfType<'rabbitFlop'>) => {
-		await eventEmitter.broadcastAsync({ type: 'rabbitFlop', rabbit: bookEvent.rabbit });
-		eventEmitter.broadcast({
-			type: 'footprintsUpdate',
-			grid: bookEvent.footprints,
-			changed: 'all',
+		const asleep = stateGame.gameType === 'freegame';
+		await flopRabbit({
+			cells: [toCell(bookEvent.at), ...bookEvent.cells.map(toCell)],
+			guaranteed: bookEvent.guaranteed,
+			asleep,
 		});
-		await eventEmitter.broadcastAsync({ type: 'rabbitFlopHold' });
+		if (asleep) await setFluffle(bookEvent.fluffle);
 	},
 	rabbitsEnter: async (bookEvent: BookEventOfType<'rabbitsEnter'>) => {
-		eventEmitter.broadcast({ type: 'footprintsClear' });
-		await eventEmitter.broadcastAsync({
-			type: 'rabbitsEnter',
-			cells: bookEvent.rabbits.map(toCell),
-		});
-		eventEmitter.broadcast({
-			type: 'footprintsUpdate',
-			grid: bookEvent.footprints,
-			changed: bookEvent.rabbits.map(toCell),
-		});
+		await sleepersEnter(bookEvent.rabbits.map((cells) => cells.map(toCell)));
+		await setFluffle(bookEvent.fluffle);
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
-		const symbols = async () => {
-			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
-			await animateSymbols({ positions: _.flatten(bookEvent.wins.map((win) => win.positions)) });
-		};
-
-		const amounts = async () => {
-			await eventEmitter.broadcastAsync({
-				type: 'showClusterWinAmounts',
-				wins: bookEvent.wins.map((win) => ({
-					win: win.meta.winWithoutMult,
-					mult: win.meta.clusterMult,
-					result: win.win,
-					reel: win.meta.overlay.reel,
-					row: win.meta.overlay.row,
-				})),
-			});
-		};
-
-		await Promise.all([symbols(), amounts()]);
+		const cells = _.uniqBy(
+			bookEvent.wins.flatMap((win) => win.positions.map(toCell)),
+			(cell) => `${cell.reel}:${cell.row}`,
+		);
+		// ways through a sleeping rabbit paid × Fluffle: the badge says so
+		const multiplied =
+			stateGame.gameType === 'freegame' &&
+			stateGame.fluffle.value > 1 &&
+			bookEvent.wins.some((win) => win.meta.fluffleWays > 0);
+		await Promise.all([ringWin(cells), multiplied ? glowFluffle() : undefined]);
 	},
-	updateTumbleWin: async (bookEvent: BookEventOfType<'updateTumbleWin'>) => {
-		if (bookEvent.amount > 0) {
-			eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
-			eventEmitter.broadcast({ type: 'tumbleWinAmountUpdate', amount: bookEvent.amount });
-		}
+	setWin: async (bookEvent: BookEventOfType<'setWin'>) => {
+		eventEmitter.broadcast({ type: 'winShow' });
+		await eventEmitter.broadcastAsync({
+			type: 'winUpdate',
+			amount: bookEvent.amount,
+			bet: BET,
+			winLevelData: levelOf(bookEvent.amount),
+			// a single free spin's win shows quicker: the feature goes on
+			quick: stateGame.gameType === 'freegame',
+		});
+		eventEmitter.broadcast({ type: 'winHide' });
 	},
 	setTotalWin: async (bookEvent: BookEventOfType<'setTotalWin'>) => {
 		stateBet.winBookEventAmount = bookEvent.amount;
 	},
 	wincap: async () => {
-		// The max win ends the round; the win and total events that follow show the amount.
+		// The max win ends the round: the setTotalWin, freeSpinEnd and finalWin events that follow
+		// already carry the capped amount, and the outro names it MAX WIN.
 	},
-	freeSpinTrigger: async (bookEvent: BookEventOfType<'freeSpinTrigger'>) => {
+	freeSpinTrigger: async (
+		bookEvent: BookEventOfType<'freeSpinTrigger'>,
+		{ bookEvents }: BookEventContext,
+	) => {
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_win_v2' });
-		await animateSymbols({ positions: bookEvent.positions });
+		await ringWin(bookEvent.positions.map(toCell), { pop: true });
+		// what the pillows bring, from the event that places them
+		const enter = bookEvents.find(
+			(event): event is BookEventOfType<'rabbitsEnter'> =>
+				event.type === 'rabbitsEnter' && event.index > bookEvent.index,
+		);
+		const rabbits = enter?.rabbits.length ?? RABBITS_BY_PILLOWS(bookEvent.positions.length);
+
 		await eventEmitter.broadcastAsync({ type: 'uiHide' });
-		await eventEmitter.broadcastAsync({ type: 'transition' });
 		eventEmitter.broadcast({ type: 'freeSpinIntroShow' });
-		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_freespin' });
 		await eventEmitter.broadcastAsync({
 			type: 'freeSpinIntroUpdate',
 			totalFreeSpins: bookEvent.totalFs,
-			rabbits: RABBITS_BY_SCATTERS(bookEvent.positions.length),
+			rabbits,
+			fluffle: enter?.fluffle ?? fluffleOf(rabbits),
 		});
-		stateGame.gameType = 'freegame';
 		eventEmitter.broadcast({ type: 'freeSpinIntroHide' });
-		eventEmitter.broadcast({ type: 'boardFrameGlowShow' });
-		eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
-		eventEmitter.broadcast({
-			type: 'freeSpinCounterUpdate',
-			current: undefined,
-			total: bookEvent.totalFs,
-		});
+		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_freespin' });
+		// the base game's rabbits go home; the meadow turns to late afternoon
+		await Promise.all([clearWin(), rabbitsLeave({ vacate: true })]);
+		stateGame.gameType = 'freegame';
+		await toFlopTime();
+		stateUi.freeSpinCounterShow = true;
+		stateUi.freeSpinCounterCurrent = 0;
+		stateUi.freeSpinCounterTotal = bookEvent.totalFs;
 		await eventEmitter.broadcastAsync({ type: 'uiShow' });
 		await eventEmitter.broadcastAsync({ type: 'drawerButtonShow' });
 		eventEmitter.broadcast({ type: 'drawerFold' });
 	},
 	freeSpinRetrigger: async (bookEvent: BookEventOfType<'freeSpinRetrigger'>) => {
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_win_v2' });
-		await animateSymbols({ positions: bookEvent.positions });
-		eventEmitter.broadcast({
-			type: 'freeSpinCounterUpdate',
-			current: undefined,
-			total: bookEvent.totalFs,
-		});
-		await eventEmitter.broadcastAsync({ type: 'freeSpinCounterRetrigger', added: 5 });
+		const added = bookEvent.totalFs - stateUi.freeSpinCounterTotal;
+		await ringWin(bookEvent.positions.map(toCell), { pop: true });
+		stateUi.freeSpinCounterTotal = bookEvent.totalFs;
+		// "five more minutes": the sun climbs back a little
+		await Promise.all([showMessage(`+${added} FREE SPINS`), sunBack()]);
 	},
 	updateFreeSpin: async (bookEvent: BookEventOfType<'updateFreeSpin'>) => {
-		eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
-		eventEmitter.broadcast({
-			type: 'freeSpinCounterUpdate',
-			current: bookEvent.amount,
-			total: bookEvent.total,
-		});
+		stateUi.freeSpinCounterShow = true;
+		stateUi.freeSpinCounterCurrent = bookEvent.amount;
+		stateUi.freeSpinCounterTotal = bookEvent.total;
+		// the sky counts the spins: a step deeper into dusk, the moon a little higher
+		duskFor(bookEvent.amount, bookEvent.total);
 	},
 	freeSpinEnd: async (bookEvent: BookEventOfType<'freeSpinEnd'>) => {
-		const winLevelData = winLevelMap[bookEvent.winLevel as WinLevel];
-
 		await eventEmitter.broadcastAsync({ type: 'uiHide' });
 		eventEmitter.broadcast({ type: 'freeSpinOutroShow' });
 		await eventEmitter.broadcastAsync({
 			type: 'freeSpinOutroCountUp',
 			amount: bookEvent.amount,
-			winLevelData,
+			bet: BET,
+			winLevelData: levelOf(bookEvent.amount),
 		});
-		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_main' });
-		stateGame.gameType = 'basegame';
-		eventEmitter.broadcast({ type: 'boardFrameGlowHide' });
 		eventEmitter.broadcast({ type: 'freeSpinOutroHide' });
-		eventEmitter.broadcast({ type: 'freeSpinCounterHide' });
-		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
-		// Flop Time is over: its footprints go and one rabbit goes back to the middle.
-		eventEmitter.broadcast({ type: 'footprintsClear' });
-		await eventEmitter.broadcastAsync({ type: 'rabbitsEnter', cells: [HOME_CELL] });
-		await eventEmitter.broadcastAsync({ type: 'transition' });
+		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_main' });
+		// the sleepers wake where they lie (they leave with the next spin); back to midday
+		hideFluffle();
+		wakeRabbits();
+		await clearWin();
+		stateGame.gameType = 'basegame';
+		stateUi.freeSpinCounterShow = false;
+		await toMidday();
 		await eventEmitter.broadcastAsync({ type: 'uiShow' });
 		await eventEmitter.broadcastAsync({ type: 'drawerUnfold' });
 		eventEmitter.broadcast({ type: 'drawerButtonHide' });
 	},
-	tumbleBoard: async (bookEvent: BookEventOfType<'tumbleBoard'>) => {
-		eventEmitter.broadcast({ type: 'boardHide' });
-		eventEmitter.broadcast({ type: 'tumbleBoardShow' });
-		eventEmitter.broadcast({ type: 'tumbleBoardInit', addingBoard: bookEvent.newSymbols });
-		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_explosion_b' });
-		await eventEmitter.broadcastAsync({
-			type: 'tumbleBoardExplode',
-			explodingPositions: bookEvent.explodingSymbols,
-		});
-		eventEmitter.broadcast({ type: 'tumbleBoardRemoveExploded' });
-		await eventEmitter.broadcastAsync({ type: 'tumbleBoardSlideDown' });
-		eventEmitter.broadcast({
-			type: 'boardSettle',
-			board: stateGameDerived
-				.tumbleBoardCombined()
-				.map((tumbleReel) => tumbleReel.map((tumbleSymbol) => tumbleSymbol.rawSymbol)),
-		});
-		eventEmitter.broadcast({ type: 'tumbleBoardReset' });
-		eventEmitter.broadcast({ type: 'tumbleBoardHide' });
-		eventEmitter.broadcast({ type: 'boardShow' });
-	},
-	setWin: async (bookEvent: BookEventOfType<'setWin'>) => {
-		const winLevelData = winLevelMap[bookEvent.winLevel as WinLevel];
-
-		eventEmitter.broadcast({ type: 'winShow' });
-		await eventEmitter.broadcastAsync({
-			type: 'winUpdate',
-			amount: bookEvent.amount,
-			winLevelData,
-		});
-		eventEmitter.broadcast({ type: 'winHide' });
-	},
-	finalWin: async () => {
-		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
-	},
+	finalWin: async () => {},
 	// customised: a round resumed in the middle of Flop Time is brought back to where it was
 	createBonusSnapshot: async (bookEvent: BookEventOfType<'createBonusSnapshot'>) => {
 		const { bookEvents } = bookEvent;
+		const last = <T extends BookEvent['type']>(type: T) =>
+			_.findLast(bookEvents, (event) => event.type === type) as BookEventOfType<T> | undefined;
 
-		function findLastBookEvent<T>(type: T) {
-			return _.findLast(bookEvents, (event) => event.type === type) as
-				BookEventOfType<T> | undefined;
+		const trigger = last('freeSpinTrigger');
+		const reveal = last('reveal');
+		if (!trigger) {
+			if (reveal) settleReels(reveal.board);
+			return;
 		}
 
-		const lastFreeSpinTriggerEvent = findLastBookEvent('freeSpinTrigger' as const);
-		const lastUpdateFreeSpinEvent = findLastBookEvent('updateFreeSpin' as const);
-		const lastSetTotalWinEvent = findLastBookEvent('setTotalWin' as const);
+		// the pillows that started it, on the board they landed on; then the board as it was left
+		const triggerReveal = _.findLast(
+			bookEvents,
+			(event) => event.type === 'reveal' && event.index < trigger.index,
+		) as BookEventOfType<'reveal'> | undefined;
+		if (triggerReveal) settleReels(triggerReveal.board);
+		await playBookEvent(trigger, { bookEvents });
+		if (reveal && reveal !== triggerReveal) settleReels(reveal.board);
 
-		if (lastFreeSpinTriggerEvent) await playBookEvent(lastFreeSpinTriggerEvent, { bookEvents });
-		if (lastUpdateFreeSpinEvent) playBookEvent(lastUpdateFreeSpinEvent, { bookEvents });
-		if (lastSetTotalWinEvent) playBookEvent(lastSetTotalWinEvent, { bookEvents });
+		// the sleepers: those the pillows brought, and every rabbit that has fallen since
+		const enter = last('rabbitsEnter');
+		const sleepers = [
+			...(enter?.rabbits ?? []),
+			...bookEvents
+				.filter(
+					(event): event is BookEventOfType<'rabbitFlop'> =>
+						event.type === 'rabbitFlop' && event.index > trigger.index,
+				)
+				.map((event) => [event.at, ...event.cells]),
+		];
+		placeSleepers(sleepers.map((cells) => cells.map(toCell)));
+		const flop = last('rabbitFlop');
+		await setFluffle(
+			flop && flop.index > trigger.index ? flop.fluffle : (enter?.fluffle ?? fluffleOf(sleepers.length)),
+		);
 
-		// where the rabbits stand and what the board holds, from the rabbit events so far
-		let cells: Position[] | undefined;
-		let footprints: number[][] | undefined;
-		for (const event of bookEvents) {
-			if (event.type === 'rabbitsEnter') {
-				cells = event.rabbits.map(toCell);
-				footprints = event.footprints;
-			} else if (event.type === 'rabbitHop' && cells) {
-				cells[event.rabbit] = toCell(event.to);
-				footprints = event.footprints;
-			} else if (event.type === 'rabbitFlop' && cells) {
-				footprints = event.footprints;
-			}
-		}
-		if (lastFreeSpinTriggerEvent && cells && footprints) {
-			await eventEmitter.broadcastAsync({ type: 'rabbitsEnter', cells });
-			eventEmitter.broadcast({ type: 'footprintsUpdate', grid: footprints, changed: [] });
-		}
+		const update = last('updateFreeSpin');
+		const retriggers = bookEvents.filter((event) => event.type === 'freeSpinRetrigger').length;
+		if (update) playBookEvent(update, { bookEvents });
+		setWorld({
+			dusk: update ? update.amount / Math.max(1, update.total) : 0,
+			sunLift: retriggers,
+		});
+		const total = last('setTotalWin');
+		if (total) playBookEvent(total, { bookEvents });
 	},
 };

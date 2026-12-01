@@ -8,7 +8,7 @@ import { stateXstate, stateXstateDerived } from './stateXstate';
 import { stateLayout, stateLayoutDerived } from './stateLayout';
 import { stateApp } from './stateApp';
 
-import { stateGame, stateGameDerived } from './stateGame.svelte';
+import { stateGame } from './stateGame.svelte';
 import { i18nDerived } from '../i18n/i18nDerived';
 
 export const setContext = () => {
@@ -24,6 +24,6 @@ export const getContext = () => ({
 	...getContextXstate(),
 	...getContextApp(),
 	stateGame,
-	stateGameDerived,
+	stateLayoutDerived,
 	i18nDerived,
 });

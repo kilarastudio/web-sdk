@@ -22,6 +22,6 @@
 	</Authenticate>
 </GlobalStyle>
 
-<!-- Grey box: no page loader and no studio intro yet; the game's own first screen is the loading screen. -->
+<!-- No page loader and no studio intro yet: the game's own first screen is the loading screen. -->
 
 {@render props.children()}

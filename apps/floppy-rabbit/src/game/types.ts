@@ -1,23 +1,20 @@
-import { type CascadingReelSymbolState } from 'utils-slots';
 import type config from './config';
 
 export type SymbolName = keyof typeof config.symbols;
-export type RawSymbol = { name: SymbolName; multiplier?: number; scatter?: boolean };
+export type PayingSymbol = Exclude<SymbolName, 'W' | 'S'>;
+export type RawSymbol = { name: SymbolName; scatter?: boolean; wild?: boolean };
 export type BetMode = keyof typeof config.betModes;
-export type GameType = keyof typeof config.paddingReels;
+export type GameType = (typeof config.gameTypes)[number];
 
-export const SYMBOL_STATES = [
-	'static',
-	'spin',
-	'land',
-	'win',
-	'postWinStatic',
-	'explosion',
-] as const;
-
-export type SymbolState = CascadingReelSymbolState | (typeof SYMBOL_STATES)[number];
-
+// A board position as the books write it: the row counts the padding row above the board, so the
+// visible rows are 1 to 4.
 export type Position = {
+	reel: number;
+	row: number;
+};
+
+// A board cell as the game draws it: the visible rows are 0 to 3.
+export type Cell = {
 	reel: number;
 	row: number;
 };

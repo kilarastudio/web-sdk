@@ -2,49 +2,84 @@ import { stateI18nDerived, type BetModeMeta, type BetModeData } from 'state-shar
 import { i18nKey } from 'utils-shared/i18n';
 
 import config from './config';
+import { artUrl } from './art.svelte';
 
 type MathMode = keyof typeof config.betModes;
 
 // One row per mode the player can choose, as math publishes them
-// (math-sdk/games/floppy_rabbit/library/publish_files/index.json). The bonus menu, the
-// confirmation and the rules are all written from this table. Titles are the math mode names:
-// Stake wants the same names in the game, the replay and the math files.
+// (math-sdk/games/floppy_rabbit/library/publish_files/index.json; what each does is in MATH.md).
+// The bonus menu, the confirmation and the rules are all written from this table. `key` is the
+// math mode's name as the RGS is asked for it; `title` is the name the player sees, in English in
+// every language (style.md: feature and mode names stay English). The feature names inside a
+// sentence go in as placeholders, so a translation keeps them as they are.
 export const MODES = [
 	{
-		key: 'ANTE',
-		mode: 'ante',
+		key: 'PILLOW_HUNT',
+		title: 'Pillow Hunt',
+		mode: 'pillow_hunt',
 		type: 'activate',
-		rule: i18nKey('FLOP TIME triggers about 7 times as often.'),
-		card: i18nKey('FLOP TIME about 7× as often.'),
+		image: 'symbols/S',
+		rule: i18nKey('{feature} triggers about 6 times as often.'),
+		card: i18nKey('{feature} about 6× as often.'),
 	},
 	{
-		key: 'BONUS',
-		mode: 'bonus',
-		type: 'buy',
-		rule: i18nKey('Starts FLOP TIME straight away with 3 scatters: one rabbit.'),
-		card: i18nKey('FLOP TIME, one rabbit.'),
+		key: 'FLOP_SPIN',
+		title: 'Flop Spin',
+		mode: 'flop_spin',
+		type: 'activate',
+		image: 'rabbit/land',
+		rule: i18nKey('At least one rabbit lands on every spin.'),
+		card: i18nKey('A rabbit on every spin.'),
 	},
 	{
-		key: 'DOUBLE',
-		mode: 'double',
+		key: 'FLOP_TIME',
+		title: 'Flop Time',
+		mode: 'flop_time',
 		type: 'buy',
-		rule: i18nKey('Starts FLOP TIME straight away with 4 scatters: two rabbits.'),
-		card: i18nKey('FLOP TIME, two rabbits.'),
+		image: 'rabbit/land-asleep',
+		rule: i18nKey(
+			'Starts {feature} straight away with 3 pillows: one rabbit asleep, and it never sleeps alone.',
+		),
+		card: i18nKey('{feature}, one rabbit.'),
+	},
+	{
+		key: 'SNUGGLE',
+		title: 'Snuggle',
+		mode: 'snuggle',
+		type: 'buy',
+		image: 'rabbit/flop-asleep',
+		rule: i18nKey(
+			'Starts {feature} straight away with 4 pillows: two rabbits asleep, {fluffle} ×2 from the first spin.',
+		),
+		card: i18nKey('{feature}, two rabbits, ×2.'),
 	},
 	{
 		key: 'FLUFFLE',
+		title: 'Fluffle',
 		mode: 'fluffle',
 		type: 'buy',
-		rule: i18nKey('Starts FLOP TIME straight away with 5 scatters: three rabbits.'),
-		card: i18nKey('FLOP TIME, three rabbits.'),
+		image: 'rabbit/bigflop-asleep',
+		rule: i18nKey(
+			'Starts {feature} straight away with 5 pillows: three rabbits asleep, {fluffle} ×4 from the first spin.',
+		),
+		card: i18nKey('{feature}, three rabbits, ×4.'),
 	},
 ] as const satisfies readonly {
 	key: string;
+	title: string;
 	mode: MathMode;
 	type: 'activate' | 'buy';
+	image: string;
 	rule: string;
 	card: string;
 }[];
+
+export const FEATURE = 'Flop Time';
+export const FLUFFLE = 'Fluffle';
+
+// a mode's rule or card in the player's language, the feature names filled in
+export const modeText = (text: string) =>
+	stateI18nDerived.translate(text, { feature: FEATURE, fluffle: FLUFFLE });
 
 // Social play must not show "bet" or "buy": the words a mode uses in each kind of play.
 export const modeWords = (social: boolean) => ({
@@ -62,22 +97,23 @@ const modeData = (row: (typeof MODES)[number], social: boolean): BetModeData => 
 		: t('Costs {cost} the {amount}.', { cost: stateI18nDerived.times(cost), amount: words.amount });
 	const stays =
 		row.type === 'activate'
-			? ` ${t('{mode} stays on until you turn it off.', { mode: row.key })}`
+			? ` ${t('{mode} stays on until you turn it off.', { mode: row.title })}`
 			: '';
 
 	return {
 		mode: row.key,
 		costMultiplier: cost,
 		type: row.type,
+		image: artUrl(row.image),
 		parent: '',
 		children: '',
 		text: {
-			title: row.key,
-			dialog: `${t(row.rule)} ${price}${stays}`,
-			description: t(row.card),
+			title: row.title,
+			dialog: `${modeText(row.rule)} ${price}${stays}`,
+			description: modeText(row.card),
 			button: row.type === 'activate' ? t('ACTIVATE') : words.buy,
-			betAmountLabel: row.type === 'activate' ? row.key : undefined,
-			tickerIdle: row.type === 'activate' ? t('{mode} IS ACTIVE', { mode: row.key }) : '',
+			betAmountLabel: row.type === 'activate' ? row.title : undefined,
+			tickerIdle: row.type === 'activate' ? t('{mode} IS ACTIVE', { mode: row.title }) : '',
 			tickerSpin: row.type === 'activate' ? t('GOOD LUCK') : '',
 			bannerText: '',
 		},

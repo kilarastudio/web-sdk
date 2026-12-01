@@ -3,7 +3,7 @@ import { messagesMap as messagesMapUiHtml } from 'components-ui-html';
 
 import en from './en';
 
-// Grey box: English only. The game's own strings are their own keys until the art pass adds the
+// English only for now: the game's own strings are their own keys until a translation pass adds the
 // other languages.
 const messagesMapGame = {
 	en,

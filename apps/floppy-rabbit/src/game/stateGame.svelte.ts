@@ -1,125 +1,44 @@
-import _ from 'lodash';
-import type { Tween } from 'svelte/motion';
+import type { Cell, GameType } from './types';
 
-import { stateBet } from 'state-shared';
-import { createEnhanceBoard, createReelForCascading } from 'utils-slots';
-import { createGetWinLevelDataByWinLevelAlias } from 'utils-shared/winLevel';
+export type RabbitPose = 'land' | 'flop' | 'bigflop';
 
-import type { GameType, RawSymbol, SymbolState } from './types';
-import { stateLayoutDerived } from './stateLayout';
-import { winLevelMap } from './winLevelMap';
-import { eventEmitter } from './eventEmitter';
-import {
-	SYMBOL_SIZE,
-	BOARD_SIZES,
-	BOARD_SCALE,
-	INITIAL_BOARD,
-	BOARD_DIMENSIONS,
-	SPIN_OPTIONS_DEFAULT,
-	SPIN_OPTIONS_FAST,
-	INITIAL_SYMBOL_STATE,
-	SCATTER_LAND_SOUND_MAP,
-} from './constants';
-
-const onSymbolLand = ({ rawSymbol }: { rawSymbol: RawSymbol }) => {
-	if (rawSymbol.name === 'S') {
-		eventEmitter.broadcast({ type: 'soundScatterCounterIncrease' });
-		eventEmitter.broadcast({
-			type: 'soundOnce',
-			name: SCATTER_LAND_SOUND_MAP[scatterLandIndex()],
-		});
-	}
+// A rabbit on the board. `cells` starts with the cell it landed on (its hind end when it lies);
+// `dir` is the side it fell to (0: it stands, no room). The rest is its animation, in board
+// units: an offset, a turn round `pivot`, a squash (x, y) about its feet, and its opacity.
+export type Rabbit = {
+	id: number;
+	cells: Cell[];
+	dir: -1 | 0 | 1;
+	pose: RabbitPose;
+	asleep: boolean;
+	dx: number;
+	dy: number;
+	pivot: 'feet' | 'corner';
+	rotation: number;
+	squashX: number;
+	squashY: number;
+	alpha: number;
 };
 
-const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
-	const reel = createReelForCascading({
-		reelIndex,
-		symbolHeight: SYMBOL_SIZE,
-		initialSymbols: INITIAL_BOARD[reelIndex],
-		initialSymbolState: INITIAL_SYMBOL_STATE,
-		onReelStopping: () => {
-			eventEmitter.broadcast({
-				type: 'soundOnce',
-				name: 'sfx_reel_stop_1',
-				forcePlay: !stateBet.isTurbo,
-			});
-		},
-		onSymbolLand,
-	});
-
-	reel.reelState.spinOptions = () =>
-		reel.reelState.spinType === 'fast' ? SPIN_OPTIONS_FAST : SPIN_OPTIONS_DEFAULT;
-
-	return reel;
-});
-
-export type Reel = (typeof board)[number];
-export type ReelSymbol = Reel['reelState']['symbols'][number];
-
-export type TumbleSymbol = {
-	symbolY: Tween<number>;
-	rawSymbol: RawSymbol;
-	symbolState: SymbolState;
-	oncomplete: () => void;
-};
+export const cellKey = ({ reel, row }: Cell) => `${reel}:${row}`;
 
 export const stateGame = $state({
-	board,
 	gameType: 'basegame' as GameType,
-	tumbleBoardAdding: [] as TumbleSymbol[][],
-	tumbleBoardBase: [] as TumbleSymbol[][],
-	scatterCounter: 0,
+	// the rabbits on the board: in the base game until the next spin, in Flop Time asleep until
+	// the feature ends
+	rabbits: [] as Rabbit[],
+	// the cells under a rabbit, wild: the wild cell tone (a blanket in Flop Time), by cellKey,
+	// each with its opacity as it comes and goes. The tone is opaque: it covers the reel symbol
+	// there, and in Flop Time the reels spin on under the blanket.
+	covers: {} as Record<string, number>,
+	// the last win's cells, ringed in Kilau until the next spin; `pulse` runs 0 to 1 as the
+	// symbols on them grow a little and back (`pop`: more, for the pillows that start Flop Time)
+	win: { cells: {} as Record<string, boolean>, alpha: 0, pulse: 0, pop: false },
+	// Flop Time's multiplier: 2^(rabbits asleep − 1); `pop` runs 0 to 1 as it changes
+	fluffle: { show: false, value: 1, pop: 0, glow: 0 },
+	// a word over the board for a moment ("+5 FREE SPINS")
+	message: { text: '', alpha: 0, rise: 0 },
 });
 
-// The board sits in the middle of the main layout, drawn `scale` times its own units; `width` and
-// `height` are the size it takes on screen (main layout units).
-const boardLayout = () => {
-	const scale = stateLayoutDerived.isStacked() ? BOARD_SCALE.stacked : BOARD_SCALE.wide;
-
-	return {
-		x: stateLayoutDerived.mainLayout().width * 0.5,
-		y: stateLayoutDerived.mainLayout().height * 0.5,
-		anchor: { x: 0.5, y: 0.5 },
-		pivot: { x: BOARD_SIZES.width / 2, y: BOARD_SIZES.height / 2 },
-		scale,
-		width: BOARD_SIZES.width * scale,
-		height: BOARD_SIZES.height * scale,
-	};
-};
-
-const boardRaw = () =>
-	board.map((reel) => reel.reelState.symbols.map((reelSymbol) => reelSymbol.rawSymbol));
-
-const tumbleBoardCombined = () => {
-	const tumbleBoardCombined = stateGame.tumbleBoardBase.map((tumbleReelBase, reelIndex) => {
-		const tumbleReelAdding = stateGame.tumbleBoardAdding[reelIndex] ?? [];
-		return [...tumbleReelAdding, ...tumbleReelBase];
-	});
-
-	return tumbleBoardCombined;
-};
-
-const scatterLandIndex = () => {
-	if (stateGame.scatterCounter > 5) return 5;
-	if (stateGame.scatterCounter < 1) return 1;
-	return stateGame.scatterCounter as 1 | 2 | 3 | 4 | 5;
-};
-
-const { enhanceBoard } = createEnhanceBoard();
-const enhancedBoard = enhanceBoard({ board: stateGame.board });
-
-// win levels
-
-export const { getWinLevelDataByWinLevelAlias } = createGetWinLevelDataByWinLevelAlias({
-	winLevelMap,
-});
-
-export const stateGameDerived = {
-	onSymbolLand,
-	boardLayout,
-	boardRaw,
-	tumbleBoardCombined,
-	scatterLandIndex,
-	enhancedBoard,
-	getWinLevelDataByWinLevelAlias,
-};
+let nextRabbitId = 1;
+export const newRabbitId = () => nextRabbitId++;

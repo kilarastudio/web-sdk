@@ -1,14 +1,173 @@
-<script lang="ts">
-	import { Rectangle } from 'pixi-svelte';
-
-	import { getContext } from '../game/context';
-	import { GREY } from '../game/constants';
-
-	// Grey box: one flat colour, a shade lighter in Flop Time.
-	const context = getContext();
-	const color = $derived(
-		context.stateGame.gameType === 'freegame' ? GREY.canvasFeature : GREY.canvas,
-	);
+<script lang="ts" module>
+	// the files of one time of day in one format
+	export const backgroundKeys = (set: 'base' | 'flop', format: 'wide' | 'tall') => ({
+		sky: `bg/${set}/${format}/sky`,
+		land: `bg/${set}/${format}/land`,
+		hammock: `bg/${set}/${format}/hammock`,
+		sun: `bg/${set}/sun`,
+		moon: `bg/${set}/moon`,
+		cloud: (name: string) => `bg/${set}/${name}`,
+	});
 </script>
 
-<Rectangle {...context.stateLayoutDerived.canvasSizes()} backgroundColor={color} zIndex={-3} />
+<script lang="ts">
+	import * as PIXI from 'pixi.js';
+	import { onMount } from 'svelte';
+
+	import { BaseSprite, Container, Rectangle } from 'pixi-svelte';
+
+	import { getContext } from '../game/context';
+	import { art, getBackgroundLayout, renderResolution } from '../game/art.svelte';
+	import { world } from '../game/world.svelte';
+	import { lerp, mixColor } from '../game/motion';
+	import { backgroundCover, backgroundFormat } from '../game/background';
+	import { PALETTE } from '../game/constants';
+
+	// The meadow (style.md, Background): one place at two times of day, midday for the base game
+	// and late afternoon for Flop Time, each a set of SVG layers in two formats (wide for desktop,
+	// tablet and sideways phones, tall for phones held upright). It covers the screen with its
+	// right edge and its bottom in view, where the tree and the hammock are. Flop Time's set
+	// fades in over the base set (world.mix); in Flop Time the dusk tint deepens and the moon climbs
+	// a step every free spin, and a retrigger lifts the sun back a step. Clouds drift; the hammock
+	// sways round its rope's knot in the base game and hangs still in Flop Time.
+	const context = getContext();
+
+	const format = $derived(backgroundFormat());
+	const layout = $derived(getBackgroundLayout());
+	const cover = $derived(backgroundCover());
+	const place = $derived(cover.place);
+	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
+
+	// the layers at the screen's resolution; a sprite drawn at a set width from its own viewBox
+	$effect(() => {
+		const full = Math.min(1.5, cover.scale * renderResolution());
+		const sprite = (width: number) => (viewBox: { width: number }) =>
+			(width * cover.scale * renderResolution()) / viewBox.width;
+		for (const set of ['base', 'flop'] as const) {
+			const keys = backgroundKeys(set, format);
+			art.request(keys.sky, full);
+			art.request(keys.land, full);
+			art.request(keys.hammock, full);
+			const sun = place.sun[set];
+			if (sun) art.request(keys.sun, sprite(sun[2]));
+			const moon = place.moon[set];
+			if (moon) art.request(keys.moon, sprite(moon.start[2]));
+			for (const [name, , , width] of place.clouds) art.request(keys.cloud(name), sprite(width));
+		}
+	});
+
+	// a clock for the things that drift and sway, in seconds
+	let time = $state(0);
+	onMount(() => {
+		let frame = 0;
+		const start = performance.now();
+		const tick = (now: number) => {
+			time = (now - start) / 1000;
+			frame = requestAnimationFrame(tick);
+		};
+		frame = requestAnimationFrame(tick);
+		return () => cancelAnimationFrame(frame);
+	});
+
+	const CLOUD_SPEED = 9;
+	const cloudX = (x: number, width: number, index: number) => {
+		const span = place.size[0] + width * 2;
+		const travelled = time * CLOUD_SPEED * (1 + index * 0.35);
+		return ((((x + width + travelled) % span) + span) % span) - width;
+	};
+
+	const SWAY = 0.028;
+	const SWAY_PERIOD = 4.6;
+	const hammockTurn = $derived(world.sway * SWAY * Math.sin((time * Math.PI * 2) / SWAY_PERIOD));
+
+	const height = (key: string, width: number) => {
+		const viewBox = art.viewBox(key);
+		return viewBox ? (width * viewBox.height) / viewBox.width : width;
+	};
+
+	// Flop Time's set fades in as one picture, not layer by layer
+	const fade = new PIXI.AlphaFilter({ alpha: 1, resolution: 'inherit' });
+	$effect(() => {
+		fade.alpha = world.mix;
+	});
+	const fading = $derived(world.mix > 0.001 && world.mix < 0.999);
+
+	const sky = $derived(mixColor(PALETTE.base.sky, PALETTE.flop.sky, world.mix));
+	const duskTint = $derived(Number.parseInt(layout.dusk.tint.replace('#', ''), 16) || 0);
+</script>
+
+<Rectangle {...canvas} backgroundColor={sky} zIndex={-3} />
+
+{#snippet set(name: 'base' | 'flop')}
+	{@const keys = backgroundKeys(name, format)}
+	{@const sun = place.sun[name]}
+	{@const moon = place.moon[name]}
+	{#if art.texture(keys.sky)}
+		<BaseSprite texture={art.texture(keys.sky)} width={place.size[0]} height={place.size[1]} />
+	{/if}
+	{#if name === 'flop'}
+		<Rectangle
+			width={place.size[0]}
+			height={place.size[1]}
+			backgroundColor={duskTint}
+			alpha={world.dusk * layout.dusk.maxAlpha}
+		/>
+	{/if}
+	{#if sun && art.texture(keys.sun)}
+		<BaseSprite
+			texture={art.texture(keys.sun)}
+			anchor={0.5}
+			x={sun[0]}
+			y={sun[1] - world.sunLift * place.sunRetriggerStep}
+			width={sun[2]}
+			height={height(keys.sun, sun[2])}
+		/>
+	{/if}
+	{#if moon && art.texture(keys.moon)}
+		<BaseSprite
+			texture={art.texture(keys.moon)}
+			anchor={0.5}
+			x={lerp(moon.start[0], moon.end[0], world.dusk)}
+			y={lerp(moon.start[1], moon.end[1], world.dusk)}
+			width={lerp(moon.start[2], moon.end[2], world.dusk)}
+			height={height(keys.moon, lerp(moon.start[2], moon.end[2], world.dusk))}
+		/>
+	{/if}
+	{#each place.clouds as [cloud, x, y, width], index (index)}
+		{#if art.texture(keys.cloud(cloud))}
+			<BaseSprite
+				texture={art.texture(keys.cloud(cloud))}
+				anchor={0.5}
+				x={cloudX(x, width, index)}
+				{y}
+				{width}
+				height={height(keys.cloud(cloud), width)}
+			/>
+		{/if}
+	{/each}
+	{#if art.texture(keys.land)}
+		<BaseSprite texture={art.texture(keys.land)} width={place.size[0]} height={place.size[1]} />
+	{/if}
+	{#if art.texture(keys.hammock)}
+		<BaseSprite
+			texture={art.texture(keys.hammock)}
+			x={place.hammockPivot[0]}
+			y={place.hammockPivot[1]}
+			pivot={{ x: place.hammockPivot[0], y: place.hammockPivot[1] }}
+			rotation={hammockTurn}
+		/>
+	{/if}
+{/snippet}
+
+<Container x={cover.x} y={cover.y} scale={cover.scale} zIndex={-2}>
+	{#if world.mix < 0.999}
+		<Container>
+			{@render set('base')}
+		</Container>
+	{/if}
+	{#if world.mix > 0.001}
+		<Container filters={fading ? [fade] : []}>
+			{@render set('flop')}
+		</Container>
+	{/if}
+</Container>

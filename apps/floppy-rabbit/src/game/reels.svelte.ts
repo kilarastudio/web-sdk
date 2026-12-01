@@ -1,0 +1,307 @@
+import _ from 'lodash';
+
+import { stateBet } from 'state-shared';
+
+import type { RawSymbol } from './types';
+import {
+	BOARD_SIZES,
+	CELL,
+	INITIAL_BOARD,
+	PITCH,
+	REELS,
+	ROWS,
+	SPIN,
+	streamSymbol,
+} from './constants';
+
+// The reels: five columns that spin down and stop left to right. A column's scroll is one
+// function of time: from rest it gathers speed (quadratic), runs steady, and once the result is
+// known it slows into place on a cubic ease-out that starts at the running speed, so the speed
+// never jumps and nothing bounces (docs/kilara/style-kilara.md, Motion). The stop is planned so
+// the slowing ends exactly on the result: its length is picked so the scroll lands on a whole
+// symbol, and the result is written into the strip above the window before it comes into view.
+//
+// A strip index k sits at y = k × PITCH + scroll (board units, the cell's top edge). At rest the
+// scroll is 0 and k = -1 … 4 hold the reveal's six symbols: the padding row above, the four
+// visible rows, the padding row below. A spinning column counts down from there: new symbols
+// come in from above at k = -2, -3, …
+
+export type ReelItem = { k: number; y: number; symbol: RawSymbol };
+
+type Plan = { at: number; from: number; distance: number; duration: number; final: number };
+type Run = {
+	t0: number;
+	speed: number;
+	gather: number;
+	plan?: Plan;
+	resolve?: () => void;
+};
+
+type Reel = {
+	strip: Map<number, RawSymbol>;
+	scroll: number;
+	// how far the column has moved in all, across its stops (the dev checks read the curve)
+	travelled: number;
+	run?: Run;
+};
+
+const reels: Reel[] = _.range(REELS).map((reelIndex) => ({
+	strip: stripOf(INITIAL_BOARD[reelIndex]),
+	scroll: 0,
+	travelled: 0,
+}));
+
+function stripOf(symbols: RawSymbol[]) {
+	return new Map(symbols.map((symbol, index) => [index - 1, symbol]));
+}
+
+// what the board draws: the symbols in view, replaced as a whole every frame the reels move
+let items = $state.raw<ReelItem[][]>([]);
+export const reelItems = () => items;
+
+export const reelView = $state({
+	spinning: _.range(REELS).map(() => false),
+	anticipating: _.range(REELS).map(() => false),
+	// the board the reels last stopped on, padding rows included
+	board: INITIAL_BOARD.map((reel) => [...reel]),
+	// cells of that board left empty until the next spin, by "reel:row" (a rabbit has left them)
+	vacant: {} as Record<string, boolean>,
+});
+
+// The rabbits on the stopped board have gone (Flop Time is starting): their cells stay empty
+// until the reels spin again, rather than showing a rabbit that is no longer there.
+export const vacateRabbitCells = () => {
+	reelView.board.forEach((reel, reelIndex) => {
+		if (reels[reelIndex].run) return;
+		reel.forEach((symbol, index) => {
+			if (symbol.name === 'W') reelView.vacant[`${reelIndex}:${index - 1}`] = true;
+		});
+	});
+};
+
+// the symbols that may be drawn: a little past the board's top and bottom (the mask cuts them)
+const MARGIN = 24;
+const firstVisible = (scroll: number) => Math.floor((-CELL - MARGIN - scroll) / PITCH);
+const lastVisible = (scroll: number) => Math.ceil((BOARD_SIZES.height + MARGIN - scroll) / PITCH);
+
+const symbolAt = (reel: Reel, k: number) => {
+	let symbol = reel.strip.get(k);
+	if (!symbol) {
+		symbol = streamSymbol();
+		reel.strip.set(k, symbol);
+	}
+	return symbol;
+};
+
+const itemsOf = (reel: Reel) => {
+	const list: ReelItem[] = [];
+	for (let k = firstVisible(reel.scroll); k <= lastVisible(reel.scroll); k++) {
+		list.push({ k, y: k * PITCH + reel.scroll, symbol: symbolAt(reel, k) });
+	}
+	return list;
+};
+
+const publish = () => {
+	items = reels.map(itemsOf);
+};
+publish();
+
+const scrollAt = (run: Run, now: number) => {
+	const { plan } = run;
+	if (plan && now >= plan.at) {
+		const u = Math.min(1, (now - plan.at) / plan.duration);
+		return plan.from + plan.distance * (1 - (1 - u) ** 3);
+	}
+	const time = now - run.t0;
+	if (time <= 0) return 0;
+	if (time < run.gather) return (run.speed * time * time) / (2 * run.gather);
+	return run.speed * (time - run.gather / 2);
+};
+
+let frame = 0;
+const tick = () => {
+	frame = 0;
+	const now = performance.now();
+	let moving = false;
+	reels.forEach((reel, reelIndex) => {
+		const { run } = reel;
+		if (!run) return;
+		reel.scroll = scrollAt(run, now);
+		const { plan } = run;
+		if (plan && now >= plan.at + plan.duration) finish(reelIndex);
+		else moving = true;
+	});
+	publish();
+	if (moving) frame = requestAnimationFrame(tick);
+};
+const loop = () => {
+	if (!frame) frame = requestAnimationFrame(tick);
+};
+
+// A column has landed: its strip becomes the six symbols it shows, at scroll 0.
+const finish = (reelIndex: number) => {
+	const reel = reels[reelIndex];
+	const run = reel.run;
+	if (!run?.plan) return;
+	const shift = Math.round(run.plan.final / PITCH);
+	const board = _.range(-1, ROWS + 1).map((k) => symbolAt(reel, k - shift));
+	reel.strip = stripOf(board);
+	reel.travelled += run.plan.final;
+	reel.scroll = 0;
+	reel.run = undefined;
+	reelView.board[reelIndex] = board;
+	reelView.spinning[reelIndex] = false;
+	reelView.anticipating[reelIndex] = false;
+	onLanded(reelIndex);
+	run.resolve?.();
+};
+
+let onLanded: (reelIndex: number) => void = () => {};
+let anticipated: number[] = [];
+
+// The press: every column starts to spin from rest. Returns at once; the result lands later
+// (landSpin). A column still landing from the last round finishes at once first.
+export const startSpin = () => {
+	const flow = stateBet.isTurbo ? SPIN.turbo : SPIN.normal;
+	const now = performance.now();
+	reels.forEach((reel, reelIndex) => {
+		if (reel.run) {
+			// unplanned, it lands back on the board it left
+			reel.run.plan ??= { at: now, from: reel.scroll, distance: 0, duration: 1, final: 0 };
+			finish(reelIndex);
+		}
+		reel.run = { t0: now, speed: flow.speed, gather: flow.gather };
+		reelView.spinning[reelIndex] = true;
+	});
+	reelView.vacant = {};
+	slammed = false;
+	loop();
+};
+
+export const isSpinning = () => reels.some((reel) => reel.run);
+
+export const reelTravel = () => reels.map((reel) => reel.travelled + reel.scroll);
+
+let slammed = false;
+
+// Plans where a column stops: `at` is when it should be still. The slowing must begin after the
+// column has gathered speed and not before now, and the result must go into the strip above
+// what is already on screen: the stop moves later when either asks for it.
+const planStop = (reelIndex: number, wanted: number, distance: number, board: RawSymbol[]) => {
+	const reel = reels[reelIndex];
+	const run = reel.run!;
+	const now = performance.now();
+	const { speed, gather, t0 } = run;
+	// the scroll at a time if the column never slowed (only once it has gathered speed)
+	const steady = (time: number) => speed * (time - t0 - gather / 2);
+	const longest = (3 * (distance + PITCH / 2)) / speed;
+	// the result's lowest symbol (k = 4 - n) must be above the first symbol now in view
+	const nMin = 5 - firstVisible(scrollAt(run, now));
+	const at = Math.max(
+		wanted,
+		now + longest,
+		t0 + gather + longest,
+		t0 + gather / 2 + (nMin * PITCH + 2 * distance) / speed,
+	);
+	const reach = steady(at);
+	const n = Math.max(nMin, Math.floor((reach - 2 * distance) / PITCH));
+	const slow = (reach - n * PITCH) / 2;
+	const duration = (3 * slow) / speed;
+	run.plan = { at: at - duration, from: steady(at - duration), distance: slow, duration, final: n * PITCH };
+	board.forEach((symbol, index) => reel.strip.set(index - 1 - n, symbol));
+	return at;
+};
+
+// The result is in: each column lands in its turn, 200 ms apart, and a column the book
+// anticipates (it may bring the last pillow) about a second after the one before, its lane lit
+// while it waits. Resolves once every column is still.
+export const landSpin = ({
+	board,
+	anticipation,
+	onReelLanded,
+}: {
+	board: RawSymbol[][];
+	anticipation: number[];
+	onReelLanded?: (reelIndex: number) => void;
+}) => {
+	if (!isSpinning()) startSpin();
+	const flow = stateBet.isTurbo ? SPIN.turbo : SPIN.normal;
+	const fast = slammed;
+	anticipated = anticipation.map((value) => value || 0);
+	const firstAnticipated = anticipated.findIndex(Boolean);
+
+	onLanded = (reelIndex) => {
+		const next = reelIndex + 1;
+		if (next < REELS && anticipated[next] > 0 && reels[next].run) reelView.anticipating[next] = true;
+		onReelLanded?.(reelIndex);
+	};
+
+	const promises = reels.map(
+		(reel) => new Promise<void>((resolve) => (reel.run!.resolve = resolve)),
+	);
+
+	let previous = 0;
+	reels.forEach((reel, reelIndex) => {
+		const run = reel.run!;
+		const waits = firstAnticipated >= 0 && reelIndex >= firstAnticipated;
+		const quick = fast && !waits;
+		const distance = quick ? SPIN.slam.stop : flow.stop;
+		const first = run.t0 + (quick ? 0 : flow.firstStop);
+		const wanted =
+			reelIndex === 0
+				? first
+				: Math.max(
+						first,
+						previous +
+							(quick ? 0 : flow.stagger) +
+							(anticipated[reelIndex] > 0 ? SPIN.anticipation : 0),
+					);
+		previous = planStop(reelIndex, wanted, distance, board[reelIndex]);
+	});
+	loop();
+
+	return Promise.all(promises).then(() => undefined);
+};
+
+// The stop button: every column that is not waiting on a pillow lands as soon as it can. Before
+// the result is in, the landing is planned that way when it comes.
+export const slamSpin = () => {
+	slammed = true;
+	const now = performance.now();
+	const firstAnticipated = anticipated.findIndex(Boolean);
+	reels.forEach((reel, reelIndex) => {
+		const run = reel.run;
+		if (!run?.plan || now >= run.plan.at) return;
+		if (firstAnticipated >= 0 && reelIndex >= firstAnticipated) return;
+		// the planned result is taken back out of the strip and written in again, nearer
+		const shift = Math.round(run.plan.final / PITCH);
+		const board = _.range(-1, ROWS + 1).map((k) => symbolAt(reel, k - shift));
+		_.range(-1, ROWS + 1).forEach((k) => reel.strip.delete(k - shift));
+		run.plan = undefined;
+		planStop(reelIndex, now, SPIN.slam.stop, board);
+	});
+};
+
+// A board set at once: a resumed round, or the request failed and the old board comes back.
+export const settleReels = (board?: RawSymbol[][]) => {
+	if (frame) cancelAnimationFrame(frame);
+	frame = 0;
+	reels.forEach((reel, reelIndex) => {
+		const symbols = board?.[reelIndex] ?? reelView.board[reelIndex];
+		reel.strip = stripOf(symbols);
+		reel.scroll = 0;
+		reel.run?.resolve?.();
+		reel.run = undefined;
+		reelView.board[reelIndex] = symbols;
+		reelView.spinning[reelIndex] = false;
+		reelView.anticipating[reelIndex] = false;
+	});
+	reelView.vacant = {};
+	publish();
+};
+
+// The request failed: the columns land back on the board they left.
+export const failSpin = () => {
+	if (!isSpinning()) return;
+	landSpin({ board: reelView.board.map((reel) => [...reel]), anticipation: [] });
+};
