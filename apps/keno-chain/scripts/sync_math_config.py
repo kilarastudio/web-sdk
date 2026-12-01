@@ -5,7 +5,7 @@ Run after the math changes, from web-sdk:
 
 Reads, from math-sdk/games/keno_chain:
 - game_config.py: the board, pick sizes and Kilau numbers per level, the Kilau rounds, draws, the
-  ladder, the extra balls, the lucky values and every pay table (the same object the books were made with);
+  ladder, the extra balls, the lucky values, the bonus levels' chain and every pay table (the same object the books were made with);
 - library/publish_files: each mode's cost (index.json), and its exact RTP and top prize, worked
   out from its lookup table (the weights the RGS draws with), not from the nominal 96.7% target.
 So costs, pay tables, RTP and max win can never drift from the books the game plays.
@@ -60,13 +60,26 @@ for entry in index["modes"]:
     }
 
 ladder = [math.streak_multiplier[step] for step in range(1, math.top_streak + 1)]
+steps = set(math.bonus_step.values())
+assert len(steps) == 1, "the frontend reads one chain step for every size"
+step = steps.pop()
 config = {
     "gameID": math.game_id,
     "boardNumbers": math.board_numbers,
     "pickSizes": sorted({picks for sizes in math.level_picks.values() for picks in sizes}),
     "levels": math.levels,
-    # levels above 1x: armed through a confirmation, a miss lowers the run by one
+    # levels above 1x: armed through a confirmation
     "premiumLevels": [level for level in math.levels if math.level_cost[level] > 1],
+    # Bonus levels: a purchase is `draws` draws on the same numbers. Every hit adds a link that is
+    # never lost; the chain multiplier is ladder[links // step], at most its last value; a level
+    # starts with startRungs[level] x step links. A draw pays table[hits] x chain x lucky.
+    "bonus": {
+        "levels": math.bonus_levels,
+        "draws": math.bonus_draws,
+        "ladder": math.bonus_ladder,
+        "step": step,
+        "startRungs": math.bonus_start_rungs,
+    },
     "levelPicks": math.level_picks,
     "levelKilau": math.level_kilau,
     # Kilau round: in these levels `share[0]` rounds in `share[1]` mark `numbers` Kilau numbers

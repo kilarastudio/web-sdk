@@ -23,6 +23,7 @@
 	const amount = stakeWord(social);
 
 	const levels = config.levels as readonly Level[];
+	const bonusLevels = levels.filter((level) => isPremium(level));
 	const picksOf = (level: Level) => config.levelPicks[level] as readonly Picks[];
 	const playing = (level: Level) => level === context.stateGameDerived.level();
 	// the column of the numbers picked now, in the card of the level in play
@@ -45,8 +46,6 @@
 		return win < 1 ? 'low' : 'win';
 	};
 	const maxWin = (level: Level, size: Picks) => config.betModes[modeName(level, size)].maxWin;
-	// a level that marks more lucky numbers than the first says so on its card
-	const usualLucky = config.levelKilau[levels[0]];
 
 	// a multiplier as the board and the ladder write it: ×5
 	const x = (value: number) => `×${value}`;
@@ -57,7 +56,7 @@
 	const sampleLevel = 3;
 	const sampleSize = picksOf(levels[0]).find((size) => size > sampleLevel) as Picks;
 	const sample = config.betModes[modeName(levels[0], sampleSize)];
-	const sampleValue = sample.payTable[sample.picks];
+	const sampleValue = sample.payTable[sample.picks] ?? 0;
 	const sampleLucky = values[2];
 	const sampleWin = Math.min(
 		sampleValue * ladderMultiplier(sampleLevel) * sampleLucky,
@@ -118,16 +117,35 @@
 			<section class="level" class:playing={playing(level)} data-level={level}>
 				<header>
 					<h3>
+						{#if isPremium(level)}
+							<!-- the mode's own painted chain, as on its card in the bonus screen -->
+							<img
+								class="emblem"
+								src="./assets/ui/bonus-{level === 'chain' ? 'unbroken' : 'golden'}.webp"
+								alt=""
+								draggable="false"
+							/>
+						{/if}
 						{LEVEL_NAMES[level]}
 						{#if isPremium(level)}<b>{times(config.levelCost[level])}</b>{/if}
 					</h3>
 					{#if playing(level)}<span class="now">{t('IN PLAY')}</span>{/if}
 					<p class="meta">
-						<span>{t('{draws} numbers drawn', { draws: config.levelDraws[level] })}</span>
-						{#if config.levelKilau[level] > usualLucky}
+						{#if isPremium(level)}
+							<!-- a bonus mode's table is per draw, and each draw has its own lucky numbers -->
 							<span>
-								{t('{count} lucky numbers in every round.', { count: config.levelKilau[level] })}
+								{t('{rounds} draws of {draws} balls. Values are per draw.', {
+									rounds: config.bonus.draws,
+									draws: config.levelDraws[level],
+								})}
 							</span>
+							<span>
+								{t('Lucky numbers marked in every draw: {count}.', {
+									count: config.levelKilau[level],
+								})}
+							</span>
+						{:else}
+							<span>{t('{draws} numbers drawn', { draws: config.levelDraws[level] })}</span>
 						{/if}
 					</p>
 				</header>
@@ -188,12 +206,24 @@
 		{/if}
 		<p class="note">
 			{t(
-				"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.",
+				"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.",
 			)}
 		</p>
 	</div>
 
 	<div class="grid">
+		<InfoBlock title={t('CHAIN MULTIPLIER')} wide>
+			<LadderStairs chain />
+			<p>
+				<strong
+					>{LEVEL_NAMES[bonusLevels[0]]}, {LEVEL_NAMES[bonusLevels[bonusLevels.length - 1]]}</strong
+				>
+				{t(
+					'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.',
+				)}
+			</p>
+		</InfoBlock>
+
 		<InfoBlock title={t('STREAK MULTIPLIER')}>
 			<LadderStairs />
 			<p>
@@ -241,6 +271,14 @@
 </div>
 
 <style lang="scss">
+	.emblem {
+		width: 1.9em;
+		height: 1.9em;
+		margin: -0.5em 0.35em -0.5em 0;
+		vertical-align: middle;
+		object-fit: contain;
+	}
+
 	/* the game's own colours: violet is picked, green a hit, gold the multiplier and the wins */
 	$pick: #9b87ff;
 	$gold: #ffc93c;

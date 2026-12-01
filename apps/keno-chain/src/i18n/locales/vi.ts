@@ -12,9 +12,6 @@ export default {
 		'Vòng may mắn: cứ {every} vòng có {one} vòng đánh dấu {numbers} số may mắn ({levels}). Máy chủ trò chơi quyết định vòng nào.',
 	'Can be played for {cost} the play amount.': 'Có thể chơi với {cost} mức chơi.',
 	'Costs {cost} the {amount}.': 'Chi phí bằng {cost} {amount}.',
-	'{count} lucky numbers in every round.': '{count} số may mắn trong mỗi vòng.',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'{size} số, rút {draws}. Một lần trượt làm mạch giảm một, không bao giờ dưới 0, và không cắt đứt mạch.',
 	'Own win table. Stays on until you choose a risk.':
 		'Bảng thưởng riêng. Luôn bật cho đến khi bạn chọn một mức rủi ro.',
 	'Lower or raise the {amount}.': 'Giảm hoặc tăng {amount}.',
@@ -60,12 +57,19 @@ export default {
 	'STREAK LEVEL': 'CẤP CHUỖI',
 	'WIN UP TO {amount}': 'THẮNG TỚI {amount}',
 	'PICK YOUR NUMBERS': 'CHỌN SỐ CỦA BẠN',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'Chơi {min} đến {max} số với mức rủi ro bạn chọn: {levels}.',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'Chơi {sizes} số với mức rủi ro bạn chọn: {levels}.',
 	'CHAIN YOUR HITS': 'NỐI CHUỖI TRÚNG',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Trúng liên tiếp sẽ tăng hệ số, tối đa {top}.',
 	'PRESS TO START': 'NHẤN ĐỂ BẮT ĐẦU',
+	'Press the amount to choose it from a list.': 'Nhấn vào mức cược để chọn từ danh sách.',
+	'Open {paytable}, {info} and the {audio} switch.': 'Mở {paytable}, {info} và công tắc {audio}.',
+	'Turn every sound of the game on or off.': 'Bật hoặc tắt mọi âm thanh của trò chơi.',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': 'NHẤN ĐỂ TIẾP TỤC',
 	'Replay: the numbers can differ, the result is the same':
 		'Phát lại: các số có thể khác, kết quả vẫn như nhau',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
@@ -88,10 +92,6 @@ export default {
 	'LUCKY ROUND': 'VÒNG MAY MẮN',
 	'play amount': 'mức chơi',
 	bet: 'mức cược',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} số, rút {draws}. Số may mắn: {kilau}, hoặc {most} trong vòng may mắn ({one} trong {every} vòng). Mỗi lần trúng làm mạch tăng một, mỗi lần trượt làm mạch giảm một, không bao giờ dưới 0; mạch cao nhất được tính.',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} số, rút {draws}, {kilau} số may mắn trong mỗi vòng. Mỗi lần trúng làm mạch tăng một, mỗi lần trượt làm mạch giảm một, không bao giờ dưới 0; mạch cao nhất được tính.',
 	'{level} stays on until you choose a risk.':
 		'{level} luôn bật cho đến khi bạn chọn một mức rủi ro.',
 	ACTIVATE: 'KÍCH HOẠT',
@@ -126,11 +126,7 @@ export default {
 		'Khi mạch vẫn còn sau quả bóng cuối, bóng thêm được rút cho đến khi có một quả trượt.',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'Mạch vẫn còn khi độ dài mạch từ 1 trở lên sau quả bóng cuối của lượt rút. Khi đó rút thêm một quả, và thêm nữa chừng nào mỗi quả là lần trúng hoặc bóng may mắn. Quả bóng thêm đầu tiên bị trượt kết thúc vòng chơi; rút tối đa {max} bóng thêm.',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'Bóng thêm được tính như mọi quả khác: lần trúng của chúng là lần trúng, chúng kéo dài mạch, và bóng may mắn của chúng cộng vào hệ số may mắn. Bóng thêm hoạt động như nhau ở mọi chế độ.',
 	'EXTRA BALLS': 'BÓNG THÊM',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'Mỗi chế độ có một mức thắng trần, là THẮNG TỐI ĐA của nó. Vòng chơi lẽ ra thắng nhiều hơn mức thắng trần của chế độ sẽ thắng mức thắng trần.',
 	'CHAIN ALIVE': 'MẠCH VẪN CÒN',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'Bóng may mắn nhân mức thắng với giá trị trên ô của nó, tối đa {top}.',
@@ -139,8 +135,6 @@ export default {
 	'best run of hits': 'mạch trúng dài nhất',
 	LUCKY: 'MAY MẮN',
 	'lucky balls drawn': 'bóng may mắn được rút',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'Ở chế độ này, một vòng chơi thắng tối đa {max}; vòng chơi lẽ ra thắng nhiều hơn sẽ thắng {max}.',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= mạch trúng liên tiếp dài nhất của bạn; bóng may mắn giữ nguyên mạch.',
 	'LUCKY MULTIPLIER': 'HỆ SỐ MAY MẮN',
@@ -165,4 +159,35 @@ export default {
 	'{level} is {modes}.': '{level} là {modes}.',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
 		'Xác suất của mỗi số lần trúng là như nhau ở mọi mức rủi ro; chỉ bảng thưởng khác nhau. {first} thắng thường xuyên hơn nhưng nhỏ hơn, {last} ít thường xuyên hơn nhưng lớn hơn.',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: 'LƯỢT RÚT',
+	TOTAL: 'TỔNG',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'Bóng thêm được tính như mọi quả khác: lần trúng của chúng là lần trúng, chúng kéo dài mạch, và bóng may mắn của chúng cộng vào hệ số may mắn. Các chế độ thưởng không rút bóng thêm.',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'{size} số. Một vòng thưởng chơi {rounds} lượt rút, mỗi lượt {draws} bóng, trên cùng các số.',
+	'The chain starts with {links} links ({multiplier}).':
+		'Dây xích bắt đầu với {links} mắt xích ({multiplier}).',
+	'Lucky numbers marked in every draw: {count}.':
+		'Số may mắn được đánh dấu trong mỗi lượt rút: {count}.',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'Mỗi lần trúng thêm một mắt xích vào dây xích. Mắt xích không bao giờ mất: dây xích được giữ từ lượt rút này sang lượt rút khác cho đến khi vòng thưởng kết thúc.',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'Hệ số xích: {first} lúc bắt đầu, tăng một bậc sau mỗi {step} mắt xích, tối đa {top} từ {links} mắt xích.',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'Mỗi lượt rút thắng giá trị theo số lần trúng × hệ số xích sau các lần trúng đó × hệ số may mắn của lượt rút đó. Vòng thưởng thắng tổng của các lượt rút.',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'Chế độ thưởng không có hệ số chuỗi, vòng may mắn hay bóng thêm. Máy chủ trò chơi quyết định mọi lượt rút; không có gì được chọn trong một vòng thưởng.',
+	'CHAIN MULTIPLIER': 'HỆ SỐ XÍCH',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'Mỗi chế độ có một mức thắng trần, là THẮNG TỐI ĐA của nó. Vòng chơi hoặc vòng thưởng lẽ ra thắng nhiều hơn mức thắng trần của chế độ sẽ thắng mức thắng trần.',
+	CHAIN: 'XÍCH',
+	LINKS: 'MẮT XÍCH',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'{rounds} lượt rút, mỗi lượt {draws} bóng. Giá trị tính cho mỗi lượt rút.',
+	'{draws} DRAWS': '{draws} LƯỢT RÚT',
+	'{count} LINKS': '{count} MẮT XÍCH',
+	'BONUS ROUNDS': 'VÒNG THƯỞNG',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'{rounds} lượt rút trên cùng các số. Mỗi lần trúng thêm mắt xích không bao giờ mất, tối đa {top}.',
 };

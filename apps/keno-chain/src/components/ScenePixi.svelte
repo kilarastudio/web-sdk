@@ -32,6 +32,10 @@
 		!win || !round?.done ? 0 : win.ratio >= 10 ? 3 : win.ratio >= 3 ? 2 : win.ratio >= 1 ? 1 : 0,
 	);
 	const lift = $derived(Math.min(round?.best ?? 0, 7));
+	// A bonus mode has its own water (builder's choice, 2026-12-01: the bonus rounds looked like
+	// any other round): Unbroken Chain plays in deeper, steel-blue water, Golden Chain under gold
+	// light. The grade comes and goes in a slow fade when the mode is armed or switched off.
+	const level = $derived(context.stateGameDerived.level());
 
 	let host: HTMLDivElement;
 	let burst: (level: number) => void = () => {};
@@ -542,7 +546,11 @@
 	aria-hidden="true"
 >
 	<div class="stage" bind:this={host}></div>
+	<div class="grade steel" class:on={level === 'chain'}></div>
+	<div class="grade golden" class:on={level === 'chainmax'}></div>
 	<div class="glow"></div>
+	<!-- from three times the cost the sun comes down through the water in shafts, as in the win show -->
+	<div class="rays" class:on={surge >= 2} class:gold={surge === 3}></div>
 </div>
 
 <style lang="scss">
@@ -560,6 +568,70 @@
 
 		:global(canvas) {
 			display: block;
+		}
+	}
+
+	/* a bonus mode's own water: a wash over the painted sea, never over the game */
+	.grade {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		transition: opacity 0.9s ease-in-out;
+
+		&.on {
+			opacity: 1;
+		}
+	}
+
+	.steel {
+		background:
+			radial-gradient(110% 70% at 50% 0%, rgba(150, 200, 255, 0.34), transparent 70%),
+			linear-gradient(180deg, rgba(8, 20, 70, 0.3), rgba(2, 6, 34, 0.72));
+	}
+
+	.golden {
+		background:
+			radial-gradient(120% 85% at 50% 0%, rgba(255, 214, 110, 0.6), transparent 74%),
+			linear-gradient(180deg, rgba(120, 76, 0, 0.1), rgba(40, 20, 0, 0.36));
+	}
+
+	.rays {
+		position: absolute;
+		inset: -30% -40% 0;
+		background: repeating-conic-gradient(
+			from 150deg at 50% 0%,
+			rgba(190, 240, 255, 0) 0deg,
+			rgba(190, 240, 255, 0.26) 3deg,
+			rgba(190, 240, 255, 0) 7deg,
+			rgba(190, 240, 255, 0) 11deg
+		);
+		mask-image: linear-gradient(to bottom, #000 10%, transparent 85%);
+		transform-origin: 50% 0;
+		opacity: 0;
+		transition: opacity 0.6s ease-out;
+		animation: rays-lean 6s ease-in-out infinite alternate;
+
+		&.on {
+			opacity: 1;
+		}
+
+		&.gold {
+			background: repeating-conic-gradient(
+				from 150deg at 50% 0%,
+				rgba(255, 226, 150, 0) 0deg,
+				rgba(255, 226, 150, 0.34) 3deg,
+				rgba(255, 226, 150, 0) 7deg,
+				rgba(255, 226, 150, 0) 11deg
+			);
+		}
+	}
+
+	@keyframes rays-lean {
+		from {
+			transform: rotate(-5deg);
+		}
+		to {
+			transform: rotate(5deg);
 		}
 	}
 

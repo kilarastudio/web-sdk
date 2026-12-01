@@ -12,11 +12,8 @@ export default {
 		'Şanslı tur: her {every} turdan {one} tanesi {numbers} şanslı sayı işaretler ({levels}). Hangi turların şanslı olacağına oyun sunucusu karar verir.',
 	'Can be played for {cost} the play amount.': '{cost} oyun tutarıyla oynanabilir.',
 	'Costs {cost} the {amount}.': 'Maliyeti {cost} bahis.',
-	'{count} lucky numbers in every round.': 'Her turda şanslı sayı: {count}.',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'{size} sayı, {draws} sayı çekilir. Bir ıska diziyi bir azaltır, asla sıfırın altına düşürmez ve diziyi bitirmez.',
 	'Own win table. Stays on until you choose a risk.':
-		'Kendi ödeme tablosu vardır. Bir risk seçene kadar açık kalır.',
+		'Kendi kazanç tablosu vardır. Bir risk seçene kadar açık kalır.',
 	'Lower or raise the {amount}.': 'Bahsi azaltın veya artırın.',
 	Risk: 'Risk',
 	'Choose {levels}.': 'Risk seçin: {levels}.',
@@ -59,12 +56,20 @@ export default {
 	'STREAK LEVEL': 'SERİ SEVİYESİ',
 	'WIN UP TO {amount}': 'EN FAZLA {amount} KAZANIN',
 	'PICK YOUR NUMBERS': 'SAYILARINIZI SEÇİN',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'Seçtiğiniz riskte {min} ile {max} arası sayı oynayın: {levels}.',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'Seçtiğiniz riskte {sizes} sayı oynayın: {levels}.',
 	'CHAIN YOUR HITS': 'İSABETLERİ ZİNCİRLEYİN',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Art arda isabetler çarpanı {top} değerine kadar yükseltir.',
 	'PRESS TO START': 'BAŞLAMAK İÇİN BASIN',
+	'Press the amount to choose it from a list.': 'Listeden seçmek için tutarına basın.',
+	'Open {paytable}, {info} and the {audio} switch.':
+		'{paytable}, {info} ve {audio} anahtarını açın.',
+	'Turn every sound of the game on or off.': 'Oyunun tüm seslerini açar veya kapatır.',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': 'DEVAM ETMEK İÇİN BASIN',
 	'Replay: the numbers can differ, the result is the same':
 		'Tekrar: sayılar farklı olabilir, sonuç aynıdır',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
@@ -73,7 +78,7 @@ export default {
 	'Pick {sizes} or {max} numbers': '{sizes} veya {max} sayı seçin',
 	'pick {count} more': '{count} tane daha seçin',
 	HITS: 'İSABET',
-	'value in the win table': 'ödeme tablosundaki değer',
+	'value in the win table': 'kazanç tablosundaki değer',
 	WIN: 'KAZANÇ',
 	'× the base {amount}': '× ana bahis',
 	'{draws} numbers drawn': '{draws} sayı çekilir',
@@ -87,10 +92,6 @@ export default {
 	'LUCKY ROUND': 'ŞANSLI TUR',
 	'play amount': 'oyun tutarı',
 	bet: 'bahis',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} sayı, {draws} sayı çekilir. Şanslı sayılar: {kilau}, şanslı turda {most} (her {every} turdan {one} tanesi). İsabet diziyi bir artırır, ıska bir azaltır, dizi asla sıfırın altına düşmez; en iyi dizi sayılır.',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} sayı, {draws} sayı çekilir, her turda {kilau} şanslı sayı. İsabet diziyi bir artırır, ıska bir azaltır, dizi asla sıfırın altına düşmez; en iyi dizi sayılır.',
 	'{level} stays on until you choose a risk.': '{level}, bir risk seçene kadar açık kalır.',
 	ACTIVATE: 'ETKİNLEŞTİR',
 	'{level} IS ACTIVE': '{level} AKTİF',
@@ -125,11 +126,7 @@ export default {
 		'Son toptan sonra zincir hâlâ canlıysa, biri ıska olana kadar ekstra toplar çekilir.',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'Çekilişin son topundan sonra dizi 1 veya daha fazlaysa zincir canlıdır. O zaman bir top daha çekilir ve her biri isabet ya da şanslı top olduğu sürece bir tane daha. Iska olan ilk ekstra top turu bitirir; en fazla {max} ekstra top çekilir.',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'Ekstra toplar diğerleri gibi sayılır: isabetleri isabettir, diziyi uzatırlar ve şanslı topları şanslı çarpana eklenir. Ekstra toplar her modda aynı şekilde işler.',
 	'EXTRA BALLS': 'EKSTRA TOPLAR',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'Her modun bir tavan kazancı vardır: MAKSİMUM KAZANÇ. Modunun tavan kazancından fazla kazanacak bir tur, tavan kazancı kazanır.',
 	'CHAIN ALIVE': 'ZİNCİR CANLI',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'Şanslı top, kazancı karesindeki değerle çarpar, en fazla {top}.',
@@ -138,8 +135,6 @@ export default {
 	'best run of hits': 'en iyi isabet dizisi',
 	LUCKY: 'ŞANSLI',
 	'lucky balls drawn': 'çekilen şanslı toplar',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'Bu modda bir tur en fazla {max} kazanabilir; daha fazla kazanacak bir tur {max} kazanır.',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= art arda isabetlerden oluşan en iyi diziniz; şanslı top diziyi olduğu gibi bırakır.',
 	'LUCKY MULTIPLIER': 'ŞANSLI ÇARPAN',
@@ -149,7 +144,7 @@ export default {
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'En fazla {max} ekstra top. İsabetleri ve şanslı topları diğerleri gibi sayılır.',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
-		'{level}, {picks} sayı, {picks} isabet ve {lucky} değerinde bir şanslı top: ödeme tablosu {value} verir. En iyi dizi {run} isabet olduğunda seri çarpanı {multiplier} olur, yani tur {value} × {multiplier} × {lucky} = {win} kazanır.',
+		'{level}, {picks} sayı, {picks} isabet ve {lucky} değerinde bir şanslı top: kazanç tablosu {value} verir. En iyi dizi {run} isabet olduğunda seri çarpanı {multiplier} olur, yani tur {value} × {multiplier} × {lucky} = {win} kazanır.',
 	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
 	'Most rounds win something small.': 'Turların çoğu küçük bir şey kazanır.',
 	'Fewer rounds win, and more of them win the {amount} back.':
@@ -163,5 +158,35 @@ export default {
 		'Bir mod, riski ve sayılarından oluşur; matematikteki adıyla: {modes}.',
 	'{level} is {modes}.': '{level}: {modes}.',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'Her isabet sayısının olasılığı her riskte aynıdır; yalnızca ödeme tablosu farklıdır. {first} daha sık ve daha küçük, {last} daha seyrek ve daha büyük kazandırır.',
+		'Her isabet sayısının olasılığı her riskte aynıdır; yalnızca kazanç tablosu farklıdır. {first} daha sık ve daha küçük, {last} daha seyrek ve daha büyük kazandırır.',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: 'ÇEKİLİŞLER',
+	TOTAL: 'TOPLAM',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'Ekstra toplar diğerleri gibi sayılır: isabetleri isabettir, diziyi uzatırlar ve şanslı topları şanslı çarpana eklenir. Bonus modlarında ekstra top çekilmez.',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'{size} sayı. Bir bonus turu, aynı sayılarla {draws} toplu {rounds} çekiliş oynar.',
+	'The chain starts with {links} links ({multiplier}).':
+		'Zincir {links} halkayla başlar ({multiplier}).',
+	'Lucky numbers marked in every draw: {count}.': 'Her çekilişte işaretlenen şanslı sayı: {count}.',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'Her isabet zincire bir halka ekler. Halkalar asla kaybolmaz: zincir, bonus turu bitene kadar çekilişten çekilişe taşınır.',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'Zincir çarpanı: başlangıçta {first}, her {step} halkada bir basamak yukarı, {links} halkadan itibaren en fazla {top}.',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'Her çekiliş, isabetlerinin değeri × isabetlerinden sonraki zincir çarpanı × o çekilişin şanslı çarpanı kadar kazanır. Bonus turu, çekilişlerinin toplamını kazanır.',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'Bonus modunda seri çarpanı, şanslı tur ve ekstra top yoktur. Her çekilişe oyun sunucusu karar verir; bonus turu sırasında hiçbir şey seçilmez.',
+	'CHAIN MULTIPLIER': 'ZİNCİR ÇARPANI',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'Her modun bir tavan kazancı vardır: MAKSİMUM KAZANÇ. Modunun tavan kazancından fazla kazanacak bir tur veya bonus turu, tavan kazancı kazanır.',
+	CHAIN: 'ZİNCİR',
+	LINKS: 'HALKA',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'{draws} toplu {rounds} çekiliş. Değerler çekiliş başınadır.',
+	'{draws} DRAWS': '{draws} ÇEKİLİŞ',
+	'{count} LINKS': '{count} HALKA',
+	'BONUS ROUNDS': 'BONUS TURLARI',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'Aynı sayılarla {rounds} çekiliş. İsabetler asla kaybolmayan halkalar ekler; en fazla {top}.',
 };

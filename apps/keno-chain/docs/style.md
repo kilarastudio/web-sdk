@@ -12,6 +12,157 @@ Chain Max 100× with 10 numbers; lucky rounds). The screen follows it since 2026
 Market convention comes first here (Stake's Keno frame and colour meanings); where it and the
 studio style differ, the market wins (user, 2026-11-26).
 
+## 2026-12-01: finishing pass (the user's notes from the phone, same day)
+
+- No dropping ball and no ring of light: a drawn tile answers by itself, at once. Turbo lands a
+  draw at once; it does not play it faster.
+- Sound: see **Sound** under "How the screen is built" (plucked, short, as long as its animation,
+  heard on a phone).
+- The pearl of a hit is white almost to its edge with a pale lavender rim and a soft white light
+  around it. When it lands only that light swells; the pearl is never brightened (a brighter
+  moment burnt it to a flat white disc).
+- A lucky tile waiting and drawn is the same tile in another colour: same number size and weight
+  (700), same plate, same place (measured). The plate does not swell when its ball is drawn.
+- The two sheets' brass frame (`static/assets/ui/frame.webp`) is cropped to the brass on all four
+  sides, and shades the sheet with its own drop shadow, which follows its corners and rivets (a
+  box shadow did not). The original picture is in `output/kilara-keno/ui-frame/`.
+- Every button of the game's screen lights up under a pointer (brightness 1.18; not on touch):
+  the shell's icon buttons, the bet field, Risk, Bonus, Random Pick, Clear, Play (which stops
+  breathing while hovered). The shell's icon buttons wear the same stone and brass line as the
+  game's fields: their background is painted on `::before`, so the stone goes there.
+- Info page, THE BOARD: the five tiles are the board's painted slabs with its pearl and lucky
+  plate, in the board's proportions. Welcome screen: see "How the game opens".
+- A bonus mode's card and confirmation carry a short text (five draws, links never lost, the top
+  multiplier, the starting chain, lucky numbers per draw; the confirmation adds the other size's
+  RTP and top win, the cost and how to leave). With the full rules on them the amount stepper
+  under the cards was cut off on a phone and the confirmation's REAL COST row lay under the fold
+  at 320×568 and 400×225. The full rules are on the info page and the paytable.
+- Wording: no translation says "purchase" or "pays" for a bonus round or a win, and "win table"
+  is a win table in every language (pt, tr, pl, zh said pay table). Japanese still uses 配当 for
+  "win" (23 places): the user's decision, open.
+
+## 2026-12-01: bonus modes as five draws with a carried chain (math v4)
+
+The user chose this on 2026-12-01 from three forms (math-sdk `games/keno_chain/MATH-bonus-v4.md`),
+because five blind reviewers and Engine read the bonus modes as "a normal round in another colour".
+
+- **One play of Unbroken Chain or Golden Chain is five draws** of 10 balls on the same numbers.
+  Every hit adds a link to a chain that is never lost; every 3 links raise the chain multiplier
+  (×1 to ×100). Each draw wins its hits × chain × lucky; the play wins the sum. Golden Chain starts
+  with 6 links (×3) and marks 3 lucky numbers in every draw. Rules: math `readme.txt`.
+- **What the screen adds**, all from things already on it:
+  - `BonusTrack`: a row over the draw with a slot per draw (lit while it is on the board, its win
+    when it ends) and the total so far. It stands there while a bonus mode is armed.
+  - `HaulMeter` becomes the chain: its marks are the chain multiplier's rungs, the anchor only
+    rises, and the links are counted under the multiplier with three dots for the rung in progress.
+  - On the board every hit of a draw joins the one before it (the chain is never broken or dimmed),
+    and a hit that reaches a new rung shows the multiplier on its tile.
+  - `BonusDrawWin`: a draw that wins shows it on the board's top edge (hits, chain, lucky, amount)
+    before the board is swept for the next draw. The last draw goes straight to the result.
+  - The result plate reads "5 DRAWS · n LINKS · CHAIN ×m".
+- **Timing** (builder's choice): about 19 s a play (250 ms a ball, 1.15 s on each draw's win),
+  about 5 s in turbo. The stop button shows the rest at once, as in a round.
+- **Words**: English never says "purchase", "pays" or "buy" (social play shows the same English):
+  a play of a bonus mode is a "bonus round".
+- Gone from the bonus modes: the soft run (a miss lowers it by one), lucky rounds, extra balls,
+  12 balls.
+
+## 2026-12-01: after the scored review of 30 November
+
+The review (`reports/review/keno-chain-2026-11-30.md`) put the build at 5.3 to 6.0 on Engine's
+scale. The user asked for every fix to be made overnight and left the choices to the builder
+("buat keputusan mu sendiri"). **Everything in this section is the builder's choice and not yet
+seen by the user.** Three of them go against earlier decisions of the user, named here so they
+can be taken back:
+
+- **Wins in three sizes** (`ResultCard.svelte`, `WinShow.svelte`). Against "the amount shows whole
+  at once, no count-up" (2026-11-27), for large wins only. Under 10 times the round's cost: the
+  card as before, the amount whole at once; under the cost the card is smaller and grey, no
+  colour, no sound. From 10 times: the card grows, is headed BIG WIN and the amount runs up in
+  1.3 s with a note for each tenth. From 100 times, and every mode's top win: the whole screen
+  (MEGA WIN, MAX WIN): deep water lit from above, the anchor hauled up on its chain, pearls
+  rising, the amount running up in 2.8 s. A press ends the count, a second one leaves; alone it
+  leaves after 6 s (1.8 s in autoplay, Space held, turbo and replays). No coins, no sparks.
+- **The pearl is shaded** (`KenoBoard.svelte`). Against "the pearl is flat SVG" (2026-11-30). It is
+  still SVG, with a nacre gradient, a rim and a soft shade under it.
+- **Tiles have material**: wet slate lit from above for an open number, violet mother-of-pearl
+  for a picked one, a hollow for a miss, bronze in a brass frame for a lucky number. The colours
+  and their meanings are unchanged.
+- A round that wins its cost or more: its pearls and lucky balls hop one after another in the
+  order drawn, for as long as the win stands.
+- **Extra balls as an act**: the plate CHAIN ALIVE · EXTRA BALLS arrives large in the middle of
+  the board, which is lit and framed in gold, stands for the held beat (now 1150 ms, was 760) and
+  rises to the top edge. Turbo: straight to its place.
+- **Menus in the game's colours** (`Game.svelte`, through the shell's variables): dark sea for
+  sheets and cards, gold for ACTIVATE and prices (was the shell's sky blue on near black). The
+  shared `ModalBuyBonus.svelte` gained three variables with the old values as fallbacks, so the
+  other games are unchanged. The bonus tables in the paytable carry their painted chain.
+- The welcome screen's four pictures use the board's new tiles; its first line names the sizes
+  ("4, 6, 8 or 10 numbers", was "4 to 10").
+- HOW TO PLAY names the amount list, the Menu button and the Audio switch (Engine's guideline 235).
+- A round resumed on a device that did not keep its numbers leaves the book's numbers as the
+  selection, so the play bar is ready afterwards.
+- **A bonus mode has its own water** (`ScenePixi.svelte`; the user had left "the bonus modes'
+  colour grades" open): Unbroken Chain plays in deeper, steel-blue water, Golden Chain under gold
+  light, fading in and out over 0.9 s. On wide screens the game's sheet wears a rim of the mode's
+  metal while it is on. When a mode is armed a plate with its painted chain, its name and its
+  cost drops in over the board for 1.7 s.
+- **A rise of the streak multiplier is shown where it happens**: its new value (×2, ×3 …) lifts
+  off the tile of the hit that raised it, in the win colour, and fades (0.95 s).
+- The win show stands on the scene's own sea floor (kelp at the sides, coral low), darkened.
+- **After a blind second review the same night** (a separate reviewer who had not seen the first
+  review: frontend 5, "poor animations" from two reviewers; `reports/review/keno-chain-2026-12-01/blind`):
+  - The result is a slim plate on the board's top edge, over the draw row, so it never covers a
+    number. A win of 10 times the cost or more is counted in the middle of the board first, then
+    docks there too.
+  - The ball is a pearl that falls from higher. A hit makes its tile hop, a miss knocks it down,
+    a lucky ball turns its plate over.
+  - The chain between hits is drawn as a chain: a dark bed, the metal (green in play, gold for
+    the run that set the multiplier, with a glow) and the gaps between links, 5 px wide (was a
+    2 px line).
+  - The two sheets (controls and game) are denser (0.84, were 0.5), so the plants behind do not
+    read through the controls, and wear a thin brass frame with a lit top edge. Still one tone
+    for both (user, 2026-11-30).
+  - In a bonus mode the board itself is cast in the mode's metal: steel-blue tiles and fields in
+    Unbroken Chain, bronze in Golden Chain.
+  - The menu's card is opaque. The welcome screen names the game's highest win (100,000×), as
+    the info page does.
+  - After a second blind review (frontend 5 again; `blind2`): one ball every 250 ms (was 190) and
+    420 ms before the result (was 320), so each ball's act is seen; from 3 times the cost the sun
+    comes down through the water in shafts (gold from 10 times); a big win sends pearls up the
+    whole screen while it is counted; the draw row steps back for the docked result; a bonus mode
+    comes on with a sweep of light in its metal, its plate (2 s) and a sound, after the
+    confirmation has left; Golden Chain's tiles are gold with gilded edges (they read as olive);
+    Escape closes the menu.
+  - After a third blind review (frontend 6; "low quality assets" and "poor bet UI bar" from two
+    reviewers each, because the board and the sheets were still code-drawn): **painted tiles and
+    a painted brass frame**. Tiles: sea slate (open), violet mother-of-pearl (picked), a hollow
+    (miss), bronze in a brass rim (lucky number), brass-gold (lucky ball); the two sheets wear a
+    brass frame with rivets, laid on as a nine-slice. Made with the Codex image tool from the
+    anchor's style (masters and the sheet in `output/kilara-keno/ui-v1`, game files
+    `static/assets/ui/tile-*.webp` and `frame.webp`, about 90 KB together). This goes against
+    "the board's pieces are flat SVG" (2026-11-30) for the tiles; the pearl is still SVG. A bonus
+    mode tints the open tiles and the frame through a filter (steel-blue, gold).
+  - After a fourth blind review (frontend 6, assets 6; the flat navy sheets and the menus now
+    decided the bet UI tag): the two sheets stand on painted sea stone (`panel.webp`, faint under
+    the sheet's tone), and the menus, bonus cards, dialogs and the menu card are made of the same
+    stone with a brass line; the chain between hits is the game's own painted chain
+    (`chain.webp`, link after link on a dark bed; dull when a miss broke it, lit gold for the run
+    that set the multiplier), no longer a drawn line; the meter's heading reads STREAK × LUCKY
+    when a lucky ball multiplies it; the gleam on picked tiles keeps to the tile's shape.
+  - After a fifth blind review (frontend 5; its reviewer weighed the flat controls harder): the
+    fields and buttons of the controls are pieces of the same stone with a brass line, the play
+    bar is sea-glass in a brass rim, light crosses the open tiles in a slow wave at rest, and a
+    win of 30 times the cost or more is a HUGE WIN (larger plate, longer count, a shake).
+  - **Where it stands**: five blind reviews gave the frontend 5, 5, 6, 6, 5 and an Engine
+    estimate of 4.7 to 5.7 each time (once "up to 6.0"). The target of 7.4 was not reached.
+  - Not done, the user's to decide: music (the reviewer's rubric wants a base and a bonus loop;
+    "no tune" stands), the two flat sheets replaced by painted plates, a character.
+- **Math, 2026-12-01**: `calm_10` has a new table (0 · 0 · 0.2 · 0.3 · 0.4 · 0.7 · 1 · 1.6 · 2.8 ·
+  4 · 35), so its top win of 1,000× is reached 1 round in 4.7 million (was 8.9 million). RTP of
+  the mode 96.53%. The bonus modes' tables were searched again and left as they are; the reasons
+  are in `math-sdk/games/keno_chain/MATH.md`.
+
 ## 2026-11-28: the look after Engine's rejection
 
 Engine's three reviewers failed the build of 2026-11-27 (Poor animations ×2, Poor bet UI bar ×2,
@@ -161,29 +312,46 @@ the fish is cut into parts.
 - Everything is sized in one unit, the largest at which the screen fits without scrolling. On a
   long phone the tiles grow a little taller and the room left is shared above and under the game.
   Checked at 390×844, 360×640, 375×667, 768×1024, 1280×800, 844×390 and the 400×225 mini player.
-- **Sound** (`src/game/sound.ts`; designed 2026-11-27, the user asked for sounds that fit the
-  animations and reward the player; not yet heard and approved by them). No files: one small
-  instrument played by the browser's synth, so each sound starts on the frame of its animation.
-  They follow the sound settings.
-  - One key (C major pentatonic): whatever a round plays is in tune with itself. Two voices: a
-    mallet (wooden bar, warm) for the player's numbers, a bell (metal bar, bright) for gold.
+- **Sound** (`src/game/sound.ts`; redesigned 2026-12-01 for the board without a dropping ball:
+  the user asked for sounds that calm and still reward; not yet heard and approved by them. The
+  mallet-and-bell kit of 2026-11-27 is in git). No files: one small instrument played by the
+  browser's synth, so each sound starts on the frame of its animation. They follow the sound
+  settings.
+  - Calm: no clicks or strikes (every note swells in over 5 to 12 ms), voices close to pure
+    tones, hits from G4 up (the old kit started at C5 with a bell an octave above), the mix
+    turned down 7 dB above 4 kHz, and a small dark room (0.45 s).
+  - Everything is plucked: touched, then gone within half a second. The first take of this kit
+    had held tones, slow swells and two tones a hair apart that shimmered; the user heard a
+    violin and disliked it (2026-12-01). Do not bring held or bowed-sounding tones back.
+  - A sound is as long as its animation and no longer (user, 2026-12-01: longer notes ran past
+    their tiles into the next number, so sound and picture came apart). Heard lengths (to 30 dB
+    under the peak; `tails.py`): hit 130 ms and a hit that raises the multiplier 175 ms (a
+    number lands every 250 ms, the tile's hop is 360 ms), miss 50 ms, lucky ball 220 ms (tile
+    turn 500 ms), lucky mark 105 ms, win 375 to 410 ms (card 280 ms). The old kit: 355, 910, 60,
+    500, 350, 520 to 705 ms. No echo; the chain recording (0.9 s) is cut to 0.3 s; a part of a
+    sound never starts later than the animation it belongs to.
+  - Reward: one key (C major pentatonic), so a round is in tune with itself. Two voices: a drop
+    (a kalimba tine through water, its pitch rising into the note like a bubble) for the
+    player's numbers, glass (a small clear chime) for gold.
   - Picking a number plays the next note up, freeing one the note it had; Random Pick is a quick
-    run up; a press that did nothing is two low notes down; buttons are a dry click.
-  - A round starts with a low knock and a breath of air while the old tokens fade. A lucky mark
-    is one quiet bell; a lucky round's three marks climb the chord on the beat.
-  - A hit plays the note of the meter's level, so a chain climbs the scale and rings brighter
-    with each hit; a hit that raises the multiplier adds weight and a bell a fifth above; a
-    faint high note goes with the light crossing the token. A miss is a soft low thud (with a
-    middle C in it, for phone speakers). A lucky ball is three bells up the chord.
-  - The last ball's held beat rises (tone and air) for its 520 ms and stops as the ball lands.
-  - A win finishes the phrase as the card comes in: 4 notes from the round's cost, 6 and a held
-    chord from 3×, 7 with a low root, the full chord and an answer from 10×, and the figure
-    again an octave up for the mode's largest win. Below the cost: silence, a loss is not
-    celebrated.
-  - An echo one beat long (150 ms) and a short room hold the notes together; a limiter keeps a
-    fast draw from clipping. Turbo plays shorter, quieter notes.
-  - Checked by rendering scenes offline (`createKit` takes any audio context): peak under 0.9,
-    tails end clean. Previews: `output/kilara-keno/sound/*.wav`.
+    run up; a press that did nothing is two soft notes down; buttons are a small round blip.
+  - A round starts with a soft falling note and a breath of water. A lucky mark is one quiet
+    glass note; a lucky round's three marks climb the chord on the beat.
+  - A hit plays the note of the meter's level, so a chain climbs the scale with a little more
+    glass each time; a hit that raises the multiplier has a warm low chord plucked under its note
+    (octave below and the fifth between) and glass a fifth above answers. A miss is a soft low knock (a short note falling from C5, with a dull breath), about 8 dB under a hit on a phone's speaker. The first take was a puff under 420 Hz, which a phone did not give at all; the user asked whether a miss had no sound (2026-12-01). Check every sound after a 450 Hz high-pass (`one.py`). A lucky ball is three glass notes up the chord over a low note.
+  - The last ball's held beat is only a breath of water that rises and stops as the number
+    lands: no tone.
+  - A win finishes the phrase as the card comes in, over plucked low notes: 4 notes from the round's
+    cost, 6 and a held chord from 3×, 7 with a low root and the full chord from 10×,
+    and the figure again an octave up for the mode's largest win. Below the cost: silence.
+  - Turbo: the draw lands at once and its hits are one quick roll up to the meter's note (up to
+    four notes, 32 ms apart); no hits, one puff.
+  - Checked by rendering the same scenes with the old and new kit offline
+    (`output/kilara-keno/sound/v2-tenang/render.py`, `phone.py`): spectral centroid 460 to 850 Hz
+    (old 520 to 1480), under 1% of the energy above 3 kHz (old up to 11%), peak under 0.8, and
+    after a 450 Hz high-pass (a phone's speaker) the level is within 2 dB of the old kit's.
+    Previews, old then new in one file: `output/kilara-keno/sound/v2-tenang/*.mp3`.
   - The sea (2026-11-30, with the painted scene): recordings of the scene over the instrument, and
     a quiet bed of water under everything. Anchor chain when a hit raises the multiplier, iron
     with it from ×10 up, the rush of the scene's own bubble surge on a win (bubbles are heard
@@ -203,10 +371,16 @@ studio's order for every game:
 1. The Kilara Studio intro (`StudioIntro`, written into the page by `hooks.server.ts`).
 2. The loading screen (`game/loader.ts`, HTML, on the intro's Malam): KENO CHAIN, a flat gold bar,
    "by kilara".
-3. The welcome screen (`LoadingScreen.svelte`, HTML, on the game's navy): the name, the most a
-   round of the 1× game can win (from the config), and three features drawn with the board's own
-   tiles: pick your numbers, chain your hits, lucky numbers. A press anywhere, or Space, opens the
-   game. The features and their wording are the builder's choice, not yet confirmed by the user.
+3. The welcome screen (`LoadingScreen.svelte`, HTML, over the game's sea): the logo, the most
+   any round can win (from the config, the bonus modes included), and four features on cards of
+   the game's own field (painted stone, thin brass line): pick your numbers, chain your hits,
+   lucky numbers, bonus rounds. Updated 2026-12-01 at the user's request: the pictures use the
+   board's painted tiles (slate, shell, gold), its pearl and its brass chain, not CSS blocks;
+   the fourth card is the bonus rounds (five draw slots lit in turn and a ×100 plate), since the
+   largest win is theirs. Extra balls left the welcome screen and are told in the rules. A press
+   anywhere, or Space, opens the game. Checked at 412×915, 320×568, 768×1024, 1280×720 and
+   400×225. Which four features stand here is the builder's choice, not yet confirmed by the
+   user.
 
 ## What the screen shows
 

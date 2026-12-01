@@ -4,7 +4,7 @@
 	import { stateI18nDerived } from 'state-shared';
 	import { i18nKey } from 'utils-shared/i18n';
 
-	import { NUMBERS, chains, parseMode } from '../game/keno';
+	import { HIT, NUMBERS, chainMultiplier, chainRung, chains, ladderMultiplier } from '../game/keno';
 	import { getContext } from '../game/context';
 
 	type Props = {
@@ -145,31 +145,96 @@
 				];
 			}
 		}
-		// in screen pixels, so a link is 2 px wide at every size
-		return (
-			'M' +
-			points
-				.map(([x, y]) => `${Math.round(x * props.unit)} ${Math.round(y * props.unit)}`)
-				.join('L')
-		);
+		// in screen pixels: the dark bed as one path, and each straight run as a strip of painted
+		// chain (a rectangle from its start, turned to point along the run, filled with the links)
+		const px = points.map(([x, y]) => [Math.round(x * props.unit), Math.round(y * props.unit)]);
+		// The first and last run are the short step from a tile's edge into the gap: shorter than
+		// two links, they showed as a cut link on a dark stub (user, 2026-12-01). The chain starts
+		// and ends in the gap instead, on a brass eye that sits against the tile.
+		const short = LINK.height * 1.8;
+		const span = (i: number, j: number) => Math.hypot(px[i][0] - px[j][0], px[i][1] - px[j][1]);
+		if (px.length > 2 && span(0, 1) < short) px.shift();
+		if (px.length > 2 && span(px.length - 1, px.length - 2) < short) px.pop();
+		const runs = px.slice(1).map(([x, y], i) => {
+			const [x0, y0] = px[i];
+			const length = Math.hypot(x - x0, y - y0);
+			// whole links only: the run is stretched a little so no link is cut at its end
+			const count = Math.max(1, Math.round(length / LINK.height));
+			return {
+				x: x0,
+				y: y0,
+				height: count * LINK.height,
+				stretch: length / (count * LINK.height),
+				turn: (Math.atan2(-(x - x0), y - y0) * 180) / Math.PI,
+			};
+		});
+		return {
+			path: 'M' + px.map(([x, y]) => `${x} ${y}`).join('L'),
+			runs,
+			ends: [px[0], px[px.length - 1]],
+		};
 	};
+	// A link of the painted chain, across and along, in screen pixels. It is sized from the gap it
+	// runs in: a little wider than the gap, at most its full 11 px. The phone's gaps are narrower
+	// than the desktop's, so its chain is thinner (user, 2026-12-01), and a pop-out player's thinner
+	// still.
+	const LINK = $derived.by(() => {
+		const width = Math.max(3.5, Math.min(11, props.gap * props.unit * 1.3));
+		return { width, height: width * 1.4 };
+	});
 
 	// Every pair of hits that was joined in this round keeps its link. The run in play is bright; a
 	// link that a miss broke stays where it was, dimmed (user, 2026-11-27: a broken chain does not
 	// vanish). Once the draw ends, the chain that set the multiplier turns to the multiplier's
 	// colour where it lies: the line is not taken away and drawn again.
+	// The hit that raised the streak multiplier says so where it landed: its new value rises from
+	// the tile in the win colour (builder's choice, 2026-12-01: the streak was shown only beside
+	// the board, away from where the player is looking).
+	let raise = $state<{ n: number; value: number; id: number } | null>(null);
+	let bestBefore = 0;
+	let raises = 0;
+	// In a bonus level the multiplier is the carried chain's: the hit that reaches a new rung
+	// shows it the same way.
+	const bonus = $derived(context.stateGame.bonus);
+	$effect(() => {
+		const best = bonus ? chainRung(bonus.links) : (round?.best ?? 0);
+		const value = bonus ? chainMultiplier(bonus.links) : ladderMultiplier(best);
+		if (round && !round.done && best > bestBefore && value > 1) {
+			const n = round.drawn[round.drawn.length - 1];
+			if (n !== undefined) raise = { n, value, id: ++raises };
+		}
+		if (!round) raise = null;
+		bestBefore = best;
+	});
+
+	// a round that won its cost or more: the pearls answer one after another, in the order drawn
+	const cheering = $derived(
+		!!round?.done && !!context.stateGame.win && context.stateGame.win.ratio >= 1,
+	);
+	const drawOrder = (n: number) => drawn.indexOf(n);
+
 	const links = $derived.by(() => {
 		if (!round) return [];
-		const level = parseMode(round.mode)!.level;
-		const { chain, best } = chains(level, round.drawn, round.pattern);
+		if (bonus) {
+			// a bonus level's chain never breaks: every hit of the draw joins the one before it,
+			// whatever was drawn between them, and the whole chain is the multiplier's
+			const hits = round.drawn.filter((_, i) => round.pattern[i] === HIT);
+			return hits.slice(1).map((n, i) => ({
+				id: `${hits[i]}-${n}`,
+				...route(hits[i], n),
+				best: true,
+				broken: false,
+			}));
+		}
+		const { chain, best } = chains(round.drawn, round.pattern);
 		const pairs = (run: number[]) => new Set(run.slice(1).map((n, i) => `${run[i]}-${n}`));
 		const live = pairs(chain);
 		const gold = round.done ? pairs(best) : new Set<string>();
 
 		const joined: [number, number][] = [];
 		round.drawn.forEach((n, i) => {
-			const before = chains(level, round.drawn.slice(0, i), round.pattern).chain;
-			const now = chains(level, round.drawn.slice(0, i + 1), round.pattern).chain;
+			const before = chains(round.drawn.slice(0, i), round.pattern).chain;
+			const now = chains(round.drawn.slice(0, i + 1), round.pattern).chain;
 			if (now.length > before.length && now.length > 1) joined.push([now[now.length - 2], n]);
 		});
 
@@ -177,7 +242,7 @@
 			const key = `${a}-${b}`;
 			return {
 				id: key,
-				path: route(a, b),
+				...route(a, b),
 				best: gold.has(key),
 				broken: !gold.has(key) && !live.has(key),
 			};
@@ -191,8 +256,13 @@
 	style:--tile-h="{props.tileHeight}em"
 	style:--lip="{props.lip}em"
 	style:--tile-font-units={props.tileFont}
+	style:--img-slate="url('./assets/ui/tile-slate.webp')"
+	style:--img-shell="url('./assets/ui/tile-shell.webp')"
+	style:--img-gold="url('./assets/ui/tile-gold.webp')"
+	style:--img-bronze="url('./assets/ui/tile-bronze.webp')"
+	style:--img-hollow="url('./assets/ui/tile-hollow.webp')"
 >
-	<div class="board" class:editable={props.editable} class:live data-test="board">
+	<div class="board" class:editable={props.editable} class:live class:cheering data-test="board">
 		{#each NUMBERS as n (n)}
 			{@const state = tileState(n)}
 			<button
@@ -202,6 +272,7 @@
 				class:fresh={n === lastDrawn}
 				style:--c={column(n)}
 				style:--r={row(n)}
+				style:--o={state === 'hit' || state === 'glow' ? drawOrder(n) : 0}
 				data-n={n}
 				data-state={state}
 				aria-pressed={state === 'picked' || state === 'hit'}
@@ -214,15 +285,25 @@
 						<!-- a token leaves in a short fade (a new round, or the numbers changed), never in a cut -->
 						<!-- the pearl: three flat tones, a shaded rim low on the right, its body, a patch of light -->
 						<svg class="token" viewBox="0 0 40 40" aria-hidden="true" out:fade={{ duration: 110 }}>
-							<circle cx="20" cy="20" r="20" fill="#c9c2e0" />
-							<circle cx="17.5" cy="17.5" r="16.4" fill="#f4f0ea" />
+							<circle cx="20" cy="20" r="20" fill="url(#pearl-rim)" />
+							<circle cx="18.2" cy="18" r="17" fill="url(#pearl-body)" />
 							<ellipse
 								cx="12.5"
 								cy="11"
-								rx="5.4"
-								ry="3"
+								rx="5.6"
+								ry="3.1"
 								transform="rotate(-38 12.5 11)"
 								fill="#fff"
+								opacity="0.95"
+							/>
+							<ellipse
+								cx="27"
+								cy="29.5"
+								rx="6"
+								ry="2.2"
+								transform="rotate(-38 27 29.5)"
+								fill="#ffd9ec"
+								opacity="0.5"
 							/>
 						</svg>
 					{/if}
@@ -231,22 +312,80 @@
 						<!-- the multiplier this lucky number carries -->
 						<span class="value" data-test="lucky-value">×{values[n]}</span>
 					{/if}
-					{#if drawn.includes(n)}
-						<!-- the ball that was drawn: it drops onto the tile and leaves a ring in the water -->
-						<i class="ball"></i>
-						<i class="ring"></i>
+					{#if raise?.n === n}
+						{#key raise.id}
+							<span class="raise" data-test="streak-raise">×{raise.value}</span>
+						{/key}
 					{/if}
+					<!-- no ball drops onto a drawn tile and no ring spreads from it: the tile itself
+						answers (user, 2026-12-01) -->
 				</span>
 			</button>
 		{/each}
 	</div>
+	<!-- the pearl's nacre, drawn once and used by every pearl on the board -->
+	<svg class="defs" width="0" height="0" aria-hidden="true">
+		<defs>
+			<radialGradient id="pearl-body" cx="38%" cy="34%" r="72%">
+				<!-- white almost to its edge: a greyer body read as dull on the shell (user, 2026-12-01) -->
+				<stop offset="0" stop-color="#ffffff" />
+				<stop offset="0.62" stop-color="#ffffff" />
+				<stop offset="0.88" stop-color="#f1edf8" />
+				<stop offset="1" stop-color="#d9d1ee" />
+			</radialGradient>
+			<pattern
+				id="chain-links"
+				patternUnits="userSpaceOnUse"
+				x={-LINK.width / 2}
+				y="0"
+				width={LINK.width}
+				height={LINK.height}
+			>
+				<image
+					href="./assets/ui/chain.webp"
+					width={LINK.width}
+					height={LINK.height}
+					preserveAspectRatio="none"
+				/>
+			</pattern>
+			<radialGradient id="pearl-rim" cx="40%" cy="38%" r="70%">
+				<stop offset="0.7" stop-color="#ddd5f0" />
+				<stop offset="1" stop-color="#a99bd8" />
+			</radialGradient>
+		</defs>
+	</svg>
 	<svg
 		class="lines"
 		viewBox="0 0 {props.width * props.unit} {height * props.unit}"
 		aria-hidden="true"
 	>
 		{#each links as link (link.id)}
-			<path class:best={link.best} class:broken={link.broken} pathLength="1" d={link.path} />
+			<g class:best={link.best} class:broken={link.broken}>
+				<!-- the game's own painted chain (assets/ui/chain.webp), link after link along the
+					gaps between the tiles, on a dark bed so it reads over the board -->
+				<path class="bed" pathLength="1" d={link.path} style:stroke-width="{LINK.width + 2}px" />
+				{#each link.runs as run}
+					<rect
+						class="links"
+						x={-LINK.width / 2}
+						y="0"
+						width={LINK.width}
+						height={run.height}
+						transform="translate({run.x} {run.y}) rotate({run.turn}) scale(1 {run.stretch})"
+						fill="url(#chain-links)"
+					/>
+				{/each}
+				<!-- the brass eye at each end of the chain, against the tile it is made fast to -->
+				{#each link.ends as [x, y]}
+					<circle
+						class="eye"
+						cx={x}
+						cy={y}
+						r={LINK.width * 0.42}
+						stroke-width={LINK.width * 0.26}
+					/>
+				{/each}
+			</g>
 		{/each}
 	</svg>
 </div>
@@ -292,8 +431,20 @@
 		display: grid;
 		place-items: center;
 		border-radius: var(--rad);
+		/* a slab of wet slate from the sea floor: lighter where the light from the surface falls on
+		   its top, a thin bright edge there, shade gathering at its foot */
 		background-color: var(--tile);
+		background-image: linear-gradient(
+			180deg,
+			rgba(120, 178, 226, 0.34) 0%,
+			rgba(120, 178, 226, 0.08) 42%,
+			rgba(3, 16, 34, 0.22) 100%
+		);
+		box-shadow:
+			inset 0 0.06em 0 var(--tile-edge, rgba(190, 226, 255, 0.5)),
+			inset 0 -0.3em 0.5em rgba(3, 16, 34, 0.28);
 		color: var(--text);
+		text-shadow: 0 0.05em 0 rgba(2, 12, 26, 0.55);
 		/* a tile sinks, rises and takes a press in one short eased move, never in a jump */
 		transition:
 			background-color 0.12s,
@@ -312,6 +463,7 @@
 		@media (hover: hover) {
 			&.untouched:hover .face {
 				background-color: var(--tile-hover);
+				filter: brightness(1.12);
 			}
 		}
 
@@ -329,9 +481,20 @@
 		background-color: var(--pick-lip);
 	}
 
+	/* picked: the inside of a shell, violet mother-of-pearl */
 	.tile.picked .face {
 		background-color: var(--pick);
+		background-image: linear-gradient(
+			180deg,
+			rgba(255, 255, 255, 0.42) 0%,
+			rgba(255, 255, 255, 0.08) 45%,
+			rgba(60, 36, 170, 0.3) 100%
+		);
+		box-shadow:
+			inset 0 0.06em 0 rgba(255, 255, 255, 0.75),
+			inset 0 -0.3em 0.5em rgba(70, 44, 180, 0.35);
 		color: var(--pick-ink);
+		text-shadow: 0 0.05em 0 rgba(255, 255, 255, 0.35);
 	}
 
 	/* drawn, not picked: the tile sinks, its face turns flat dark and its number red */
@@ -342,15 +505,31 @@
 		.face {
 			inset: calc(var(--lip) / var(--tile-font-units)) 0 0 0;
 			background-color: var(--sunk);
+			background-image: none;
+			/* a hollow: dark under its upper rim, a faint line of light on the lower one */
+			box-shadow:
+				inset 0 0.28em 0.45em rgba(0, 0, 0, 0.85),
+				inset 0 -0.05em 0 rgba(120, 170, 220, 0.18);
 			color: var(--miss);
+			text-shadow: 0 0 0.5em rgba(255, 93, 98, 0.45);
 		}
 	}
 
 	/* drawn and picked: a pearl lands on the tile (user, 2026-11-30: a pearl, not the green stone;
 	   drawn flat in SVG like the rest of the board, not painted), and brightens once as it settles. The number stands on it in dark ink. */
 	.tile.hit {
+		/* the shell holds its pearl: a darker bed under it */
 		.face {
 			background-color: var(--pick-hit);
+			background-image: radial-gradient(
+				circle at 50% 55%,
+				rgba(30, 14, 110, 0.55),
+				transparent 70%
+			);
+			box-shadow:
+				inset 0 0.06em 0 rgba(255, 255, 255, 0.5),
+				inset 0 -0.3em 0.5em rgba(50, 30, 150, 0.4);
+			text-shadow: none;
 		}
 
 		.num {
@@ -369,6 +548,9 @@
 		width: 94%;
 		height: 92%;
 		translate: -50% -50%;
+		/* it lies on the shell: a soft shade under it */
+		filter: drop-shadow(0 0.08em 0.1em rgba(20, 8, 80, 0.55))
+			drop-shadow(0 0 0.22em rgba(255, 255, 255, 0.55));
 		/* it grows in and settles in one move: the curve itself carries it a little past its size
 		   and back, so there is no pose it stops in on the way */
 		animation:
@@ -377,10 +559,13 @@
 			token-lustre 0.6s 0.2s cubic-bezier(0.4, 0, 0.3, 1) both;
 	}
 
-	/* once it has landed its lustre rises and falls back: nothing leaves the pearl */
+	/* Once it has landed its light swells around it and falls back: nothing leaves the pearl. The
+	   pearl itself is not brightened: it is already near white, and a brighter moment burnt its
+	   shading out to a flat white disc before it settled (user, 2026-12-01). */
 	@keyframes token-lustre {
 		40% {
-			filter: brightness(1.22);
+			filter: drop-shadow(0 0.08em 0.1em rgba(20, 8, 80, 0.55))
+				drop-shadow(0 0 0.4em rgba(255, 255, 255, 0.85));
 		}
 	}
 
@@ -402,9 +587,13 @@
 		/* over before the first ball (KILAU_MARK, 180 ms), which may be this very number */
 		animation: kilau-in 0.17s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
+		/* a plate of dark bronze in a brass frame */
 		.face {
 			background-color: var(--gold-ground);
-			box-shadow: inset 0 0 0 2px var(--gold);
+			background-image: linear-gradient(180deg, rgba(255, 201, 60, 0.2), transparent 60%);
+			box-shadow:
+				inset 0 0 0 2px var(--gold),
+				inset 0 0 0.6em rgba(255, 201, 60, 0.25);
 			color: var(--gold);
 		}
 	}
@@ -420,10 +609,14 @@
 		border-radius: 0 0 var(--rad) var(--rad);
 		background-color: var(--gold);
 		color: var(--gold-ink);
-		font-size: 0.56em;
-		font-weight: 800;
-		line-height: 1.5;
+		font-size: 0.62em;
+		font-weight: 700;
+		line-height: 1.4;
+		letter-spacing: 0.04em;
 		text-align: center;
+		/* the tile's number has a dark edge under it; on this plate the same edge under dark
+		   letters smeared them into a blot (user, 2026-12-01) */
+		text-shadow: none;
 	}
 
 	.tile.kilau .num,
@@ -437,87 +630,43 @@
 		color: var(--gold);
 	}
 
-	/* the plate swells once when its ball is drawn */
-	.tile.glow.fresh .value {
-		animation: value-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+	/* what a drawn number does to its tile, at once: a hit hops, a miss is knocked down, a lucky
+	   ball turns its plate over */
+	.tile.fresh.hit {
+		animation: tile-hit 0.36s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+		z-index: 3;
 	}
 
-	@keyframes value-pop {
-		from {
-			scale: 1.5;
-			translate: 0 -30%;
+	.tile.fresh.miss {
+		animation: tile-miss 0.3s cubic-bezier(0.3, 0, 0.3, 1) both;
+	}
+
+	.tile.fresh.glow {
+		animation: tile-lucky 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+		z-index: 3;
+	}
+
+	@keyframes tile-hit {
+		0% {
+			transform: scale(0.9);
+		}
+		55% {
+			transform: scale(1.14);
 		}
 	}
 
-	/* the ball drops in from above and is gone as its token (or the sunk tile) takes its place */
-	.ball {
-		position: absolute;
-		z-index: 5;
-		left: 50%;
-		top: 50%;
-		width: 1.1em;
-		height: 1.1em;
-		margin: -0.55em;
-		border-radius: 50%;
-		background-color: #fff;
-		opacity: 0;
-		pointer-events: none;
-	}
-
-	.tile.fresh .ball {
-		animation: ball-in 0.2s cubic-bezier(0.5, 0, 0.9, 0.6) both;
-	}
-
-	@keyframes ball-in {
-		from {
-			transform: translateY(-190%) scale(1.25);
-			opacity: 0.95;
-		}
-		80% {
-			opacity: 0.95;
-		}
-		to {
-			transform: translateY(0) scale(0.6);
-			opacity: 0;
+	@keyframes tile-miss {
+		40% {
+			transform: translateY(7%) scale(0.95);
 		}
 	}
 
-	/* and a ring spreads from where it landed, past the tile's edge */
-	.ring {
-		position: absolute;
-		z-index: 5;
-		left: 50%;
-		top: 50%;
-		width: 2.3em;
-		height: 2.3em;
-		margin: -1.15em;
-		border-radius: 50%;
-		box-shadow: inset 0 0 0 2px currentColor;
-		color: var(--faint);
-		opacity: 0;
-		pointer-events: none;
-	}
-
-	.tile.hit .ring {
-		color: var(--hit);
-	}
-
-	.tile.glow .ring {
-		color: var(--gold);
-	}
-
-	.tile.fresh .ring {
-		animation: ring-out 0.52s 0.14s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-	}
-
-	@keyframes ring-out {
-		from {
-			transform: scale(0.3);
-			opacity: 0.95;
+	@keyframes tile-lucky {
+		0% {
+			transform: perspective(20em) rotateX(-85deg) scale(1.1);
 		}
-		to {
-			transform: scale(1.5);
-			opacity: 0;
+		70% {
+			transform: perspective(20em) rotateX(8deg) scale(1.12);
 		}
 	}
 
@@ -527,6 +676,8 @@
 		position: absolute;
 		inset: 0;
 		border-radius: inherit;
+		/* only where the painted tile is: its picture is the mask */
+		mask: var(--img-shell) center / 100% 100% no-repeat;
 		background: linear-gradient(
 			105deg,
 			transparent 30%,
@@ -547,6 +698,68 @@
 		}
 	}
 
+	/* the streak multiplier just rose on this hit: its value lifts off the tile and fades */
+	.raise {
+		position: absolute;
+		z-index: 6;
+		left: 50%;
+		top: 0;
+		padding: 0 0.35em;
+		border-radius: var(--rad-s);
+		background-color: var(--gold);
+		box-shadow: 0 0.12em 0 var(--gold-edge);
+		color: var(--gold-ink);
+		font-size: 0.72em;
+		font-weight: 800;
+		line-height: 1.5;
+		text-shadow: none;
+		white-space: nowrap;
+		pointer-events: none;
+		transform: translate(-50%, -60%);
+		animation: raise 0.95s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+	}
+
+	@keyframes raise {
+		0% {
+			transform: translate(-50%, 40%) scale(0.5);
+			opacity: 0;
+		}
+		18% {
+			transform: translate(-50%, -60%) scale(1.25);
+			opacity: 1;
+		}
+		30%,
+		70% {
+			transform: translate(-50%, -60%) scale(1);
+			opacity: 1;
+		}
+		100% {
+			transform: translate(-50%, -150%) scale(0.9);
+			opacity: 0;
+		}
+	}
+
+	/* the round won: its pearls and lucky balls hop one after another, in the order they were
+	   drawn, and keep answering in a slow wave while the win stands */
+	.cheering .tile.hit .token,
+	.cheering .tile.glow .face {
+		animation: cheer 1.8s calc(0.25s + var(--o) * 0.09s) cubic-bezier(0.3, 0, 0.3, 1) infinite;
+	}
+
+	@keyframes cheer {
+		0%,
+		30%,
+		100% {
+			transform: none;
+		}
+		10% {
+			transform: translateY(-14%) scale(1.12);
+		}
+		20% {
+			transform: translateY(0) scale(0.97);
+		}
+	}
+
 	/* a lucky number waiting to be drawn breathes */
 	.tile.kilau .face {
 		animation: lucky-wait 1.1s ease-in-out infinite alternate;
@@ -563,6 +776,17 @@
 
 		.face {
 			background-color: var(--gold);
+			background-image: linear-gradient(
+				180deg,
+				rgba(255, 255, 255, 0.55) 0%,
+				rgba(255, 255, 255, 0.05) 45%,
+				rgba(160, 96, 0, 0.35) 100%
+			);
+			box-shadow:
+				inset 0 0.06em 0 rgba(255, 255, 255, 0.85),
+				inset 0 -0.3em 0.5em rgba(150, 90, 0, 0.35),
+				0 0 1.1em rgba(255, 201, 60, 0.55);
+			text-shadow: 0 0.05em 0 rgba(255, 255, 255, 0.4);
 			animation: glow-in 0.3s cubic-bezier(0.3, 1.45, 0.55, 1) both;
 		}
 
@@ -597,6 +821,10 @@
 		}
 	}
 
+	.defs {
+		position: absolute;
+	}
+
 	.lines {
 		position: absolute;
 		inset: 0;
@@ -608,22 +836,55 @@
 
 		path {
 			fill: none;
-			stroke: var(--hit);
-			stroke-width: 2px;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+
+		.bed {
+			stroke: rgba(2, 12, 26, 0.8);
+			stroke-width: 13px;
 			stroke-dasharray: 1;
-			animation: draw 0.2s ease-out both;
+			animation: draw 0.22s ease-out both;
+		}
+
+		/* the links come in right behind their bed */
+		.links,
+		.eye {
+			animation: links-in 0.25s 0.1s ease-out both;
+		}
+
+		.eye {
+			fill: #140c02;
+			stroke: #c9963a;
+		}
+
+		g {
 			transition:
 				opacity 0.25s ease-out,
-				stroke 0.25s ease-out;
+				filter 0.25s ease-out;
 		}
 
-		/* a miss broke it: it stays, quieter than the run in play */
-		path.broken {
+		/* a miss broke it: it stays where it lay, dull */
+		g.broken {
 			opacity: 0.5;
+			filter: grayscale(0.8) brightness(0.8);
 		}
 
-		path.best {
-			stroke: var(--gold);
+		/* the run that set the multiplier: lit gold */
+		g.best {
+			filter: brightness(1.35) saturate(1.3) drop-shadow(0 0 5px rgba(255, 201, 60, 0.85));
+		}
+	}
+
+	@keyframes links-in {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@keyframes gaps-in {
+		from {
+			opacity: 0;
 		}
 	}
 
@@ -643,18 +904,194 @@
 			animation-duration: 0.01s;
 		}
 
-		.ball,
-		.ring,
+		.tile.fresh,
+		.links,
+		.bed {
+			animation: none;
+		}
+
+		.raise,
 		.board .tile.picked .face::after {
 			display: none;
 			animation: none;
 		}
 
 		.tile.kilau .face,
-		.tile.glow.fresh .value {
+		.cheering .tile.hit .token,
+		.cheering .tile.glow .face {
 			animation: none;
 		}
 
+		.tile.wait .face {
+			animation: none;
+		}
+	}
+
+	/* at rest the board is not still: light from the surface crosses every open tile in a slow
+	   wave, corner to corner (blind review 5: the board alone measured under 1) */
+	.board:not(.live) .tile.untouched .face::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			105deg,
+			transparent 32%,
+			rgba(170, 225, 255, 0.4) 50%,
+			transparent 68%
+		);
+		background-size: 300% 100%;
+		mask: var(--img-slate) center / 100% 100% no-repeat;
+		animation: gleam 4.2s calc((var(--c) + var(--r) * 1.4) * 0.16s) linear infinite;
+		pointer-events: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.board .tile.untouched .face::after {
+			display: none;
+		}
+	}
+
+	/* ---- Painted tiles (2026-12-01) ----------------------------------------------------------
+	   Three blind reviews read the board as code-drawn blocks on a painted scene. The tiles are
+	   now pictures in the scene's own hand (static/assets/ui/tile-*.webp, masters in
+	   output/kilara-keno/ui-v1): sea slate for an open number, violet mother-of-pearl for a picked
+	   one, a hollow for a miss, bronze in a brass rim for a lucky number, brass-gold for a lucky
+	   ball. Each picture carries its own thick lower edge, so the drawn edge under a tile is gone
+	   and the face fills the tile. The colours keep their meanings. A bonus mode recolours the
+	   open tiles through --tile-filter. */
+	.tile,
+	.tile.picked,
+	.tile.hit,
+	.tile.miss,
+	.tile.kilau,
+	.tile.glow {
+		background: none;
+	}
+
+	.tile .face,
+	.tile.miss .face {
+		inset: 0;
+		border-radius: calc(var(--rad) * 1.2);
+		background: var(--img-slate) center / 100% 100% no-repeat;
+		box-shadow: none;
+		filter: var(--tile-filter, none);
+	}
+
+	.tile .num {
+		/* on the tile's upper face, over its thick lower edge */
+		translate: 0 -6%;
+	}
+
+	.tile.picked .face,
+	.tile.hit .face {
+		background: var(--img-shell) center / 100% 100% no-repeat;
+		filter: none;
+	}
+
+	.tile.hit .face {
+		/* the bed the pearl lies in */
+		background:
+			radial-gradient(circle at 50% 46%, rgba(40, 20, 120, 0.5), transparent 62%),
+			var(--img-shell) center / 100% 100% no-repeat;
+	}
+
+	.tile.hit .token {
+		top: 46%;
+		height: 84%;
+	}
+
+	.tile.hit .num {
+		translate: 0 -8%;
+	}
+
+	.tile.miss .face {
+		background: var(--img-hollow) center / 100% 100% no-repeat;
+		filter: none;
+		text-shadow: 0 0 0.5em rgba(255, 93, 98, 0.55);
+	}
+
+	.tile.miss .num {
+		translate: 0 0;
+	}
+
+	.tile.kilau .face {
+		background: var(--img-bronze) center / 100% 100% no-repeat;
+		box-shadow: none;
+		filter: none;
+		color: var(--gold);
+		text-shadow: 0 0.05em 0 rgba(20, 10, 0, 0.8);
+	}
+
+	.tile.glow .face {
+		background: var(--img-gold) center / 100% 100% no-repeat;
+		/* the glow follows the painted slab's own outline. A box shadow glows around the face's
+		   rectangle only, so the picture's clear margin inside it stayed dark and read as a dark
+		   box with holes at its corners (user, 2026-12-01). */
+		box-shadow: none;
+		filter: drop-shadow(0 0 0.28em rgba(255, 201, 60, 0.75));
+	}
+
+	.tile.picked .face,
+	.tile.hit .face {
+		box-shadow: none;
+	}
+
+	/* waiting and drawn, a lucky tile is the same tile in another colour: the same number, weight
+	   and plate. The drawn number used to be bolder and its plate swelled in, which read as a
+	   plate of another size (user, 2026-12-01). */
+	.tile.kilau .num,
+	.tile.glow .num {
+		font-size: 0.8em;
+		font-weight: 700;
+		translate: 0 -42%;
+	}
+
+	/* the lucky value: a small plate on the tile's lower half, inside its rim */
+	.value {
+		left: 20%;
+		right: 20%;
+		bottom: 15%;
+		border-radius: var(--rad-s);
+		font-size: 0.5em;
+		line-height: 1.4;
+	}
+
+	.editable .tile:active .face {
+		inset: 0;
+		transform: translateY(4%) scale(0.97);
+	}
+
+	.editable .tile.untouched:hover .face {
+		filter: var(--tile-filter, none) brightness(1.2);
+	}
+
+	.live .tile.untouched .face {
+		filter: var(--tile-filter, none) brightness(0.72) saturate(0.8);
+	}
+
+	/* the waiting lucky number breathes by its light, not by a flat colour */
+	.tile.kilau .face {
+		animation: lucky-wait-light 1.1s ease-in-out infinite alternate;
+	}
+
+	@keyframes lucky-wait-light {
+		to {
+			filter: brightness(1.35);
+		}
+	}
+
+	.tile.wait .face {
+		animation: wait-light 0.26s ease-in-out 2 alternate;
+	}
+
+	@keyframes wait-light {
+		to {
+			filter: brightness(1.25);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tile.kilau .face,
 		.tile.wait .face {
 			animation: none;
 		}

@@ -12,9 +12,6 @@ export default {
 		'Lykkerunde: {one} ud af {every} runder markerer {numbers} lykketal ({levels}). Spilserveren afgør, hvilke runder det er.',
 	'Can be played for {cost} the play amount.': 'Kan spilles for {cost} spillebeløbet.',
 	'Costs {cost} the {amount}.': 'Koster {cost} indsatsen.',
-	'{count} lucky numbers in every round.': '{count} lykketal i hver runde.',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'{size} tal, {draws} trukket. Et bom sænker serien med én, aldrig under nul, og afslutter den ikke.',
 	'Own win table. Stays on until you choose a risk.':
 		'Egen gevinsttabel. Forbliver slået til, indtil du vælger en risiko.',
 	'Lower or raise the {amount}.': 'Sænk eller hæv indsatsen.',
@@ -59,12 +56,19 @@ export default {
 	'STREAK LEVEL': 'STIMENIVEAU',
 	'WIN UP TO {amount}': 'GEVINST OP TIL {amount}',
 	'PICK YOUR NUMBERS': 'VÆLG DINE TAL',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'Spil {min} til {max} tal med den risiko, du vælger: {levels}.',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'Spil {sizes} tal med den risiko, du vælger: {levels}.',
 	'CHAIN YOUR HITS': 'TRÆFFERE I TRÆK',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Træffere i træk hæver multiplikatoren, op til {top}.',
 	'PRESS TO START': 'TRYK FOR AT STARTE',
+	'Press the amount to choose it from a list.': 'Tryk på beløbet for at vælge det fra en liste.',
+	'Open {paytable}, {info} and the {audio} switch.': 'Åbn {paytable}, {info} og kontakten {audio}.',
+	'Turn every sound of the game on or off.': 'Tænd eller sluk for alle lyde i spillet.',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': 'TRYK FOR AT FORTSÆTTE',
 	'Replay: the numbers can differ, the result is the same':
 		'Genspilning: tallene kan afvige, resultatet er det samme',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
@@ -87,10 +91,6 @@ export default {
 	'LUCKY ROUND': 'LYKKERUNDE',
 	'play amount': 'spillebeløb',
 	bet: 'indsats',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} tal, {draws} trukket. Lykketal: {kilau}, eller {most} i en lykkerunde ({one} ud af {every} runder). En træffer hæver serien med én, et bom sænker den med én, aldrig under nul; den bedste serie tæller.',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} tal, {draws} trukket, {kilau} lykketal i hver runde. En træffer hæver serien med én, et bom sænker den med én, aldrig under nul; den bedste serie tæller.',
 	'{level} stays on until you choose a risk.':
 		'{level} forbliver slået til, indtil du vælger en risiko.',
 	ACTIVATE: 'AKTIVER',
@@ -126,11 +126,7 @@ export default {
 		'Mens kæden lever efter den sidste kugle, trækkes der ekstrakugler, indtil én er et bom.',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'Kæden lever, når serien er 1 eller mere efter trækningens sidste kugle. Så trækkes én kugle mere, og endnu én, så længe hver er en træffer eller en lykkekugle. Den første ekstrakugle, der er et bom, afslutter runden; der trækkes højst {max} ekstrakugler.',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'Ekstrakugler tæller som alle andre: deres træffere er træffere, de forlænger serien, og deres lykkekugler lægges til lykkemultiplikatoren. Ekstrakugler virker ens i alle tilstande.',
 	'EXTRA BALLS': 'EKSTRAKUGLER',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'Hver tilstand har en topgevinst, dens MAKS. GEVINST. En runde, der ville vinde mere end sin tilstands topgevinst, vinder topgevinsten.',
 	'CHAIN ALIVE': 'KÆDEN LEVER',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'En lykkekugle ganger gevinsten med værdien på sit felt, op til {top}.',
@@ -139,8 +135,6 @@ export default {
 	'best run of hits': 'bedste serie af træffere',
 	LUCKY: 'LYKKE',
 	'lucky balls drawn': 'trukne lykkekugler',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'En runde kan højst vinde {max} i denne tilstand; en runde, der ville vinde mere, vinder {max}.',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= din bedste serie af træffere i træk; en lykkekugle lader serien være, som den er.',
 	'LUCKY MULTIPLIER': 'LYKKEMULTIPLIKATOR',
@@ -165,4 +159,34 @@ export default {
 	'{level} is {modes}.': '{level} er {modes}.',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
 		'Chancen for hvert antal træffere er den samme ved alle risici; kun gevinsttabellen er forskellig. {first} vinder oftere og mindre, {last} sjældnere og større.',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: 'TRÆKNINGER',
+	TOTAL: 'I ALT',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'Ekstrakugler tæller som alle andre: deres træffere er træffere, de forlænger serien, og deres lykkekugler lægges til lykkemultiplikatoren. Bonustilstandene trækker ingen ekstrakugler.',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'{size} tal. Én bonusrunde spiller {rounds} trækninger med {draws} kugler på de samme tal.',
+	'The chain starts with {links} links ({multiplier}).':
+		'Kæden starter med {links} led ({multiplier}).',
+	'Lucky numbers marked in every draw: {count}.': 'Lykketal markeret i hver trækning: {count}.',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'Hver træffer føjer ét led til kæden. Led går aldrig tabt: kæden føres videre fra trækning til trækning, indtil bonusrunden slutter.',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'Kædemultiplikator: {first} ved start, ét trin op for hver {step} led, op til {top} fra {links} led.',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'Hver trækning vinder værdien for sine træffere × kædemultiplikatoren efter sine træffere × lykkemultiplikatoren for den trækning. Bonusrunden vinder summen af sine trækninger.',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'En bonustilstand har ingen stimemultiplikator, ingen lykkerunder og ingen ekstrakugler. Spilserveren afgør hver trækning; intet vælges under en bonusrunde.',
+	'CHAIN MULTIPLIER': 'KÆDEMULTIPLIKATOR',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'Hver tilstand har en topgevinst, dens MAKS. GEVINST. En runde eller en bonusrunde, der ville vinde mere end sin tilstands topgevinst, vinder topgevinsten.',
+	CHAIN: 'KÆDE',
+	LINKS: 'LED',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'{rounds} trækninger med {draws} kugler. Værdierne gælder pr. trækning.',
+	'{draws} DRAWS': '{draws} TRÆKNINGER',
+	'{count} LINKS': '{count} LED',
+	'BONUS ROUNDS': 'BONUSRUNDER',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'{rounds} trækninger på de samme tal. Træffere giver led, der aldrig går tabt, op til {top}.',
 };

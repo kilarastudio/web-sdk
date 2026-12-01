@@ -3,29 +3,41 @@ import { stateSoundDerived } from 'state-shared';
 // The game's sounds are made here, not loaded: one small instrument played by the browser's own
 // synth, so every sound starts on the frame of the animation it belongs to.
 //
-// The design (2026-11-27, the user asked for sounds that fit the animations and reward the
-// player):
-// - One key. Every pitched sound is a note of C major pentatonic, so whatever a round plays, in
-//   any order and overlap, is in tune with itself: a round is heard as one phrase.
-// - Two voices. A mallet (a wooden bar: warm, short) is the player's own numbers: picking them
-//   and hitting them. A bell (a metal bar: bright, ringing) is gold: lucky numbers, the meter's
-//   steps and wins.
-// - A chain is a melody. Each hit in a run plays the next note up the scale and rings a little
-//   brighter than the one before; a miss is a soft low thud on the key's root, and the next hit
-//   starts from the bottom again. A hit that raises the multiplier adds a bell a fifth above.
-// - A win finishes the phrase: the notes of the chord climb as the card comes in, more notes and
-//   more weight the larger the win. A win below the round's cost has no sound: a loss is not
-//   celebrated.
-// - An echo one beat of the draw long (150 ms) and a short room hold the notes together.
+// The design (2026-12-01, for the board without a dropping ball: the user asked for sounds that
+// calm and still reward; it replaces the mallet-and-bell kit of 2026-11-27):
+// - Calm is in how a sound starts and how bright it is. Nothing here has a click or a strike:
+//   every note swells in over a few milliseconds, the voices are close to pure tones, the hits
+//   sit lower than before (G4 up, where a kalimba sits), and the whole mix is turned
+//   down above 4 kHz. A small dark room rounds them off.
+// - A sound is as long as its animation and no longer (user, 2026-12-01: the longer notes ran
+//   past their tiles into the next number, so sound and picture came apart). A number lands
+//   every 250 ms: a hit's note is over inside that beat, as its tile's 360 ms hop settles; a
+//   miss's puff is 80 ms; a lucky ball's three notes fit its tile's 500 ms turn; the chain's
+//   rattle is cut to the meter's 300 ms step; a win's notes climb while the card comes in
+//   (280 ms, 500 ms for a big win). There is no echo: a repeat of the last hit under the next
+//   number's tile was a sound without a picture.
+// - Every sound is plucked: touched, then gone within half a second. Held tones, slow swells
+//   and the shimmer of two tones a hair apart were in the first take of this kit and were heard
+//   as a violin (user, the same day); none is left.
+// - Reward is in what changes. One key (C major pentatonic), so whatever a round plays, in any
+//   order and overlap, is in tune with itself. Each hit in a chain plays the next note up and has
+//   a little more glass over it; a hit that raises the multiplier has a warm low chord plucked
+//   under its note. A win finishes the phrase with the chord climbing over low notes.
+// - Two voices. A drop (a kalimba tine heard through water: its pitch rises into the note like a
+//   bubble) is the player's own numbers: picking them and hitting them. Glass (a small clear chime)
+//   is gold: lucky numbers, the meter's steps and wins.
+// - A miss steps back: a soft low knock under the hits, so a draw is heard as its hits. A win below the round's
+//   cost has no sound: a loss is not celebrated.
+// - Turbo lands a draw at once, and its hits are heard as one quick roll up to the last note.
 // They follow the player's sound settings (master and effects volume) and start with the first
 // press.
 //
 // The sea (2026-11-30, with the painted deep-sea scene): over the instrument, a few recorded
 // sounds of the scene itself, and under everything a quiet bed of water.
 // - The anchor chain rattles when a hit raises the multiplier, and iron rings with it from ×10
-//   up; a win of ten times the cost or more has a ship's bell in a rush of bubbles. The notes
-//   stay: the chain is still a melody. (Bubbles on every miss were tried and dropped: with the
-//   bed they felt like drowning, user 2026-11-30.)
+//   up, both muffled as if heard through water; a win of ten times the cost or more has a ship's
+//   bell in a rush of bubbles. (Bubbles on every miss were tried and dropped: with the bed they
+//   felt like drowning, user 2026-11-30.)
 // - Bubbles are heard only on a win (user, 2026-11-30): the surge of bubbles the scene sends up
 //   then has their rush, fuller for the larger win. The bubbles that always drift up are silent.
 // - The water is a calm 20 s recording (a slow wash, few bubbles) played round and round, its
@@ -41,85 +53,83 @@ const file = (name: string) => `./assets/audio/${name}.mp3`;
 
 const ROOT = 261.63; // C4
 const SCALE = [0, 2, 4, 7, 9];
-// the note a number of steps up the scale from C5: 0 is C5, 1 D5, 2 E5, 3 G5, 4 A5, 5 C6 …
+// The note a number of steps up the scale from G4: 0 is G4, 1 A4, 2 C5, 3 D5, 4 E5, 5 G5 … The
+// scale starts on the key's fifth, not its root: a phone's speaker gives little under 400 Hz,
+// and the first notes of a chain are the ones heard most.
 const step = (index: number) => {
-	const i = Math.max(0, Math.min(index, 11));
-	return ROOT * 2 ** ((12 + SCALE[i % 5] + 12 * Math.floor(i / 5)) / 12);
+	const i = Math.max(0, Math.min(index, 10)) + 3;
+	return ROOT * 2 ** ((SCALE[i % 5] + 12 * Math.floor(i / 5)) / 12);
 };
 const note = (semitones: number) => ROOT * 2 ** (semitones / 12);
 
-// the beat of the draw, which the echo repeats on
-const BEAT = 0.15;
+// how far apart the notes of a turbo draw's roll are
+const ROLL = 0.032;
 
 // Everything a context needs to play the game's sounds. Times are seconds from now: `at` lets a
 // sound be placed ahead (and lets a whole round be rendered offline, to check its levels).
-const createKit = (
+export const createKit = (
 	context: BaseAudioContext,
 	volume: () => number,
 	// the recordings loaded so far (none in an offline render)
 	samples: Partial<Record<Sample, AudioBuffer>> = {},
 ) => {
 	const out = context.createGain();
-	// many notes may sound at once (a fast draw, a win over the last hits): the limiter keeps the
-	// sum from clipping
+	// the whole mix a little darker: nothing sharp reaches the ear
+	const warmth = context.createBiquadFilter();
+	warmth.type = 'highshelf';
+	warmth.frequency.value = 4200;
+	warmth.gain.value = -7;
+	// many notes may sound at once (a turbo draw, a win over the last hits): the limiter keeps
+	// the sum from clipping
 	const limiter = context.createDynamicsCompressor();
 	limiter.threshold.value = -9;
 	limiter.knee.value = 6;
 	limiter.ratio.value = 10;
 	limiter.attack.value = 0.002;
 	limiter.release.value = 0.12;
-	out.connect(limiter).connect(context.destination);
+	out.connect(warmth).connect(limiter).connect(context.destination);
 
-	// the echo: one repeat a beat later, a fainter one after it
-	const echo = context.createDelay(0.5);
-	echo.delayTime.value = BEAT;
-	const echoTone = context.createBiquadFilter();
-	echoTone.type = 'lowpass';
-	echoTone.frequency.value = 2800;
-	const echoBack = context.createGain();
-	echoBack.gain.value = 0.26;
-	echo.connect(echoTone);
-	echoTone.connect(echoBack).connect(echo);
-	echoTone.connect(out);
-
-	// the room: a short tail made from decaying noise (its own fixed sequence, the same every time)
+	// the room: a small dark tail made from decaying noise with its highs taken off (its own fixed
+	// sequence, the same every time)
 	const room = context.createConvolver();
-	const tail = context.createBuffer(2, Math.floor(context.sampleRate * 0.9), context.sampleRate);
-	let seed = 20261127;
+	const tail = context.createBuffer(2, Math.floor(context.sampleRate * 0.45), context.sampleRate);
+	let seed = 20261201;
 	const random = () => {
 		seed = (seed * 1664525 + 1013904223) >>> 0;
 		return seed / 0xffffffff;
 	};
+	// one-pole low-pass near 2 kHz, whatever the context's rate
+	const smooth = 1 - Math.exp((-2 * Math.PI * 2000) / context.sampleRate);
 	for (let channel = 0; channel < 2; channel += 1) {
 		const data = tail.getChannelData(channel);
+		let held = 0;
 		for (let i = 0; i < data.length; i += 1) {
-			data[i] = (random() * 2 - 1) * (1 - i / data.length) ** 3.2;
+			held += smooth * (random() * 2 - 1 - held);
+			data[i] = held * (1 - i / data.length) ** 4;
 		}
 	}
 	room.buffer = tail;
 	const roomOut = context.createGain();
-	roomOut.gain.value = 0.5;
+	roomOut.gain.value = 0.7;
 	room.connect(roomOut).connect(out);
 
-	// where a voice goes: straight out, and how much of it into the echo and the room
-	const bus = (echoSend: number, roomSend: number) => {
+	// where a voice goes: straight out, and how much of it into the room
+	const bus = (roomSend: number) => {
 		const input = context.createGain();
 		input.connect(out);
-		if (echoSend) {
-			const send = context.createGain();
-			send.gain.value = echoSend;
-			input.connect(send).connect(echo);
-		}
-		if (roomSend) {
-			const send = context.createGain();
-			send.gain.value = roomSend;
-			input.connect(send).connect(room);
-		}
+		const send = context.createGain();
+		send.gain.value = roomSend;
+		input.connect(send).connect(room);
 		return input;
 	};
-	const dry = bus(0, 0.04);
-	const soft = bus(0, 0.14);
-	const bright = bus(0.22, 0.2);
+	const dry = bus(0.03);
+	const soft = bus(0.06);
+	const bright = bus(0.07);
+	// the recordings of iron, heard through water
+	const muffled = context.createBiquadFilter();
+	muffled.type = 'lowpass';
+	muffled.frequency.value = 1900;
+	muffled.connect(soft);
 
 	const noise = context.createBuffer(1, context.sampleRate, context.sampleRate);
 	const noiseData = noise.getChannelData(0);
@@ -130,19 +140,21 @@ const createKit = (
 		return context.currentTime + Math.max(0, at);
 	};
 
-	// one partial: a tone that swells in `attack` and dies away in `decay`
+	// one partial: a tone that swells in `attack` and dies away in `decay`. `from`: it starts at
+	// this share of its pitch and rises into it (a bubble); `glide`: it slides to this pitch.
 	const partial = (
 		to: AudioNode,
 		t: number,
 		frequency: number,
 		peak: number,
 		decay: number,
-		{ attack = 0.004, type = 'sine' as OscillatorType, glide = 0 } = {},
+		{ attack = 0.008, type = 'sine' as OscillatorType, glide = 0, from = 1 } = {},
 	) => {
 		const oscillator = context.createOscillator();
 		const envelope = context.createGain();
 		oscillator.type = type;
-		oscillator.frequency.setValueAtTime(frequency, t);
+		oscillator.frequency.setValueAtTime(frequency * from, t);
+		if (from !== 1) oscillator.frequency.exponentialRampToValueAtTime(frequency, t + 0.045);
 		if (glide) oscillator.frequency.exponentialRampToValueAtTime(glide, t + decay * 0.6);
 		envelope.gain.setValueAtTime(0.0001, t);
 		envelope.gain.linearRampToValueAtTime(peak, t + attack);
@@ -152,14 +164,14 @@ const createKit = (
 		oscillator.stop(t + attack + decay + 0.03);
 	};
 
-	// a burst of noise through a filter: the strike of a mallet, the body of a thud, a breath of air
+	// a breath of noise through a filter: air, water, the body of a puff
 	const burst = (
 		to: AudioNode,
 		t: number,
 		peak: number,
 		decay: number,
 		filter: { type: BiquadFilterType; from: number; to?: number; q?: number },
-		attack = 0.002,
+		attack = 0.01,
 	) => {
 		const source = context.createBufferSource();
 		const shape = context.createBiquadFilter();
@@ -178,117 +190,156 @@ const createKit = (
 		source.stop(t + attack + decay + 0.03);
 	};
 
-	// the mallet: a wooden bar. Its fundamental, the bar's own high partial that dies at once, a
-	// little body an octave up, and the strike.
-	const mallet = (to: AudioNode, t: number, frequency: number, level: number, decay: number) => {
-		partial(to, t, frequency, level, decay);
-		partial(to, t, frequency * 4, level * 0.2, decay * 0.22);
-		partial(to, t, frequency * 2, level * 0.1, decay * 0.5, { type: 'triangle' });
-		burst(to, t, level * 0.22, 0.012, { type: 'highpass', from: 2400 });
+	// The drop: a kalimba tine heard through water. The note and its octave rise into pitch like a
+	// bubble and ring; the tine's third partial is there for a moment and gone. No strike. The
+	// octave is strong, so the low notes of a win's chord still reach a phone's speaker.
+	const drop = (to: AudioNode, t: number, frequency: number, level: number, decay: number) => {
+		partial(to, t, frequency, level, decay, { attack: 0.009, from: 0.86 });
+		partial(to, t, frequency * 2, level * 0.45, decay * 0.55, { attack: 0.009, from: 0.86 });
+		partial(to, t, frequency * 3, level * 0.07, decay * 0.18, { attack: 0.005 });
 	};
 
-	// the bell: a metal bar, whose partials are not a harmonic series (1, 2.76, 5.4), which is what
-	// makes it ring
-	const bell = (to: AudioNode, t: number, frequency: number, level: number, decay: number) => {
-		partial(to, t, frequency, level, decay);
-		partial(to, t, frequency * 2.76, level * 0.34, decay * 0.55);
-		partial(to, t, frequency * 5.4, level * 0.14, decay * 0.3);
+	// Glass: a small chime that is touched and dies away, with two soft partials in tune with it
+	// (a metal bar's are not, which is what made the old bell sharp). It is a plucked sound: no
+	// note here is held or swells, because held tones that shimmer are heard as bowed strings
+	// (user, 2026-12-01: "like a violin"). `decay` is cut to at most 0.28 s for the same reason.
+	const glass = (to: AudioNode, t: number, frequency: number, level: number, decay: number) => {
+		const ring = Math.min(decay * 0.55, 0.28);
+		partial(to, t, frequency, level * 1.3, ring, { attack: 0.006 });
+		partial(to, t, frequency * 2, level * 0.3, ring * 0.5, { attack: 0.006 });
+		partial(to, t, frequency * 4, level * 0.07, ring * 0.2, { attack: 0.004 });
 	};
 
-	// A dull low knock on the key's root: a tile sinks. A phone's speaker plays almost nothing
-	// under 200 Hz, so the knock also has a short note at middle C, which is what a phone gives.
-	const thud = (t: number, level: number) => {
-		partial(dry, t, note(-12), level, 0.11, { glide: note(-24), attack: 0.003 });
-		partial(dry, t, note(0), level * 0.4, 0.05, { glide: note(-7), type: 'triangle' });
-		burst(dry, t, level * 0.45, 0.035, { type: 'lowpass', from: 520 });
+	// weight under a note: low notes plucked with it, each with a little of its octave. Short,
+	// like the rest.
+	const bloom = (to: AudioNode, t: number, frequencies: number[], level: number, decay: number) => {
+		const ring = Math.min(decay * 0.45, 0.25);
+		frequencies.forEach((frequency) => {
+			partial(to, t, frequency, level * 1.2, ring, { attack: 0.009, from: 0.9 });
+			partial(to, t, frequency * 2, level * 0.3, ring * 0.6, { attack: 0.009, from: 0.9 });
+		});
+	};
+
+	// A soft low knock: a tile sinks. A short note that falls from C5 to the E under it, with a
+	// dull breath. It sits under the hits but is heard on a phone: the first take was a puff
+	// under 420 Hz, which a phone's speaker did not give at all (user, 2026-12-01: "does a miss
+	// have no sound?").
+	const puff = (t: number, level: number) => {
+		partial(dry, t, note(12), level, 0.08, { glide: note(4), attack: 0.006 });
+		partial(dry, t, note(0), level * 0.6, 0.07, { glide: note(-5), attack: 0.006 });
+		burst(dry, t, level * 0.5, 0.05, { type: 'lowpass', from: 900, to: 300 }, 0.006);
 	};
 
 	// a recording, if it is loaded: at a level, and a little higher or lower each time (`spread`)
 	// so a sound heard often is not heard as the same sound
-	const sample = (to: AudioNode, t: number, name: Sample, level: number, spread = 0) => {
+	// `length`: it is faded out by then, where the recording is longer than its animation
+	const sample = (
+		to: AudioNode,
+		t: number,
+		name: Sample,
+		level: number,
+		spread = 0,
+		length = 0,
+	) => {
 		const buffer = samples[name];
 		if (!buffer) return;
 		const source = context.createBufferSource();
 		const gain = context.createGain();
 		source.buffer = buffer;
 		source.playbackRate.value = 1 + (random() * 2 - 1) * spread;
-		gain.gain.value = level;
+		gain.gain.setValueAtTime(level, t);
 		source.connect(gain).connect(to);
 		source.start(t);
+		if (length) {
+			gain.gain.setValueAtTime(level, t + length * 0.5);
+			gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+			source.stop(t + length + 0.02);
+		}
 	};
 
-	// a small dry click: a button
-	const tick = (t: number, level: number) => {
-		burst(dry, t, level, 0.014, { type: 'bandpass', from: 3200, q: 1.2 });
-		partial(dry, t, 1760, level * 0.4, 0.02);
+	// A hit, at a time of the context. level: the meter's level after it, which sets the note, so
+	// a chain climbs; raised: the hit raised the multiplier.
+	const hit = (t: number, level: number, raised: boolean, fast: boolean) => {
+		const frequency = step(level - 1);
+		const run = Math.min(Math.max(level, 1), 8);
+		// over inside the draw's beat (250 ms), as the tile's hop settles
+		drop(bright, t, frequency, 0.2, fast ? 0.16 : 0.26);
+		// the longer the chain, the more glass over the drop
+		glass(bright, t, frequency * 2, 0.012 + run * 0.006, fast ? 0.16 : 0.3);
+		if (!raised) return;
+		// the meter steps up (300 ms): a warm low chord with the note (its octave below and the
+		// fifth between them) and glass a fifth above, all at once, as one sound
+		bloom(soft, t, [frequency / 2, frequency * 0.75], 0.07, 0.5);
+		glass(bright, t, frequency * 1.5, 0.07, 0.4);
+		// the anchor is hauled up a step: its chain, cut to the step, and iron from the fifth
+		// step (×10) up
+		sample(muffled, t, 'chain', fast ? 0.12 : 0.18, 0.06, 0.3);
+		if (level >= 5) sample(muffled, t, 'clank', 0.18, 0.04);
 	};
 
 	return {
-		// a button of the controls
-		press: (at = 0) => tick(now(at), 0.1),
+		// a button of the controls: a small round blip
+		press: (at = 0) => {
+			const t = now(at);
+			partial(dry, t, note(19), 0.05, 0.04, { attack: 0.004, from: 0.9 });
+			burst(dry, t, 0.02, 0.014, { type: 'lowpass', from: 1500 }, 0.003);
+		},
 
 		// A number is picked: the next note up the scale, softly, so filling the board is a little
 		// rising tune. count: how many numbers are picked after the press.
-		pick: (count: number, at = 0) => mallet(soft, now(at), step(count - 1), 0.11, 0.13),
-		// A number is freed: the note it had, an octave lower and duller.
-		unpick: (count: number, at = 0) => mallet(dry, now(at), step(count) / 2, 0.08, 0.09),
-		// Random Pick shows its numbers one after another: a quick run up the scale.
-		deal: (index: number, at = 0) => mallet(soft, now(at), step(index), 0.06, 0.07),
-		// a press that did nothing (the board is full, numbers are missing): two low notes down
+		pick: (count: number, at = 0) => drop(soft, now(at), step(count - 1), 0.11, 0.2),
+		// A number is freed: the note it had, quieter and shorter.
+		unpick: (count: number, at = 0) => drop(dry, now(at), step(count), 0.06, 0.1),
+		// Random Pick shows its numbers one after another: a quick run up the scale. Also the ticks
+		// of an amount counting up.
+		deal: (index: number, at = 0) => drop(soft, now(at), step(index), 0.055, 0.1),
+		// a press that did nothing (the board is full, numbers are missing): two soft notes down
 		deny: (at = 0) => {
 			const t = now(at);
-			partial(dry, t, note(-8), 0.1, 0.09, { type: 'triangle' });
-			partial(dry, t + 0.085, note(-12), 0.1, 0.13, { type: 'triangle' });
+			partial(dry, t, note(4), 0.08, 0.1);
+			partial(dry, t + 0.09, note(0), 0.08, 0.15);
 		},
 
-		// A round starts: a low knock for the press, and a breath of air while the last round's
-		// tokens fade and its sunk tiles rise (110 to 120 ms).
+		// A round starts: a soft low note that falls, and a breath of water while the last round's
+		// tiles clear.
 		start: (at = 0) => {
 			const t = now(at);
-			partial(dry, t, note(-5), 0.2, 0.12, { glide: note(-17), attack: 0.003 });
-			partial(dry, t, note(7), 0.07, 0.06, { glide: note(-5), type: 'triangle' });
-			burst(dry, t, 0.05, 0.012, { type: 'bandpass', from: 3000, q: 1 });
-			burst(soft, t + 0.01, 0.035, 0.13, { type: 'bandpass', from: 700, to: 2600, q: 0.9 }, 0.04);
+			partial(dry, t, note(-5), 0.12, 0.16, { glide: note(-12), attack: 0.01 });
+			partial(dry, t, note(7), 0.07, 0.1, { glide: note(0), attack: 0.01 });
+			burst(soft, t, 0.04, 0.12, { type: 'lowpass', from: 300, to: 1100 }, 0.03);
 		},
 
-		// A lucky number is marked before the draw: one quiet bell. In a lucky round the three marks
-		// come a beat apart and climb the chord (E, G, C). index: 0 to 2.
+		// A lucky number is marked before the draw: one quiet glass note. In a lucky round the three
+		// marks come a beat apart and climb the chord (E, G, C). index: 0 to 2.
 		mark: (index: number, at = 0) =>
-			bell(bright, now(at), note([16, 19, 24][Math.min(index, 2)]), 0.06, 0.32),
+			glass(bright, now(at), note([16, 19, 24][Math.max(0, Math.min(index, 2))]), 0.045, 0.3),
 
-		// A miss: the tile sinks. Quieter in a fast draw, where the misses come 40 ms apart.
-		miss: (fast = false, at = 0) => thud(now(at), fast ? 0.06 : 0.12),
+		// A miss: the tile sinks. Quieter still in a fast draw.
+		miss: (fast = false, at = 0) => puff(now(at), fast ? 0.06 : 0.11),
 
-		// A hit: the token lands. level: the meter's level after it (the run in play plus the lucky
-		// balls), which sets the note, so a chain climbs; raised: the hit raised the multiplier.
-		// Light crosses the token 200 ms after it lands, and a faint high note goes with it.
-		hit: (level: number, raised = false, fast = false, at = 0) => {
+		hit: (level: number, raised = false, fast = false, at = 0) => hit(now(at), level, raised, fast),
+
+		// A turbo draw landed at once: its hits as one quick roll up the scale that ends on the
+		// meter's note (up to four notes), or a miss's puff when it has none.
+		landed: (hits: number, level: number, raised = false, at = 0) => {
 			const t = now(at);
-			const frequency = step(level - 1);
-			const run = Math.min(Math.max(level, 1), 8);
-			mallet(bright, t, frequency, 0.2, fast ? 0.11 : 0.2);
-			// the longer the chain, the more metal rings over the wood
-			bell(bright, t, frequency * 2, 0.03 + run * 0.011, fast ? 0.12 : 0.26);
-			if (raised) {
-				// the meter steps up: weight under the note, and a bell a fifth above it
-				partial(bright, t, frequency / 2, 0.11, 0.2);
-				bell(bright, t + 0.045, frequency * 1.5, 0.1, fast ? 0.14 : 0.34);
-				// the anchor is hauled up a step: its chain, and iron from the fifth step (×10) up
-				sample(soft, t, 'chain', fast ? 0.16 : 0.26, 0.06);
-				if (level >= 5) sample(bright, t + 0.05, 'clank', 0.3, 0.04);
+			if (hits < 1) return puff(t, 0.11);
+			const count = Math.min(hits, 4);
+			for (let i = 0; i < count - 1; i += 1) {
+				drop(soft, t + i * ROLL, step(level - count + i), 0.09, 0.14);
 			}
-			if (!fast) partial(bright, t + 0.2, frequency * 4, 0.014, 0.34, { attack: 0.09 });
+			hit(t + (count - 1) * ROLL, level, raised, false);
 		},
 
-		// A lucky ball: gold. Three bells up the chord, with a low note under them; it always raises
-		// the meter.
+		// A lucky ball: gold. Three glass notes up the chord over a low note that opens under them.
 		lucky: (fast = false, at = 0) => {
 			const t = now(at);
-			const gap = fast ? 0.03 : 0.06;
-			partial(bright, t, note(12), 0.12, 0.22);
-			bell(bright, t, note(24), 0.15, 0.4);
-			bell(bright, t + gap, note(31), 0.13, 0.48);
-			bell(bright, t + gap * 2, note(36), 0.1, 0.6);
+			// three notes inside the tile's turn (500 ms), the last one down before the next number
+			const gap = fast ? 0.03 : 0.05;
+			bloom(soft, t, [note(0)], 0.09, 0.5);
+			glass(bright, t, note(12), 0.12, 0.4);
+			glass(bright, t + gap, note(19), 0.1, 0.4);
+			glass(bright, t + gap * 2, note(24), 0.085, 0.45);
 		},
 
 		// The scene's surge of bubbles on a win. level 1 or 2 (the largest win's bell has its own
@@ -297,56 +348,40 @@ const createKit = (
 			if (level < 1 || level > 2) return;
 			sample(soft, now(at), 'surge', level === 1 ? 0.14 : 0.22, 0.05);
 		},
-		// The chain is alive after the regular draw: a low chain of two notes rising a fifth and a
-		// bell over them, so the extra balls are heard as a second act.
+		// The chain is alive after the regular draw: the root and its fifth open, and glass over
+		// them, so the extra balls are heard as a second act.
 		alive: (at = 0) => {
 			const t = now(at);
-			partial(bright, t, note(0), 0.16, 0.3);
-			partial(bright, t + 0.12, note(7), 0.16, 0.34);
-			bell(bright, t + 0.24, note(19), 0.12, 0.6);
+			bloom(soft, t, [note(0), note(7)], 0.1, 0.6);
+			glass(bright, t + 0.1, note(19), 0.09, 0.5);
 		},
 
-		// The last ball's held beat: a tone and a breath of air rise for as long as the open numbers
-		// swell, and stop as the ball lands. Returns what ends it early (the draw was skipped).
+		// The last ball's held beat: a breath of water rises for as long as the open numbers swell,
+		// and stops as the number lands. It does not climb or tremble: it waits.
+		// Returns what ends it early (the draw was skipped).
 		suspense: (duration: number, at = 0) => {
 			const t = now(at);
 			const end = t + duration;
 			const envelope = context.createGain();
 			envelope.gain.setValueAtTime(0.0001, t);
-			envelope.gain.exponentialRampToValueAtTime(0.09, end - 0.02);
-			envelope.gain.exponentialRampToValueAtTime(0.0001, end + 0.03);
+			envelope.gain.exponentialRampToValueAtTime(0.08, end - 0.02);
+			envelope.gain.exponentialRampToValueAtTime(0.0001, end + 0.05);
 			envelope.connect(soft);
-
-			const tone = context.createOscillator();
-			tone.type = 'triangle';
-			// from G4 up to the G an octave above: the fifth of the key, which the ball then resolves
-			tone.frequency.setValueAtTime(note(7), t);
-			tone.frequency.exponentialRampToValueAtTime(note(19), end);
-			// a quick tremble, faster than the swell on the board
-			const tremble = context.createOscillator();
-			const depth = context.createGain();
-			const level = context.createGain();
-			tremble.frequency.value = 15;
-			depth.gain.value = 0.35;
-			level.gain.value = 0.65;
-			tremble.connect(depth).connect(level.gain);
-			tone.connect(level).connect(envelope);
 
 			const air = context.createBufferSource();
 			const shape = context.createBiquadFilter();
 			const airLevel = context.createGain();
 			air.buffer = noise;
 			air.loop = true;
-			shape.type = 'bandpass';
-			shape.Q.value = 1.4;
-			shape.frequency.setValueAtTime(500, t);
-			shape.frequency.exponentialRampToValueAtTime(5200, end);
-			airLevel.gain.value = 0.7;
+			shape.type = 'lowpass';
+			shape.frequency.setValueAtTime(300, t);
+			shape.frequency.exponentialRampToValueAtTime(1600, end);
+			airLevel.gain.value = 0.5;
 			air.connect(shape).connect(airLevel).connect(envelope);
 
-			[tone, tremble, air].forEach((source) => {
+			[air].forEach((source) => {
 				source.start(t);
-				source.stop(end + 0.06);
+				source.stop(end + 0.08);
 			});
 			return () => {
 				const stop = context.currentTime;
@@ -356,43 +391,46 @@ const createKit = (
 			};
 		},
 
-		// The round won its cost or more: the chord climbs as the result card comes in (280 ms).
+		// The round won its cost or more: the chord climbs over low notes as the result card comes in.
 		// size 1: the round's cost or more, four notes. size 2: three times the cost, six notes and
-		// a held chord. size 3: ten times, a low note under seven notes, the full chord and an
-		// answer above it. top: the mode's largest win, the whole figure again an octave up.
+		// a held chord. size 3: ten times, a low note under seven notes and the full chord. top: the mode's largest win, the whole figure again an octave up.
 		win: (size: number, top = false, at = 0) => {
 			const t = now(at);
-			const chord = [12, 16, 19, 24, 28, 31, 36];
+			const chord = [0, 4, 7, 12, 16, 19, 24];
 			const notes = chord.slice(0, size === 1 ? 4 : size === 2 ? 6 : 7);
-			const gap = size === 3 ? 0.05 : 0.055;
+			// the last note lands as the card does: 280 ms, or 500 ms for the big card
+			const gap = size === 2 ? 0.05 : 0.07;
+			bloom(
+				soft,
+				t,
+				size === 1 ? [note(0), note(7)] : [note(-12), note(0), note(7)],
+				0.06,
+				size === 1 ? 0.9 : 1.4,
+			);
 			notes.forEach((semitones, i) => {
-				mallet(bright, t + i * gap, note(semitones), 0.17, 0.24);
-				bell(bright, t + i * gap, note(semitones + 12), 0.045 + i * 0.008, 0.3);
+				drop(bright, t + i * gap, note(semitones), 0.16, 0.36);
+				glass(bright, t + i * gap, note(semitones + 12), 0.02 + i * 0.005, 0.4);
 			});
 			const landed = t + (notes.length - 1) * gap;
 			if (size === 1) {
-				bell(bright, landed, note(24), 0.1, 0.6);
+				glass(bright, landed, note(24), 0.07, 0.9);
 				return;
 			}
-			[24, 28, 31].forEach((semitones) => bell(bright, landed, note(semitones), 0.1, 0.9));
+			[12, 16, 19].forEach((semitones) => glass(bright, landed, note(semitones), 0.07, 1.2));
 			if (size < 3) return;
 			// the ship's bell in a rush of bubbles
-			sample(soft, t, 'bigwin', 0.5);
-			// weight: a low root that swells under the run, and a knock where it starts
-			partial(soft, t, note(-12), 0.2, 0.9, { attack: 0.06 });
-			partial(dry, t, note(-12), 0.22, 0.16, { glide: note(-24) });
-			bell(bright, landed, note(36), 0.11, 1.1);
-			// the answer: two bells above the chord, two beats later
-			bell(bright, landed + BEAT * 2, note(31), 0.12, 0.7);
-			bell(bright, landed + BEAT * 3, note(36), 0.14, 1.3);
+			sample(soft, t, 'bigwin', 0.4);
+			// weight: a low root plucked under the run
+			partial(soft, t, note(-12), 0.18, 0.5, { attack: 0.01, from: 0.9 });
+			glass(bright, landed, note(24), 0.08, 1.4);
 			if (!top) return;
-			const again = landed + BEAT * 5;
+			const again = landed + 0.25;
 			chord.forEach((semitones, i) => {
-				mallet(bright, again + i * 0.045, note(semitones + 12), 0.14, 0.24);
-				bell(bright, again + i * 0.045, note(semitones + 12), 0.08, 0.5);
+				drop(bright, again + i * 0.06, note(semitones + 12), 0.13, 0.36);
+				glass(bright, again + i * 0.06, note(semitones + 12), 0.05, 0.6);
 			});
-			[36, 40, 43, 48].forEach((semitones) =>
-				bell(bright, again + 7 * 0.045, note(semitones), 0.1, 1.6),
+			[24, 28, 31, 36].forEach((semitones) =>
+				glass(bright, again + 7 * 0.06, note(semitones), 0.07, 2),
 			);
 		},
 	};
@@ -524,6 +562,7 @@ export const sound = {
 	mark: play((k, index: number) => k.mark(index)),
 	miss: play((k, fast: boolean) => k.miss(fast)),
 	hit: play((k, level: number, raised: boolean, fast: boolean) => k.hit(level, raised, fast)),
+	landed: play((k, hits: number, level: number, raised: boolean) => k.landed(hits, level, raised)),
 	lucky: play((k, fast: boolean) => k.lucky(fast)),
 	alive: play((k) => k.alive()),
 	win: play((k, size: number, top: boolean) => k.win(size, top)),

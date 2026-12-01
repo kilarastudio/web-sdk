@@ -5,7 +5,14 @@
 
 	import config from '../game/config';
 	import { LEVEL_LABELS, LEVEL_NAMES, stakeWord } from '../game/betModeMeta';
-	import { isPremium, modeName, type Level, type Picks } from '../game/keno';
+	import {
+		chainMultiplier,
+		chainStart,
+		isPremium,
+		modeName,
+		type Level,
+		type Picks,
+	} from '../game/keno';
 	import { sentences } from '../game/sentences';
 	import InfoBlock from './InfoBlock.svelte';
 	import LadderStairs from './LadderStairs.svelte';
@@ -20,6 +27,8 @@
 	const t = stateI18nDerived.translate;
 	const social = stateUrlDerived.social();
 	const amount = stakeWord(social);
+	// the amount field's own label, as the screen writes it
+	const amountLabel = social ? 'PLAY AMOUNT' : i18nDerived.bet();
 	const { times, percent } = stateI18nDerived;
 
 	const levelName = (level: string) => LEVEL_NAMES[level as Level];
@@ -69,8 +78,7 @@
 	// social play has no "cost": the base is then simply the play amount
 	const base = social ? '' : t("The base bet is the bet before a bonus mode's cost.");
 
-	// the board's tiles, drawn as the board draws them
-	const TOKEN = 'M11.72 0h16.56L40 11.72v16.56L28.28 40H11.72L0 28.28V11.72z';
+	// the board's tiles, drawn as the board draws them: its own painted slabs and its pearl
 	const tiles = [
 		{ state: 'picked', name: t('Your number') },
 		{ state: 'hit', name: t('Hit') },
@@ -136,7 +144,7 @@
 			{ max: config.maxExtra },
 		),
 		t(
-			'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.',
+			'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.',
 		),
 	];
 
@@ -162,29 +170,56 @@
 				max: times(mode(level, picks).maxWin),
 			}),
 		);
-		const marks =
-			config.levelKilau[level] > config.levelKilau[basic[0]]
-				? t('{count} lucky numbers in every round.', { count: config.levelKilau[level] })
-				: '';
+		const start = chainStart(level);
 		return {
 			level,
 			name: levelName(level),
 			lines: sentences(
 				t(
-					'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.',
-					{ size, draws: config.levelDraws[level] },
+					'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.',
+					{ size, rounds: config.bonus.draws, draws: config.levelDraws[level] },
 				),
-				marks,
+				start > 0
+					? t('The chain starts with {links} links ({multiplier}).', {
+							links: start,
+							multiplier: x(chainMultiplier(start)),
+						})
+					: '',
+				t('Lucky numbers marked in every draw: {count}.', { count: config.levelKilau[level] }),
 				price(level),
 				...facts,
 				t('Own win table. Stays on until you choose a risk.'),
 			),
 		};
 	});
+	// how a bonus mode's purchase is played and paid: the same for both
+	const chainLadder = config.bonus.ladder as readonly number[];
+	const chainRules = [
+		t(
+			'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.',
+		),
+		t(
+			'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.',
+			{
+				first: x(chainLadder[0]),
+				step: config.bonus.step,
+				top: x(chainLadder[chainLadder.length - 1]),
+				links: (chainLadder.length - 1) * config.bonus.step,
+			},
+		),
+		t(
+			'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.',
+		),
+		t(
+			'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.',
+		),
+	];
 
 	// the screen's buttons, by the words they carry
 	const buttons = [
 		{ label: '− +', text: t('Lower or raise the {amount}.', { amount }) },
+		// the amount itself is a button: it opens the list of amounts
+		{ label: amountLabel, text: t('Press the amount to choose it from a list.') },
 		{
 			label: t('Risk'),
 			text: t('Choose {levels}.', { levels: joined(basic.map(levelLabel), 'or') }),
@@ -211,6 +246,15 @@
 			),
 		},
 		{ label: t('Turbo'), text: t('Show the draw faster.') },
+		{
+			label: i18nDerived.menu(),
+			text: t('Open {paytable}, {info} and the {audio} switch.', {
+				paytable: i18nDerived.payTable(),
+				info: i18nDerived.info(),
+				audio: i18nDerived.audio(),
+			}),
+		},
+		{ label: i18nDerived.audio(), text: t('Turn every sound of the game on or off.') },
 	];
 
 	// what is this game's own: the player's numbers stand in for the server's
@@ -282,7 +326,15 @@
 
 		<InfoBlock title={t('THE BOARD')}>
 			<!-- five names in a row: a long word (Glückszahl, on a narrow phone) shrinks, all five alike -->
-			<div class="tiles" role="list" use:fitText={{ items: 'strong' }}>
+			<div
+				class="tiles"
+				role="list"
+				style:--img-shell="url('./assets/ui/tile-shell.webp')"
+				style:--img-gold="url('./assets/ui/tile-gold.webp')"
+				style:--img-bronze="url('./assets/ui/tile-bronze.webp')"
+				style:--img-hollow="url('./assets/ui/tile-hollow.webp')"
+				use:fitText={{ items: 'strong' }}
+			>
 				{#each tiles as tile}
 					<div class="item" role="listitem">
 						<span class="tile {tile.state}" aria-hidden="true">
@@ -290,19 +342,21 @@
 								{#if tile.state === 'hit'}
 									<!-- the pearl a hit leaves on the board -->
 									<svg class="token" viewBox="0 0 40 40">
-										<circle cx="20" cy="20" r="20" fill="#c9c2e0" />
-										<circle cx="17.5" cy="17.5" r="16.4" fill="#f4f0ea" />
-										<ellipse
-											cx="12.5"
-											cy="11"
-											rx="5.4"
-											ry="3"
-											transform="rotate(-38 12.5 11)"
-											fill="#fff"
-										/>
+										<defs>
+											<radialGradient id="rules-pearl-rim" cx="40%" cy="38%" r="70%">
+												<stop offset="0.7" stop-color="#ddd5f0" />
+												<stop offset="1" stop-color="#a99bd8" />
+											</radialGradient>
+											<radialGradient id="rules-pearl-body" cx="38%" cy="34%" r="72%">
+												<stop offset="0" stop-color="#ffffff" />
+												<stop offset="0.62" stop-color="#ffffff" />
+												<stop offset="0.88" stop-color="#f1edf8" />
+												<stop offset="1" stop-color="#d9d1ee" />
+											</radialGradient>
+										</defs>
+										<circle cx="20" cy="20" r="20" fill="url(#rules-pearl-rim)" />
+										<circle cx="18.2" cy="18" r="17" fill="url(#rules-pearl-body)" />
 									</svg>
-								{:else if tile.state === 'glow'}
-									<svg class="token" viewBox="0 0 40 40"><path d={TOKEN} /></svg>
 								{/if}
 								<span class="num">7</span>
 								{#if tile.value}
@@ -349,6 +403,11 @@
 			</dl>
 		</InfoBlock>
 
+		<InfoBlock title={t('CHAIN MULTIPLIER')}>
+			<LadderStairs chain />
+			<div data-test="chain-rules">{@render points(sentences(...chainRules))}</div>
+		</InfoBlock>
+
 		<InfoBlock title={t('STREAK MULTIPLIER')}>
 			<LadderStairs />
 			{@render points(sentences(...streak))}
@@ -390,7 +449,7 @@
 			{@render points(
 				sentences(
 					t(
-						"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.",
+						"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.",
 					),
 				),
 			)}
@@ -405,7 +464,6 @@
 
 <style lang="scss">
 	/* the game's own colours, as on the board (KenoTable) */
-	$pick: #9b87ff;
 	$gold: #ffc93c;
 	$hit: #3fe082;
 	$line: rgba(255, 255, 255, 0.07);
@@ -476,118 +534,111 @@
 		}
 	}
 
+	/* The board's own tiles (updated 2026-12-01 at the user's request: these were the flat blocks
+	   of the look before the painted board). Each is the slab the board paints for that state. */
 	.tile {
 		position: relative;
 		flex: none;
-		width: 2.9em;
-		height: 2.9em;
-		border-radius: var(--rad);
-		background-color: #171f2f;
+		/* as wide as its column lets it be on a narrow phone, and always the slab's shape */
+		width: min(3.7em, 92%);
+		aspect-ratio: 3.7 / 3;
 		font-size: 1em;
-		font-weight: 600;
+		/* as a button's text on the board: the lifted lucky number is moved by its own line */
+		line-height: 1.2;
+		font-weight: 700;
 		font-variant-numeric: tabular-nums;
 
 		.face {
 			position: absolute;
-			inset: 0 0 0.24em 0;
+			inset: 0;
 			display: grid;
 			place-items: center;
-			border-radius: var(--rad);
-			background-color: #28344c;
-			color: #f3f5fb;
+			background: var(--img-shell) center / 100% 100% no-repeat;
+			color: #150c40;
+			/* the board's own proportion: its numbers are about half a tile high */
+			font-size: 1.45em;
 		}
 
 		.num {
 			position: relative;
 			z-index: 2;
+			/* on the slab's upper face, over its thick lower edge */
+			translate: 0 -6%;
 		}
 
 		.token {
 			position: absolute;
 			z-index: 1;
 			left: 50%;
-			top: 50%;
-			width: 88%;
-			height: 88%;
+			top: 46%;
+			height: 84%;
+			aspect-ratio: 1;
 			translate: -50% -50%;
+			filter: drop-shadow(0 0.08em 0.1em rgba(20, 8, 80, 0.55))
+				drop-shadow(0 0 0.22em rgba(255, 255, 255, 0.55));
 		}
 
-		/* the lucky value: a gold plate along the tile's foot, the number lifted over it */
+		/* the lucky value, as the board has it: a small plate on the tile's lower half, inside its
+		   rim, and the number smaller and lifted over it */
 		.value {
 			position: absolute;
 			z-index: 3;
-			left: 0;
-			right: 0;
-			bottom: 0;
-			border-radius: 0 0 var(--rad) var(--rad);
+			left: 20%;
+			right: 20%;
+			bottom: 15%;
+			border-radius: 0.5em;
 			background-color: $gold;
 			color: #2e2100;
-			font-size: 0.56em;
-			font-weight: 800;
-			line-height: 1.5;
+			font-size: 0.5em;
+			font-weight: 700;
+			line-height: 1.4;
+			letter-spacing: 0.04em;
 			text-align: center;
+			text-shadow: none;
 		}
 
-		&.picked,
-		&.hit {
-			background-color: #6450d6;
-		}
-
-		&.picked .face {
-			background-color: $pick;
-			color: #150c40;
-		}
-
-		&.hit {
-			.face {
-				background-color: #6f5be0;
-			}
-
-			.num {
-				color: #150c40;
-				font-weight: 700;
-			}
+		&.hit .face {
+			/* the bed the pearl lies in */
+			background:
+				radial-gradient(circle at 50% 46%, rgba(40, 20, 120, 0.5), transparent 62%),
+				var(--img-shell) center / 100% 100% no-repeat;
 		}
 
 		&.miss {
-			background-color: #080c16;
-
 			.face {
-				inset: 0.24em 0 0 0;
-				background: #080c16 repeating-conic-gradient(#111829 0 25%, transparent 0 50%) 0 0 / 4px 4px;
+				background-image: var(--img-hollow);
 				color: #ff5d62;
+				text-shadow: 0 0 0.5em rgba(255, 93, 98, 0.55);
+			}
+
+			.num {
+				translate: 0 0;
 			}
 		}
 
 		&.kilau .num,
 		&.glow .num {
-			translate: 0 -22%;
+			font-size: 0.8em;
+			translate: 0 -42%;
 		}
 
-		&.kilau {
-			background-color: #4a3a0c;
-
-			.face {
-				background-color: #2a2210;
-				box-shadow: inset 0 0 0 2px $gold;
-				color: $gold;
-			}
+		&.kilau .face {
+			background-image: var(--img-bronze);
+			color: $gold;
+			text-shadow: 0 0.05em 0 rgba(20, 10, 0, 0.8);
 		}
 
 		&.glow {
-			background-color: #5f4a12;
-
 			.face {
-				background-color: #8a6a12;
-			}
-
-			.token {
-				fill: #ffcf45;
-			}
-
-			.num {
+				background-image: var(--img-gold);
 				color: #2e2100;
-				font-weight: 700;
+				text-shadow: 0 0.05em 0 rgba(255, 255, 255, 0.4);
+				filter: drop-shadow(0 0 0.28em rgba(255, 201, 60, 0.75));
+			}
+
+			.value {
+				background-color: #2e2100;
+				color: $gold;
 			}
 		}
 	}

@@ -13,9 +13,11 @@
 	// in the page from the server; GameLoader carries its bar on and fades it out when it is full:
 	// the game has no assets to wait for, so the bar fills as soon as the scripts run),
 	// then this welcome screen, the first to stand in the game's sea (ScenePixi.svelte moves behind
-	// it): the name, the most a round of the 1× game can win, and the four things that make the
-	// game, each drawn with the board's own tiles and in motion. A press anywhere, or Space, opens
-	// the game.
+	// it): the name, the most a round can win, and the four things that make the game, each drawn
+	// with the board's own painted tiles and brass chain and in motion: picking numbers, the
+	// chain, lucky numbers and the bonus rounds (five draws on one chain; the largest win is
+	// theirs, so they stand here and extra balls are left to the rules). A press anywhere, or
+	// Space, opens the game.
 	type Props = {
 		onloaded: () => void;
 	};
@@ -28,13 +30,13 @@
 
 	const basic = config.levels.filter((level) => !isPremium(level as Level)) as Level[];
 	const sizes = levelPicks(basic[0]);
-	const topWin = Math.max(
-		...Object.values(config.betModes)
-			.filter((mode) => !isPremium(mode.level as Level))
-			.map((mode) => mode.maxWin),
-	);
+	// the most any round of the game can win (the bonus modes included: the info page names the
+	// same figure as the game's highest win)
+	const topWin = Math.max(...Object.values(config.betModes).map((mode) => mode.maxWin));
 	const topMultiplier = config.ladder[config.ladder.length - 1];
 	const topLucky = Math.max(...config.luckyValues);
+	const bonusDraws = Array.from({ length: config.bonus.draws }, (_, index) => index + 1);
+	const topChain = config.bonus.ladder[config.bonus.ladder.length - 1];
 
 	// "WIN UP TO {amount}" in the player's language, taken apart around the amount, so the amount
 	// can stand alone as the screen's largest line
@@ -52,7 +54,17 @@
 <GameLoader html={loaderHtml()} progress={100} loaded onend={() => (filled = true)} />
 
 {#if filled}
-	<button type="button" class="welcome" class:leaving={pressed} data-test="welcome" onclick={start}>
+	<button
+		type="button"
+		class="welcome"
+		class:leaving={pressed}
+		data-test="welcome"
+		style:--img-slate="url('./assets/ui/tile-slate.webp')"
+		style:--img-shell="url('./assets/ui/tile-shell.webp')"
+		style:--img-gold="url('./assets/ui/tile-gold.webp')"
+		style:--img-chain="url('./assets/ui/chain.webp')"
+		onclick={start}
+	>
 		<span class="column">
 			<span class="logo" aria-label="Keno Chain">
 				<img src="./assets/ui/logo.webp" alt="" draggable="false" />
@@ -75,9 +87,12 @@
 					</span>
 					<span class="title">{t('PICK YOUR NUMBERS')}</span>
 					<span class="text">
-						{t('Play {min} to {max} numbers at the risk you choose: {levels}.', {
-							min: sizes[0],
-							max: sizes[sizes.length - 1],
+						{t('Play {sizes} numbers at the risk you choose: {levels}.', {
+							// the sizes have gaps (4, 6, 8, 10): written out, not as a range
+							sizes: t('{list} or {last}', {
+								list: sizes.slice(0, -1).join(', '),
+								last: sizes[sizes.length - 1],
+							}),
 							levels: basic.map((level) => LEVEL_LABELS[level]).join(', '),
 						})}
 					</span>
@@ -106,13 +121,15 @@
 					</span>
 				</span>
 				<span class="feature">
-					<span class="art extra" aria-hidden="true">
-						<i></i><i class="hit"></i><i class="hit more"></i><i class="hit more"></i>
+					<span class="art draws" aria-hidden="true">
+						{#each bonusDraws as n}<em style:--n={n}>{n}</em>{/each}
+						<strong>×{topChain}</strong>
 					</span>
-					<span class="title">{t('EXTRA BALLS')}</span>
+					<span class="title">{t('BONUS ROUNDS')}</span>
 					<span class="text">
 						{t(
-							'While the chain is alive after the last ball, extra balls are drawn until one misses.',
+							'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.',
+							{ rounds: config.bonus.draws, top: `×${topChain}` },
 						)}
 					</span>
 				</span>
@@ -127,9 +144,6 @@
 <style lang="scss">
 	.welcome {
 		--u: min(calc(100vw / 34), calc(100dvh / 96), 18px);
-		--tile: #224c74;
-		--tile-lip: #061628;
-
 		position: fixed;
 		inset: 0;
 		z-index: 30;
@@ -249,31 +263,38 @@
 		max-width: 100%;
 		padding: 1.5em 1.4em 1.4em;
 		border-radius: 1.2em;
-		background: rgba(5, 17, 33, 0.5);
+		/* the game's own field: painted stone with a thin brass line */
+		background-color: rgba(5, 17, 33, 0.72);
+		background-image:
+			linear-gradient(180deg, rgba(40, 84, 128, 0.28), rgba(4, 14, 28, 0.6)), var(--kc-panel);
+		background-size:
+			auto,
+			30em auto;
+		box-shadow:
+			inset 0 0 0 0.12em rgba(196, 150, 70, 0.55),
+			inset 0 0.2em 0 rgba(190, 226, 255, 0.1);
 	}
 
 	.art {
 		position: relative;
 		display: flex;
-		align-items: flex-end;
-		gap: 0.45em;
-		height: 2.5em;
-		margin-bottom: 1em;
+		align-items: center;
+		gap: 0.35em;
+		height: 2.9em;
+		margin-bottom: 0.9em;
 
+		/* the board's own painted tiles */
 		i {
 			position: relative;
 			display: block;
-			width: 2.5em;
-			height: 2.2em;
-			border-radius: 0.4em;
-			background: var(--tile);
-			box-shadow: 0 0.3em 0 var(--tile-lip);
+			width: 2.9em;
+			height: 2.9em;
+			background: var(--img-slate) center / 100% 100% no-repeat;
 		}
 
 		/* every picture plays what it shows, over and over: picks light up, hits land */
 		.pick {
-			background: #9b87ff;
-			box-shadow: 0 0.3em 0 #6450d6;
+			background-image: var(--img-shell);
 			animation: art-pick 2.4s ease-in-out infinite;
 
 			&:nth-of-type(4) {
@@ -285,22 +306,23 @@
 			}
 		}
 
-		/* a hit: the picked tile with the board's pearl on it */
+		/* a hit: the shell tile with the board's pearl on it */
 		.hit {
-			background: #9b87ff;
-			box-shadow: 0 0.3em 0 #6450d6;
+			background-image: var(--img-shell);
 
 			&::after {
 				content: '';
 				position: absolute;
 				left: 50%;
-				top: 50%;
+				top: 46%;
 				width: 1.5em;
 				height: 1.5em;
 				margin: -0.75em;
 				border-radius: 50%;
-				background: #f4f0ea;
-				box-shadow: inset -0.14em -0.14em 0 #c9c2e0;
+				background:
+					radial-gradient(circle at 32% 28%, #fff 0 16%, transparent 17%),
+					radial-gradient(circle at 40% 36%, #fff 60%, #f1edf8 86%, #d9d1ee);
+				box-shadow: 0 0.08em 0.12em rgba(20, 8, 80, 0.55);
 			}
 
 			animation: art-hit 2.4s ease-in-out infinite;
@@ -312,32 +334,17 @@
 			&:nth-of-type(3) {
 				animation-delay: 0.6s;
 			}
-
-			&:nth-of-type(4) {
-				animation-delay: 0.9s;
-			}
-		}
-
-		/* the extra balls stand a little apart, framed in the win colour */
-		.more {
-			outline: 0.16em solid #ffc93c;
-			outline-offset: 0.12em;
-		}
-
-		&.extra i:nth-of-type(3) {
-			margin-left: 0.5em;
 		}
 
 		.lucky {
-			background: #ffcf45;
-			box-shadow: 0 0.3em 0 #c2850a;
-
+			background-image: var(--img-gold);
+			filter: drop-shadow(0 0 0.3em rgba(255, 201, 60, 0.6));
 			animation: art-lucky 1.2s ease-in-out infinite alternate;
 
 			/* the multiplier the lucky number carries, as on the board */
 			u {
 				position: absolute;
-				inset: 0;
+				inset: 0 0 8%;
 				display: grid;
 				place-items: center;
 				color: #2e2100;
@@ -348,41 +355,83 @@
 			}
 		}
 
-		/* the chain: gold links that join each hit to the next, and the stairs they climb */
+		/* the chain: the board's brass links from each hit to the next, and the stairs they climb */
 		&.chain {
 			i:nth-of-type(2)::before,
 			i:nth-of-type(3)::before {
 				content: '';
 				position: absolute;
-				top: 50%;
-				left: -0.75em;
-				width: 1.05em;
-				height: 0.36em;
-				border-radius: 0.1em;
-				background: #ffc93c;
-				transform: translateY(-50%);
 				z-index: 1;
+				top: 46%;
+				left: -0.18em;
+				/* the painted link stands upright: laid on its side across the gap */
+				width: 0.5em;
+				height: 1.5em;
+				margin: -0.75em -0.25em;
+				background: var(--img-chain) center / 100% 0.75em repeat-y;
+				transform: rotate(90deg);
+				filter: drop-shadow(0 0.06em 0.06em rgba(2, 8, 20, 0.8));
 			}
 
 			b {
+				align-self: flex-end;
 				display: block;
-				width: 0.9em;
-				margin-left: -0.25em;
-				border-radius: 0.2em;
-				background: #ffc93c;
+				width: 0.8em;
+				margin-left: -0.1em;
+				border-radius: 0.18em;
+				background: linear-gradient(90deg, #f6d07a, #c9963a 60%, #8a5f1c);
+				box-shadow: inset 0 0.08em 0 rgba(255, 244, 200, 0.7);
+				animation: art-step 2.4s ease-in-out infinite;
 
 				&:nth-of-type(1) {
-					height: 0.8em;
+					height: 0.9em;
 					margin-left: 0.5em;
 				}
 
 				&:nth-of-type(2) {
-					height: 1.6em;
+					height: 1.7em;
+					animation-delay: 0.3s;
 				}
 
 				&:nth-of-type(3) {
-					height: 2.4em;
+					height: 2.5em;
+					animation-delay: 0.6s;
 				}
+			}
+		}
+
+		/* the bonus rounds: five draws, lit one after another, and the multiplier they climb to */
+		&.draws {
+			gap: 0.3em;
+
+			em {
+				display: grid;
+				place-items: center;
+				width: 1.9em;
+				height: 2.3em;
+				border-radius: 0.35em;
+				background-color: rgba(4, 16, 32, 0.8);
+				box-shadow: inset 0 0 0 0.1em rgba(196, 150, 70, 0.55);
+				color: #95a3bc;
+				font-size: 1em;
+				font-style: normal;
+				font-weight: 700;
+				animation: art-draw 3s calc(var(--n) * 0.4s) ease-in-out infinite;
+			}
+
+			strong {
+				display: grid;
+				place-items: center;
+				height: 2.3em;
+				margin-left: 0.35em;
+				padding: 0 0.5em;
+				border-radius: 0.35em;
+				background: linear-gradient(#ffe38a, #ffc93c 55%, #e39a1a);
+				box-shadow: inset 0 -0.14em 0 rgba(120, 66, 0, 0.45);
+				color: #2e2100;
+				font-size: 1.15em;
+				font-weight: 800;
+				animation: art-lucky 1.5s ease-in-out infinite alternate;
 			}
 		}
 	}
@@ -439,6 +488,33 @@
 		}
 	}
 
+	@keyframes art-step {
+		0%,
+		50%,
+		100% {
+			filter: none;
+		}
+		14% {
+			filter: brightness(1.35);
+		}
+	}
+
+	@keyframes art-draw {
+		0%,
+		30%,
+		100% {
+			background-color: rgba(4, 16, 32, 0.8);
+			box-shadow: inset 0 0 0 0.1em rgba(196, 150, 70, 0.55);
+			color: #95a3bc;
+		}
+		8%,
+		18% {
+			background-color: rgba(60, 46, 8, 0.85);
+			box-shadow: inset 0 0 0 0.16em #ffc93c;
+			color: #ffc93c;
+		}
+	}
+
 	@keyframes art-lucky {
 		to {
 			transform: scale(1.12);
@@ -473,7 +549,10 @@
 	@media (prefers-reduced-motion: reduce) {
 		.figure,
 		.prompt,
-		.art i {
+		.art i,
+		.art b,
+		.art em,
+		.art strong {
 			animation: none;
 		}
 	}

@@ -12,10 +12,6 @@ export default {
 		'ラッキーラウンド：{every}ラウンドに{one}回、ラッキーナンバーが{numbers}個マークされます（{levels}）。どのラウンドかはゲームサーバーが決定します。',
 	'Can be played for {cost} the play amount.': 'プレイ額の{cost}でプレイできます。',
 	'Costs {cost} the {amount}.': '費用は{amount}の{cost}です。',
-	'{count} lucky numbers in every round.':
-		'すべてのラウンドでラッキーナンバーが{count}個マークされます。',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'数字{size}個、{draws}個を抽選。ミスで連続ヒット数が1減りますが、0未満にはならず、途切れることもありません。',
 	'Own win table. Stays on until you choose a risk.':
 		'専用の配当表。リスクを選ぶまで有効のままです。',
 	'Lower or raise the {amount}.': '{amount}額を下げたり上げたりします。',
@@ -61,11 +57,19 @@ export default {
 	'STREAK LEVEL': 'ストリークレベル',
 	'WIN UP TO {amount}': '最大{amount}の配当',
 	'PICK YOUR NUMBERS': '数字を選ぼう',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'{min}〜{max}個の数字を、選んだリスクでプレイ：{levels}。',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'{sizes}個の数字を、選んだリスクでプレイ：{levels}。',
 	'CHAIN YOUR HITS': 'ヒットをつなげよう',
 	'Hits in a row raise the multiplier, up to {top}.': '連続ヒットで倍率アップ、最大{top}。',
 	'PRESS TO START': '押してスタート',
+	'Press the amount to choose it from a list.': '金額を押すと、リストから選べます。',
+	'Open {paytable}, {info} and the {audio} switch.':
+		'{paytable}、{info}、{audio}スイッチを開きます。',
+	'Turn every sound of the game on or off.': 'ゲームのすべての音をオンまたはオフにします。',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': '押して続行',
 	'Replay: the numbers can differ, the result is the same':
 		'リプレイ：数字は異なる場合がありますが、結果は同じです',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
@@ -88,10 +92,6 @@ export default {
 	'LUCKY ROUND': 'ラッキーラウンド',
 	'play amount': 'プレイ額',
 	bet: 'ベット',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'数字{picks}個、{draws}個を抽選。ラッキーナンバーは{kilau}個、ラッキーラウンドでは{most}個（{every}ラウンドに{one}回）。ヒットで連続ヒット数が1増え、ミスで1減ります（0未満にはなりません）。最高連続ヒット数が使われます。',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'数字{picks}個、{draws}個を抽選、すべてのラウンドでラッキーナンバー{kilau}個。ヒットで連続ヒット数が1増え、ミスで1減ります（0未満にはなりません）。最高連続ヒット数が使われます。',
 	'{level} stays on until you choose a risk.': '{level}はリスクを選ぶまで有効のままです。',
 	ACTIVATE: '有効化',
 	'{level} IS ACTIVE': '{level}有効中',
@@ -124,11 +124,7 @@ export default {
 		'最後のボールの後もチェーンが続いていれば、ミスが出るまでエクストラボールが抽選されます。',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'抽選の最後のボールの後に連続ヒット数が1以上なら、チェーンは続いています。その場合もう1球抽選され、ヒットかラッキーボールである限りさらに続きます。ミスになった最初のエクストラボールでラウンドは終了します。エクストラボールは最大{max}球です。',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'エクストラボールも他のボールと同じように数えられます。ヒットはヒットとなり、連続ヒットを伸ばし、ラッキーボールはラッキー倍率に加算されます。エクストラボールはすべてのモードで同じです。',
 	'EXTRA BALLS': 'エクストラボール',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'各モードには上限配当（最大配当）があります。モードの上限配当を超える配当になるラウンドは、上限配当となります。',
 	'CHAIN ALIVE': 'チェーン継続',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'ラッキーボールはマスの値で配当を掛けます。最大{top}。',
@@ -137,8 +133,6 @@ export default {
 	'best run of hits': '最高連続ヒット数',
 	LUCKY: 'ラッキー',
 	'lucky balls drawn': '抽選されたラッキーボール',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'このモードでは1ラウンドの配当は最大{max}です。それを超える配当になるラウンドは{max}となります。',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= 最高連続ヒット数。ラッキーボールは連続ヒットをそのままにします。',
 	'LUCKY MULTIPLIER': 'ラッキー倍率',
@@ -163,4 +157,35 @@ export default {
 	'{level} is {modes}.': '{level}は{modes}です。',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
 		'どのリスクでも、各ヒット数の確率は同じです。異なるのは配当表だけです。{first}は小さな配当が頻繁に、{last}は大きな配当がまれに出ます。',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: '抽選',
+	TOTAL: '合計',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'エクストラボールも他のボールと同じように数えられます。ヒットはヒットとなり、連続ヒットを伸ばし、ラッキーボールはラッキー倍率に加算されます。ボーナスモードではエクストラボールは抽選されません。',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'数字{size}個。1回のボーナスラウンドで、同じ数字に対して{draws}球の抽選を{rounds}回行います。',
+	'The chain starts with {links} links ({multiplier}).':
+		'チェーンは{links}リンクから始まります（{multiplier}）。',
+	'Lucky numbers marked in every draw: {count}.':
+		'各抽選でマークされるラッキーナンバー：{count}個。',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'ヒットごとにチェーンに1リンクが加わります。リンクが失われることはありません。チェーンはボーナスラウンドが終わるまで抽選から抽選へ引き継がれます。',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'チェーン倍率：開始時は{first}、{step}リンクごとに1段階上がり、{links}リンクから最大{top}です。',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'各抽選の配当は、ヒット数の値 × そのヒット後のチェーン倍率 × その抽選のラッキー倍率です。ボーナスラウンドの配当は各抽選の合計です。',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'ボーナスモードにはストリーク倍率、ラッキーラウンド、エクストラボールはありません。すべての抽選はゲームサーバーが決定し、ボーナスラウンド中に選択することはありません。',
+	'CHAIN MULTIPLIER': 'チェーン倍率',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'各モードには上限配当（最大配当）があります。モードの上限配当を超える配当になるラウンドまたはボーナスラウンドは、上限配当となります。',
+	CHAIN: 'チェーン',
+	LINKS: 'リンク',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'{draws}球の抽選を{rounds}回。値は抽選1回あたりです。',
+	'{draws} DRAWS': '抽選{draws}回',
+	'{count} LINKS': '{count}リンク',
+	'BONUS ROUNDS': 'ボーナスラウンド',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'同じ数字で{rounds}回の抽選。ヒットで加わるリンクは失われず、最大{top}まで。',
 };

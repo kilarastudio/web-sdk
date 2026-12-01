@@ -12,9 +12,6 @@ export default {
 		'럭키 라운드: {every}라운드 중 {one}라운드는 럭키 넘버를 {numbers}개 표시합니다({levels}). 어느 라운드인지는 게임 서버가 결정합니다.',
 	'Can be played for {cost} the play amount.': '플레이 금액의 {cost}로 플레이할 수 있습니다.',
 	'Costs {cost} the {amount}.': '비용은 {amount}의 {cost}입니다.',
-	'{count} lucky numbers in every round.': '모든 라운드에서 럭키 넘버 {count}개를 표시합니다.',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'번호 {size}개, {draws}개 추첨. 미적중 시 연속 적중 수가 1 줄지만 0 아래로는 내려가지 않으며 끊기지 않습니다.',
 	'Own win table. Stays on until you choose a risk.':
 		'전용 배당표. 리스크를 선택할 때까지 켜져 있습니다.',
 	'Lower or raise the {amount}.': '{amount} 금액을 낮추거나 높입니다.',
@@ -60,12 +57,19 @@ export default {
 	'STREAK LEVEL': '스트릭 레벨',
 	'WIN UP TO {amount}': '최대 {amount} 당첨',
 	'PICK YOUR NUMBERS': '번호를 고르세요',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'원하는 리스크로 번호 {min}~{max}개를 플레이: {levels}.',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'원하는 리스크로 번호 {sizes}개를 플레이: {levels}.',
 	'CHAIN YOUR HITS': '적중을 이어가세요',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'연속 적중으로 배수가 올라갑니다. 최대 {top}.',
 	'PRESS TO START': '눌러서 시작',
+	'Press the amount to choose it from a list.': '금액을 누르면 목록에서 선택할 수 있습니다.',
+	'Open {paytable}, {info} and the {audio} switch.': '{paytable}, {info}, {audio} 스위치를 엽니다.',
+	'Turn every sound of the game on or off.': '게임의 모든 소리를 켜거나 끕니다.',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': '눌러서 계속',
 	'Replay: the numbers can differ, the result is the same':
 		'리플레이: 번호는 다를 수 있지만 결과는 같습니다',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
@@ -88,10 +92,6 @@ export default {
 	'LUCKY ROUND': '럭키 라운드',
 	'play amount': '플레이 금액',
 	bet: '베팅',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'번호 {picks}개, {draws}개 추첨. 럭키 넘버: {kilau}개, 럭키 라운드에서는 {most}개({every}라운드 중 {one}라운드). 적중 시 연속 적중 수가 1 오르고 미적중 시 1 내려가며, 0 아래로는 내려가지 않습니다. 최고 연속 적중 수가 적용됩니다.',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'번호 {picks}개, {draws}개 추첨, 모든 라운드에서 럭키 넘버 {kilau}개. 적중 시 연속 적중 수가 1 오르고 미적중 시 1 내려가며, 0 아래로는 내려가지 않습니다. 최고 연속 적중 수가 적용됩니다.',
 	'{level} stays on until you choose a risk.':
 		'{level} 모드는 리스크를 선택할 때까지 켜져 있습니다.',
 	ACTIVATE: '활성화',
@@ -125,11 +125,7 @@ export default {
 		'마지막 볼 이후에도 체인이 살아 있으면, 미적중이 나올 때까지 엑스트라 볼이 추첨됩니다.',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'추첨의 마지막 볼 이후 연속 적중 수가 1 이상이면 체인이 살아 있습니다. 그러면 볼 하나가 더 추첨되고, 각 볼이 적중이거나 럭키 볼인 동안 계속 추첨됩니다. 미적중인 첫 엑스트라 볼에서 라운드가 끝나며, 엑스트라 볼은 최대 {max}개입니다.',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'엑스트라 볼도 다른 볼과 똑같이 계산됩니다. 적중은 적중이 되고, 연속 적중을 늘리며, 럭키 볼은 럭키 배수에 더해집니다. 엑스트라 볼은 모든 모드에서 같습니다.',
 	'EXTRA BALLS': '엑스트라 볼',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'모든 모드에는 최고 당첨(최대 당첨)이 있습니다. 모드의 최고 당첨보다 더 많이 당첨될 라운드는 최고 당첨을 받습니다.',
 	'CHAIN ALIVE': '체인 유지',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'럭키 볼은 칸에 적힌 값으로 당첨을 곱합니다. 최대 {top}.',
@@ -138,8 +134,6 @@ export default {
 	'best run of hits': '최고 연속 적중',
 	LUCKY: '럭키',
 	'lucky balls drawn': '추첨된 럭키 볼',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'이 모드에서 한 라운드는 최대 {max}까지 당첨될 수 있으며, 더 많이 당첨될 라운드는 {max}가 당첨됩니다.',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= 최고 연속 적중 수. 럭키 볼은 연속 적중을 그대로 둡니다.',
 	'LUCKY MULTIPLIER': '럭키 배수',
@@ -164,4 +158,34 @@ export default {
 	'{level} is {modes}.': '{level}의 모드 이름은 {modes}입니다.',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
 		'모든 리스크에서 적중 수별 확률은 같고, 배당표만 다릅니다. {first} 리스크는 더 자주 작게, {last} 리스크는 덜 자주 크게 당첨됩니다.',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: '추첨',
+	TOTAL: '합계',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'엑스트라 볼도 다른 볼과 똑같이 계산됩니다. 적중은 적중이 되고, 연속 적중을 늘리며, 럭키 볼은 럭키 배수에 더해집니다. 보너스 모드에서는 엑스트라 볼을 추첨하지 않습니다.',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'번호 {size}개. 한 번의 보너스 라운드에서 같은 번호에 볼 {draws}개 추첨을 {rounds}회 진행합니다.',
+	'The chain starts with {links} links ({multiplier}).':
+		'체인은 고리 {links}개로 시작합니다({multiplier}).',
+	'Lucky numbers marked in every draw: {count}.': '매 추첨마다 표시되는 럭키 넘버: {count}개.',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'적중할 때마다 체인에 고리가 하나 더해집니다. 고리는 절대 사라지지 않으며, 체인은 보너스 라운드가 끝날 때까지 추첨에서 추첨으로 이어집니다.',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'체인 배수: 시작 시 {first}, 고리 {step}개마다 한 단계 상승, 고리 {links}개부터 최대 {top}.',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'각 추첨은 적중 수의 값 × 그 적중 후의 체인 배수 × 해당 추첨의 럭키 배수만큼 당첨됩니다. 보너스 라운드의 당첨은 모든 추첨의 합계입니다.',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'보너스 모드에는 스트릭 배수, 럭키 라운드, 엑스트라 볼이 없습니다. 모든 추첨은 게임 서버가 결정하며, 보너스 라운드 중에는 아무것도 선택하지 않습니다.',
+	'CHAIN MULTIPLIER': '체인 배수',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'모든 모드에는 최고 당첨(최대 당첨)이 있습니다. 모드의 최고 당첨보다 더 많이 당첨될 라운드나 보너스 라운드는 최고 당첨을 받습니다.',
+	CHAIN: '체인',
+	LINKS: '고리',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'볼 {draws}개 추첨 {rounds}회. 값은 추첨 1회 기준입니다.',
+	'{draws} DRAWS': '추첨 {draws}회',
+	'{count} LINKS': '고리 {count}개',
+	'BONUS ROUNDS': '보너스 라운드',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'같은 번호로 추첨 {rounds}회. 적중마다 사라지지 않는 고리가 더해져 최대 {top}까지.',
 };

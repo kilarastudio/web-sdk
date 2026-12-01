@@ -29,9 +29,24 @@ export const parseMode = (key: string): { level: Level; picks: Picks } | null =>
 	return mode ? { level: mode.level as Level, picks: mode.picks as Picks } : null;
 };
 
-// Chain and Chain Max: above 1×, armed through a confirmation, and a miss lowers the run by one.
+// Unbroken Chain and Golden Chain: above 1×, armed through a confirmation. A purchase is five
+// draws on the same numbers with a chain that carries from draw to draw.
 export const isPremium = (level: Level) =>
 	(config.premiumLevels as readonly string[]).includes(level);
+
+// The chain of a bonus level: every hit adds a link, links are never lost, and the chain
+// multiplier is one rung of the ladder for every `step` links.
+export const chainRung = (links: number) =>
+	Math.min(Math.floor(links / config.bonus.step), config.bonus.ladder.length - 1);
+export const chainMultiplier = (links: number) => config.bonus.ladder[chainRung(links)];
+// links to the next rung, or 0 at the top
+export const linksToNextRung = (links: number) =>
+	chainRung(links) === config.bonus.ladder.length - 1
+		? 0
+		: config.bonus.step - (links % config.bonus.step);
+// the links a level's purchase starts with (Golden Chain: two rungs up)
+export const chainStart = (level: Level) =>
+	((config.bonus.startRungs as Record<string, number>)[level] ?? 0) * config.bonus.step;
 
 // the pick sizes a level is played with (config.levelPicks: Calm, Bold and Wild play 3, 4, 5, 6, 8
 // or 10 numbers, the premium levels 10 only)
@@ -80,16 +95,12 @@ export const relabel = (book: Board, picked: number[]): Board => {
 	};
 };
 
-// The meter after each ball, from the round's draw order. Calm, Bold and Wild: the run is the
-// hits drawn one after another, a miss ends it. Chain and Chain Max: a hit raises the run by one,
-// a miss lowers it by one, never below zero. A lucky ball leaves the run alone and adds the value
-// on its tile to the lucky multiplier. The best run sets the streak multiplier.
+// The meter after each ball, from the round's draw order: the run is the hits drawn one after
+// another, a miss ends it. A lucky ball leaves the run alone and adds the value on its tile to
+// the lucky multiplier. The best run sets the streak multiplier. (A bonus level's draw is
+// followed the same way for its hits and lucky balls; its multiplier is the chain's.)
 // values: the value of each ball that is a lucky ball, by its place in the draw.
-export const streakSteps = (
-	level: Level,
-	pattern: number[],
-	values: (number | undefined)[] = [],
-) => {
+export const streakSteps = (pattern: number[], values: (number | undefined)[] = []) => {
 	let run = 0;
 	let bestRun = 0;
 	let hits = 0;
@@ -104,7 +115,7 @@ export const streakSteps = (
 			kilauHits += 1;
 			luckySum += values[i] ?? 0;
 		} else {
-			run = isPremium(level) ? Math.max(0, run - 1) : 0;
+			run = 0;
 		}
 		bestRun = Math.max(bestRun, run);
 		return {
@@ -128,7 +139,7 @@ export const topLevel = (picks: number) => Math.min(picks, config.ladder.length)
 
 // The hits that make the run in play, and those of the best run so far (the chain that sets the
 // multiplier), from the numbers drawn and what each ball was. A lucky ball leaves both alone.
-export const chains = (level: Level, drawn: number[], pattern: number[]) => {
+export const chains = (drawn: number[], pattern: number[]) => {
 	let chain: number[] = [];
 	let best: number[] = [];
 
@@ -137,7 +148,7 @@ export const chains = (level: Level, drawn: number[], pattern: number[]) => {
 			chain = [...chain, n];
 			if (chain.length > best.length) best = chain;
 		} else if (pattern[i] === MISS) {
-			chain = isPremium(level) ? chain.slice(1) : [];
+			chain = [];
 		}
 	});
 	return { chain, best };

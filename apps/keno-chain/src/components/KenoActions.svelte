@@ -71,6 +71,15 @@
 		border: none;
 		border-radius: var(--rad);
 		background-color: var(--field);
+		/* a field is a piece of the same stone, with a thin brass line: not a flat pill */
+		background-image:
+			linear-gradient(180deg, rgba(120, 178, 226, 0.2), rgba(3, 16, 34, 0.18)), var(--kc-panel);
+		background-size:
+			auto,
+			14em auto;
+		box-shadow:
+			inset 0 0 0 0.09em rgba(196, 150, 70, 0.6),
+			inset 0 0.14em 0 rgba(190, 226, 255, 0.16);
 		color: var(--text);
 		font-family: inherit;
 		font-size: calc(1.4em * var(--ctl, 1));

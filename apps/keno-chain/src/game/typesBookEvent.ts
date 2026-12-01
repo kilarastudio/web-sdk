@@ -28,6 +28,7 @@ type BookEventDraw = {
 	hits: number;
 	// the best run of hits
 	streak: number;
+	round?: undefined;
 	// lucky balls drawn
 	kilauHits: number;
 	// the streak multiplier: the ladder's value for the best run
@@ -38,14 +39,33 @@ type BookEventDraw = {
 	pay: number;
 };
 
+// Unbroken Chain and Golden Chain: a purchase is five draws on the same numbers, each a "draw"
+// event with these fields beside the ones above (no "streak": the chain replaces the run).
+type BookEventBonusDraw = Omit<BookEventDraw, 'streak' | 'round'> & {
+	// this draw's place in the purchase, from 1, and how many draws the purchase has
+	round: number;
+	rounds: number;
+	// the chain before this draw and after its hits were added; links are never lost
+	linksBefore: number;
+	links: number;
+	// here "multiplier" is the chain multiplier after this draw's hits
+	// this draw's win and the purchase's total so far, in hundredths of the base bet
+	win: number;
+	total: number;
+};
+
 type BookEventFinalWin = {
 	index: number;
 	type: 'finalWin';
-	// hundredths of the base bet: pay × streak multiplier × lucky multiplier, at most the mode's top win
+	// hundredths of the base bet: pay × streak multiplier × lucky multiplier (a bonus level: the
+	// sum of its five draws), at most the mode's top win
 	amount: number;
 };
 
-export type BookEvent = BookEventDraw | BookEventFinalWin;
+export type BookEvent = BookEventDraw | BookEventBonusDraw | BookEventFinalWin;
+export type BookEventBonus = BookEventBonusDraw;
+// a draw of the base game (not one of a bonus round's five)
+export type BookEventBase = BookEventDraw;
 
 export type Bet = BetType<BookEvent>;
 export type BookEventOfType<T> = Extract<BookEvent, { type: T }>;

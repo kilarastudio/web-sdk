@@ -32,6 +32,7 @@
 	} from 'utils-shared/amount';
 
 	import config from '../game/config';
+	import { LEVEL_NAMES } from '../game/betModeMeta';
 	import { getContext } from '../game/context';
 	import { sound } from '../game/sound';
 	import KenoBoard from './KenoBoard.svelte';
@@ -41,6 +42,8 @@
 	import HaulMeter from './HaulMeter.svelte';
 	import DrawPips from './DrawPips.svelte';
 	import PayStrip from './PayStrip.svelte';
+	import BonusTrack from './BonusTrack.svelte';
+	import BonusDrawWin from './BonusDrawWin.svelte';
 	import ResultCard from './ResultCard.svelte';
 
 	// Keno Chain's own screen: the frame players know from Stake's Keno, in flat square blocks on
@@ -59,8 +62,40 @@
 	const editable = $derived(idle && !replay);
 	const ready = $derived(context.stateGameDerived.ready());
 	const win = $derived(context.stateGame.win);
+	// a draw of a bonus purchase has ended with a win: its plate stands over the row of the draw
+	const drawPlate = $derived.by(() => {
+		const bonus = context.stateGame.bonus;
+		return (
+			!!bonus && bonus.settled && bonus.draw < bonus.draws && (bonus.wins[bonus.draw - 1] ?? 0) > 0
+		);
+	});
 	// the regular draw is over and extra balls are being drawn
 	const aliveBanner = $derived(!!context.stateGame.round?.extra && !context.stateGame.round.done);
+	// A bonus mode armed: the game says so once, with the mode's own painted chain, and its sheet
+	// keeps a rim in the mode's metal while it stays on (builder's choice, 2026-12-01).
+	const bonusLevel = $derived.by(() => {
+		const level = context.stateGameDerived.level();
+		return level === 'chain' || level === 'chainmax' ? level : null;
+	});
+	let bonusIntro = $state<null | 'chain' | 'chainmax'>(null);
+	let lastBonus: null | 'chain' | 'chainmax' = null;
+	$effect(() => {
+		const now = bonusLevel;
+		if (now && now !== lastBonus && !replay && !context.stateLayout.showLoadingScreen) {
+			lastBonus = now;
+			// after the confirmation has left the screen (its fade), with a sound of its own
+			const start = setTimeout(() => {
+				bonusIntro = now;
+				sound.alive();
+			}, 320);
+			const end = setTimeout(() => (bonusIntro = null), 320 + 2000);
+			return () => {
+				clearTimeout(start);
+				clearTimeout(end);
+			};
+		}
+		lastBonus = now;
+	});
 
 	// the measures of both layouts, in the unit
 	const TALL = { column: 39, gap: 0.6, lip: 0.4, tileFont: 1.95, tile: [4.1, 5.2] };
@@ -277,6 +312,12 @@
 	});
 </script>
 
+<svelte:window
+	onkeydown={(event) => {
+		if (event.key === 'Escape' && stateUi.menuOpen) stateUi.menuOpen = false;
+	}}
+/>
+
 {#if !replay && !stateConfig.jurisdiction.disabledSpacebar}
 	<EnableSpaceHold />
 {/if}
@@ -372,9 +413,12 @@
 			class="hud"
 			class:tall
 			class:measured
+			class:steel={bonusLevel === 'chain'}
+			class:golden={bonusLevel === 'chainmax'}
 			style:--u="{unit}px"
 			style:--hud-u="{unit}px"
 			style:--panel-scale={panelScale}
+			style:--frame="url('./assets/ui/frame.webp')"
 			style:font-size="{unit}px"
 			bind:clientWidth={width}
 			bind:clientHeight={height}
@@ -391,7 +435,12 @@
 			{/if}
 
 			<div class="body">
-				<div class="stage" bind:this={stageEl}>
+				<div
+					class="stage"
+					class:steel={bonusLevel === 'chain'}
+					class:golden={bonusLevel === 'chainmax'}
+					bind:this={stageEl}
+				>
 					{#if !tall}
 						{@render recentResults()}
 					{/if}
@@ -400,16 +449,43 @@
 					{/if}
 					<div class="play-area">
 						<div class="draw">
-							<DrawPips />
+							{#if bonusLevel || context.stateGame.bonus}
+								<!-- a bonus level's purchase: its five draws and the total so far -->
+								<BonusTrack />
+							{/if}
+							<!-- the result docks over this row: the row steps back for it -->
+							<div
+								class="pips"
+								class:quiet={(!!win || drawPlate) && !!context.stateGame.round?.done}
+							>
+								<DrawPips />
+							</div>
 							<div class="board">
 								{#if aliveBanner}
-									<div class="alive-banner" data-test="chain-alive">
+									<!-- the second act: the board holds its breath in gold light while the plate
+										stands large in its middle, then the plate rises to the board's top edge -->
+									<div class="alive-veil" aria-hidden="true"></div>
+									<div class="alive-banner" class:fast={stateBet.isTurbo} data-test="chain-alive">
 										<b>{stateI18nDerived.translate('CHAIN ALIVE')}</b>
 										<span>{stateI18nDerived.translate('EXTRA BALLS')}</span>
 									</div>
 								{/if}
+								{#if bonusIntro}
+									<!-- light in the mode's metal crosses the board as the mode comes on -->
+									<div class="bonus-sweep {bonusIntro}" aria-hidden="true"></div>
+									<div class="bonus-intro {bonusIntro}" data-test="bonus-intro" aria-hidden="true">
+										<img
+											src="./assets/ui/bonus-{bonusIntro === 'chain' ? 'unbroken' : 'golden'}.webp"
+											alt=""
+											draggable="false"
+										/>
+										<b>{LEVEL_NAMES[bonusIntro]}</b>
+										<span>{stateI18nDerived.times(config.levelCost[bonusIntro])}</span>
+									</div>
+								{/if}
 								<KenoBoard {editable} {unit} {...board} />
 								<ResultCard />
+								<BonusDrawWin />
 							</div>
 							<PayStrip />
 						</div>
@@ -494,9 +570,13 @@
 		/* the deep sea of the scene behind (ScenePixi.svelte): surfaces are dark water, a little of the
 		   scene shows through them, so the screen is never still */
 		--bg: #06182c;
-		--panel: rgba(5, 17, 33, 0.74);
+		--panel: rgba(5, 17, 33, 0.97);
 		/* the two sheets of the wide screen: the controls and the game */
-		--sheet: rgba(5, 17, 33, 0.5);
+		/* dense enough that the plants behind do not read through the controls (blind review,
+		   2026-12-01), thin enough that the light of the water still moves in them */
+		--sheet: rgba(5, 19, 38, 0.7);
+		/* the brass of the chain, as a thin frame on the two sheets */
+		--rim: rgba(196, 150, 70, 0.55);
 		--line: #1d3d5e;
 		--field: #123050;
 		--field-hover: #1a4470;
@@ -704,7 +784,290 @@
 		width: 10em;
 	}
 
-	/* the chain is alive: a gold plate over the board's top edge while the extra balls are drawn */
+	/* Every button answers the pointer the same way: it lights up (user, 2026-12-01: a hover on
+	   all buttons). The buttons' own hover changes a background colour, which the painted stone
+	   on most of them covers; light on the whole button shows on stone, gold and green alike.
+	   Not the board's tiles, which light their own face, and not where there is no pointer to
+	   hover with (a phone would keep the light after a tap). */
+	@media (hover: hover) {
+		.hud :global(button:not(:disabled):not(.tile):not(.busy):hover),
+		.hud :global(label.risk:not(.disabled):hover) {
+			filter: brightness(1.18);
+		}
+	}
+
+	/* The shell's buttons (amount − / +, autoplay, turbo, menu) are the same stone with a brass
+	   line as the game's own fields. An icon button paints its background on ::before, over the
+	   button's own, so the stone goes there too: on the button alone it was covered by a flat
+	   plate, and these buttons did not match the others (user, 2026-12-01). */
+	.hud :global(.ui-button),
+	.hud :global(.ui-button.icon::before) {
+		background-image:
+			linear-gradient(180deg, rgba(120, 178, 226, 0.2), rgba(3, 16, 34, 0.18)), var(--kc-panel);
+		background-size:
+			auto,
+			14em auto;
+		box-shadow:
+			inset 0 0 0 0.09em rgba(196, 150, 70, 0.6),
+			inset 0 0.14em 0 rgba(190, 226, 255, 0.16);
+	}
+
+	/* the painted brass frame of the two sheets (static/assets/ui/frame.webp, 2026-12-01), laid
+	   over each as a nine-slice so it keeps its rivets and thickness at every size */
+	/* under everything on a sheet: the painted stone of the sea floor, faint, so the sheet is a
+	   surface of this world and the light of the water still moves through it */
+	.hud:not(.tall) .panel,
+	.hud:not(.tall) .stage {
+		isolation: isolate;
+	}
+
+	.hud:not(.tall) .panel::before,
+	.hud:not(.tall) .stage::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--kc-panel) 0 0 / 26em auto;
+		opacity: 0.6;
+		pointer-events: none;
+	}
+
+	.hud:not(.tall) .panel::after,
+	.hud:not(.tall) .stage::after {
+		content: '';
+		position: absolute;
+		inset: -0.25em;
+		border: 1.1em solid transparent;
+		border-image: var(--frame) 20 / 1.1em stretch;
+		/* The frame shades the sheet it stands on, so the sheet lies in the frame; without a shade
+		   it was a flat plate beside a painted frame (user, 2026-12-01: the board's background did
+		   not join its frame). The shade is the frame's own shadow, cast from its picture: it
+		   follows the brass round every corner and rivet. A box shadow did not (its corners were
+		   rounder than the frame's, user the same day). The picture is cropped to the brass on all
+		   four sides (it had 7 px of clear margin under it and 5 px on its left, so the sheet
+		   showed outside those two bars). */
+		filter: var(--frame-filter, brightness(1)) drop-shadow(0 0 0.3em rgba(2, 8, 40, 0.9))
+			drop-shadow(0 0.25em 0.7em rgba(1, 6, 28, 0.7));
+		pointer-events: none;
+	}
+
+	/* A bonus mode is on: the board is cast in the mode's metal (blind review, 2026-12-01: a bonus
+	   round looked like any other with a border). Unbroken Chain: steel. Golden Chain: bronze. */
+	.hud.steel {
+		--tile-edge: rgba(214, 232, 255, 0.8);
+		--tile: rgba(58, 84, 132, 0.92);
+		--tile-lip: rgba(10, 18, 48, 0.94);
+		--tile-hover: #5578b8;
+		--sheet: rgba(8, 16, 46, 0.86);
+		--rim: rgba(150, 200, 255, 0.75);
+		--frame-filter: grayscale(1) brightness(1.25) sepia(0.35) hue-rotate(175deg) saturate(2.2);
+		--tile-filter: hue-rotate(18deg) saturate(1.5) brightness(1.18);
+		--faint: #7f95c4;
+		--field: #1b2c62;
+		--field-hover: #27408a;
+		--line: #2c3f7a;
+	}
+
+	.hud.golden {
+		--tile: rgba(176, 126, 36, 0.96);
+		--tile-lip: rgba(66, 40, 4, 0.96);
+		--tile-hover: #d09a3c;
+		--tile-edge: rgba(255, 232, 160, 0.9);
+		--sheet: rgba(30, 18, 4, 0.86);
+		--rim: rgba(255, 201, 60, 0.85);
+		--frame-filter: brightness(1.25) saturate(1.3);
+		--tile-filter: sepia(1) saturate(2.6) hue-rotate(-12deg) brightness(1.05);
+		--faint: #b3975c;
+		--field: #3b2a0c;
+		--field-hover: #553c10;
+		--line: #5a4416;
+		--muted: #d9c08a;
+	}
+
+	/* a bonus mode is on: the game's sheet wears a rim of its metal (wide screens have the sheet) */
+	.hud:not(.tall) .stage {
+		transition: box-shadow 0.6s ease-in-out;
+	}
+
+	.hud:not(.tall) .stage.steel {
+		box-shadow: 0 0 3em rgba(120, 180, 255, 0.3);
+	}
+
+	.hud:not(.tall) .stage.golden {
+		box-shadow: 0 0 3em rgba(255, 201, 60, 0.32);
+	}
+
+	.pips {
+		transition: opacity 0.2s ease-out;
+
+		&.quiet {
+			opacity: 0;
+		}
+	}
+
+	.bonus-sweep {
+		position: absolute;
+		z-index: 7;
+		inset: -0.7em;
+		overflow: hidden;
+		border-radius: var(--rad-l);
+		pointer-events: none;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: -20% -60%;
+			background: linear-gradient(
+				105deg,
+				transparent 35%,
+				var(--metal) 48%,
+				#fff 50%,
+				var(--metal) 52%,
+				transparent 65%
+			);
+			opacity: 0.75;
+			animation: bonus-sweep 1.1s cubic-bezier(0.3, 0, 0.3, 1) both;
+		}
+
+		&.chain {
+			--metal: rgba(150, 200, 255, 0.85);
+		}
+
+		&.chainmax {
+			--metal: rgba(255, 205, 80, 0.9);
+		}
+	}
+
+	@keyframes bonus-sweep {
+		from {
+			transform: translateX(-70%);
+		}
+		to {
+			transform: translateX(70%);
+		}
+	}
+
+	/* the plate that names a bonus mode as it is armed: it drops in over the board with the
+	   mode's painted chain, stands a beat and leaves upwards */
+	.bonus-intro {
+		position: absolute;
+		z-index: 8;
+		left: 50%;
+		top: 50%;
+		display: flex;
+		align-items: center;
+		gap: 0.5em;
+		padding: 0.5em 1.3em 0.5em 0.7em;
+		border-radius: var(--rad-l);
+		background-color: rgba(6, 16, 34, 0.94);
+		box-shadow:
+			inset 0 0 0 0.12em var(--metal),
+			0 0.8em 2em rgba(0, 0, 0, 0.5);
+		color: var(--metal);
+		font-size: 2.4em;
+		line-height: 1.1;
+		white-space: nowrap;
+		pointer-events: none;
+		transform: translate(-50%, -50%);
+		animation: bonus-intro 2s cubic-bezier(0.3, 0, 0.3, 1) both;
+
+		&.chain {
+			--metal: #a9d0ff;
+		}
+
+		&.chainmax {
+			--metal: var(--gold);
+		}
+
+		img {
+			width: 2.3em;
+			height: 2.3em;
+			object-fit: contain;
+			animation: bonus-emblem 2s ease-in-out both;
+		}
+
+		b {
+			font-weight: 800;
+			letter-spacing: 0.08em;
+		}
+
+		span {
+			color: var(--text);
+			font-size: 0.7em;
+			font-weight: 700;
+		}
+	}
+
+	@keyframes bonus-intro {
+		0% {
+			transform: translate(-50%, -140%) scale(0.7);
+			opacity: 0;
+		}
+		14% {
+			transform: translate(-50%, -50%) scale(1.08);
+			opacity: 1;
+		}
+		20%,
+		80% {
+			transform: translate(-50%, -50%) scale(1);
+			opacity: 1;
+		}
+		100% {
+			transform: translate(-50%, -120%) scale(0.9);
+			opacity: 0;
+		}
+	}
+
+	@keyframes bonus-emblem {
+		0%,
+		15% {
+			transform: rotate(-25deg) scale(0.6);
+		}
+		35% {
+			transform: rotate(8deg) scale(1.1);
+		}
+		50%,
+		100% {
+			transform: none;
+		}
+	}
+
+	/* The chain is alive (extra balls): the game's own second act, so it is shown as one (review
+	   2026-11-30: the plate was three tiles wide and gone in a second). The board is lit gold from
+	   its middle and framed in gold while the extra balls are drawn; the plate arrives large in the
+	   middle of the board, stands for the held beat (ALIVE_HOLD), then rises to the top edge. */
+	.alive-veil {
+		position: absolute;
+		z-index: 5;
+		inset: -0.7em;
+		border-radius: var(--rad-l);
+		background: radial-gradient(70% 60% at 50% 50%, rgba(255, 201, 60, 0.3), transparent 75%);
+		box-shadow:
+			inset 0 0 0 0.22em var(--gold),
+			0 0 2.6em rgba(255, 201, 60, 0.4);
+		pointer-events: none;
+		animation:
+			veil-in 0.35s ease-out both,
+			veil-beat 0.56s 0.35s ease-in-out infinite alternate;
+	}
+
+	@keyframes veil-in {
+		from {
+			opacity: 0;
+			transform: scale(1.04);
+		}
+	}
+
+	@keyframes veil-beat {
+		to {
+			box-shadow:
+				inset 0 0 0 0.22em var(--gold),
+				0 0 1.2em rgba(255, 201, 60, 0.2);
+			background-color: rgba(255, 201, 60, 0.04);
+		}
+	}
+
 	.alive-banner {
 		position: absolute;
 		z-index: 7;
@@ -716,12 +1079,13 @@
 		padding: 0.25em 1em 0.3em;
 		border-radius: var(--rad);
 		background-color: var(--gold);
+		box-shadow: 0 0.2em 0 var(--gold-edge);
 		color: var(--gold-ink);
-		font-size: 1.5em;
+		font-size: 1.9em;
 		line-height: 1.3;
 		white-space: nowrap;
 		transform: translate(-50%, -60%);
-		animation: alive-in 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+		animation: alive-in 1.15s cubic-bezier(0.3, 0, 0.3, 1) both;
 
 		b {
 			font-weight: 800;
@@ -735,16 +1099,68 @@
 		}
 	}
 
-	@keyframes alive-in {
+	/* turbo: the plate goes straight to its place */
+	.alive-banner.fast {
+		animation: alive-fast 0.25s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+	}
+
+	@keyframes alive-fast {
 		from {
 			transform: translate(-50%, -60%) scale(0.6);
 			opacity: 0;
 		}
 	}
 
+	@keyframes alive-in {
+		0% {
+			top: 50%;
+			transform: translate(-50%, -50%) scale(0.4);
+			opacity: 0;
+		}
+		16% {
+			top: 50%;
+			transform: translate(-50%, -50%) scale(1.75);
+			opacity: 1;
+		}
+		24%,
+		48% {
+			top: 50%;
+			transform: translate(-50%, -50%) scale(1.6);
+		}
+		74% {
+			top: 0;
+			transform: translate(-50%, -60%) scale(1);
+		}
+		100% {
+			top: 0;
+			transform: translate(-50%, -60%) scale(1);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.alive-veil,
+		.alive-banner {
+			animation: none;
+		}
+
+		.bonus-intro,
+		.bonus-sweep {
+			display: none;
+		}
+	}
+
 	/* the play bar is the one thing to press: it breathes while the game waits for it */
 	.hud :global(.play:not(:disabled):not(.running)) {
 		animation: play-wait 1.5s ease-in-out infinite alternate;
+	}
+
+	/* under the pointer it stops breathing and stays lit: the animation would otherwise hold the
+	   filter and the hover would not show */
+	@media (hover: hover) {
+		.hud :global(.play:not(:disabled):not(.busy):hover) {
+			animation: none;
+			filter: brightness(1.22);
+		}
 	}
 
 	@keyframes play-wait {
@@ -828,6 +1244,15 @@
 		min-width: 0;
 		border-radius: var(--rad);
 		background-color: var(--field);
+		/* a field is a piece of the same stone, with a thin brass line: not a flat pill */
+		background-image:
+			linear-gradient(180deg, rgba(120, 178, 226, 0.2), rgba(3, 16, 34, 0.18)), var(--kc-panel);
+		background-size:
+			auto,
+			14em auto;
+		box-shadow:
+			inset 0 0 0 0.09em rgba(196, 150, 70, 0.6),
+			inset 0 0.14em 0 rgba(190, 226, 255, 0.16);
 		transition: opacity 0.15s;
 
 		&.locked {
@@ -893,6 +1318,7 @@
 	.toggles {
 		:global(.ui-button.active::before) {
 			background-color: var(--hit-dim);
+			background-image: linear-gradient(180deg, rgba(160, 255, 190, 0.16), rgba(3, 16, 34, 0.2));
 		}
 	}
 
@@ -976,7 +1402,11 @@
 			   one tone for both, so neither reads darker (user, 2026-11-30) */
 			padding: 1.6em 1.6em 1.4em;
 			border-radius: var(--rad-l);
-			background-color: var(--sheet);
+			background:
+				linear-gradient(180deg, rgba(40, 84, 128, 0.32), rgba(4, 14, 30, 0) 22%), var(--sheet);
+			/* a plate of dark glass; its painted brass frame is laid over it (::after) */
+			position: relative;
+			box-shadow: 0 1em 2.4em rgba(0, 6, 16, 0.45);
 			font-size: calc(1em * var(--panel-scale));
 		}
 
@@ -999,8 +1429,11 @@
 			gap: 1.5em;
 			padding: 2.2em 3em 2.8em;
 			border-radius: var(--rad-l);
-			/* thin enough that the sea moves behind the board */
-			background-color: var(--sheet);
+			background:
+				linear-gradient(180deg, rgba(40, 84, 128, 0.32), rgba(4, 14, 30, 0) 22%), var(--sheet);
+			/* a plate of dark glass; its painted brass frame is laid over it (::after) */
+			position: relative;
+			box-shadow: 0 1em 2.4em rgba(0, 6, 16, 0.45);
 		}
 
 		/* the 40 numbers stand apart from the meter and the draw over them and the win table under

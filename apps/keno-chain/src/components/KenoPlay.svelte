@@ -15,7 +15,7 @@
 
 	import { getContext } from '../game/context';
 
-	// The one main action: a green bar with a hard edge under it. A level that costs more than the
+	// The one main action: a green bar, flat on the panel (no edge under it: user, 2026-12-01). A level that costs more than the
 	// bet shows the round's real cost beside the word. While a round runs it stays the play bar, held
 	// down a little, and takes no press: there is no stop button (user, 2026-11-27); a round is
 	// over in about two seconds and autoplay is stopped from its own button. Not
@@ -92,12 +92,20 @@
 		justify-content: center;
 		width: 100%;
 		height: calc(var(--play-h) / 2.2 / var(--ctl, 1));
-		margin-bottom: calc(var(--play-lip) / 2.2 / var(--ctl, 1));
 		padding: 0;
 		border: none;
 		border-radius: var(--rad);
 		background-color: var(--play);
-		box-shadow: 0 calc(var(--play-lip) / 2.2 / var(--ctl, 1)) 0 var(--play-edge);
+		/* sea-glass in a brass rim: lit from above, darker at its foot */
+		background-image: linear-gradient(
+			180deg,
+			rgba(255, 255, 255, 0.38) 0%,
+			rgba(255, 255, 255, 0.06) 46%,
+			rgba(0, 60, 26, 0.3) 100%
+		);
+		box-shadow:
+			inset 0 0 0 0.07em rgba(226, 180, 90, 0.95),
+			inset 0 0.16em 0 rgba(255, 255, 255, 0.45);
 		color: var(--play-ink);
 		font-family: inherit;
 		font-size: calc(2.2em * var(--ctl, 1));
@@ -112,7 +120,7 @@
 			background-color 0.12s,
 			opacity 0.15s,
 			transform 0.08s ease-out,
-			box-shadow 0.08s ease-out;
+			filter 0.08s ease-out;
 
 		/* the word and the cost: as wide as they are, the bar less a little room at its sides at
 		   most, and shrunk to that (fitText measures what runs past its end) */
@@ -139,8 +147,8 @@
 		}
 
 		&:not(:disabled):not(.busy):active {
-			transform: translateY(calc(var(--play-lip) / 2.2 / var(--ctl, 1) - 1px));
-			box-shadow: 0 1px 0 var(--play-edge);
+			transform: translateY(0.04em) scale(0.985);
+			filter: brightness(0.94);
 		}
 
 		&:focus-visible {

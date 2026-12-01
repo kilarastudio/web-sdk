@@ -49,6 +49,22 @@ export type Round = {
 	done: boolean;
 };
 
+// A purchase of a bonus level (Unbroken Chain, Golden Chain) as the screen shows it: five draws
+// on the same numbers. `round` above is the draw on the board; this is what carries between draws.
+export type BonusRun = {
+	level: Level;
+	// the draw on the board, from 1, and how many the purchase has
+	draw: number;
+	draws: number;
+	// the chain: every hit adds a link, links are never lost
+	links: number;
+	// what each finished draw won and the purchase's total so far, in hundredths of the base bet
+	wins: number[];
+	total: number;
+	// the draw on the board has ended: its win is shown before the next draw starts
+	settled: boolean;
+};
+
 // The round's win as the screen shows it: the amount counting up (hundredths of the base bet),
 // and its size against what the round cost.
 export type ShownWin = { shown: number; amount: number; ratio: number; max: boolean };
@@ -63,11 +79,16 @@ export const stateGame = $state({
 	// numbers of a random pick the board has not shown yet: they appear one after another
 	hidden: [] as number[],
 	round: null as Round | null,
+	// a bonus level's purchase in play, or the one that just ended (until the board changes)
+	bonus: null as BonusRun | null,
 	win: null as ShownWin | null,
 	// what the last rounds won, oldest first. times: multiples of the base bet, the unit of the
 	// win table, which is what the chip writes; ratio: against what the round cost, which gives
 	// the chip its colour (a bonus round that wins 400× the bet for a cost of 100× is 4)
 	recent: [] as { id: number; times: number; ratio: number }[],
+	// the full-screen show of a very large win is up (WinShow.svelte): 'counting' while its amount
+	// runs up, 'held' once it stands and waits for a press
+	show: null as null | 'counting' | 'held',
 	// the round about to play was resumed after a reload and this device did not keep its numbers
 	// (roundPicks): it shows the book's own board
 	resuming: false,
@@ -116,6 +137,7 @@ const settleMode = () => {
 	const played = stateGame.round?.done ? parseMode(stateGame.round.mode)?.level : undefined;
 	if (played && played !== level()) {
 		stateGame.round = null;
+		stateGame.bonus = null;
 		stateGame.win = null;
 	}
 };
@@ -131,6 +153,7 @@ let showing = 0;
 const editSelection = (picked: number[]) => {
 	showing += 1;
 	stateGame.round = null;
+	stateGame.bonus = null;
 	stateGame.win = null;
 	stateGame.hidden = [];
 	stateGame.picked = picked;
@@ -155,6 +178,7 @@ const toggle = (n: number) => {
 // mode above 2× never plays from one press); choosing a risk switches an armed one off.
 const setLevel = (next: Level) => {
 	stateGame.round = null;
+	stateGame.bonus = null;
 	stateGame.win = null;
 	if (next === level() || isPremium(next)) return;
 	setMode(next);

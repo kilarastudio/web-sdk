@@ -3,7 +3,8 @@
 	import { HIT, KILAU, MISS, linked } from '../game/keno';
 	import { getContext } from '../game/context';
 
-	// The draw in order: one square per ball the round draws (10, or 12 in Chain and Chain Max).
+	// The draw in order: one square per ball the round draws (10; a bonus mode's five
+	// draws each fill the row afresh).
 	// A hit is green, a lucky ball gold, a miss small and grey; hits that follow each other are
 	// joined, and that is the chain.
 	const context = getContext();

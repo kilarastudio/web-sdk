@@ -12,9 +12,6 @@ export default {
 		'Ronda de la suerte: {one} de cada {every} rondas marca {numbers} números de la suerte ({levels}). El servidor del juego decide qué rondas.',
 	'Can be played for {cost} the play amount.': 'Se puede jugar por {cost} el importe de juego.',
 	'Costs {cost} the {amount}.': 'Cuesta {cost} la apuesta.',
-	'{count} lucky numbers in every round.': 'Números de la suerte en cada ronda: {count}.',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'{size} números, {draws} sorteados. Un fallo baja la serie en uno, nunca por debajo de cero, y no la termina.',
 	'Own win table. Stays on until you choose a risk.':
 		'Tabla de pagos propia. Sigue activo hasta que elijas un riesgo.',
 	'Lower or raise the {amount}.': 'Baja o sube la apuesta.',
@@ -60,12 +57,20 @@ export default {
 	'STREAK LEVEL': 'NIVEL DE RACHA',
 	'WIN UP TO {amount}': 'GANA HASTA {amount}',
 	'PICK YOUR NUMBERS': 'ELIGE TUS NÚMEROS',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'Juega de {min} a {max} números con el riesgo que elijas: {levels}.',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'Juega {sizes} números con el riesgo que elijas: {levels}.',
 	'CHAIN YOUR HITS': 'ENCADENA TUS ACIERTOS',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Los aciertos seguidos suben el multiplicador, hasta {top}.',
 	'PRESS TO START': 'PULSA PARA EMPEZAR',
+	'Press the amount to choose it from a list.': 'Pulsa la cantidad para elegirla de una lista.',
+	'Open {paytable}, {info} and the {audio} switch.':
+		'Abre {paytable}, {info} y el interruptor {audio}.',
+	'Turn every sound of the game on or off.': 'Activa o desactiva todos los sonidos del juego.',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': 'PULSA PARA CONTINUAR',
 	'Replay: the numbers can differ, the result is the same':
 		'Repetición: los números pueden variar, el resultado es el mismo',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
@@ -88,10 +93,6 @@ export default {
 	'LUCKY ROUND': 'RONDA DE LA SUERTE',
 	'play amount': 'importe de juego',
 	bet: 'apuesta',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} números, {draws} sorteados. Números de la suerte: {kilau}, o {most} en una ronda de la suerte ({one} de cada {every} rondas). Un acierto sube la serie en uno, un fallo la baja en uno, nunca por debajo de cero; cuenta la mejor serie.',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} números, {draws} sorteados, {kilau} números de la suerte en cada ronda. Un acierto sube la serie en uno, un fallo la baja en uno, nunca por debajo de cero; cuenta la mejor serie.',
 	'{level} stays on until you choose a risk.': '{level} sigue activo hasta que elijas un riesgo.',
 	ACTIVATE: 'ACTIVAR',
 	'{level} IS ACTIVE': '{level} ACTIVO',
@@ -126,11 +127,7 @@ export default {
 		'Mientras la cadena sigue viva tras la última bola, se sortean bolas extra hasta que una falla.',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'La cadena sigue viva cuando la serie es de 1 o más tras la última bola del sorteo. Entonces se sortea una bola más, y otra mientras cada una sea un acierto o una bola de la suerte. La primera bola extra que falla termina la ronda; se sortean como máximo {max} bolas extra.',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'Las bolas extra cuentan como cualquier otra: sus aciertos son aciertos, alargan la serie y sus bolas de la suerte se suman al multiplicador de la suerte. Las bolas extra funcionan igual en todos los modos.',
 	'EXTRA BALLS': 'BOLAS EXTRA',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'Cada modo tiene una ganancia tope, su GANANCIA MÁXIMA. Una ronda que ganaría más que la ganancia tope de su modo gana la ganancia tope.',
 	'CHAIN ALIVE': 'CADENA VIVA',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'Una bola de la suerte multiplica la ganancia por el valor de su casilla, hasta {top}.',
@@ -139,8 +136,6 @@ export default {
 	'best run of hits': 'mejor serie de aciertos',
 	LUCKY: 'SUERTE',
 	'lucky balls drawn': 'bolas de la suerte sorteadas',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'Una ronda puede ganar como máximo {max} en este modo; una ronda que ganaría más gana {max}.',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= tu mejor serie de aciertos seguidos; una bola de la suerte deja la serie como está.',
 	'LUCKY MULTIPLIER': 'MULTIPLICADOR DE LA SUERTE',
@@ -166,4 +161,35 @@ export default {
 	'{level} is {modes}.': '{level} es {modes}.',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
 		'La probabilidad de cada número de aciertos es la misma en todos los riesgos; solo cambia la tabla de pagos. {first} da ganancias más frecuentes y pequeñas; {last}, menos frecuentes y más grandes.',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: 'SORTEOS',
+	TOTAL: 'TOTAL',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'Las bolas extra cuentan como cualquier otra: sus aciertos son aciertos, alargan la serie y sus bolas de la suerte se suman al multiplicador de la suerte. Los modos bonus no sortean bolas extra.',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'{size} números. Una ronda bonus juega {rounds} sorteos de {draws} bolas con los mismos números.',
+	'The chain starts with {links} links ({multiplier}).':
+		'La cadena empieza con {links} eslabones ({multiplier}).',
+	'Lucky numbers marked in every draw: {count}.':
+		'Números de la suerte marcados en cada sorteo: {count}.',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'Cada acierto añade un eslabón a la cadena. Los eslabones nunca se pierden: la cadena pasa de un sorteo al siguiente hasta que termina la ronda bonus.',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'Multiplicador de cadena: {first} al inicio, sube un nivel cada {step} eslabones, hasta {top} desde {links} eslabones.',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'Cada sorteo gana el valor por sus aciertos × el multiplicador de cadena tras sus aciertos × el multiplicador de la suerte de ese sorteo. La ronda bonus gana la suma de sus sorteos.',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'Un modo bonus no tiene multiplicador de racha, ni rondas de la suerte, ni bolas extra. El servidor del juego decide cada sorteo; durante una ronda bonus no se elige nada.',
+	'CHAIN MULTIPLIER': 'MULTIPLICADOR DE CADENA',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'Cada modo tiene una ganancia tope, su GANANCIA MÁXIMA. Una ronda o una ronda bonus que ganaría más que la ganancia tope de su modo gana la ganancia tope.',
+	CHAIN: 'CADENA',
+	LINKS: 'ESLABONES',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'{rounds} sorteos de {draws} bolas. Los valores son por sorteo.',
+	'{draws} DRAWS': '{draws} SORTEOS',
+	'{count} LINKS': '{count} ESLABONES',
+	'BONUS ROUNDS': 'RONDAS BONUS',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'{rounds} sorteos con los mismos números. Los aciertos suman eslabones que nunca se pierden, hasta {top}.',
 };

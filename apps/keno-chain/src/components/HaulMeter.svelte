@@ -2,7 +2,17 @@
 	import { stateI18nDerived } from 'state-shared';
 
 	import config from '../game/config';
-	import { ladderMultiplier, luckyMultiplier, topLevel } from '../game/keno';
+	import {
+		chainMultiplier,
+		chainRung,
+		chainStart,
+		isPremium,
+		ladderMultiplier,
+		linksToNextRung,
+		luckyMultiplier,
+		parseMode,
+		topLevel,
+	} from '../game/keno';
 	import { getContext } from '../game/context';
 
 	// The streak, as the thing the game is named after: a chain hauling an anchor up from the
@@ -10,6 +20,9 @@
 	// multiplier; a miss lets it drop (to the floor, or one mark in Unbroken Chain and Golden
 	// Chain). The highest mark it reached stays lit: that is the round's streak multiplier. The
 	// lucky balls drawn add up to a second multiplier, shown beside it.
+	// In Unbroken Chain and Golden Chain the same meter is the carried chain: every hit of the
+	// purchase's five draws adds a link, links are never lost, and each mark is a rung of the chain
+	// multiplier (a rung every three links), so the anchor only ever rises.
 	// Wide screens: a shaft beside the board, the anchor rising in it. Tall screens: the marks in a
 	// row over the board, the anchor riding along them.
 	type Props = { vertical: boolean };
@@ -19,18 +32,38 @@
 	const t = stateI18nDerived.translate;
 
 	const round = $derived(context.stateGame.round);
+	const level = $derived(round ? parseMode(round.mode)!.level : context.stateGameDerived.level());
+	// a bonus level: the meter is the carried chain, before a purchase at the level's starting links
+	const chained = $derived(isPremium(level));
+	const links = $derived(context.stateGame.bonus?.links ?? chainStart(level));
+	// the marks: the streak ladder, or the chain's rungs above ×1 (as many as the streak's marks)
+	const marks = $derived(chained ? config.bonus.ladder.slice(1) : config.ladder);
 	const steps = config.ladder.length;
-	const best = $derived(Math.min(round?.best ?? 0, steps));
+	const best = $derived(chained ? chainRung(links) : Math.min(round?.best ?? 0, steps));
 	// while the draw runs the anchor hangs where the run stands; when the round is over it is hauled
 	// to the best mark it reached and stays there: that is the multiplier the round won with
-	const current = $derived(Math.min((round?.done ? round.best : round?.current) ?? 0, steps));
-	const streak = $derived(ladderMultiplier(round?.hits ? best : 0));
-	const lucky = $derived(round?.hits ? luckyMultiplier(round.luckySum) : 1);
+	const current = $derived(
+		chained ? best : Math.min((round?.done ? round.best : round?.current) ?? 0, steps),
+	);
+	const streak = $derived(
+		chained ? chainMultiplier(links) : ladderMultiplier(round?.hits ? best : 0),
+	);
+	const lucky = $derived(
+		chained
+			? luckyMultiplier(round?.luckySum ?? 0)
+			: round?.hits
+				? luckyMultiplier(round.luckySum)
+				: 1,
+	);
 	const total = $derived(streak * lucky);
 	const mode = $derived(config.betModes[round?.mode ?? context.stateGameDerived.mode()]);
-	const top = $derived(topLevel(mode.picks));
+	const top = $derived(chained ? steps : topLevel(mode.picks));
 	const kilauRound = $derived(!!round?.kilauRound);
 	const alive = $derived(!!round?.extra && !round.done);
+	// the meter's name: the streak of a round, or the chain of a purchase with its links
+	const name = $derived(chained ? t('CHAIN') : t('STREAK'));
+	const caption = $derived(lucky > 1 ? `${name} × ${t('LUCKY')}` : name);
+	const toNext = $derived(linksToNextRung(links));
 
 	// the anchor drops slower than it is hauled
 	let before = 0;
@@ -50,6 +83,7 @@
 <div
 	class="haul"
 	class:vertical={props.vertical}
+	class:chained
 	class:alive
 	class:dropping
 	style:--level={current}
@@ -57,14 +91,15 @@
 	style:--steps={steps}
 	style:--chain="url('./assets/ui/chain.webp')"
 	data-test="streak-meter"
-	data-best={round?.best ?? 0}
+	data-best={chained ? best : (round?.best ?? 0)}
+	data-chained={chained}
 	data-top={top}
 	data-kilau-round={kilauRound}
 >
 	{#if props.vertical}
 		<div class="readout">
 			<span class="cap" class:kilau-round={kilauRound}>
-				<span class="streak" aria-hidden={kilauRound}>{t('STREAK')}</span>
+				<span class="streak" aria-hidden={kilauRound}>{caption}</span>
 				<span class="round" data-test="kilau-round" aria-hidden={!kilauRound}>
 					{t('LUCKY ROUND')}
 				</span>
@@ -73,6 +108,18 @@
 				<span class="total" class:up={total > 1} data-test="multiplier">×{total}</span>
 			{/key}
 			<span class="parts" class:show={lucky > 1}>×{streak} · ×{lucky}</span>
+			{#if chained}
+				<!-- the chain's length, and the links still missing to its next rung -->
+				<span class="links" data-test="chain-links" data-links={links}>
+					<b>{links}</b>
+					{t('LINKS')}
+					<span class="next" aria-hidden="true">
+						{#each { length: config.bonus.step }, index}
+							<i class:on={toNext > 0 ? index < config.bonus.step - toNext : true}></i>
+						{/each}
+					</span>
+				</span>
+			{/if}
 		</div>
 		<div class="shaft">
 			<!-- the winch at the surface -->
@@ -82,7 +129,7 @@
 			</div>
 			<div class="rail"><i></i></div>
 			<ol class="marks">
-				{#each config.ladder as step, index}
+				{#each marks as step, index}
 					{@const level = index + 1}
 					<li
 						class:out={level > top}
@@ -104,14 +151,22 @@
 		</div>
 	{:else}
 		<span class="cap" class:kilau-round={kilauRound}>
-			<span class="streak" aria-hidden={kilauRound}>{t('STREAK')}</span>
+			<span class="streak" aria-hidden={kilauRound}>
+				{#if chained}
+					<!-- the row has little room: the chain is named by its links -->
+					<span data-test="chain-links" data-links={links}>{links} {t('LINKS')}</span
+					>{#if lucky > 1}&nbsp;× {t('LUCKY')}{/if}
+				{:else}
+					{caption}
+				{/if}
+			</span>
 			<span class="round" data-test="kilau-round" aria-hidden={!kilauRound}>
 				{t('LUCKY ROUND')}
 			</span>
 		</span>
 		<div class="track">
 			<ol class="ladder">
-				{#each config.ladder as step, index}
+				{#each marks as step, index}
 					{@const level = index + 1}
 					<li
 						class:out={level > top}
@@ -134,6 +189,49 @@
 </div>
 
 <style lang="scss">
+	/* the carried chain's length stands under the multiplier: the readout is taller for it */
+	.haul.vertical.chained .readout {
+		height: 8.7em;
+	}
+
+	/* the carried chain's length under the multiplier, with the links of the rung in progress */
+	.links {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.35em;
+		color: var(--muted);
+		font-size: 1.05em;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		white-space: nowrap;
+
+		b {
+			color: var(--gold);
+			font-size: 1.25em;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.next {
+			display: inline-flex;
+			gap: 0.2em;
+			margin-left: 0.15em;
+		}
+
+		i {
+			width: 0.5em;
+			height: 0.5em;
+			border-radius: 50%;
+			box-shadow: inset 0 0 0 0.09em var(--gold-muted);
+			transition: background-color 0.18s;
+		}
+
+		i.on {
+			background-color: var(--gold);
+			box-shadow: none;
+		}
+	}
+
 	.haul {
 		display: flex;
 		align-items: flex-end;

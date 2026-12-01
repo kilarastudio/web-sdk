@@ -12,9 +12,6 @@ export default {
 		'Glücksrunde: {one} von {every} Runden markiert {numbers} Glückszahlen ({levels}). Welche Runden das sind, entscheidet der Spielserver.',
 	'Can be played for {cost} the play amount.': 'Kann für {cost} des Spielbetrags gespielt werden.',
 	'Costs {cost} the {amount}.': 'Kostet {cost} des Einsatzes.',
-	'{count} lucky numbers in every round.': '{count} Glückszahlen in jeder Runde.',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'{size} Zahlen, {draws} gezogen. Eine Niete senkt den Lauf um eins, nie unter null, und beendet ihn nicht.',
 	'Own win table. Stays on until you choose a risk.':
 		'Eigene Gewinntabelle. Bleibt aktiv, bis Sie ein Risiko wählen.',
 	'Lower or raise the {amount}.': 'Senkt oder erhöht den Einsatz.',
@@ -60,12 +57,21 @@ export default {
 	'STREAK LEVEL': 'SERIENSTUFE',
 	'WIN UP TO {amount}': 'GEWINN BIS ZU {amount}',
 	'PICK YOUR NUMBERS': 'WÄHLEN SIE IHRE ZAHLEN',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'Spielen Sie {min} bis {max} Zahlen mit dem Risiko Ihrer Wahl: {levels}.',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'Spielen Sie {sizes} Zahlen mit dem Risiko Ihrer Wahl: {levels}.',
 	'CHAIN YOUR HITS': 'TREFFER IN SERIE',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Treffer in Folge erhöhen den Multiplikator, bis zu {top}.',
 	'PRESS TO START': 'ZUM STARTEN DRÜCKEN',
+	'Press the amount to choose it from a list.':
+		'Drücken Sie auf den Betrag, um ihn aus einer Liste zu wählen.',
+	'Open {paytable}, {info} and the {audio} switch.':
+		'Öffnen Sie {paytable}, {info} und den Schalter {audio}.',
+	'Turn every sound of the game on or off.': 'Schaltet alle Töne des Spiels ein oder aus.',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': 'ZUM FORTFAHREN DRÜCKEN',
 	'Replay: the numbers can differ, the result is the same':
 		'Wiederholung: Die Zahlen können abweichen, das Ergebnis ist dasselbe',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
@@ -88,10 +94,6 @@ export default {
 	'LUCKY ROUND': 'GLÜCKSRUNDE',
 	'play amount': 'Spielbetrag',
 	bet: 'Einsatz',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} Zahlen, {draws} gezogen. Glückszahlen: {kilau}, in einer Glücksrunde {most} ({one} von {every} Runden). Ein Treffer verlängert den Lauf um eins, eine Niete senkt ihn um eins, nie unter null; der beste Lauf zählt.',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} Zahlen, {draws} gezogen, {kilau} Glückszahlen in jeder Runde. Ein Treffer verlängert den Lauf um eins, eine Niete senkt ihn um eins, nie unter null; der beste Lauf zählt.',
 	'{level} stays on until you choose a risk.': '{level} bleibt aktiv, bis Sie ein Risiko wählen.',
 	ACTIVATE: 'AKTIVIEREN',
 	'{level} IS ACTIVE': '{level} IST AKTIV',
@@ -126,11 +128,7 @@ export default {
 		'Lebt die Kette nach der letzten Kugel noch, werden Extrakugeln gezogen, bis eine davon eine Niete ist.',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'Die Kette lebt, wenn der Lauf nach der letzten Kugel der Ziehung bei 1 oder mehr steht. Dann wird eine weitere Kugel gezogen, und noch eine, solange jede ein Treffer oder eine Glückskugel ist. Die erste Extrakugel, die eine Niete ist, beendet die Runde; es werden höchstens {max} Extrakugeln gezogen.',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'Extrakugeln zählen wie alle anderen: Ihre Treffer sind Treffer, sie verlängern den Lauf, und ihre Glückskugeln erhöhen den Glücksmultiplikator. Extrakugeln funktionieren in jedem Modus gleich.',
 	'EXTRA BALLS': 'EXTRAKUGELN',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'Jeder Modus hat einen Höchstgewinn, seinen MAX. GEWINN. Eine Runde, die mehr als den Höchstgewinn ihres Modus gewinnen würde, gewinnt den Höchstgewinn.',
 	'CHAIN ALIVE': 'KETTE LEBT',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'Eine Glückskugel multipliziert den Gewinn mit dem Wert auf ihrem Feld, bis zu {top}.',
@@ -139,8 +137,6 @@ export default {
 	'best run of hits': 'bester Lauf von Treffern',
 	LUCKY: 'GLÜCK',
 	'lucky balls drawn': 'gezogene Glückskugeln',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'Eine Runde kann in diesem Modus höchstens {max} gewinnen; eine Runde, die mehr gewinnen würde, gewinnt {max}.',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= Ihr bester Lauf von Treffern in Folge; eine Glückskugel lässt den Lauf, wie er ist.',
 	'LUCKY MULTIPLIER': 'GLÜCKSMULTIPLIKATOR',
@@ -166,4 +162,35 @@ export default {
 	'{level} is {modes}.': '{level} ist {modes}.',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
 		'Die Chance auf jede Trefferanzahl ist bei jedem Risiko gleich; nur die Gewinntabelle unterscheidet sich. {first} gewinnt öfter und kleiner, {last} seltener und größer.',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: 'ZIEHUNGEN',
+	TOTAL: 'GESAMT',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'Extrakugeln zählen wie alle anderen: Ihre Treffer sind Treffer, sie verlängern den Lauf, und ihre Glückskugeln erhöhen den Glücksmultiplikator. Die Bonusmodi ziehen keine Extrakugeln.',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'{size} Zahlen. Eine Bonusrunde spielt {rounds} Ziehungen zu je {draws} Kugeln mit denselben Zahlen.',
+	'The chain starts with {links} links ({multiplier}).':
+		'Die Kette beginnt mit {links} Gliedern ({multiplier}).',
+	'Lucky numbers marked in every draw: {count}.':
+		'In jeder Ziehung markierte Glückszahlen: {count}.',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'Jeder Treffer fügt der Kette ein Glied hinzu. Glieder gehen nie verloren: Die Kette bleibt von Ziehung zu Ziehung erhalten, bis die Bonusrunde endet.',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'Kettenmultiplikator: {first} zu Beginn, eine Stufe höher je {step} Glieder, bis zu {top} ab {links} Gliedern.',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'Jede Ziehung gewinnt den Wert für ihre Treffer × den Kettenmultiplikator nach ihren Treffern × den Glücksmultiplikator dieser Ziehung. Die Bonusrunde gewinnt die Summe ihrer Ziehungen.',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'Ein Bonusmodus hat keinen Serienmultiplikator, keine Glücksrunden und keine Extrakugeln. Der Spielserver entscheidet jede Ziehung; während einer Bonusrunde wird nichts gewählt.',
+	'CHAIN MULTIPLIER': 'KETTENMULTIPLIKATOR',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'Jeder Modus hat einen Höchstgewinn, seinen MAX. GEWINN. Eine Runde oder eine Bonusrunde, die mehr als den Höchstgewinn ihres Modus gewinnen würden, gewinnt den Höchstgewinn.',
+	CHAIN: 'KETTE',
+	LINKS: 'GLIEDER',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'{rounds} Ziehungen zu je {draws} Kugeln. Die Werte gelten je Ziehung.',
+	'{draws} DRAWS': '{draws} ZIEHUNGEN',
+	'{count} LINKS': '{count} GLIEDER',
+	'BONUS ROUNDS': 'BONUSRUNDEN',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'{rounds} Ziehungen mit denselben Zahlen. Treffer bringen Glieder, die nie verloren gehen, bis {top}.',
 };

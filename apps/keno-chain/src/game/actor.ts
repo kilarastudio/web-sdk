@@ -7,7 +7,8 @@ import { loadPicks, savePicks } from './roundPicks';
 import { stateGame, stateGameDerived } from './stateGame.svelte';
 import { sound } from './sound';
 
-// A keno round is one draw: no bonus rounds, nothing to rebuild on resume.
+// A round is one book played from its first event: a keno draw, or the five draws of a bonus
+// level. Nothing to rebuild on resume.
 const primaryMachines = createPrimaryMachines<Bet>({
 	onResumeGameActive: (betToResume) => {
 		// The RGS does not know the player's numbers. Where this session kept them (roundPicks) the
@@ -21,6 +22,7 @@ const primaryMachines = createPrimaryMachines<Bet>({
 	onNewGameStart: async () => {
 		stateBet.winBookEventAmount = 0;
 		stateGame.round = null;
+		stateGame.bonus = null;
 		// the last round's win leaves with its board, at the press, not when the next draw arrives
 		stateGame.win = null;
 		// cleared before the round is fetched, so a stop pressed while it is fetched still counts

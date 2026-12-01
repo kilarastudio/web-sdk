@@ -12,9 +12,6 @@ export default {
 		'लकी राउंड: हर {every} में से {one} राउंड में {numbers} लकी नंबर चिह्नित होते हैं ({levels})। कौन-से राउंड, यह गेम सर्वर तय करता है।',
 	'Can be played for {cost} the play amount.': 'प्ले राशि के {cost} पर खेला जा सकता है।',
 	'Costs {cost} the {amount}.': 'लागत: {amount} का {cost}।',
-	'{count} lucky numbers in every round.': 'हर राउंड में {count} लकी नंबर।',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'{size} नंबर, {draws} ड्रॉ। मिस चेन को एक घटाता है, शून्य से नीचे कभी नहीं, और उसे तोड़ता नहीं।',
 	'Own win table. Stays on until you choose a risk.':
 		'अपनी अलग जीत तालिका। जब तक आप जोखिम नहीं चुनते, चालू रहता है।',
 	'Lower or raise the {amount}.': '{amount} घटाएँ या बढ़ाएँ।',
@@ -59,11 +56,18 @@ export default {
 	'STREAK LEVEL': 'स्ट्रीक लेवल',
 	'WIN UP TO {amount}': '{amount} तक जीतें',
 	'PICK YOUR NUMBERS': 'अपने नंबर चुनें',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'अपने चुने हुए जोखिम पर {min} से {max} नंबर खेलें: {levels}।',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'अपने चुने हुए जोखिम पर {sizes} नंबर खेलें: {levels}।',
 	'CHAIN YOUR HITS': 'हिट की चेन बनाएँ',
 	'Hits in a row raise the multiplier, up to {top}.': 'लगातार हिट गुणक को {top} तक बढ़ाते हैं।',
 	'PRESS TO START': 'शुरू करने के लिए दबाएँ',
+	'Press the amount to choose it from a list.': 'सूची से चुनने के लिए राशि दबाएँ।',
+	'Open {paytable}, {info} and the {audio} switch.': '{paytable}, {info} और {audio} स्विच खोलें।',
+	'Turn every sound of the game on or off.': 'गेम की हर आवाज़ चालू या बंद करें।',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': 'जारी रखने के लिए दबाएँ',
 	'Replay: the numbers can differ, the result is the same':
 		'रीप्ले: नंबर अलग हो सकते हैं, परिणाम वही है',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
@@ -86,10 +90,6 @@ export default {
 	'LUCKY ROUND': 'लकी राउंड',
 	'play amount': 'प्ले राशि',
 	bet: 'दांव',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} नंबर, {draws} ड्रॉ। लकी नंबर: {kilau}, या लकी राउंड में {most} (हर {every} में से {one} राउंड)। हिट चेन को एक बढ़ाता है, मिस एक घटाता है, शून्य से नीचे कभी नहीं; सबसे लंबी चेन गिनी जाती है।',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} नंबर, {draws} ड्रॉ, हर राउंड में {kilau} लकी नंबर। हिट चेन को एक बढ़ाता है, मिस एक घटाता है, शून्य से नीचे कभी नहीं; सबसे लंबी चेन गिनी जाती है।',
 	'{level} stays on until you choose a risk.': 'जब तक आप जोखिम नहीं चुनते, {level} चालू रहता है।',
 	ACTIVATE: 'चालू करें',
 	'{level} IS ACTIVE': '{level} सक्रिय है',
@@ -124,11 +124,7 @@ export default {
 		'आखिरी बॉल के बाद चेन जीवित रहने पर एक्स्ट्रा बॉल तब तक ड्रॉ होती हैं जब तक कोई मिस न हो।',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'ड्रॉ की आखिरी बॉल के बाद चेन 1 या उससे ज़्यादा हो तो चेन जीवित है। तब एक और बॉल ड्रॉ होती है, और जब तक हर बॉल हिट या लकी बॉल हो, एक और। मिस होने वाली पहली एक्स्ट्रा बॉल राउंड खत्म करती है; अधिकतम {max} एक्स्ट्रा बॉल ड्रॉ होती हैं।',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'एक्स्ट्रा बॉल बाकी बॉल की तरह गिनी जाती हैं: उनके हिट हिट हैं, वे चेन बढ़ाती हैं, और उनकी लकी बॉल लकी गुणक में जुड़ती हैं। एक्स्ट्रा बॉल हर मोड में एक जैसी काम करती हैं।',
 	'EXTRA BALLS': 'एक्स्ट्रा बॉल',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'हर मोड की एक शीर्ष जीत है, उसकी अधिकतम जीत। जो राउंड अपने मोड की शीर्ष जीत से ज़्यादा जीतता, वह शीर्ष जीत जीतता है।',
 	'CHAIN ALIVE': 'चेन जीवित',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'लकी बॉल जीत को अपनी टाइल के मान से गुणा करती है, {top} तक।',
@@ -137,8 +133,6 @@ export default {
 	'best run of hits': 'हिट की सबसे लंबी चेन',
 	LUCKY: 'लकी',
 	'lucky balls drawn': 'ड्रॉ हुई लकी बॉल',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'इस मोड में एक राउंड अधिकतम {max} जीत सकता है; जो राउंड ज़्यादा जीतता, वह {max} जीतता है।',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= लगातार हिट की आपकी सबसे लंबी चेन; लकी बॉल चेन को जैसी है वैसी छोड़ देती है।',
 	'LUCKY MULTIPLIER': 'लकी गुणक',
@@ -164,4 +158,34 @@ export default {
 	'{level} is {modes}.': '{level} का नाम {modes} है।',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
 		'हिट की हर संख्या की संभावना हर जोखिम में एक जैसी है; केवल जीत तालिका अलग है। {first} ज़्यादा बार और छोटी जीत देता है, {last} कम बार और बड़ी।',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: 'ड्रॉ',
+	TOTAL: 'कुल',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'एक्स्ट्रा बॉल बाकी बॉल की तरह गिनी जाती हैं: उनके हिट हिट हैं, वे चेन बढ़ाती हैं, और उनकी लकी बॉल लकी गुणक में जुड़ती हैं। बोनस मोड में कोई एक्स्ट्रा बॉल ड्रॉ नहीं होती।',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'{size} नंबर। एक बोनस राउंड में उन्हीं नंबरों पर {draws} बॉल के {rounds} ड्रॉ खेले जाते हैं।',
+	'The chain starts with {links} links ({multiplier}).':
+		'चेन {links} कड़ियों से शुरू होती है ({multiplier})।',
+	'Lucky numbers marked in every draw: {count}.': 'हर ड्रॉ में चिह्नित लकी नंबर: {count}।',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'हर हिट चेन में एक कड़ी जोड़ता है। कड़ियाँ कभी नहीं घटतीं: बोनस राउंड खत्म होने तक चेन एक ड्रॉ से अगले ड्रॉ तक चलती है।',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'चेन गुणक: शुरुआत में {first}, हर {step} कड़ियों पर एक स्तर ऊपर, {links} कड़ियों से अधिकतम {top}।',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'हर ड्रॉ अपने हिट का मान × अपने हिट के बाद का चेन गुणक × उस ड्रॉ का लकी गुणक जीतता है। बोनस राउंड अपने सभी ड्रॉ का योग जीतता है।',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'बोनस मोड में न स्ट्रीक गुणक है, न लकी राउंड, न एक्स्ट्रा बॉल। हर ड्रॉ गेम सर्वर तय करता है; बोनस राउंड के दौरान कुछ भी चुना नहीं जाता।',
+	'CHAIN MULTIPLIER': 'चेन गुणक',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'हर मोड की एक शीर्ष जीत है, उसकी अधिकतम जीत। जो राउंड या बोनस राउंड अपने मोड की शीर्ष जीत से ज़्यादा जीतता, वह शीर्ष जीत जीतता है।',
+	CHAIN: 'चेन',
+	LINKS: 'कड़ियाँ',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'{draws} बॉल के {rounds} ड्रॉ। मान प्रति ड्रॉ हैं।',
+	'{draws} DRAWS': '{draws} ड्रॉ',
+	'{count} LINKS': '{count} कड़ियाँ',
+	'BONUS ROUNDS': 'बोनस राउंड',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'उन्हीं नंबरों पर {rounds} ड्रॉ। हिट कड़ियाँ जोड़ते हैं जो कभी नहीं घटतीं, {top} तक।',
 };

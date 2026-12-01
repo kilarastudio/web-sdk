@@ -12,9 +12,6 @@ export default {
 		'Onnenkierros: {one}/{every} kierroksista merkitsee {numbers} onnennumeroa ({levels}). Pelipalvelin päättää, mitkä kierrokset ne ovat.',
 	'Can be played for {cost} the play amount.': 'Pelattavissa hintaan {cost} pelisumma.',
 	'Costs {cost} the {amount}.': 'Hinta: {cost} panos.',
-	'{count} lucky numbers in every round.': 'Onnennumeroita jokaisella kierroksella: {count}.',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'Numeroita {size}, arvotaan {draws}. Huti laskee sarjaa yhdellä, ei koskaan alle nollan, eikä katkaise sitä.',
 	'Own win table. Stays on until you choose a risk.':
 		'Oma voittotaulukko. Pysyy päällä, kunnes valitset riskin.',
 	'Lower or raise the {amount}.': 'Pienennä tai suurenna panosta.',
@@ -59,12 +56,19 @@ export default {
 	'STREAK LEVEL': 'PUTKITASO',
 	'WIN UP TO {amount}': 'VOITTO ENINTÄÄN {amount}',
 	'PICK YOUR NUMBERS': 'VALITSE NUMEROSI',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'Pelaa {min}–{max} numerolla valitsemallasi riskillä: {levels}.',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'Pelaa {sizes} numerolla valitsemallasi riskillä: {levels}.',
 	'CHAIN YOUR HITS': 'KETJUTA OSUMASI',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Peräkkäiset osumat nostavat kerrointa, enintään {top}.',
 	'PRESS TO START': 'ALOITA PAINAMALLA',
+	'Press the amount to choose it from a list.': 'Paina panosta valitaksesi sen listalta.',
+	'Open {paytable}, {info} and the {audio} switch.': 'Avaa {paytable}, {info} ja kytkin {audio}.',
+	'Turn every sound of the game on or off.': 'Kytke kaikki pelin äänet päälle tai pois.',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': 'PAINA JATKAAKSESI',
 	'Replay: the numbers can differ, the result is the same':
 		'Uusinta: numerot voivat poiketa, tulos on sama',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
@@ -87,10 +91,6 @@ export default {
 	'LUCKY ROUND': 'ONNENKIERROS',
 	'play amount': 'pelisumma',
 	bet: 'panos',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'Numeroita {picks}, arvotaan {draws}. Onnennumeroita {kilau}, onnenkierroksella {most} ({one}/{every} kierroksista). Osuma nostaa sarjaa yhdellä, huti laskee sitä yhdellä, ei koskaan alle nollan; paras sarja ratkaisee.',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'Numeroita {picks}, arvotaan {draws}, onnennumeroita {kilau} jokaisella kierroksella. Osuma nostaa sarjaa yhdellä, huti laskee sitä yhdellä, ei koskaan alle nollan; paras sarja ratkaisee.',
 	'{level} stays on until you choose a risk.': '{level} pysyy päällä, kunnes valitset riskin.',
 	ACTIVATE: 'AKTIVOI',
 	'{level} IS ACTIVE': '{level} ON PÄÄLLÄ',
@@ -125,11 +125,7 @@ export default {
 		'Kun ketju on yhä elossa viimeisen pallon jälkeen, arvotaan lisäpalloja, kunnes yksi on huti.',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'Ketju on elossa, kun sarja on 1 tai enemmän arvonnan viimeisen pallon jälkeen. Silloin arvotaan vielä yksi pallo, ja uusi niin kauan kuin jokainen on osuma tai onnenpallo. Ensimmäinen lisäpallo, joka on huti, päättää kierroksen; lisäpalloja arvotaan enintään {max}.',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'Lisäpallot lasketaan kuten muutkin: niiden osumat ovat osumia, ne pidentävät sarjaa, ja niiden onnenpallot lisätään onnenkertoimeen. Lisäpallot toimivat samoin kaikissa tiloissa.',
 	'EXTRA BALLS': 'LISÄPALLOT',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'Jokaisella tilalla on suurin voitto, sen MAKSIMIVOITTO. Kierros, joka voittaisi enemmän kuin tilansa suurin voitto, voittaa suurimman voiton.',
 	'CHAIN ALIVE': 'KETJU ELÄÄ',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'Onnenpallo kertoo voiton ruutunsa arvolla, enintään {top}.',
@@ -138,8 +134,6 @@ export default {
 	'best run of hits': 'paras osumasarja',
 	LUCKY: 'ONNI',
 	'lucky balls drawn': 'arvotut onnenpallot',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'Kierros voi voittaa tässä tilassa enintään {max}; kierros, joka voittaisi enemmän, voittaa {max}.',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= paras peräkkäisten osumien sarjasi; onnenpallo jättää sarjan ennalleen.',
 	'LUCKY MULTIPLIER': 'ONNENKERROIN',
@@ -165,4 +159,34 @@ export default {
 	'{level} is {modes}.': '{level} on {modes}.',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
 		'Jokaisen osumamäärän todennäköisyys on sama jokaisella riskillä; vain voittotaulukko eroaa. {first} voittaa useammin ja pienempiä, {last} harvemmin ja suurempia.',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: 'ARVONNAT',
+	TOTAL: 'YHTEENSÄ',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'Lisäpallot lasketaan kuten muutkin: niiden osumat ovat osumia, ne pidentävät sarjaa, ja niiden onnenpallot lisätään onnenkertoimeen. Bonustiloissa ei arvota lisäpalloja.',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'Numeroita {size}. Yksi bonuskierros pelaa {rounds} arvontaa, joissa kussakin {draws} palloa, samoilla numeroilla.',
+	'The chain starts with {links} links ({multiplier}).':
+		'Ketju alkaa {links} lenkillä ({multiplier}).',
+	'Lucky numbers marked in every draw: {count}.': 'Onnennumeroita jokaisessa arvonnassa: {count}.',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'Jokainen osuma lisää ketjuun yhden lenkin. Lenkit eivät koskaan katoa: ketju jatkuu arvonnasta toiseen, kunnes bonuskierros päättyy.',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'Ketjukerroin: {first} alussa, yksi porras ylös aina {step} lenkin välein, enintään {top}, kun lenkkejä on {links}.',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'Jokainen arvonta voittaa osumiensa arvon × ketjukertoimen osumiensa jälkeen × kyseisen arvonnan onnenkertoimen. Bonuskierros voittaa arvontojensa summan.',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'Bonustilassa ei ole putkikerrointa, onnenkierroksia eikä lisäpalloja. Pelipalvelin päättää jokaisen arvonnan; bonuskierroksen aikana mitään ei valita.',
+	'CHAIN MULTIPLIER': 'KETJUKERROIN',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'Jokaisella tilalla on suurin voitto, sen MAKSIMIVOITTO. Kierros tai bonuskierros, joka voittaisi enemmän kuin tilansa suurin voitto, voittaa suurimman voiton.',
+	CHAIN: 'KETJU',
+	LINKS: 'LENKIT',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'{rounds} arvontaa, joissa kussakin {draws} palloa. Arvot ovat arvontaa kohden.',
+	'{draws} DRAWS': 'ARVONTOJA {draws}',
+	'{count} LINKS': 'LENKKEJÄ {count}',
+	'BONUS ROUNDS': 'BONUSKIERROKSET',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'{rounds} arvontaa samoilla numeroilla. Osumat lisäävät lenkkejä, jotka eivät katoa, aina {top} asti.',
 };

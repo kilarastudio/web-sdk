@@ -12,9 +12,6 @@ export default {
 		'Partie chance : {one} partie sur {every} marque {numbers} numéros chance ({levels}). C’est le serveur de jeu qui décide lesquelles.',
 	'Can be played for {cost} the play amount.': 'Peut être joué pour {cost} le montant de jeu.',
 	'Costs {cost} the {amount}.': 'Coûte {cost} la mise.',
-	'{count} lucky numbers in every round.': 'Numéros chance à chaque partie : {count}.',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'{size} numéros, {draws} tirés. Un raté fait baisser la suite d’un cran, jamais en dessous de zéro, et n’y met pas fin.',
 	'Own win table. Stays on until you choose a risk.':
 		'Table des gains propre. Reste activé jusqu’à ce que vous choisissiez un risque.',
 	'Lower or raise the {amount}.': 'Baissez ou augmentez la mise.',
@@ -59,12 +56,21 @@ export default {
 	'STREAK LEVEL': 'NIVEAU DE SÉRIE',
 	'WIN UP TO {amount}': 'GAGNEZ JUSQU’À {amount}',
 	'PICK YOUR NUMBERS': 'CHOISISSEZ VOS NUMÉROS',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'Jouez de {min} à {max} numéros avec le risque de votre choix : {levels}.',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'Jouez {sizes} numéros avec le risque de votre choix : {levels}.',
 	'CHAIN YOUR HITS': 'ENCHAÎNEZ LES BONS NUMÉROS',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Les bons numéros consécutifs font monter le multiplicateur, jusqu’à {top}.',
 	'PRESS TO START': 'APPUYEZ POUR COMMENCER',
+	'Press the amount to choose it from a list.':
+		'Appuyez sur la mise pour la choisir dans une liste.',
+	'Open {paytable}, {info} and the {audio} switch.':
+		'Ouvrez {paytable}, {info} et l’interrupteur {audio}.',
+	'Turn every sound of the game on or off.': 'Active ou désactive tous les sons du jeu.',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': 'APPUYEZ POUR CONTINUER',
 	'Replay: the numbers can differ, the result is the same':
 		'Rediffusion : les numéros peuvent différer, le résultat est le même',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
@@ -87,10 +93,6 @@ export default {
 	'LUCKY ROUND': 'PARTIE CHANCE',
 	'play amount': 'montant de jeu',
 	bet: 'mise',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} numéros, {draws} tirés. Numéros chance : {kilau}, ou {most} lors d’une partie chance ({one} partie sur {every}). Un bon numéro fait monter la suite d’un cran, un raté la fait baisser d’un cran, jamais en dessous de zéro ; la meilleure suite compte.',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} numéros, {draws} tirés, {kilau} numéros chance à chaque partie. Un bon numéro fait monter la suite d’un cran, un raté la fait baisser d’un cran, jamais en dessous de zéro ; la meilleure suite compte.',
 	'{level} stays on until you choose a risk.':
 		'{level} reste activé jusqu’à ce que vous choisissiez un risque.',
 	ACTIVATE: 'ACTIVER',
@@ -126,11 +128,7 @@ export default {
 		'Tant que la chaîne est vivante après la dernière boule, des boules supplémentaires sont tirées jusqu’à ce que l’une soit un raté.',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'La chaîne est vivante quand la suite est de 1 ou plus après la dernière boule du tirage. Une boule de plus est alors tirée, puis une autre tant que chacune est un bon numéro ou une boule chance. La première boule supplémentaire ratée met fin à la partie ; au plus {max} boules supplémentaires sont tirées.',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'Les boules supplémentaires comptent comme les autres : leurs bons numéros sont des bons numéros, elles allongent la suite, et leurs boules chance s’ajoutent au multiplicateur chance. Les boules supplémentaires fonctionnent de la même façon dans tous les modes.',
 	'EXTRA BALLS': 'BOULES SUPPLÉMENTAIRES',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'Chaque mode a un gain plafond, son GAIN MAX. Une partie qui rapporterait plus que le gain plafond de son mode rapporte le gain plafond.',
 	'CHAIN ALIVE': 'CHAÎNE VIVANTE',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'Une boule chance multiplie le gain par la valeur de sa case, jusqu’à {top}.',
@@ -139,8 +137,6 @@ export default {
 	'best run of hits': 'meilleure suite de bons numéros',
 	LUCKY: 'CHANCE',
 	'lucky balls drawn': 'boules chance tirées',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'Une partie peut rapporter au plus {max} dans ce mode ; une partie qui rapporterait plus rapporte {max}.',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= votre meilleure suite de bons numéros consécutifs ; une boule chance laisse la suite telle quelle.',
 	'LUCKY MULTIPLIER': 'MULTIPLICATEUR CHANCE',
@@ -166,4 +162,35 @@ export default {
 	'{level} is {modes}.': '{level} est {modes}.',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
 		'La probabilité de chaque nombre de bons numéros est la même à chaque risque ; seule la table des gains change. {first} gagne plus souvent et moins gros, {last} moins souvent et plus gros.',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: 'TIRAGES',
+	TOTAL: 'TOTAL',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'Les boules supplémentaires comptent comme les autres : leurs bons numéros sont des bons numéros, elles allongent la suite, et leurs boules chance s’ajoutent au multiplicateur chance. Les modes bonus ne tirent aucune boule supplémentaire.',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'{size} numéros. Une partie bonus joue {rounds} tirages de {draws} boules avec les mêmes numéros.',
+	'The chain starts with {links} links ({multiplier}).':
+		'La chaîne commence avec {links} maillons ({multiplier}).',
+	'Lucky numbers marked in every draw: {count}.':
+		'Numéros chance marqués à chaque tirage : {count}.',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'Chaque bon numéro ajoute un maillon à la chaîne. Les maillons ne sont jamais perdus : la chaîne passe d’un tirage au suivant jusqu’à la fin de la partie bonus.',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'Multiplicateur de chaîne : {first} au départ, un cran de plus tous les {step} maillons, jusqu’à {top} à partir de {links} maillons.',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'Chaque tirage rapporte la valeur pour ses bons numéros × le multiplicateur de chaîne après ses bons numéros × le multiplicateur chance de ce tirage. La partie bonus rapporte la somme de ses tirages.',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'Un mode bonus n’a ni multiplicateur de série, ni parties chance, ni boules supplémentaires. Le serveur de jeu décide de chaque tirage ; rien n’est choisi pendant une partie bonus.',
+	'CHAIN MULTIPLIER': 'MULTIPLICATEUR DE CHAÎNE',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'Chaque mode a un gain plafond, son GAIN MAX. Une partie ou une partie bonus qui rapporterait plus que le gain plafond de son mode rapporte le gain plafond.',
+	CHAIN: 'CHAÎNE',
+	LINKS: 'MAILLONS',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'{rounds} tirages de {draws} boules. Les valeurs sont par tirage.',
+	'{draws} DRAWS': '{draws} TIRAGES',
+	'{count} LINKS': '{count} MAILLONS',
+	'BONUS ROUNDS': 'PARTIES BONUS',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'{rounds} tirages avec les mêmes numéros. Les bons numéros ajoutent des maillons jamais perdus, jusqu’à {top}.',
 };

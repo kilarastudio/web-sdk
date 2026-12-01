@@ -12,11 +12,8 @@ export default {
 		'Rodada da sorte: {one} em cada {every} rodadas marca {numbers} números da sorte ({levels}). O servidor do jogo decide quais rodadas.',
 	'Can be played for {cost} the play amount.': 'Pode ser jogado por {cost} o valor de jogo.',
 	'Costs {cost} the {amount}.': 'Custa {cost} a aposta.',
-	'{count} lucky numbers in every round.': 'Números da sorte em cada rodada: {count}.',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'{size} números, {draws} sorteados. Um erro diminui a série em um, nunca abaixo de zero, e não a encerra.',
 	'Own win table. Stays on until you choose a risk.':
-		'Tabela de pagamentos própria. Fica ativo até você escolher um risco.',
+		'Tabela de ganhos própria. Fica ativo até você escolher um risco.',
 	'Lower or raise the {amount}.': 'Diminua ou aumente a aposta.',
 	Risk: 'Risco',
 	'Choose {levels}.': 'Escolha {levels}.',
@@ -59,12 +56,20 @@ export default {
 	'STREAK LEVEL': 'NÍVEL DE SEQUÊNCIA',
 	'WIN UP TO {amount}': 'GANHE ATÉ {amount}',
 	'PICK YOUR NUMBERS': 'ESCOLHA SEUS NÚMEROS',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'Jogue de {min} a {max} números no risco que você escolher: {levels}.',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'Jogue {sizes} números no risco que você escolher: {levels}.',
 	'CHAIN YOUR HITS': 'ENCADEIE SEUS ACERTOS',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Acertos seguidos aumentam o multiplicador, até {top}.',
 	'PRESS TO START': 'PRESSIONE PARA COMEÇAR',
+	'Press the amount to choose it from a list.': 'Toque no valor para escolhê-lo em uma lista.',
+	'Open {paytable}, {info} and the {audio} switch.':
+		'Abra {paytable}, {info} e o interruptor {audio}.',
+	'Turn every sound of the game on or off.': 'Liga ou desliga todos os sons do jogo.',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': 'PRESSIONE PARA CONTINUAR',
 	'Replay: the numbers can differ, the result is the same':
 		'Replay: os números podem ser diferentes, o resultado é o mesmo',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
@@ -73,7 +78,7 @@ export default {
 	'Pick {sizes} or {max} numbers': 'Escolha {sizes} ou {max} números',
 	'pick {count} more': 'escolha mais {count}',
 	HITS: 'ACERTOS',
-	'value in the win table': 'valor na tabela de pagamentos',
+	'value in the win table': 'valor na tabela de ganhos',
 	WIN: 'GANHO',
 	'× the base {amount}': '× a aposta base',
 	'{draws} numbers drawn': '{draws} números sorteados',
@@ -87,10 +92,6 @@ export default {
 	'LUCKY ROUND': 'RODADA DA SORTE',
 	'play amount': 'valor de jogo',
 	bet: 'aposta',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} números, {draws} sorteados. Números da sorte: {kilau}, ou {most} em uma rodada da sorte ({one} em cada {every} rodadas). Um acerto aumenta a série em um, um erro a diminui em um, nunca abaixo de zero; vale a melhor série.',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} números, {draws} sorteados, {kilau} números da sorte em cada rodada. Um acerto aumenta a série em um, um erro a diminui em um, nunca abaixo de zero; vale a melhor série.',
 	'{level} stays on until you choose a risk.': '{level} fica ativo até você escolher um risco.',
 	ACTIVATE: 'ATIVAR',
 	'{level} IS ACTIVE': '{level} ATIVO',
@@ -125,11 +126,7 @@ export default {
 		'Enquanto a corrente continua viva após a última bola, bolas extras são sorteadas até que uma seja um erro.',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'A corrente está viva quando a série é de 1 ou mais após a última bola do sorteio. Então mais uma bola é sorteada, e outra enquanto cada uma for um acerto ou uma bola da sorte. A primeira bola extra que for um erro encerra a rodada; no máximo {max} bolas extras são sorteadas.',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'Bolas extras contam como qualquer outra: seus acertos são acertos, elas aumentam a série e suas bolas da sorte somam ao multiplicador da sorte. As bolas extras funcionam igual em todos os modos.',
 	'EXTRA BALLS': 'BOLAS EXTRAS',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'Cada modo tem um ganho limite, o seu GANHO MÁXIMO. Uma rodada que ganharia mais que o ganho limite do seu modo ganha o ganho limite.',
 	'CHAIN ALIVE': 'CORRENTE VIVA',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'Uma bola da sorte multiplica o ganho pelo valor da sua casa, até {top}.',
@@ -138,8 +135,6 @@ export default {
 	'best run of hits': 'melhor série de acertos',
 	LUCKY: 'SORTE',
 	'lucky balls drawn': 'bolas da sorte sorteadas',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'Uma rodada pode ganhar no máximo {max} neste modo; uma rodada que ganharia mais ganha {max}.',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= sua melhor série de acertos seguidos; uma bola da sorte deixa a série como está.',
 	'LUCKY MULTIPLIER': 'MULTIPLICADOR DA SORTE',
@@ -149,7 +144,7 @@ export default {
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'No máximo {max} bolas extras. Seus acertos e bolas da sorte contam como qualquer outra.',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
-		'{level}, {picks} números, {picks} acertos e uma bola da sorte de {lucky}: a tabela de pagamentos dá {value}. Com uma melhor série de {run} acertos, o multiplicador de sequência é {multiplier}, então a rodada ganha {value} × {multiplier} × {lucky} = {win}.',
+		'{level}, {picks} números, {picks} acertos e uma bola da sorte de {lucky}: a tabela de ganhos dá {value}. Com uma melhor série de {run} acertos, o multiplicador de sequência é {multiplier}, então a rodada ganha {value} × {multiplier} × {lucky} = {win}.',
 	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
 	'Most rounds win something small.': 'A maioria das rodadas ganha algo pequeno.',
 	'Fewer rounds win, and more of them win the {amount} back.':
@@ -164,5 +159,36 @@ export default {
 		'Um modo é o seu risco e os seus números, como a matemática o nomeia: {modes}.',
 	'{level} is {modes}.': '{level} é {modes}.',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'A chance de cada número de acertos é a mesma em todos os riscos; só a tabela de pagamentos muda. {first} dá ganhos mais frequentes e menores; {last}, menos frequentes e maiores.',
+		'A chance de cada número de acertos é a mesma em todos os riscos; só a tabela de ganhos muda. {first} dá ganhos mais frequentes e menores; {last}, menos frequentes e maiores.',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: 'SORTEIOS',
+	TOTAL: 'TOTAL',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'Bolas extras contam como qualquer outra: seus acertos são acertos, elas aumentam a série e suas bolas da sorte somam ao multiplicador da sorte. Os modos bônus não sorteiam bolas extras.',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'{size} números. Uma rodada bônus joga {rounds} sorteios de {draws} bolas com os mesmos números.',
+	'The chain starts with {links} links ({multiplier}).':
+		'A corrente começa com {links} elos ({multiplier}).',
+	'Lucky numbers marked in every draw: {count}.':
+		'Números da sorte marcados em cada sorteio: {count}.',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'Cada acerto adiciona um elo à corrente. Os elos nunca se perdem: a corrente passa de um sorteio para o outro até a rodada bônus terminar.',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'Multiplicador de corrente: {first} no início, sobe um nível a cada {step} elos, até {top} a partir de {links} elos.',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'Cada sorteio ganha o valor pelos seus acertos × o multiplicador de corrente após seus acertos × o multiplicador da sorte daquele sorteio. A rodada bônus ganha a soma dos seus sorteios.',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'Um modo bônus não tem multiplicador de sequência, nem rodadas da sorte, nem bolas extras. O servidor do jogo decide cada sorteio; nada é escolhido durante uma rodada bônus.',
+	'CHAIN MULTIPLIER': 'MULTIPLICADOR DE CORRENTE',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'Cada modo tem um ganho limite, o seu GANHO MÁXIMO. Uma rodada ou uma rodada bônus que ganharia mais que o ganho limite do seu modo ganha o ganho limite.',
+	CHAIN: 'CORRENTE',
+	LINKS: 'ELOS',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'{rounds} sorteios de {draws} bolas. Os valores são por sorteio.',
+	'{draws} DRAWS': '{draws} SORTEIOS',
+	'{count} LINKS': '{count} ELOS',
+	'BONUS ROUNDS': 'RODADAS BÔNUS',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'{rounds} sorteios com os mesmos números. Os acertos somam elos que nunca se perdem, até {top}.',
 };

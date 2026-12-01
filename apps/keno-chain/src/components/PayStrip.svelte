@@ -29,7 +29,10 @@
 	});
 	const table = $derived(mode ? (config.betModes[mode].payTable as readonly number[]) : null);
 	const hits = $derived(round ? round.hits : -1);
-	const paid = $derived(!!round?.done && (context.stateGame.win?.ratio ?? 0) >= 1);
+	// (a bonus purchase's win is the sum of five draws, not this draw's hits: no cell takes it)
+	const paid = $derived(
+		!!round?.done && !context.stateGame.bonus && (context.stateGame.win?.ratio ?? 0) >= 1,
+	);
 
 	const hint = $derived.by(() => {
 		const sizes = levelPicks(level);

@@ -12,9 +12,6 @@ export default {
 		'Счастливый раунд: в {one} из {every} раундов отмечается больше счастливых чисел, всего {numbers} ({levels}). Какие раунды станут счастливыми, решает игровой сервер.',
 	'Can be played for {cost} the play amount.': 'Можно сыграть за {cost} суммы игры.',
 	'Costs {cost} the {amount}.': 'Стоимость — {cost} ставки.',
-	'{count} lucky numbers in every round.': 'Счастливых чисел в каждом раунде: {count}.',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'Чисел: {size}, выпадает: {draws}. Промах укорачивает цепочку на единицу, но не ниже нуля, и не обрывает её.',
 	'Own win table. Stays on until you choose a risk.':
 		'Своя таблица выигрышей. Остаётся включённым, пока вы не выберете риск.',
 	'Lower or raise the {amount}.': 'Уменьшите или увеличьте ставку.',
@@ -60,12 +57,20 @@ export default {
 	'STREAK LEVEL': 'УРОВЕНЬ СЕРИИ',
 	'WIN UP TO {amount}': 'ВЫИГРЫШ ДО {amount}',
 	'PICK YOUR NUMBERS': 'ВЫБЕРИТЕ ЧИСЛА',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'Выбирайте от {min} до {max} чисел и уровень риска: {levels}.',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'Выбирайте {sizes} чисел и уровень риска: {levels}.',
 	'CHAIN YOUR HITS': 'СОБИРАЙТЕ ЦЕПОЧКИ',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Попадания подряд повышают множитель — до {top}.',
 	'PRESS TO START': 'НАЖМИТЕ, ЧТОБЫ НАЧАТЬ',
+	'Press the amount to choose it from a list.': 'Нажмите на сумму, чтобы выбрать её из списка.',
+	'Open {paytable}, {info} and the {audio} switch.':
+		'Откройте {paytable}, {info} и переключатель {audio}.',
+	'Turn every sound of the game on or off.': 'Включает или выключает все звуки игры.',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': 'НАЖМИТЕ, ЧТОБЫ ПРОДОЛЖИТЬ',
 	'Replay: the numbers can differ, the result is the same':
 		'Повтор: числа могут отличаться, результат тот же',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
@@ -88,10 +93,6 @@ export default {
 	'LUCKY ROUND': 'СЧАСТЛИВЫЙ РАУНД',
 	'play amount': 'сумма игры',
 	bet: 'ставка',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'Чисел: {picks}, выпадает: {draws}. Счастливых чисел: {kilau}, в счастливом раунде — {most} ({one} из {every} раундов). Попадание удлиняет цепочку на единицу, промах укорачивает её на единицу, но не ниже нуля; засчитывается лучшая цепочка.',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'Чисел: {picks}, выпадает: {draws}, счастливых чисел в каждом раунде: {kilau}. Попадание удлиняет цепочку на единицу, промах укорачивает её на единицу, но не ниже нуля; засчитывается лучшая цепочка.',
 	'{level} stays on until you choose a risk.':
 		'{level} остаётся включённым, пока вы не выберете риск.',
 	ACTIVATE: 'ВКЛЮЧИТЬ',
@@ -127,11 +128,7 @@ export default {
 		'Пока цепочка жива после последнего шара, выпадают дополнительные шары, пока один из них не окажется промахом.',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'Цепочка жива, если после последнего шара розыгрыша её длина 1 или больше. Тогда выпадает ещё один шар, и следующий — пока каждый является попаданием или счастливым шаром. Первый дополнительный шар-промах завершает раунд; дополнительных шаров не больше {max}.',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'Дополнительные шары считаются как любые другие: их попадания — это попадания, они удлиняют цепочку, а их счастливые шары прибавляются к счастливому множителю. Дополнительные шары работают одинаково во всех режимах.',
 	'EXTRA BALLS': 'ДОПОЛНИТЕЛЬНЫЕ ШАРЫ',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'У каждого режима есть предельный выигрыш — его МАКС. ВЫИГРЫШ. Раунд, который выиграл бы больше предельного выигрыша своего режима, выигрывает предельный выигрыш.',
 	'CHAIN ALIVE': 'ЦЕПОЧКА ЖИВА',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'Счастливый шар умножает выигрыш на значение на своей клетке — до {top}.',
@@ -140,8 +137,6 @@ export default {
 	'best run of hits': 'лучшая цепочка попаданий',
 	LUCKY: 'СЧАСТЛИВЫЙ',
 	'lucky balls drawn': 'выпавшие счастливые шары',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'В этом режиме раунд может выиграть не больше {max}; раунд, который выиграл бы больше, выигрывает {max}.',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= ваша лучшая цепочка попаданий подряд; счастливый шар оставляет цепочку как есть.',
 	'LUCKY MULTIPLIER': 'СЧАСТЛИВЫЙ МНОЖИТЕЛЬ',
@@ -166,4 +161,34 @@ export default {
 	'{level} is {modes}.': '{level} — это {modes}.',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
 		'Шанс на любое количество попаданий при любом риске одинаков; различается только таблица выигрышей. {first} выигрывает чаще, но меньше, {last} — реже, но крупнее.',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: 'РОЗЫГРЫШИ',
+	TOTAL: 'ИТОГО',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'Дополнительные шары считаются как любые другие: их попадания — это попадания, они удлиняют цепочку, а их счастливые шары прибавляются к счастливому множителю. В бонусных режимах дополнительные шары не выпадают.',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'Чисел: {size}. Один бонусный раунд: розыгрышей — {rounds}, в каждом {draws} шаров, на одних и тех же числах.',
+	'The chain starts with {links} links ({multiplier}).':
+		'Цепочка начинается с {links} звеньев ({multiplier}).',
+	'Lucky numbers marked in every draw: {count}.': 'Счастливых чисел в каждом розыгрыше: {count}.',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'Каждое попадание добавляет к цепочке одно звено. Звенья никогда не теряются: цепочка переходит из розыгрыша в розыгрыш до конца бонусного раунда.',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'Множитель цепочки: {first} в начале, на ступень выше за каждые {step} звена, до {top} (от {links} звеньев).',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'Каждый розыгрыш выигрывает значение за свои попадания × множитель цепочки после этих попаданий × счастливый множитель этого розыгрыша. Бонусный раунд выигрывает сумму своих розыгрышей.',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'В бонусном режиме нет множителя серии, счастливых раундов и дополнительных шаров. Игровой сервер решает каждый розыгрыш; во время бонусного раунда ничего не выбирается.',
+	'CHAIN MULTIPLIER': 'МНОЖИТЕЛЬ ЦЕПОЧКИ',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'У каждого режима есть предельный выигрыш — его МАКС. ВЫИГРЫШ. Раунд или бонусный раунд, которые выиграли бы больше предельного выигрыша своего режима, выигрывают предельный выигрыш.',
+	CHAIN: 'ЦЕПОЧКА',
+	LINKS: 'ЗВЕНЬЯ',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'Розыгрышей: {rounds}, по {draws} шаров. Значения указаны за один розыгрыш.',
+	'{draws} DRAWS': 'РОЗЫГРЫШЕЙ: {draws}',
+	'{count} LINKS': 'ЗВЕНЬЕВ: {count}',
+	'BONUS ROUNDS': 'БОНУСНЫЕ РАУНДЫ',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'Розыгрышей на тех же числах: {rounds}. Попадания добавляют звенья, которые не теряются, до {top}.',
 };

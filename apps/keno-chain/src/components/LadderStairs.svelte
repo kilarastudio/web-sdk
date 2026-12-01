@@ -3,27 +3,43 @@
 
 	import config from '../game/config';
 
-	// The multiplier ladder as the game's own meter draws it (StreakMeter): seven blocks, each
-	// taller and a lighter gold, here with every step filled and its level written under it.
+	// The multiplier ladder as the game's own meter draws it (HaulMeter): blocks, each taller and
+	// a lighter gold, here with every step filled and its level written under it. With `chain` it
+	// is the chain multiplier of the bonus modes: a rung for every few links, the links under it.
+	type Props = { chain?: boolean };
+
+	const props: Props = $props();
 	const t = stateI18nDerived.translate;
-	const GOLD = ['#5f4a12', '#7d6014', '#9c7917', '#bb921c', '#d9aa24', '#f0bc30', '#ffc93c'];
-	const last = config.ladder.length - 1;
+	const GOLD = [
+		'#5f4a12',
+		'#7d6014',
+		'#9c7917',
+		'#bb921c',
+		'#d9aa24',
+		'#f0bc30',
+		'#ffc93c',
+		'#ffe08a',
+	];
+	const ladder = props.chain ? config.bonus.ladder : config.ladder;
+	const last = ladder.length - 1;
+	// what stands under a step: the streak level, or the links the chain needs for the rung
+	const under = (index: number) => (props.chain ? index * config.bonus.step : index + 1);
 </script>
 
 <figure class="stairs">
-	<ol>
-		{#each config.ladder as step, index}
+	<ol style:--steps={ladder.length} data-test={props.chain ? 'chain-ladder' : 'streak-ladder'}>
+		{#each ladder as step, index}
 			<li>
 				<b
 					style:--i={index}
 					style:background-color={GOLD[index]}
 					style:color={index < 3 ? '#ffe9a8' : '#2e2100'}>×{step}</b
 				>
-				<span>{index + 1}{index === last ? '+' : ''}</span>
+				<span>{under(index)}{index === last ? '+' : ''}</span>
 			</li>
 		{/each}
 	</ol>
-	<figcaption>{t('STREAK LEVEL')}</figcaption>
+	<figcaption>{props.chain ? t('LINKS') : t('STREAK LEVEL')}</figcaption>
 </figure>
 
 <style lang="scss">
@@ -33,7 +49,7 @@
 
 	ol {
 		display: grid;
-		grid-template-columns: repeat(7, minmax(0, 1fr));
+		grid-template-columns: repeat(var(--steps, 7), minmax(0, 1fr));
 		gap: 2px;
 		align-items: end;
 		max-width: 520px;

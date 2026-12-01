@@ -173,8 +173,8 @@
 		inset: 0;
 		background: radial-gradient(
 			ellipse at 50% 45%,
-			rgba(14, 16, 20, 0.62),
-			rgba(14, 16, 20, 0.86) 75%
+			var(--ui-scene-scrim-mid, rgba(14, 16, 20, 0.62)),
+			var(--ui-scene-scrim-edge, rgba(14, 16, 20, 0.86)) 75%
 		);
 		cursor: pointer;
 	}
@@ -263,7 +263,7 @@
 
 		@media (hover: hover) {
 			&:hover:not(.unaffordable) {
-				background-color: rgba(30, 32, 37, 0.92);
+				background-color: var(--ui-surface-hover, rgba(30, 32, 37, 0.92));
 
 				.action {
 					background-color: var(--ui-primary-hover, #ffffff);
@@ -397,7 +397,7 @@
 
 	.card.activate {
 		--kind: var(--ui-activate);
-		--kind-hover: #9ccbff;
+		--kind-hover: var(--ui-activate-hover, #9ccbff);
 	}
 
 	.card:not(.unaffordable) {

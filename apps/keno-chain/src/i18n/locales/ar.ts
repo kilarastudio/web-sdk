@@ -12,9 +12,6 @@ export default {
 		'جولة الحظ: بمعدل {one} من كل {every} من الجولات، تُحدَّد أرقام حظ عددها {numbers} ({levels}). ويقرر خادم اللعبة أي الجولات تكون جولات حظ.',
 	'Can be played for {cost} the play amount.': 'يمكن اللعب به مقابل {cost} مبلغ اللعب.',
 	'Costs {cost} the {amount}.': 'التكلفة {cost} {amount}.',
-	'{count} lucky numbers in every round.': 'أرقام الحظ في كل جولة: {count}.',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'الأرقام: {size}، المسحوبة: {draws}. الإخفاق يُنقص السلسلة درجة واحدة دون أن تقل عن الصفر، ولا ينهيها.',
 	'Own win table. Stays on until you choose a risk.':
 		'له جدول أرباح خاص. يبقى مفعّلًا حتى تختار مخاطرة.',
 	'Lower or raise the {amount}.': 'خفّض {amount} أو ارفعه.',
@@ -59,11 +56,18 @@ export default {
 	'STREAK LEVEL': 'مستوى التتابع',
 	'WIN UP TO {amount}': 'اربح حتى {amount}',
 	'PICK YOUR NUMBERS': 'اختر أرقامك',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'العب بعدد من الأرقام بين {min} و{max}، بالمخاطرة التي تختارها: {levels}.',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'العب بـ {sizes} من الأرقام، بالمخاطرة التي تختارها: {levels}.',
 	'CHAIN YOUR HITS': 'اصنع سلسلة إصابات',
 	'Hits in a row raise the multiplier, up to {top}.': 'الإصابات المتتالية ترفع المضاعف حتى {top}.',
 	'PRESS TO START': 'اضغط للبدء',
+	'Press the amount to choose it from a list.': 'اضغط على المبلغ لاختياره من قائمة.',
+	'Open {paytable}, {info} and the {audio} switch.': 'افتح {paytable} و{info} ومفتاح {audio}.',
+	'Turn every sound of the game on or off.': 'تشغيل كل أصوات اللعبة أو إيقافها.',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': 'اضغط للمتابعة',
 	'Replay: the numbers can differ, the result is the same':
 		'إعادة عرض: قد تختلف الأرقام، والنتيجة واحدة',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
@@ -86,10 +90,6 @@ export default {
 	'LUCKY ROUND': 'جولة الحظ',
 	'play amount': 'مبلغ اللعب',
 	bet: 'الرهان',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'الأرقام: {picks}، المسحوبة: {draws}. أرقام الحظ: {kilau}، أو {most} في جولة الحظ ({one} من كل {every} من الجولات). الإصابة ترفع السلسلة درجة واحدة، والإخفاق يُنقصها درجة واحدة دون أن تقل عن الصفر؛ وتُحتسب أطول سلسلة.',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'الأرقام: {picks}، المسحوبة: {draws}، أرقام الحظ في كل جولة: {kilau}. الإصابة ترفع السلسلة درجة واحدة، والإخفاق يُنقصها درجة واحدة دون أن تقل عن الصفر؛ وتُحتسب أطول سلسلة.',
 	'{level} stays on until you choose a risk.': 'يبقى {level} مفعّلًا حتى تختار مخاطرة.',
 	ACTIVATE: 'تفعيل',
 	'{level} IS ACTIVE': '{level} مفعّل',
@@ -124,11 +124,7 @@ export default {
 		'ما دامت السلسلة حية بعد الكرة الأخيرة، تُسحب كرات إضافية حتى تُخفق إحداها.',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'تكون السلسلة حية إذا كان طولها 1 أو أكثر بعد آخر كرة في السحب. عندها تُسحب كرة أخرى، ثم أخرى ما دامت كل كرة إصابة أو كرة حظ. أول كرة إضافية تُخفق تُنهي الجولة، وعدد الكرات الإضافية لا يتجاوز {max}.',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'تُحتسب الكرات الإضافية مثل غيرها: إصاباتها إصابات، وتُطيل السلسلة، وتُضاف كرات الحظ منها إلى مضاعف الحظ. تعمل الكرات الإضافية بالطريقة نفسها في كل الأوضاع.',
 	'EXTRA BALLS': 'كرات إضافية',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'لكل وضع فوز أقصى، هو أقصى فوز له. الجولة التي كانت ستربح أكثر من الفوز الأقصى لوضعها تربح الفوز الأقصى.',
 	'CHAIN ALIVE': 'السلسلة حية',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'كرة الحظ تضاعف الفوز بالقيمة الموجودة على خانتها، حتى {top}.',
@@ -137,8 +133,6 @@ export default {
 	'best run of hits': 'أطول سلسلة إصابات',
 	LUCKY: 'الحظ',
 	'lucky balls drawn': 'كرات الحظ المسحوبة',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'يمكن للجولة أن تربح {max} على الأكثر في هذا الوضع؛ والجولة التي كانت ستربح أكثر تربح {max}.',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= أطول سلسلة إصابات متتالية لديك؛ كرة الحظ تترك السلسلة كما هي.',
 	'LUCKY MULTIPLIER': 'مضاعف الحظ',
@@ -164,4 +158,34 @@ export default {
 	'{level} is {modes}.': '{level} هو {modes}.',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
 		'فرصة كل عدد من الإصابات متساوية في كل مستويات المخاطرة؛ ولا يختلف سوى جدول الأرباح. {first} يربح أكثر تكرارًا وبمبالغ أصغر، بينما {last} أقل تكرارًا وبمبالغ أكبر.',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: 'السحوبات',
+	TOTAL: 'المجموع',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'تُحتسب الكرات الإضافية مثل غيرها: إصاباتها إصابات، وتُطيل السلسلة، وتُضاف كرات الحظ منها إلى مضاعف الحظ. لا تُسحب كرات إضافية في أوضاع المكافأة.',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'الأرقام: {size}. جولة مكافأة واحدة تلعب {rounds} سحوبات من {draws} كرات على الأرقام نفسها.',
+	'The chain starts with {links} links ({multiplier}).':
+		'تبدأ السلسلة بعدد {links} من الحلقات ({multiplier}).',
+	'Lucky numbers marked in every draw: {count}.': 'أرقام الحظ المحددة في كل سحب: {count}.',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'كل إصابة تضيف حلقة واحدة إلى السلسلة. لا تُفقد الحلقات أبدًا: تنتقل السلسلة من سحب إلى سحب حتى تنتهي جولة المكافأة.',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'مضاعف السلسلة: {first} في البداية، ويرتفع درجة واحدة مع كل {step} حلقات، حتى {top} ابتداءً من {links} حلقة.',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'يربح كل سحب قيمة إصاباته × مضاعف السلسلة بعد إصاباته × مضاعف الحظ لذلك السحب. وتربح جولة المكافأة مجموع سحوباتها.',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'لا يوجد في وضع المكافأة مضاعف تتابع ولا جولات حظ ولا كرات إضافية. يقرر خادم اللعبة كل سحب؛ ولا يُختار شيء أثناء جولة المكافأة.',
+	'CHAIN MULTIPLIER': 'مضاعف السلسلة',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'لكل وضع فوز أقصى، هو أقصى فوز له. الجولة أو جولة المكافأة التي كانت ستربح أكثر من الفوز الأقصى لوضعها تربح الفوز الأقصى.',
+	CHAIN: 'السلسلة',
+	LINKS: 'الحلقات',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'{rounds} سحوبات من {draws} كرات. القيم لكل سحب.',
+	'{draws} DRAWS': 'السحوبات: {draws}',
+	'{count} LINKS': 'الحلقات: {count}',
+	'BONUS ROUNDS': 'جولات المكافأة',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'{rounds} سحوبات على الأرقام نفسها. الإصابات تضيف حلقات لا تُفقد أبدًا، حتى {top}.',
 };

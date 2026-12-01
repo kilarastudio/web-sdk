@@ -27,7 +27,12 @@
 
 	stateMeta.betModeMeta = betModeMeta(stateUrlDerived.social());
 
-	onMount(() => (context.stateLayout.showLoadingScreen = true));
+	onMount(() => {
+		context.stateLayout.showLoadingScreen = true;
+		// the painted stone the game's sheets and the menus stand on: set here, so the path stays
+		// relative to the page wherever the game is served from
+		document.documentElement.style.setProperty('--kc-panel', "url('./assets/ui/panel.webp')");
+	});
 
 	// Autoplay, as keno players know it: the numbers of each round (the same set, or a fresh
 	// Random Pick each time) and a stop on profit beside the shell's limits. The limits also hold
@@ -110,7 +115,39 @@
 
 <style>
 	/* the bonus modes' names are long (UNBROKEN CHAIN): smaller on their cards, so each keeps to one line */
-	:global(:root) {
+	/* the menus, the bonus cards and the dialogs are made of the same stone and brass as the game */
+	:global(.ui-sheet .panel),
+	:global(.bonus-scene .card),
+	:global(.error-modal .panel),
+	:global(.menu-card) {
+		background-image:
+			linear-gradient(180deg, rgba(40, 84, 128, 0.3), rgba(6, 24, 44, 0.55) 30%), var(--kc-panel);
+		background-size:
+			auto,
+			340px auto;
+		box-shadow:
+			inset 0 0 0 2px rgba(196, 150, 70, 0.75),
+			inset 0 0 0 4px rgba(20, 10, 0, 0.35),
+			0 18px 40px rgba(0, 6, 16, 0.55);
+	}
+
+	:global(html:root) {
+		/* the menus, sheets and the bonus screen stand in the game's own water and brass, not the
+		   shell's near black and sky blue (Engine's reviewers, 2026-11-28: the menus read as another
+		   system): dark sea for surfaces, gold for a mode switched on, the HUD's pale blue for quiet text */
+		--ui-surface: rgba(6, 24, 44, 0.93);
+		--ui-surface-hover: rgba(12, 38, 66, 0.95);
+		--ui-surface-raised: rgba(10, 32, 56, 0.98);
+		--ui-field: rgba(120, 180, 230, 0.1);
+		--ui-scrim: rgba(2, 10, 22, 0.62);
+		--ui-scene-scrim-mid: rgba(3, 16, 32, 0.66);
+		--ui-scene-scrim-edge: rgba(2, 10, 22, 0.9);
+		--ui-text-muted: #a4bdd6;
+		--ui-accent: #ffc93c;
+		--ui-accent-contrast: #2e2100;
+		--ui-activate: #ffc93c;
+		--ui-activate-hover: #ffd96b;
+		--ui-activate-contrast: #2e2100;
 		--ui-bonus-title-scale: 0.74;
 		--ui-bonus-title-wrap: nowrap;
 		/* the menus' buttons in the game's colours, not the shell's white: the main action is the

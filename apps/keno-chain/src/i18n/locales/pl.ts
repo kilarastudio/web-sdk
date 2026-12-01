@@ -12,11 +12,8 @@ export default {
 		'Szczęśliwa runda: {one} na {every} ({levels}). Szczęśliwe liczby w takiej rundzie: {numbers}. O tym, które to rundy, decyduje serwer gry.',
 	'Can be played for {cost} the play amount.': 'Można zagrać za {cost} kwoty gry.',
 	'Costs {cost} the {amount}.': 'Kosztuje {cost} stawki.',
-	'{count} lucky numbers in every round.': 'Szczęśliwe liczby w każdej rundzie: {count}.',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'Gra na {size} liczbach, losowane liczby: {draws}. Pudło skraca ciąg o jeden, nigdy poniżej zera, i go nie kończy.',
 	'Own win table. Stays on until you choose a risk.':
-		'Własna tabela wypłat. Pozostaje włączony, dopóki nie wybierzesz ryzyka.',
+		'Własna tabela wygranych. Pozostaje włączony, dopóki nie wybierzesz ryzyka.',
 	'Lower or raise the {amount}.': 'Zmniejsz lub zwiększ stawkę.',
 	Risk: 'Ryzyko',
 	'Choose {levels}.': 'Wybierz {levels}.',
@@ -59,12 +56,20 @@ export default {
 	'STREAK LEVEL': 'POZIOM SERII',
 	'WIN UP TO {amount}': 'WYGRAJ DO {amount}',
 	'PICK YOUR NUMBERS': 'WYBIERZ SWOJE LICZBY',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'Wybierz od {min} do {max} liczb i ryzyko: {levels}.',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'Wybierz {sizes} liczb i ryzyko: {levels}.',
 	'CHAIN YOUR HITS': 'ZBUDUJ ŁAŃCUCH TRAFIEŃ',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Trafienia z rzędu podnoszą mnożnik, aż do {top}.',
 	'PRESS TO START': 'NACIŚNIJ, ABY ROZPOCZĄĆ',
+	'Press the amount to choose it from a list.': 'Naciśnij kwotę, aby wybrać ją z listy.',
+	'Open {paytable}, {info} and the {audio} switch.':
+		'Otwórz {paytable}, {info} i przełącznik {audio}.',
+	'Turn every sound of the game on or off.': 'Włącza lub wyłącza wszystkie dźwięki gry.',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': 'NACIŚNIJ, ABY KONTYNUOWAĆ',
 	'Replay: the numbers can differ, the result is the same':
 		'Powtórka: liczby mogą się różnić, wynik jest ten sam',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
@@ -73,7 +78,7 @@ export default {
 	'Pick {sizes} or {max} numbers': 'Graj na {sizes} lub {max} liczbach',
 	'pick {count} more': 'wybierz jeszcze {count}',
 	HITS: 'TRAFIENIA',
-	'value in the win table': 'wartość w tabeli wypłat',
+	'value in the win table': 'wartość w tabeli wygranych',
 	WIN: 'WYGRANA',
 	'× the base {amount}': '× stawka podstawowa',
 	'{draws} numbers drawn': 'Losowane liczby: {draws}',
@@ -87,10 +92,6 @@ export default {
 	'LUCKY ROUND': 'SZCZĘŚLIWA RUNDA',
 	'play amount': 'kwota gry',
 	bet: 'stawka',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'Gra na {picks} liczbach, losowane liczby: {draws}. Szczęśliwe liczby: {kilau}, w szczęśliwej rundzie {most} ({one} na {every}). Trafienie wydłuża ciąg o jeden, pudło skraca go o jeden, nigdy poniżej zera; liczy się najlepszy ciąg.',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'Gra na {picks} liczbach, losowane liczby: {draws}, szczęśliwe liczby w każdej rundzie: {kilau}. Trafienie wydłuża ciąg o jeden, pudło skraca go o jeden, nigdy poniżej zera; liczy się najlepszy ciąg.',
 	'{level} stays on until you choose a risk.':
 		'Tryb {level} pozostaje włączony, dopóki nie wybierzesz ryzyka.',
 	ACTIVATE: 'AKTYWUJ',
@@ -126,11 +127,7 @@ export default {
 		'Dopóki łańcuch żyje po ostatniej kuli, losowane są dodatkowe kule, aż któraś będzie pudłem.',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'Łańcuch żyje, gdy po ostatniej kuli losowania ciąg wynosi 1 lub więcej. Wtedy losowana jest jeszcze jedna kula i kolejna, dopóki każda jest trafieniem lub szczęśliwą kulą. Pierwsza dodatkowa kula, która jest pudłem, kończy rundę; dodatkowych kul jest najwyżej {max}.',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'Dodatkowe kule liczą się jak każde inne: ich trafienia są trafieniami, wydłużają ciąg, a ich szczęśliwe kule dodają się do szczęśliwego mnożnika. Dodatkowe kule działają tak samo w każdym trybie.',
 	'EXTRA BALLS': 'DODATKOWE KULE',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'Każdy tryb ma wygraną maksymalną, swoją MAKS. WYGRANĄ. Runda, która wygrałaby więcej niż wygrana maksymalna jej trybu, wygrywa wygraną maksymalną.',
 	'CHAIN ALIVE': 'ŁAŃCUCH ŻYJE',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'Szczęśliwa kula mnoży wygraną przez wartość na swoim polu, aż do {top}.',
@@ -139,8 +136,6 @@ export default {
 	'best run of hits': 'najlepszy ciąg trafień',
 	LUCKY: 'SZCZĘŚLIWY',
 	'lucky balls drawn': 'wylosowane szczęśliwe kule',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'W tym trybie runda może wygrać najwyżej {max}; runda, która wygrałaby więcej, wygrywa {max}.',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= twój najlepszy ciąg trafień z rzędu; szczęśliwa kula zostawia ciąg bez zmian.',
 	'LUCKY MULTIPLIER': 'SZCZĘŚLIWY MNOŻNIK',
@@ -150,7 +145,7 @@ export default {
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'Dodatkowe kule: najwyżej {max}. Ich trafienia i szczęśliwe kule liczą się jak każde inne.',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
-		'{level}, grane liczby: {picks}, trafienia: {picks} i szczęśliwa kula {lucky} – tabela wypłat daje {value}. Przy najlepszym ciągu trafień równym {run} mnożnik serii wynosi {multiplier}, więc runda wygrywa {value} × {multiplier} × {lucky} = {win}.',
+		'{level}, grane liczby: {picks}, trafienia: {picks} i szczęśliwa kula {lucky} – tabela wygranych daje {value}. Przy najlepszym ciągu trafień równym {run} mnożnik serii wynosi {multiplier}, więc runda wygrywa {value} × {multiplier} × {lucky} = {win}.',
 	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
 	'Most rounds win something small.': 'Większość rund wygrywa coś małego.',
 	'Fewer rounds win, and more of them win the {amount} back.':
@@ -164,5 +159,36 @@ export default {
 		'Tryb to połączenie ryzyka i liczby granych liczb, tak jak nazywa go matematyka: {modes}.',
 	'{level} is {modes}.': '{level} to {modes}.',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'Szansa na każdą liczbę trafień jest taka sama przy każdym ryzyku; różni się tylko tabela wypłat. {first} wygrywa częściej i mniej, {last} rzadziej i więcej.',
+		'Szansa na każdą liczbę trafień jest taka sama przy każdym ryzyku; różni się tylko tabela wygranych. {first} wygrywa częściej i mniej, {last} rzadziej i więcej.',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: 'LOSOWANIA',
+	TOTAL: 'RAZEM',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'Dodatkowe kule liczą się jak każde inne: ich trafienia są trafieniami, wydłużają ciąg, a ich szczęśliwe kule dodają się do szczęśliwego mnożnika. Tryby bonusowe nie losują dodatkowych kul.',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'Gra na {size} liczbach. Jedna runda bonusowa to {rounds} losowań po {draws} kul na tych samych liczbach.',
+	'The chain starts with {links} links ({multiplier}).':
+		'Łańcuch zaczyna się od {links} ogniw ({multiplier}).',
+	'Lucky numbers marked in every draw: {count}.':
+		'Szczęśliwe liczby oznaczane w każdym losowaniu: {count}.',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'Każde trafienie dodaje do łańcucha jedno ogniwo. Ogniwa nigdy nie przepadają: łańcuch przechodzi z losowania na losowanie aż do końca rundy bonusowej.',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'Mnożnik łańcucha: {first} na start, o stopień wyżej co {step} ogniw, aż do {top} od {links} ogniw.',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'Każde losowanie wygrywa wartość za swoje trafienia × mnożnik łańcucha po tych trafieniach × szczęśliwy mnożnik tego losowania. Runda bonusowa wygrywa sumę swoich losowań.',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'Tryb bonusowy nie ma mnożnika serii, szczęśliwych rund ani dodatkowych kul. Serwer gry decyduje o każdym losowaniu; w trakcie rundy bonusowej nic się nie wybiera.',
+	'CHAIN MULTIPLIER': 'MNOŻNIK ŁAŃCUCHA',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'Każdy tryb ma wygraną maksymalną, swoją MAKS. WYGRANĄ. Runda lub runda bonusowa, które wygrałyby więcej niż wygrana maksymalna ich trybu, wygrywają wygraną maksymalną.',
+	CHAIN: 'ŁAŃCUCH',
+	LINKS: 'OGNIWA',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'{rounds} losowań po {draws} kul. Wartości są za jedno losowanie.',
+	'{draws} DRAWS': 'LOSOWANIA: {draws}',
+	'{count} LINKS': 'OGNIWA: {count}',
+	'BONUS ROUNDS': 'RUNDY BONUSOWE',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'{rounds} losowań na tych samych liczbach. Trafienia dodają ogniwa, które nigdy nie przepadają, aż do {top}.',
 };

@@ -11,10 +11,7 @@ export default {
 		'幸运局：每{every}局中有{one}局标记{numbers}个幸运号码（{levels}）。由游戏服务器决定是哪几局。',
 	'Can be played for {cost} the play amount.': '可用游戏金额的{cost}进行游戏。',
 	'Costs {cost} the {amount}.': '费用为{amount}的{cost}。',
-	'{count} lucky numbers in every round.': '每局标记{count}个幸运号码。',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'{size}个号码，开出{draws}个。未中时连中数减一，最低为零，且不会中断连中。',
-	'Own win table. Stays on until you choose a risk.': '独立赔付表。保持开启，直到您选择一种风险。',
+	'Own win table. Stays on until you choose a risk.': '独立赢奖表。保持开启，直到您选择一种风险。',
 	'Lower or raise the {amount}.': '降低或提高{amount}。',
 	Risk: '风险',
 	'Choose {levels}.': '选择{levels}。',
@@ -57,11 +54,18 @@ export default {
 	'STREAK LEVEL': '连击等级',
 	'WIN UP TO {amount}': '最高赢取{amount}',
 	'PICK YOUR NUMBERS': '选择号码',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'以您选择的风险玩{min}至{max}个号码：{levels}。',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'以您选择的风险玩{sizes}个号码：{levels}。',
 	'CHAIN YOUR HITS': '连续命中',
 	'Hits in a row raise the multiplier, up to {top}.': '连续命中可提高倍数，最高{top}。',
 	'PRESS TO START': '点击开始',
+	'Press the amount to choose it from a list.': '点按金额，从列表中选择。',
+	'Open {paytable}, {info} and the {audio} switch.': '打开{paytable}、{info}和{audio}开关。',
+	'Turn every sound of the game on or off.': '开启或关闭游戏的所有声音。',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': '点击继续',
 	'Replay: the numbers can differ, the result is the same': '回放：号码可能不同，结果相同',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
 		'盘面上的号码可能与原局所选号码不同：该局不会保存这些号码。所选号码的数量、模式、命中、其顺序、幸运球以及赢奖均相同。',
@@ -69,7 +73,7 @@ export default {
 	'Pick {sizes} or {max} numbers': '选择{sizes}或{max}个号码',
 	'pick {count} more': '再选{count}个',
 	HITS: '命中数',
-	'value in the win table': '赔付表中的数值',
+	'value in the win table': '赢奖表中的数值',
 	WIN: '赢得',
 	'× the base {amount}': '× 基础{amount}',
 	'{draws} numbers drawn': '开出{draws}个号码',
@@ -83,10 +87,6 @@ export default {
 	'LUCKY ROUND': '幸运局',
 	'play amount': '游戏金额',
 	bet: '投注额',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks}个号码，开出{draws}个。幸运号码：{kilau}个，幸运局中为{most}个（每{every}局有{one}局）。命中时连中数加一，未中时减一，最低为零；以最高连中数计算。',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks}个号码，开出{draws}个，每局{kilau}个幸运号码。命中时连中数加一，未中时减一，最低为零；以最高连中数计算。',
 	'{level} stays on until you choose a risk.': '{level}将保持开启，直到您选择一种风险。',
 	ACTIVATE: '激活',
 	'{level} IS ACTIVE': '{level}已激活',
@@ -119,11 +119,7 @@ export default {
 		'最后一球后连中仍在时，将追加开球，直到有一球未中。',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'常规开奖最后一球后连中数为1或以上时，连中仍在。此时再开一球，只要每球都是命中或幸运球，就继续开下一球。第一个未中的追加球结束本局；最多追加{max}球。',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'追加球与其他球一样计算：其命中即为命中，会延长连中，其幸运球计入幸运倍数。追加球在所有模式中规则相同。',
 	'EXTRA BALLS': '追加球',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'每个模式都有封顶赢奖，即其最高赢奖。若一局的赢奖将超过其模式的封顶赢奖，则赢得封顶赢奖。',
 	'CHAIN ALIVE': '连中继续',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'幸运球会将赢奖乘以其格子上的数值，最高{top}。',
@@ -132,8 +128,6 @@ export default {
 	'best run of hits': '最高连中数',
 	LUCKY: '幸运',
 	'lucky balls drawn': '开出的幸运球',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'此模式中一局最多赢得{max}；赢奖将超过此数的一局赢得{max}。',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= 您的最高连中数；幸运球不改变连中。',
 	'LUCKY MULTIPLIER': '幸运倍数',
@@ -143,7 +137,7 @@ export default {
 	'At most {max} extra balls. Their hits and lucky balls count like any other.':
 		'最多追加{max}球。其命中和幸运球与其他球一样计算。',
 	'{level}, {picks} numbers, {picks} hits and a lucky ball of {lucky}: the win table gives {value}. With a best run of {run} hits the streak multiplier is {multiplier}, so the round wins {value} × {multiplier} × {lucky} = {win}.':
-		'{level}，{picks}个号码，命中{picks}个，开出一个{lucky}幸运球：赔付表数值为{value}。最高连中数为{run}时，连击倍数为{multiplier}，因此本局赢得{value} × {multiplier} × {lucky} = {win}。',
+		'{level}，{picks}个号码，命中{picks}个，开出一个{lucky}幸运球：赢奖表数值为{value}。最高连中数为{run}时，连击倍数为{multiplier}，因此本局赢得{value} × {multiplier} × {lucky} = {win}。',
 	// 2026-11-30: four risks (Yolo), bonus modes with 8 or 10 numbers
 	'Most rounds win something small.': '大多数局都能赢得小奖。',
 	'Fewer rounds win, and more of them win the {amount} back.':
@@ -157,5 +151,34 @@ export default {
 		'模式由风险和号码数组成，即数学模型中的名称：{modes}。',
 	'{level} is {modes}.': '{level}为{modes}。',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
-		'在每种风险下，每种命中数的概率都相同，只有赔付表不同。{first}赢奖更频繁、金额较小，{last}赢奖较少、金额较大。',
+		'在每种风险下，每种命中数的概率都相同，只有赢奖表不同。{first}赢奖更频繁、金额较小，{last}赢奖较少、金额较大。',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: '开奖',
+	TOTAL: '总计',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'追加球与其他球一样计算：其命中即为命中，会延长连中，其幸运球计入幸运倍数。奖励模式不开追加球。',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'{size}个号码。一个奖励局以相同号码进行{rounds}次开奖，每次开出{draws}个球。',
+	'The chain starts with {links} links ({multiplier}).': '链条以{links}节开始（{multiplier}）。',
+	'Lucky numbers marked in every draw: {count}.': '每次开奖标记的幸运号码：{count}个。',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'每次命中为链条增加一节。链节永不丢失：链条在各次开奖之间延续，直到本奖励局结束。',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'链条倍数：开始时为{first}，每{step}节提升一级，从{links}节起最高{top}。',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'每次开奖赢得其命中数对应数值 × 其命中后的链条倍数 × 该次开奖的幸运倍数。奖励局赢得各次开奖之和。',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'奖励模式没有连击倍数、幸运局和追加球。每次开奖均由游戏服务器决定；奖励局期间无需任何选择。',
+	'CHAIN MULTIPLIER': '链条倍数',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'每个模式都有封顶赢奖，即其最高赢奖。若一局或一个奖励局的赢奖将超过其模式的封顶赢奖，则赢得封顶赢奖。',
+	CHAIN: '链条',
+	LINKS: '链节',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'{rounds}次开奖，每次{draws}个球。数值按每次开奖计算。',
+	'{draws} DRAWS': '{draws}次开奖',
+	'{count} LINKS': '{count}节',
+	'BONUS ROUNDS': '奖励局',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'以相同号码进行{rounds}次开奖。命中增加的链节永不丢失，最高{top}。',
 };

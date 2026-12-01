@@ -12,9 +12,6 @@ export default {
 		'Ronde hoki: {one} dari {every} ronde menandai {numbers} angka hoki ({levels}). Server game yang menentukan rondenya.',
 	'Can be played for {cost} the play amount.': 'Bisa dimainkan seharga {cost} jumlah main.',
 	'Costs {cost} the {amount}.': 'Biayanya {cost} {amount}.',
-	'{count} lucky numbers in every round.': '{count} angka hoki di setiap ronde.',
-	'{size} numbers, {draws} drawn. A miss lowers the run by one, never below zero, and does not end it.':
-		'{size} angka, {draws} diundi. Angka meleset menurunkan rentetan satu, tidak pernah di bawah nol, dan tidak memutusnya.',
 	'Own win table. Stays on until you choose a risk.':
 		'Punya tabel hadiah sendiri. Tetap aktif sampai Anda memilih risiko.',
 	'Lower or raise the {amount}.': 'Turunkan atau naikkan {amount}.',
@@ -60,12 +57,19 @@ export default {
 	'STREAK LEVEL': 'LEVEL STREAK',
 	'WIN UP TO {amount}': 'MENANG HINGGA {amount}',
 	'PICK YOUR NUMBERS': 'PILIH ANGKA ANDA',
-	'Play {min} to {max} numbers at the risk you choose: {levels}.':
-		'Mainkan {min} sampai {max} angka dengan risiko pilihan Anda: {levels}.',
+	'Play {sizes} numbers at the risk you choose: {levels}.':
+		'Mainkan {sizes} angka dengan risiko pilihan Anda: {levels}.',
 	'CHAIN YOUR HITS': 'KENA BERUNTUN',
 	'Hits in a row raise the multiplier, up to {top}.':
 		'Kena beruntun menaikkan pengali, hingga {top}.',
 	'PRESS TO START': 'TEKAN UNTUK MULAI',
+	'Press the amount to choose it from a list.': 'Tekan jumlah untuk memilihnya dari daftar.',
+	'Open {paytable}, {info} and the {audio} switch.': 'Buka {paytable}, {info} dan sakelar {audio}.',
+	'Turn every sound of the game on or off.': 'Nyalakan atau matikan semua suara game.',
+	'BIG WIN': 'BIG WIN',
+	'MEGA WIN': 'MEGA WIN',
+	'HUGE WIN': 'HUGE WIN',
+	'PRESS TO CONTINUE': 'TEKAN UNTUK LANJUT',
 	'Replay: the numbers can differ, the result is the same':
 		'Replay: angkanya bisa berbeda, hasilnya sama',
 	'The numbers on the board can differ from the ones picked in the original round: the round does not keep them. The number of picks, the mode, the hits, their order, the lucky balls and the win are the same.':
@@ -88,10 +92,6 @@ export default {
 	'LUCKY ROUND': 'RONDE HOKI',
 	'play amount': 'jumlah main',
 	bet: 'taruhan',
-	'{picks} numbers, {draws} drawn. Lucky numbers: {kilau}, or {most} in a lucky round ({one} round in {every}). A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} angka, {draws} diundi. Angka hoki: {kilau}, atau {most} di ronde hoki ({one} dari {every} ronde). Kena menaikkan rentetan satu, meleset menurunkannya satu, tidak pernah di bawah nol; yang dihitung rentetan terpanjang.',
-	'{picks} numbers, {draws} drawn, {kilau} lucky numbers in every round. A hit raises the run by one, a miss lowers it by one, never below zero; the best run counts.':
-		'{picks} angka, {draws} diundi, {kilau} angka hoki di setiap ronde. Kena menaikkan rentetan satu, meleset menurunkannya satu, tidak pernah di bawah nol; yang dihitung rentetan terpanjang.',
 	'{level} stays on until you choose a risk.': '{level} tetap aktif sampai Anda memilih risiko.',
 	ACTIVATE: 'AKTIFKAN',
 	'{level} IS ACTIVE': '{level} AKTIF',
@@ -126,11 +126,7 @@ export default {
 		'Selama rentetan masih hidup setelah bola terakhir, bola ekstra terus diundi sampai ada yang meleset.',
 	'The chain is alive when the run is 1 or more after the last ball of the draw. One more ball is then drawn, and another while each is a hit or a lucky ball. The first extra ball that misses ends the round; at most {max} extra balls are drawn.':
 		'Rentetan masih hidup bila panjangnya 1 atau lebih setelah bola terakhir undian. Satu bola lagi lalu diundi, dan satu lagi selama setiap bola kena atau bola hoki. Bola ekstra pertama yang meleset mengakhiri ronde; paling banyak {max} bola ekstra diundi.',
-	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. Extra balls work the same in every mode.':
-		'Bola ekstra dihitung seperti bola lain: kenanya tetap kena, bola ekstra memperpanjang rentetan, dan bola hokinya menambah pengali hoki. Bola ekstra berlaku sama di setiap mode.',
 	'EXTRA BALLS': 'BOLA EKSTRA',
-	"Every mode has a top win, its MAX WIN. A round that would win more than its mode's top win wins the top win.":
-		'Setiap mode punya kemenangan puncak, yaitu MENANG MAKS-nya. Ronde yang seharusnya menang lebih dari kemenangan puncak modenya menang sebesar kemenangan puncak.',
 	'CHAIN ALIVE': 'RENTETAN HIDUP',
 	'A lucky ball multiplies the win by the value on its tile, up to {top}.':
 		'Bola hoki mengalikan kemenangan dengan nilai di kotaknya, hingga {top}.',
@@ -139,8 +135,6 @@ export default {
 	'best run of hits': 'rentetan kena terpanjang',
 	LUCKY: 'HOKI',
 	'lucky balls drawn': 'bola hoki yang keluar',
-	'A round can win at most {max} in this mode; a round that would win more wins {max}.':
-		'Di mode ini satu ronde bisa menang paling banyak {max}; ronde yang seharusnya menang lebih, menang {max}.',
 	'= your best run of hits in a row; a lucky ball leaves the run as it is.':
 		'= rentetan kena beruntun terpanjang Anda; bola hoki membiarkan rentetan apa adanya.',
 	'LUCKY MULTIPLIER': 'PENGALI HOKI',
@@ -166,4 +160,35 @@ export default {
 	'{level} is {modes}.': '{level} adalah {modes}.',
 	'The chance of every number of hits is the same at every risk; only the win table differs. {first} wins more often and smaller, {last} less often and larger.':
 		'Peluang setiap jumlah kena sama di setiap risiko; yang beda hanya tabel hadiahnya. {first} lebih sering menang dengan nilai kecil, {last} lebih jarang tapi lebih besar.',
+	// 2026-12-01: bonus modes play five draws, hits add links to a chain
+	DRAWS: 'UNDIAN',
+	TOTAL: 'TOTAL',
+	'Extra balls count like any other: their hits are hits, they lengthen the run, and their lucky balls add to the lucky multiplier. The bonus modes draw no extra balls.':
+		'Bola ekstra dihitung seperti bola lain: kenanya tetap kena, bola ekstra memperpanjang rentetan, dan bola hokinya menambah pengali hoki. Mode bonus tidak mengundi bola ekstra.',
+	'{size} numbers. One bonus round plays {rounds} draws of {draws} balls on the same numbers.':
+		'{size} angka. Satu ronde bonus memainkan {rounds} undian berisi {draws} bola dengan angka yang sama.',
+	'The chain starts with {links} links ({multiplier}).':
+		'Rantai dimulai dengan {links} mata rantai ({multiplier}).',
+	'Lucky numbers marked in every draw: {count}.':
+		'Angka hoki yang ditandai di setiap undian: {count}.',
+	'Every hit adds one link to the chain. Links are never lost: the chain carries from draw to draw until the bonus round ends.':
+		'Setiap kena menambah satu mata rantai ke rantai. Mata rantai tidak pernah hilang: rantai berlanjut dari undian ke undian sampai ronde bonus selesai.',
+	'Chain multiplier: {first} at the start, one step up for every {step} links, up to {top} from {links} links.':
+		'Pengali rantai: {first} di awal, naik satu tingkat setiap {step} mata rantai, hingga {top} mulai {links} mata rantai.',
+	'Each draw wins the value for its hits × the chain multiplier after its hits × the lucky multiplier of that draw. The bonus round wins the sum of its draws.':
+		'Setiap undian menang nilai untuk jumlah kenanya × pengali rantai setelah kenanya × pengali hoki undian itu. Ronde bonus menang jumlah dari semua undiannya.',
+	'A bonus mode has no streak multiplier, no lucky rounds and no extra balls. The game server decides every draw; nothing is chosen during a bonus round.':
+		'Mode bonus tidak punya pengali streak, ronde hoki, maupun bola ekstra. Server game menentukan setiap undian; tidak ada yang dipilih selama ronde bonus.',
+	'CHAIN MULTIPLIER': 'PENGALI RANTAI',
+	"Every mode has a top win, its MAX WIN. A round or a bonus round that would win more than its mode's top win wins the top win.":
+		'Setiap mode punya kemenangan puncak, yaitu MENANG MAKS-nya. Ronde atau ronde bonus yang seharusnya menang lebih dari kemenangan puncak modenya menang sebesar kemenangan puncak.',
+	CHAIN: 'RANTAI',
+	LINKS: 'MATA RANTAI',
+	'{rounds} draws of {draws} balls. Values are per draw.':
+		'{rounds} undian berisi {draws} bola. Nilai berlaku per undian.',
+	'{draws} DRAWS': '{draws} UNDIAN',
+	'{count} LINKS': '{count} MATA RANTAI',
+	'BONUS ROUNDS': 'RONDE BONUS',
+	'{rounds} draws on the same numbers. Hits add links that are never lost, up to {top}.':
+		'{rounds} undian dengan angka yang sama. Setiap kena menambah mata rantai yang tak pernah hilang, hingga {top}.',
 };
