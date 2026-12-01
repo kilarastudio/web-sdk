@@ -38,8 +38,11 @@ studio style differ, the market wins (user, 2026-11-26).
   under the cards was cut off on a phone and the confirmation's REAL COST row lay under the fold
   at 320×568 and 400×225. The full rules are on the info page and the paytable.
 - Wording: no translation says "purchase" or "pays" for a bonus round or a win, and "win table"
-  is a win table in every language (pt, tr, pl, zh said pay table). Japanese still uses 配当 for
-  "win" (23 places): the user's decision, open.
+  is a win table in every language (pt, tr, pl, zh said pay table). Japanese says 獲得額 for a
+  win and 当たり表 for the win table, not 配当 (payout); the shared UI's Japanese still says 配当,
+  so this game's catalog gives the shared words it shows (PAYTABLE, TOTAL WIN, WIN MULTIPLIER,
+  SINGLE WIN LIMIT) in its own terms. The i18n check lists those five as unused: they are used
+  by the shared UI.
 
 ## 2026-12-01: bonus modes as five draws with a carried chain (math v4)
 
