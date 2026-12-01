@@ -100,7 +100,7 @@
 >
 	<UI>
 		{#snippet gameName()}
-			<UiGameName name="FLOPPY RABBIT" />
+			<UiGameName name="FLOPPY LOP" />
 		{/snippet}
 	</UI>
 </div>

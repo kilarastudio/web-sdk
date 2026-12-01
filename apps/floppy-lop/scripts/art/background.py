@@ -1,4 +1,4 @@
-"""Floppy Rabbit background, option 1 "Hammock Kosong" (docs/style.md, Background): one shade tree
+"""Floppy Lop background, option 1 "Hammock Kosong" (docs/style.md, Background): one shade tree
 with an empty, sagging hammock on the right of the board, open sky on the left. One geometry per
 format, two palettes: base (B · Padang, midday) and flop (A · Sore, late afternoon). The world is
 kept a step quieter than the symbols (lower saturation, thinner outline).

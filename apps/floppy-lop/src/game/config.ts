@@ -1,9 +1,9 @@
 // The game's config, from the math: written by scripts/sync_math_config.py from
-// math-sdk/games/floppy_rabbit/library/configs/config_fe_floppy_rabbit.json. Do not edit by hand.
+// math-sdk/games/floppy_lop/library/configs/config_fe_floppy_lop.json. Do not edit by hand.
 export default {
 	"providerName": "kilara",
-	"gameName": "floppy_rabbit",
-	"gameID": "floppy_rabbit",
+	"gameName": "floppy_lop",
+	"gameID": "floppy_lop",
 	"rtp": 0.967,
 	"numReels": 5,
 	"numRows": [

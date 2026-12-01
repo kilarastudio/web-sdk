@@ -1,7 +1,7 @@
 """Turns the generated fuzzy lop poses (GPT Image 2.6, transparent PNGs) into the game's rabbit
 SVGs. The poses were generated on 2026-12-01 after the user's reference photo, because the
 code-drawn rabbit did not read as a cute fuzzy lop; their sources and prompts are in
-output/floppy-rabbit/svg-game/rabbit (stake-engine workspace, gitignored).
+output/floppy-lop/svg-game/rabbit (stake-engine workspace, gitignored).
 
 Each pose is cropped to the rabbit, padded to its cell span (1x1, 2x1, 3x1) standing on the
 bottom edge, vectorised with vtracer and written with the viewBox the game expects.

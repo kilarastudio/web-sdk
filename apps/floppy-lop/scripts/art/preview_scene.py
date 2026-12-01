@@ -7,7 +7,7 @@ os.environ.setdefault('KILARA_CHROME', '/Applications/Google Chrome.app/Contents
 from playwright.sync_api import sync_playwright
 from browser import launch
 ART = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'static', 'assets', 'svg'))
-HUD = '/Users/mizu/Workspaces/kilara/stake-engine/output/floppy-rabbit/bg-concept/hud'
+HUD = '/Users/mizu/Workspaces/kilara/stake-engine/output/floppy-lop/bg-concept/hud'
 L = json.load(open(f'{ART}/bg/layout.json'))
 CELLS = {'base': ('#f5fbef', '#e7f4dd', '#fffbe0', '#ffe08a', 'rgba(31,42,68,0.45)'), 'flop': ('#f7e6bf', '#f1dcaa', '#fff3d6', '#cfe0ea', 'rgba(58,36,24,0.55)')}
 BOARD = [['H1', 'L2', 'H3', 'L1', 'S'], ['L4', 'H2', 'L1', 'H4', 'L3'], ['H3', 'L3', 'W', 'W', 'L2'], ['L1', 'H4', 'L2', 'H1', 'L4']]

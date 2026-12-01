@@ -1,5 +1,5 @@
-"""Writes Floppy Rabbit's SVG guide art into static/assets/svg.
-Usage: python3 scripts/art/make_art.py   (from apps/floppy-rabbit)"""
+"""Writes Floppy Lop's SVG guide art into static/assets/svg.
+Usage: python3 scripts/art/make_art.py   (from apps/floppy-lop)"""
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

@@ -1,4 +1,4 @@
-"""Floppy Rabbit guide art: the reel symbols, the pillow scatter and the rabbit poses, as flat SVG.
+"""Floppy Lop guide art: the reel symbols, the pillow scatter and the rabbit poses, as flat SVG.
 
 Colours and tiers follow docs/style.md (Symbols). Every shape has one dark navy outline and one
 shadow tone, lit from the upper left. Run make_art.py to write the files.

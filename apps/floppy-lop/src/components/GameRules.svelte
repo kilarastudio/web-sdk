@@ -7,7 +7,7 @@
 	import { FLUFFLE_CAP } from '../game/constants';
 	import { i18nDerived } from '../i18n/i18nDerived';
 
-	// The rules, as the math implements them (math-sdk/games/floppy_rabbit/MATH.md, "Aturan yang
+	// The rules, as the math implements them (math-sdk/games/floppy_lop/MATH.md, "Aturan yang
 	// menggerakkan math", checked by verify_books.py). Costs, the top prize and the return come from
 	// the game's config, and what each mode does from the mode table, not from this text. Numbers,
 	// feature names and button names go in as {placeholders}, so every language keeps one whole

@@ -88,7 +88,7 @@ export const SPIN = {
 	anticipation: 1000,
 } as const;
 
-// Flop Time: rabbits per pillow count, and the Fluffle cap (math-sdk/games/floppy_rabbit/MATH.md)
+// Flop Time: rabbits per pillow count, and the Fluffle cap (math-sdk/games/floppy_lop/MATH.md)
 export const RABBITS_BY_PILLOWS = (pillows: number) => (pillows >= 5 ? 3 : pillows === 4 ? 2 : 1);
 export const FLUFFLE_CAP = 256;
 export const fluffleOf = (asleep: number) =>

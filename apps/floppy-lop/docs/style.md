@@ -1,15 +1,15 @@
-# Floppy Rabbit: style
+# Floppy Lop: style
 
 This game's own look and feel. What it shares with every Kilara game is in
 `docs/kilara/style-kilara.md`; how it is built is in `docs/kilara/game-workflow.md`.
 
 Status 2026-11-28: the concept was reworked as **Flop Wild** (5×4 board, 1,024 ways). Its math
-design sheet is `math-sdk/games/floppy_rabbit/MATH.md`; it waits for the user's approval, and no
-SDK build has been done yet. The grey box in `apps/floppy-rabbit` still plays the old Hop & Flop math (7×7,
+design sheet is `math-sdk/games/floppy_lop/MATH.md`; it waits for the user's approval, and no
+SDK build has been done yet. The grey box in `apps/floppy-lop` still plays the old Hop & Flop math (7×7,
 footprints) and says nothing about the look. The colour direction was picked from an SVG
-mock-up: the Design canvas "Floppy Rabbit, arah art SVG"
+mock-up: the Design canvas "Floppy Lop, arah art SVG"
 (https://claude.ai/artifact/Tm8VNfMYf3Fv6q8S1zqSUn), whose source is kept in
-`output/floppy-rabbit/svg-direction/canvas/` (gitignored, so the palette is copied below). Lines
+`output/floppy-lop/svg-direction/canvas/` (gitignored, so the palette is copied below). Lines
 marked **decided** are the user's; lines marked **proposed** are the lead's and wait for the user.
 
 ## Theme
@@ -20,8 +20,9 @@ the same meadow has turned to late afternoon: nap time, and every rabbit that li
 asleep for the rest of the feature.
 
 - **Decided** (user, 2026-11-16): the mascot is an American Fuzzy Lop rabbit, not a capybara.
-- **Decided** (user, 2026-11-23): the name is Floppy Rabbit (math and RGS id `floppy_rabbit`,
-  app folder `apps/floppy-rabbit`). Feature and mode names stay English in every language.
+- **Decided** (user, 2026-12-01): the name is Floppy Lop (math and RGS id `floppy_lop`,
+  app folder `apps/floppy-lop`); it was Floppy Rabbit from 2026-11-23 until then. Feature and
+  mode names stay English in every language.
 - **Decided** (user, 2026-11-28): no character beside the board. The rabbit stays as the mascot
   on the board, as the wild ("tanpa karakter di samping maksudnya, tetap ada maskot kelinci fuzzy
   lop"), and the art budget goes to the symbols and the background. The art must stay light to
@@ -130,7 +131,7 @@ How a tier reads without the pay table:
 mailbox of unopened bills, and over an empty hill with a rabbit-shaped cloud. One big old shade
 tree with an empty rope hammock that still sags where the rabbit lay: the rabbit has left its
 hammock to flop on the player's reels. The concept images are in
-`output/floppy-rabbit/bg-concept` (stake-engine workspace, gitignored): `sheet-o1.png`, made with
+`output/floppy-lop/bg-concept` (stake-engine workspace, gitignored): `sheet-o1.png`, made with
 GPT Image 2.6 and laid under a 5×4 board and the real Kilara HUD captured from Pratala. They show
 the composition and the time-of-day change. They are not the final art.
 
@@ -209,7 +210,7 @@ All of it is in `static/assets/svg`, made by `scripts/art` (run from the app fol
 | --- | --- |
 | Reel symbols and pillow | Code-drawn by `symbols.py` from the Symbols table. |
 | Background | Code-drawn by `background.py`: option 1 in layers, in wide and tall, for base and Flop Time, plus `bg/layout.json` for the sprite positions. |
-| Rabbit poses | Generated with GPT Image 2.6 after the user's photo, then vectorised with vtracer by `vectorize_rabbit.py`. A code-drawn rabbit did not read as a cute fuzzy lop. The sources and prompts are in `output/floppy-rabbit/svg-game/rabbit`. |
+| Rabbit poses | Generated with GPT Image 2.6 after the user's photo, then vectorised with vtracer by `vectorize_rabbit.py`. A code-drawn rabbit did not read as a cute fuzzy lop. The sources and prompts are in `output/floppy-lop/svg-game/rabbit`. |
 
 Two scripts render check pages:
 

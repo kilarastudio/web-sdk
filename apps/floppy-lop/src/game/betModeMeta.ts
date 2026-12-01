@@ -7,7 +7,7 @@ import { artUrl } from './art.svelte';
 type MathMode = keyof typeof config.betModes;
 
 // One row per mode the player can choose, as math publishes them
-// (math-sdk/games/floppy_rabbit/library/publish_files/index.json; what each does is in MATH.md).
+// (math-sdk/games/floppy_lop/library/publish_files/index.json; what each does is in MATH.md).
 // The bonus menu, the confirmation and the rules are all written from this table. `key` is the
 // math mode's name as the RGS is asked for it; `title` is the name the player sees, in English in
 // every language (style.md: feature and mode names stay English). The feature names inside a

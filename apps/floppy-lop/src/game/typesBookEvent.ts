@@ -2,7 +2,7 @@ import type { BetType } from 'rgs-requests';
 
 import type { SymbolName, RawSymbol, GameType, Position } from './types';
 
-// The books' events (math-sdk/games/floppy_rabbit/game_events.py; their order is the one
+// The books' events (math-sdk/games/floppy_lop/game_events.py; their order is the one
 // verify_books.py checks). Positions count the padding row above the board, so the visible rows
 // are 1 to 4.
 

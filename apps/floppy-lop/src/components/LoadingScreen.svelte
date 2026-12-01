@@ -79,7 +79,7 @@
 	<Text
 		anchor={0.5}
 		y={-70}
-		text="FLOPPY RABBIT"
+		text="FLOPPY LOP"
 		style={{
 			fontFamily: FONT,
 			fontSize: 76,
