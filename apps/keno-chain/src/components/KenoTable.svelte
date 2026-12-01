@@ -240,7 +240,10 @@
 
 	// the last results, as multiples of the base bet (the win table's unit)
 	// tall: two, so the name and its mark keep their room beside them
-	const recent = $derived(context.stateGame.recent.slice(tall ? -2 : -6));
+	// The last results, newest first. A phone has room for two beside the logo; a wide screen's
+	// row shows as many as fit, from the right edge to the left (user, 2026-12-01: six chips left
+	// most of the row empty).
+	const recent = $derived(context.stateGame.recent.slice(tall ? -2 : -20).reverse());
 	// two decimals, none from 100× up, so a large win keeps to its chip
 	const ratio = (value: number) => {
 		const digits = value >= 100 ? 0 : 2;
@@ -691,11 +694,16 @@
 		}
 	}
 
+	/* the newest stands at the right and older ones run to the left; one that does not fit whole
+	   goes to a second line, which the row's height hides, so no chip is ever cut */
 	.recent {
 		display: flex;
-		justify-content: flex-end;
+		flex-flow: row-reverse wrap;
+		align-content: flex-start;
 		gap: 0.4em;
 		min-width: 0;
+		height: 2.4em;
+		overflow: hidden;
 
 		/* lengths in the unit: a chip's own text is 1.25 of it */
 		span {
@@ -712,7 +720,7 @@
 			font-variant-numeric: tabular-nums;
 		}
 
-		span:last-child {
+		span:first-child {
 			animation: chip-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 		}
 
@@ -725,6 +733,13 @@
 			background-color: var(--gold-dim);
 			color: var(--gold);
 		}
+	}
+
+	/* wide screens: the chips share what is left of the row (each at most a quarter wider), so the
+	   oldest one shown stands against the row's left end */
+	.hud:not(.tall) .recent span {
+		flex: 1 0 auto;
+		max-width: 4.6em;
 	}
 
 	@keyframes chip-in {
@@ -1531,7 +1546,7 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.recent span:last-child {
+		.recent span:first-child {
 			animation: none;
 		}
 	}

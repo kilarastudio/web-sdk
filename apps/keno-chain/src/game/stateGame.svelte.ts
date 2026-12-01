@@ -71,7 +71,8 @@ export type ShownWin = { shown: number; amount: number; ratio: number; max: bool
 
 const MOST = Math.max(...config.pickSizes);
 const RANDOM_PICK_STEP = 28;
-const RECENT = 6;
+// kept for the row over the game: on a wide screen it shows as many as fit its width
+const RECENT = 20;
 
 export const stateGame = $state({
 	// the player's numbers, in the order they were picked
