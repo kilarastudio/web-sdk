@@ -1,0 +1,6 @@
+#!/bin/zsh
+# Runs the Rigby2D command-line tool from the studio's copy of the editor.
+# The copy lives at <workspace>/tools/rigby2d (RIGBY_HOME overrides it); tools/rigby/setup.sh fetches it.
+HOME_DIR=${RIGBY_HOME:-"$(cd "$(dirname "$0")/../../.." && pwd)/tools/rigby2d"}
+[ -f "$HOME_DIR/bin/rigby.js" ] || { echo "Rigby2D not found at $HOME_DIR; run tools/rigby/setup.sh" >&2; exit 2; }
+exec node "$HOME_DIR/bin/rigby.js" "$@"

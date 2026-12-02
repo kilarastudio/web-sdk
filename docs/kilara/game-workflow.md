@@ -114,4 +114,5 @@ The user's reactions are short and about feel ("stiff", "like jelly", "looks lik
 | Shared HUD, menus and their parts                      | `packages/components-ui-html`                      |
 | Studio style                                           | `docs/kilara/style-kilara.md`                      |
 | Play tools                                             | `tools/play`                                       |
+| Skeleton animation (Rigby2D): build, viewer, checks    | `tools/rigby`                                      |
 | Raw generations, takes, review sheets, asset pipelines | outside the repo (the workspace's `output/<game>`) |
