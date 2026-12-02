@@ -133,10 +133,14 @@ type Sprite = [x: number, y: number, width: number];
 type Format = {
 	size: [number, number];
 	sun: { base: Sprite | null; flop: Sprite | null };
-	moon: { base?: { start: Sprite; end: Sprite } | null; flop?: { start: Sprite; end: Sprite } | null };
+	moon: {
+		base?: { start: Sprite; end: Sprite } | null;
+		flop?: { start: Sprite; end: Sprite } | null;
+	};
 	clouds: [name: string, x: number, y: number, width: number][];
-	hammockPivot: [number, number];
 	sunRetriggerStep: number;
+	// the tree and hammock rig is drawn this many times its own size
+	rigScale: number;
 };
 export type BackgroundLayout = {
 	wide: Format;
@@ -150,8 +154,8 @@ const FALLBACK_FORMAT = (width: number, height: number): Format => ({
 	sun: { base: null, flop: null },
 	moon: {},
 	clouds: [],
-	hammockPivot: [width * 0.9, height * 0.6],
 	sunRetriggerStep: 0,
+	rigScale: 1,
 });
 
 let backgroundLayout = $state.raw<BackgroundLayout>({

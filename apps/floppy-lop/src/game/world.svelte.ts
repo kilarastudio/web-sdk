@@ -11,6 +11,8 @@ export const world = $state({
 	sunLift: 0,
 	// the hammock: 1 sways, 0 hangs still
 	sway: 1,
+	// counts the gusts: each one shakes the tree's crown and bounces the hammock once
+	gust: 0,
 });
 
 const TIME_LAPSE = 1600;
@@ -46,3 +48,6 @@ export const sunBack = () => tween({ sunLift: world.sunLift + 1 }, STEP * 1.5);
 
 // a round resumed in Flop Time: the world as it was, at once
 export const setWorld = (values: Partial<typeof world>) => Object.assign(world, values);
+
+// a big win: a gust goes through the tree
+export const gust = () => world.gust++;

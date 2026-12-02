@@ -2,6 +2,7 @@ import { stateGame, cellKey } from './stateGame.svelte';
 import { animate, lerp } from './motion';
 import { rabbitsLeave } from './rabbits.svelte';
 import { isSpinning, reelView, startSpin } from './reels.svelte';
+import { gust } from './world.svelte';
 import type { Cell } from './types';
 
 // What happens on the board between the reels' spins: the win rings, the Fluffle badge, the
@@ -21,6 +22,7 @@ export const ringWin = async (cells: Cell[], { pop = false }: { pop?: boolean } 
 		.map((cell) => ({ ...cell, name: reelView.board[cell.reel]?.[cell.row + 1]?.name ?? '' }))
 		.filter((act) => act.name && act.name !== 'W');
 	stateGame.win.act++;
+	if (pop) gust();
 	await animate(pop ? WIN_POP_MS : WIN_MS, (progress) => (stateGame.win.pulse = progress));
 	stateGame.win.pulse = 0;
 	stateGame.win.acts = [];

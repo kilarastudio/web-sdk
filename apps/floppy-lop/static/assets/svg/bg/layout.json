@@ -1,16 +1,19 @@
 {
- "_note": "Coordinates are in the background's own space (wide 1920x1080, tall 1080x1920); [x, y] is the sprite centre, w its width (height from the sprite's aspect). The base sun is drawn into the base sky. The background covers the screen anchored to the right and bottom edges, so on narrow screens the left part is cut first: keep sprites away from the left edge.",
  "wide": {
   "size": [
    1920,
    1080
   ],
   "sun": {
-   "base": null,
+   "base": [
+    183,
+    153,
+    174
+   ],
    "flop": [
     250,
-    640,
-    190
+    632,
+    177
    ]
   },
   "moon": {
@@ -18,34 +21,37 @@
     "start": [
      330,
      330,
-     80
+     74
     ],
     "end": [
      330,
      120,
-     80
+     74
     ]
    }
   },
   "clouds": [
    [
-    "cloud-a",
-    230,
-    400,
-    300
+    "cloud-1",
+    1181,
+    149,
+    315
    ],
    [
-    "cloud-b",
-    980,
-    30,
-    240
+    "cloud-2",
+    213,
+    340,
+    281
+   ],
+   [
+    "cloud-3",
+    1388,
+    404,
+    190
    ]
   ],
-  "hammockPivot": [
-   1679,
-   655
-  ],
-  "sunRetriggerStep": 30
+  "sunRetriggerStep": 30,
+  "rigScale": 0.625
  },
  "tall": {
   "size": [
@@ -53,50 +59,51 @@
    1920
   ],
   "sun": {
-   "base": null,
+   "base": [
+    330,
+    182,
+    188
+   ],
    "flop": [
-    300,
-    450,
-    130
+    330,
+    392,
+    187
    ]
   },
   "moon": {
    "flop": {
     "start": [
-     480,
-     340,
-     56
+     520,
+     360,
+     78
     ],
     "end": [
-     480,
-     170,
-     56
+     520,
+     190,
+     78
     ]
    }
   },
   "clouds": [
    [
-    "cloud-a",
-    300,
-    300,
-    240
+    "cloud-1",
+    433,
+    254,
+    212
    ],
    [
-    "cloud-b",
-    520,
-    470,
-    200
+    "cloud-2",
+    211,
+    403,
+    341
    ]
   ],
-  "hammockPivot": [
-   611,
-   1210
-  ],
-  "sunRetriggerStep": 30
+  "sunRetriggerStep": 30,
+  "rigScale": 0.625
  },
+ "_note": "Coordinates are in the background's own space (wide 1920x1080, tall 1080x1920); [x, y, w] is a sprite's centre and width. The background covers the screen anchored to the right and bottom edges, so on narrow screens the left part is cut first. The tree and the hammock are the rig bg_<format>_<day|flop>, drawn rigScale times its own size.",
  "dusk": {
   "tint": "#6b2f4f",
-  "maxAlpha": 0.4,
-  "_note": "Flop Time: alpha over the sky layer grows from 0 to maxAlpha across the free spins"
+  "maxAlpha": 0.4
  }
 }

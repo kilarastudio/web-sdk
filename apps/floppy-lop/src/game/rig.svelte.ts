@@ -7,6 +7,7 @@ import { assetUrl } from './art.svelte';
 // per reel symbol, with its win motion, and two for the rabbit (sitting, lying). The change from
 // sitting to lying is a sprite sheet played at 30 frames a second (the flop sheet), since no set
 // of parts can make that change (user, 2026-12-02).
+// The background's tree and hammock are a rig too (bg_<format>_<day|flop>, final/bg).
 // The files are in static/assets/rig and static/assets/sheet, built from output/floppy-lop
 // (stake-engine workspace): rig/<name> and final/flop.
 const { loadRigby, RigbySkeleton } = rigbyPixi(PIXI);
@@ -21,30 +22,39 @@ export const RABBIT_RIGS = ['rabbit_sit', 'rabbit_lie'] as const;
 export const RIG_CELL = 512;
 
 const data: Record<string, RigData> = {};
-export const rigLoad = $state({ ready: false });
+export const rigLoad = $state({ ready: false, count: 0 });
 
 // Several rigs at once; `onprogress` gets the share done, 0 to 1. A rig that fails to load is
 // left out: the game then shows that symbol's still picture and plays on.
-export const loadRigs = async (onprogress?: (share: number) => void) => {
-	const names = [...SYMBOL_RIGS, ...RABBIT_RIGS];
+export const loadRigs = async (onprogress?: (share: number) => void, more: string[] = []) => {
+	const names = [...SYMBOL_RIGS, ...RABBIT_RIGS, ...more];
 	let done = 0;
 	onprogress?.(0);
 	await Promise.all([
 		loadFlopSheet(),
 		...names.map(async (name) => {
-			try {
-				data[name] = await loadRigby(
-					assetUrl(`assets/rig/${name}.skel`),
-					assetUrl(`assets/rig/${name}.atlas`),
-				);
-			} catch (error) {
-				console.error(error);
-			}
+			await loadRig(name);
 			onprogress?.(++done / names.length);
 		}),
 	]);
 	rigLoad.ready = true;
 };
+
+// One rig's files. The background's rigs for the other screen format are fetched when the screen
+// turns (Background.svelte); `rigLoad.count` tells a view that a rig has arrived.
+const loading: Record<string, Promise<void>> = {};
+export const loadRig = (name: string) =>
+	(loading[name] ??= (async () => {
+		try {
+			data[name] = await loadRigby(
+				assetUrl(`assets/rig/${name}.skel`),
+				assetUrl(`assets/rig/${name}.atlas`),
+			);
+			rigLoad.count++;
+		} catch (error) {
+			console.error(error);
+		}
+	})());
 
 export const hasRig = (name: string) => Boolean(data[name]);
 

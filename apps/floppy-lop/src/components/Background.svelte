@@ -3,11 +3,13 @@
 	export const backgroundKeys = (set: 'base' | 'flop', format: 'wide' | 'tall') => ({
 		sky: `bg/${set}/${format}/sky`,
 		land: `bg/${set}/${format}/land`,
-		hammock: `bg/${set}/${format}/hammock`,
-		sun: `bg/${set}/sun`,
-		moon: `bg/${set}/moon`,
-		cloud: (name: string) => `bg/${set}/${name}`,
+		sun: `bg/${set}/${format}/sun`,
+		moon: `bg/${set}/${format}/moon`,
+		cloud: (name: string) => `bg/${set}/${format}/${name}`,
 	});
+	// the tree and hammock rig of one time of day in one format
+	export const backgroundRig = (set: 'base' | 'flop', format: 'wide' | 'tall') =>
+		`bg_${format}_${set === 'base' ? 'day' : 'flop'}`;
 </script>
 
 <script lang="ts">
@@ -22,14 +24,17 @@
 	import { lerp, mixColor } from '../game/motion';
 	import { backgroundCover, backgroundFormat } from '../game/background';
 	import { PALETTE } from '../game/constants';
+	import BackgroundRig from './BackgroundRig.svelte';
 
-	// The meadow (style.md, Background): one place at two times of day, midday for the base game
-	// and late afternoon for Flop Time, each a set of SVG layers in two formats (wide for desktop,
-	// tablet and sideways phones, tall for phones held upright). It covers the screen with its
-	// right edge and its bottom in view, where the tree and the hammock are. Flop Time's set
-	// fades in over the base set (world.mix); in Flop Time the dusk tint deepens and the moon climbs
-	// a step every free spin, and a retrigger lifts the sun back a step. Clouds drift; the hammock
-	// sways round its rope's knot in the base game and hangs still in Flop Time.
+	// The lazy rabbit's home (style.md, Background): one place at two times of day, midday for the
+	// base game and late afternoon for Flop Time, each a set of layers in two formats (wide for
+	// desktop, tablet and sideways phones, tall for phones held upright). It covers the screen
+	// with its right edge and its bottom in view, where the tree and the hammock are. Flop Time's
+	// set fades in over the base set (world.mix); in Flop Time the dusk tint deepens and the moon
+	// climbs a step every free spin, and a retrigger lifts the sun back a step.
+	// What moves: the clouds drift; the sun and the moon sit behind the hills; the tree's crown and
+	// the hammock sway (a rig; the hammock hangs still in Flop Time) and shake in a gust on a big
+	// win.
 	const context = getContext();
 
 	const format = $derived(backgroundFormat());
@@ -47,7 +52,6 @@
 			const keys = backgroundKeys(set, format);
 			art.request(keys.sky, full);
 			art.request(keys.land, full);
-			art.request(keys.hammock, full);
 			const sun = place.sun[set];
 			if (sun) art.request(keys.sun, sprite(sun[2]));
 			const moon = place.moon[set];
@@ -76,10 +80,6 @@
 		return ((((x + width + travelled) % span) + span) % span) - width;
 	};
 
-	const SWAY = 0.028;
-	const SWAY_PERIOD = 4.6;
-	const hammockTurn = $derived(world.sway * SWAY * Math.sin((time * Math.PI * 2) / SWAY_PERIOD));
-
 	const height = (key: string, width: number) => {
 		const viewBox = art.viewBox(key);
 		return viewBox ? (width * viewBox.height) / viewBox.width : width;
@@ -98,17 +98,24 @@
 
 <Rectangle {...canvas} backgroundColor={sky} zIndex={-3} />
 
+<!-- the pictures arrive at different times: zIndex keeps the layers in order, back to front -->
 {#snippet set(name: 'base' | 'flop')}
 	{@const keys = backgroundKeys(name, format)}
 	{@const sun = place.sun[name]}
 	{@const moon = place.moon[name]}
 	{#if art.texture(keys.sky)}
-		<BaseSprite texture={art.texture(keys.sky)} width={place.size[0]} height={place.size[1]} />
+		<BaseSprite
+			texture={art.texture(keys.sky)}
+			zIndex={0}
+			width={place.size[0]}
+			height={place.size[1]}
+		/>
 	{/if}
 	{#if name === 'flop'}
 		<Rectangle
 			width={place.size[0]}
 			height={place.size[1]}
+			zIndex={1}
 			backgroundColor={duskTint}
 			alpha={world.dusk * layout.dusk.maxAlpha}
 		/>
@@ -116,6 +123,7 @@
 	{#if sun && art.texture(keys.sun)}
 		<BaseSprite
 			texture={art.texture(keys.sun)}
+			zIndex={2}
 			anchor={0.5}
 			x={sun[0]}
 			y={sun[1] - world.sunLift * place.sunRetriggerStep}
@@ -126,6 +134,7 @@
 	{#if moon && art.texture(keys.moon)}
 		<BaseSprite
 			texture={art.texture(keys.moon)}
+			zIndex={3}
 			anchor={0.5}
 			x={lerp(moon.start[0], moon.end[0], world.dusk)}
 			y={lerp(moon.start[1], moon.end[1], world.dusk)}
@@ -137,6 +146,7 @@
 		{#if art.texture(keys.cloud(cloud))}
 			<BaseSprite
 				texture={art.texture(keys.cloud(cloud))}
+				zIndex={4}
 				anchor={0.5}
 				x={cloudX(x, width, index)}
 				{y}
@@ -146,27 +156,35 @@
 		{/if}
 	{/each}
 	{#if art.texture(keys.land)}
-		<BaseSprite texture={art.texture(keys.land)} width={place.size[0]} height={place.size[1]} />
-	{/if}
-	{#if art.texture(keys.hammock)}
 		<BaseSprite
-			texture={art.texture(keys.hammock)}
-			x={place.hammockPivot[0]}
-			y={place.hammockPivot[1]}
-			pivot={{ x: place.hammockPivot[0], y: place.hammockPivot[1] }}
-			rotation={hammockTurn}
+			texture={art.texture(keys.land)}
+			zIndex={5}
+			width={place.size[0]}
+			height={place.size[1]}
 		/>
 	{/if}
+	{#key backgroundRig(name, format)}
+		<Container zIndex={6}>
+			<BackgroundRig
+				name={backgroundRig(name, format)}
+				x={place.size[0] / 2}
+				y={place.size[1]}
+				scale={place.rigScale}
+				animation={name === 'base' && world.sway > 0.5 ? 'idle' : 'calm'}
+				gust={world.gust}
+			/>
+		</Container>
+	{/key}
 {/snippet}
 
 <Container x={cover.x} y={cover.y} scale={cover.scale} zIndex={-2}>
 	{#if world.mix < 0.999}
-		<Container>
+		<Container sortableChildren>
 			{@render set('base')}
 		</Container>
 	{/if}
 	{#if world.mix > 0.001}
-		<Container filters={fading ? [fade] : []}>
+		<Container sortableChildren filters={fading ? [fade] : []}>
 			{@render set('flop')}
 		</Container>
 	{/if}

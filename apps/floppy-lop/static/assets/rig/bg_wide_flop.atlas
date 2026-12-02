@@ -1,0 +1,7 @@
+bg_wide_flop.webp
+size: 1024, 2048
+filter: Linear, Linear
+hammock
+bounds: 2, 1538, 458, 329
+tree
+bounds: 2, 2, 707, 1534

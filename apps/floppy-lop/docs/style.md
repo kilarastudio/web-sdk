@@ -4,7 +4,7 @@ This game's own look and feel. What it shares with every Kilara game is in
 `docs/kilara/style-kilara.md`; how it is built is in `docs/kilara/game-workflow.md`.
 
 Status 2026-12-02: the reel symbols and the rabbit have their final art and animations (see
-[Art and animation](#art-and-animation-2026-12-02)); the background is still guide art.
+[Art and animation](#art-and-animation-2026-12-02)), and so has the background.
 
 Status 2026-11-28: the concept was reworked as **Flop Wild** (5×4 board, 1,024 ways). Its math
 design sheet is `math-sdk/games/floppy_lop/MATH.md`; it waits for the user's approval, and no
@@ -171,6 +171,57 @@ the composition and the time-of-day change. They are not the final art.
   symbol set on this background (grayscale, spin blur, colour blindness) before either is locked.
 - Not included: the mailbox of bills from the burrow option. The user did not take it as an extra.
 
+#### Background, final art (2026-12-02)
+
+The first painted meadow was "too generic" (user). Of three more specific ideas the user chose
+**A, the lazy rabbit's home**: the old tree is its house (round door between the roots, round
+window, bark swirl), the empty hammock is patched and has wool
+caught on its ropes, a path is trodden between door and hammock, a lost slipper lies in the
+grass. Not chosen: B, a dandelion meadow with drifting seeds; C, a world sewn from bedding.
+
+- **Wide (desktop, tablet):** the board covers the middle, so the tree with its door stands in
+  the right strip and the hammock hangs between two posts in the left strip. (A first wide
+  picture had the hammock on the tree; the board hid half of it.)
+- **Tall (phone):** crown top right, trunk down the right edge, hammock from the trunk to a post
+  under the board, door beside it. A narrow phone cuts both sides of the picture, more on the
+  left.
+- **Flop Time** is a repaint of the same picture (same shapes, afternoon colours, lit window, a
+  crescent moon). The sun is its own layer behind the hills: on wide screens it sits low and
+  half hidden by them (user: "senja mataharinya harusnya lebih turun, atau sebagian tertutup
+  gunung"). On a phone the hills are behind the board, so there the sun only comes down to just
+  above the board.
+- **Layers** (`output/floppy-lop/final/bg`, stake-engine workspace):
+  - The tree and the hammock are each drawn alone on a transparent canvas by an "only this part"
+    edit of the master (`prompts/only-*.txt`). Masks cut from the differences of remove-only
+    edits were tried first and left ragged edges and stray bits at this size.
+  - The land comes from the master with hammock and tree removed (two remove-only edits). The
+    sun, moon and clouds are lifted off its sky; their edge transparency is worked out from the
+    sky's known colour, so they stay clean over any sky.
+  - The wide day hammock is the afternoon one with its outline turned navy: two edits of the day
+    master redrew it elsewhere.
+  - `layers.py` splits, `bg_rigs.py` builds the rigs, `export_bg.py` puts everything into the
+    game.
+- **What moves:**
+
+  | Part              | Motion                                                                                       | How                      |
+  | ----------------- | -------------------------------------------------------------------------------------------- | ------------------------ |
+  | Clouds            | drift, each at its own speed                                                                 | code                     |
+  | Tree crown        | sways with the breeze (7 s loop; 9 s and half as far in Flop Time)                           | rig, `idle` / `calm`     |
+  | Hammock           | its belly swings; hangs still in Flop Time                                                   | rig, `idle` / `calm`     |
+  | Crown and hammock | a gust shakes them once on a big win (1.1 s)                                                 | rig, `rustle`            |
+  | Sun, moon, sky    | Flop Time: sun low, moon climbs and the sky deepens each free spin, sun lifts on a retrigger | code (`world.svelte.ts`) |
+
+- **No chimney** (user, 2026-12-02: "hilangkan saja bagian cerobong asapnya"): the crown had a small
+  chimney with smoke puffs; both are removed from the art and the code.
+- **Lead decisions the user has not confirmed:** the slipper and the two small stones (not on
+  the "never in the background" list, but new); the hammock on two posts in the wide picture;
+  the gust on a big win; grass tufts do not sway (they are part of the land layer).
+- **Sharpness:** the first pictures were 1536 px on their long side and looked soft in the game
+  (user: "gambarnya kurang tajam"). The model returns 3072 px when asked (`size: 3072x1728`), so
+  each master was reproduced at that size and the two edits were made again from it. The rigs'
+  atlas pages ship as WebP (the atlas file names the `.webp`): 256-colour PNG left blotches on
+  the bark and full-colour PNG weighed about 1.8 MB a page.
+
 ### Palette
 
 Proposed values from the SVG mock. The art is not final; these are the starting values for it.
@@ -219,13 +270,13 @@ garis tebal"): the rabbit keeps its drawing and gets a bolder pen so it sits wit
 silhouette line and inner lines are thickened by code (`final/bold.py`); whiskers, eye and nose
 keep their weight. The symbols were not softened.
 
-| What                           | How                                                                                                              | Where                                                                     |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Reel symbols (H1–H4, L1–L4, S) | Generated with GPT Image 2.6 from the Symbols table; each moving part is its own layer (see below); one rig each | `static/assets/rig/<ID>.*`, still in `static/assets/svg/symbols/<ID>.svg` |
-| Rabbit, sitting (1 cell)       | Rig `rabbit_sit`: `idle`, `land`, `doze`, `sleep`                                                                | `static/assets/rig`                                                       |
-| Rabbit, lying                  | Rig `rabbit_lie`: `settle`, `idle`, `doze`, `sleep`. Shown 1.18× over two cells and 1.7× over three              | `static/assets/rig`                                                       |
-| Sitting → lying                | Sprite sheet, 40 frames at 30 frames a second                                                                    | `static/assets/sheet/flop.webp`, `flop.json`                              |
-| Background                     | Still the code-drawn SVG guide art (`scripts/art/background.py`)                                                 | `static/assets/svg/bg`                                                    |
+| What                           | How                                                                                                                                    | Where                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Reel symbols (H1–H4, L1–L4, S) | Generated with GPT Image 2.6 from the Symbols table; each moving part is its own layer (see below); one rig each                       | `static/assets/rig/<ID>.*`, still in `static/assets/svg/symbols/<ID>.svg` |
+| Rabbit, sitting (1 cell)       | Rig `rabbit_sit`: `idle`, `land`, `doze`, `sleep`                                                                                      | `static/assets/rig`                                                       |
+| Rabbit, lying                  | Rig `rabbit_lie`: `settle`, `idle`, `doze`, `sleep`. Shown 1.18× over two cells and 1.7× over three                                    | `static/assets/rig`                                                       |
+| Sitting → lying                | Sprite sheet, 40 frames at 30 frames a second                                                                                          | `static/assets/sheet/flop.webp`, `flop.json`                              |
+| Background                     | Generated with GPT Image 2.6 in the symbols' bold-line style, split into layers; tree and hammock are rigs (see Background, final art) | `static/assets/svg/bg`, `static/assets/rig/bg_*`                          |
 
 **The flop sheet.** Its frames come from an image-to-video model (Wan 3.0 on OpenRouter) that was
 given two of our own drawings: the sitting rabbit as the first frame and the lying rabbit as the
@@ -276,7 +327,7 @@ tools/rigby/build.py output/floppy-lop/rig/<name> --view`, then `export_game.py`
 - A Big Flop is shown 1.7× (a little taller than its row), not 1.8×, so it does not cover the
   row above.
 
-**Not done:** sound is untouched; the background is guide art.
+**Not done:** sound is untouched.
 
 ## Motion
 

@@ -13,7 +13,7 @@
 	} from '../game/art.svelte';
 	import { loadRigs } from '../game/rig.svelte';
 	import { FONT, PALETTE } from '../game/constants';
-	import { backgroundKeys } from './Background.svelte';
+	import { backgroundKeys, backgroundRig } from './Background.svelte';
 	import PressToContinue from './PressToContinue.svelte';
 
 	// The game's name and a bar while the art loads: the background of the screen's format (both
@@ -53,11 +53,7 @@
 				list.push({ key: `rabbit/${still}`, resolution: board });
 			for (const set of ['base', 'flop'] as const) {
 				const keys = backgroundKeys(set, format);
-				list.push(
-					{ key: keys.sky, resolution: full },
-					{ key: keys.land, resolution: full },
-					{ key: keys.hammock, resolution: full },
-				);
+				list.push({ key: keys.sky, resolution: full }, { key: keys.land, resolution: full });
 				const sun = place.sun[set];
 				if (sun) list.push({ key: keys.sun, resolution: sprite(sun[2]) });
 				const moon = place.moon[set];
@@ -71,7 +67,10 @@
 			const show = () => (artLoad.share = pictures * 0.66 + rigs * 0.34);
 			await Promise.all([
 				art.requestAll(list, (share) => ((pictures = share), show())),
-				loadRigs((share) => ((rigs = share), show())),
+				loadRigs(
+					(share) => ((rigs = share), show()),
+					[backgroundRig('base', format), backgroundRig('flop', format)],
+				),
 			]);
 			await font;
 			artLoad.ready = true;
