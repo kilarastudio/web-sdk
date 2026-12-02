@@ -301,13 +301,6 @@
 		--label-size: 0.168;
 
 		background-color: var(--ui-accent);
-		/* not one flat colour: a breath lighter at the top, a breath deeper at the foot, in every state */
-		background-image: linear-gradient(
-			to bottom,
-			rgba(255, 255, 255, 0.13),
-			rgba(255, 255, 255, 0) 48%,
-			rgba(14, 16, 20, 0.1)
-		);
 		box-shadow:
 			inset 0 0 0 calc(var(--size) * 0.055) var(--ring),
 			var(--ui-shadow);
