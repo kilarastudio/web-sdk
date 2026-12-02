@@ -13,8 +13,11 @@
 		--ui-button-size: 84px;
 		--ui-button-size-large: 164px;
 		--ui-feature-size: 136px;
-		/* the contents at usual amounts plus room for a win; longer amounts shrink to fit */
-		--bar-width: 1200px;
+		/*
+			the contents at usual amounts plus room for a win as long as the balance, and no more, so
+			the balance and the bet sit close to the spin; longer amounts shrink to fit
+		*/
+		--bar-width: 1100px;
 		--bar-height: 112px;
 		--bar-bottom: 44px;
 		/* the same inset on every side: the space above and below a button in the dock */

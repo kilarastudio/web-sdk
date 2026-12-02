@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { Tween } from 'svelte/motion';
-
 	import { stateBet } from 'state-shared';
 	import { numberToCurrencyString } from 'utils-shared/amount';
 
@@ -12,13 +10,20 @@
 	};
 
 	const props: Props = $props();
-	const balanceTween = new Tween(stateBet.balanceAmount);
 	const label = $derived(i18nDerived.balance());
-	const value = $derived(numberToCurrencyString(balanceTween.current));
+	const value = $derived(numberToCurrencyString(stateBet.balanceAmount));
 
-	$effect(() => {
-		balanceTween.set(stateBet.balanceAmount);
+	// the balance is set in one step and its changed digits roll into place: down when a bet is
+	// taken, up when a win is paid
+	let shown = stateBet.balanceAmount;
+	let roll = $state(0);
+
+	$effect.pre(() => {
+		const amount = stateBet.balanceAmount;
+		if (amount === shown) return;
+		roll = amount > shown ? 1 : -1;
+		shown = amount;
 	});
 </script>
 
-<UiLabel {label} {value} stacked={props.stacked} />
+<UiLabel {label} {value} {roll} stacked={props.stacked} />

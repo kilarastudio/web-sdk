@@ -52,12 +52,13 @@
 		position: absolute;
 		inset: 0;
 		z-index: -1;
-		filter: drop-shadow(var(--ui-shadow));
+		filter: drop-shadow(var(--ui-shadow-contact)) drop-shadow(var(--ui-shadow-ambient));
 
 		&::before {
 			content: '';
 			position: absolute;
 			inset: 0;
+			border-radius: var(--ui-radius, 0);
 			background-color: var(--ui-surface);
 		}
 	}

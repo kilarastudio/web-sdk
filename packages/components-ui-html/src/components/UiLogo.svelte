@@ -20,7 +20,6 @@
 		*/
 		height: max(17px, 1.75em);
 		width: auto;
-		filter: drop-shadow(var(--ui-text-shadow));
 	}
 
 	.dot {

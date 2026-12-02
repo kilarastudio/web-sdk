@@ -132,10 +132,22 @@
 		--ui-button-size: 108px;
 		--ui-button-size-large: 236px;
 		--ui-feature-size: 168px;
-		--ui-label-shadow: var(--ui-text-shadow-on-art);
 		--ui-label-name-color: var(--ui-text-on-art);
+		/*
+			No boxes in the footer: its icon buttons are bare icons standing on the scrim, like the
+			labels beside them, with a dark edge of their own and their full touch target. Bodies are
+			kept for the play group, which stands on open art: the spin, the buy bonus, and − and +
+			(.step), which share the spin's surface and shadow so the three read as one group.
+		*/
+		--ui-button-bg: transparent;
+		--ui-button-hover-bg: rgba(243, 244, 246, 0.14);
+		--ui-icon-shadow: drop-shadow(0 1px 2px rgba(14, 16, 20, 0.85))
+			drop-shadow(0 2px 8px rgba(14, 16, 20, 0.5));
+		--ui-text-disabled: rgba(230, 233, 238, 0.42);
+		--ui-icon-scale: 0.6;
+		/* one distance from the screen's edge for everything, the bottom included */
 		--edge: 40px;
-		--footer-bottom: 28px;
+		--footer-bottom: var(--edge);
 		--spin-row-bottom: calc(var(--footer-bottom) + var(--ui-button-size) + 40px);
 		--win-bottom: calc(var(--spin-row-bottom) + var(--ui-button-size-large) + 32px);
 		/* with the drawer folded the win line rests 24px above the footer, clear of its labels */
@@ -151,8 +163,8 @@
 
 	/*
 		The labels stand on the game's art, so the bottom of the screen fades to dark under them:
-		darkest behind the footer, still there behind the win line where it rests with the drawer
-		folded, and gone by the top of the spin button.
+		nearly solid behind the footer, where the scrim alone carries the text (it has no shadow),
+		then easing away, gone by the top of the spin button.
 	*/
 	.scrim {
 		--footer-top: calc(var(--footer-bottom) + var(--ui-button-size));
@@ -165,7 +177,10 @@
 		background: linear-gradient(
 			to top,
 			var(--ui-scrim-edge),
-			var(--ui-scrim-mid) calc(var(--footer-top) + var(--ui-font-size) * 2.4),
+			var(--ui-scrim-edge) calc(var(--footer-bottom) + var(--ui-button-size) * 0.5),
+			var(--ui-scrim-mid) calc(var(--footer-top) + var(--ui-font-size)),
+			color-mix(in srgb, var(--ui-scrim-mid) 45%, transparent) 62%,
+			color-mix(in srgb, var(--ui-scrim-mid) 14%, transparent) 84%,
 			transparent
 		);
 	}
@@ -189,6 +204,15 @@
 		gap: 48px;
 	}
 
+	.step {
+		--ui-button-bg: var(--ui-spin-bg);
+		--ui-button-hover-bg: var(--ui-spin-hover-bg);
+		--ui-button-shadow: var(--ui-shadow);
+		--ui-icon-shadow: none;
+		--ui-text-disabled: rgba(138, 146, 160, 0.5);
+		--ui-icon-scale: 0.56;
+	}
+
 	.step.hidden {
 		visibility: hidden;
 	}
@@ -201,8 +225,10 @@
 		);
 	}
 
-	/* a long win shrinks to fit the screen's width (fitText) */
+	/* a long win shrinks to fit the screen's width (fitText); it stands above the scrim */
 	.win {
+		--ui-label-shadow: var(--ui-text-shadow-on-art);
+
 		bottom: var(--win-bottom);
 		max-width: calc(100% - var(--edge) * 2);
 	}
@@ -230,8 +256,6 @@
 	}
 
 	.drawer-button {
-		--ui-button-size: 88px;
-
 		position: absolute;
 		right: var(--edge);
 		bottom: calc(

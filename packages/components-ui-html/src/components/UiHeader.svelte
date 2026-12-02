@@ -14,12 +14,10 @@
 </script>
 
 <!--
-	the scrims: their own layer under the header, one soft diagonal fade out of each top corner of
-	the screen, dark behind the game name and the logo and gone by the diagonal from the far top
-	corner down to the screen edge, so the middle of the top stays clear
+	the scrim: its own layer under the header, one even band across the top of the screen that
+	fades out downward, so the game name, the clock and the logo all stand on the same ground
 -->
-<div class="ui-top-scrim left"></div>
-<div class="ui-top-scrim right"></div>
+<div class="ui-top-scrim"></div>
 
 <!-- its height is published to the game as stateUi.hudInset.top -->
 <header class="ui-header" bind:clientHeight={stateUi.hudInset.top}>
@@ -52,7 +50,6 @@
 		letter-spacing: 0.06em;
 		line-height: 1.4;
 		text-transform: uppercase;
-		text-shadow: var(--ui-text-shadow-on-art);
 		white-space: nowrap;
 		pointer-events: none;
 		isolation: isolate;
@@ -61,31 +58,21 @@
 	.ui-top-scrim {
 		position: absolute;
 		top: 0;
-		/* sized against the screen; on narrow screens never shorter than the text needs */
-		height: max(11%, 5.5em);
+		left: 0;
+		right: 0;
+		/* about three header heights: dark enough behind the text, gone well before the board */
+		height: 7em;
 		font-size: clamp(10px, 1.8vmin, 15px);
+		/* eased stops, so the band has no edge the eye can find */
+		background: linear-gradient(
+			to bottom,
+			var(--ui-scrim-top),
+			color-mix(in srgb, var(--ui-scrim-top) 74%, transparent) 19%,
+			color-mix(in srgb, var(--ui-scrim-top) 46%, transparent) 40%,
+			color-mix(in srgb, var(--ui-scrim-top) 20%, transparent) 63%,
+			color-mix(in srgb, var(--ui-scrim-top) 6%, transparent) 83%,
+			transparent
+		);
 		pointer-events: none;
-
-		&.left {
-			left: 0;
-			width: max(27%, 22em);
-			background: linear-gradient(
-				to bottom right,
-				var(--ui-scrim-edge),
-				var(--ui-scrim-mid) 22%,
-				transparent 50%
-			);
-		}
-
-		&.right {
-			right: 0;
-			width: max(23%, 12em);
-			background: linear-gradient(
-				to bottom left,
-				var(--ui-scrim-edge),
-				var(--ui-scrim-mid) 22%,
-				transparent 50%
-			);
-		}
 	}
 </style>

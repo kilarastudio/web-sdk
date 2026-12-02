@@ -43,20 +43,37 @@
 		--ui-surface-raised: rgba(30, 32, 37, 0.97);
 		--ui-field: rgba(243, 244, 246, 0.07);
 		--ui-button-bg: var(--ui-surface);
+		/*
+			The spin's body: solid, so the game's art never shows through the one primary action,
+			and a dark neutral grey rather than black, a step up from Malam.
+		*/
+		--ui-spin-bg: #23262c;
+		--ui-spin-hover-bg: #2d3037;
 		--ui-disabled-bg: rgba(243, 244, 246, 0.12);
 		--ui-scrim: rgba(14, 16, 20, 0.5);
-		--ui-shadow: 0 12px 32px rgba(14, 16, 20, 0.4);
+		/* two layers: a tight contact shadow gives a thing weight, the wide one lifts it off the art */
+		--ui-shadow-contact: 0 2px 3px rgba(14, 16, 20, 0.45);
+		--ui-shadow-ambient: 0 14px 34px rgba(14, 16, 20, 0.36);
+		--ui-shadow: var(--ui-shadow-contact), var(--ui-shadow-ambient);
 		--ui-text-shadow: 0 2px 8px rgba(14, 16, 20, 0.65);
 		/*
 			Text that sits straight on the game's art (the header, and the labels of the layouts
-			without a dock) has to read on any picture, bright or dark: it is lighter than Kabut, has
-			a tight dark edge under the soft shadow, and stands on a scrim, a fade to Malam from the
-			screen's edge.
+			without a dock) has to read on any picture, bright or dark. It stands on a scrim, a fade
+			to Malam from the screen's edge, and that scrim carries the contrast: the text is nearly
+			Kertas and has no shadow of its own. Only text above the scrim (the win line of the
+			upright phone) keeps a tight dark edge.
 		*/
-		--ui-text-on-art: #cdd2da;
+		--ui-text-on-art: #e6e9ee;
 		--ui-text-shadow-on-art: 0 1px 2px rgba(14, 16, 20, 0.9), 0 2px 10px rgba(14, 16, 20, 0.7);
-		--ui-scrim-edge: rgba(14, 16, 20, 0.8);
-		--ui-scrim-mid: rgba(14, 16, 20, 0.5);
+		--ui-scrim-edge: rgba(14, 16, 20, 0.86);
+		--ui-scrim-mid: rgba(14, 16, 20, 0.55);
+		--ui-scrim-top: rgba(14, 16, 20, 0.52);
+
+		/*
+			Corners: 2px on screen, on every control and surface. Still square to the eye, but the
+			edge is clean where a hard corner would look ragged once the stage is scaled.
+		*/
+		--ui-corner: 2px;
 
 		position: fixed;
 		inset: 0;

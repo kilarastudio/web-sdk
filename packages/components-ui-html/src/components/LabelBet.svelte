@@ -14,6 +14,18 @@
 	const context = getContext();
 	const label = $derived(stateBetDerived.activeBetMode()?.text.betAmountLabel || i18nDerived.bet());
 	const value = $derived(numberToCurrencyString(stateBetDerived.betCost()));
+
+	// the amount's changed digits roll into place: up when the bet is raised, down when lowered
+	let shown = stateBetDerived.betCost();
+	let roll = $state(0);
+
+	$effect.pre(() => {
+		const amount = stateBetDerived.betCost();
+		if (amount === shown) return;
+		roll = amount > shown ? 1 : -1;
+		shown = amount;
+	});
+
 	const disabled = $derived(!context.stateXstateDerived.isIdle());
 
 	const onpress = () => {
@@ -24,7 +36,7 @@
 </script>
 
 <button type="button" class="label-bet" {disabled} onclick={onpress}>
-	<UiLabel {label} {value} stacked={props.stacked} />
+	<UiLabel {label} {value} {roll} stacked={props.stacked} />
 </button>
 
 <style lang="scss">

@@ -17,5 +17,7 @@
 	--ui-field: rgba(243, 244, 246, 0.07);
 	--ui-field-hover: rgba(243, 244, 246, 0.12);
 	--ui-scrim: rgba(14, 16, 20, 0.5);
+	--ui-radius: 2px;
+	--ui-radius-large: 2px;
 	--ui-shadow: 0 12px 32px rgba(14, 16, 20, 0.4);
 }

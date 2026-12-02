@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { fade } from 'svelte/transition';
+
 	import { stateModal, stateUi } from 'state-shared';
 
 	import UiStage from './UiStage.svelte';
@@ -24,17 +26,19 @@
 <!--
 	App-style popover: a card of labelled rows above the menu button, with the close button taking
 	the menu button's place. The layout sets --menu-x (centre of the menu button), --menu-bottom
-	(its bottom edge) and --menu-gap, in stage pixels.
+	(its bottom edge) and --menu-gap, in stage pixels. It opens by rising a little out of the menu
+	button as it fades in, its rows following one after another, and closes with a short fade.
 -->
 {#if stateUi.menuOpen}
 	<div
 		class="ui-menu-backdrop"
 		role="presentation"
 		onclick={() => (stateUi.menuOpen = false)}
+		out:fade={{ duration: 110 }}
 	></div>
 
 	<UiStage fill={props.fill}>
-		<div class="ui-menu">
+		<div class="ui-menu" out:fade|global={{ duration: 110 }}>
 			<nav class="ui-menu-card">
 				<ButtonPayTable />
 				<ButtonGameRules />
@@ -77,7 +81,52 @@
 		gap: 2px;
 		min-width: calc(var(--ui-font-size) * 9.5);
 		padding: 10px;
+		border-radius: var(--ui-radius, 0);
 		background-color: var(--ui-surface-raised);
 		box-shadow: var(--ui-shadow);
+		animation: menu-in 200ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+
+		/* the rows follow the card, top to bottom */
+		> :global(*) {
+			animation: menu-row-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+		}
+
+		@for $row from 1 through 6 {
+			> :global(:nth-child(#{$row})) {
+				animation-delay: #{20 + $row * 22}ms;
+			}
+		}
+	}
+
+	.ui-menu-backdrop {
+		animation: menu-fade 160ms ease-out both;
+	}
+
+	@keyframes menu-in {
+		from {
+			opacity: 0;
+			transform: translateY(18px);
+		}
+	}
+
+	@keyframes menu-row-in {
+		from {
+			opacity: 0;
+			transform: translateY(10px);
+		}
+	}
+
+	@keyframes menu-fade {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-menu-card,
+		.ui-menu-card > :global(*),
+		.ui-menu-backdrop {
+			animation: none;
+		}
 	}
 </style>

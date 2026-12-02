@@ -186,10 +186,16 @@
 				z-index: -1;
 				border-radius: inherit;
 				background-color: var(--ui-button-bg);
+				box-shadow: var(--ui-button-shadow, none);
 				transition: background-color 0.15s;
 				-webkit-mask: var(--ui-button-mask, none);
 				mask: var(--ui-button-mask, none);
 			}
+		}
+
+		/* a bare icon on the game's art (the layouts without a dock) carries its own dark edge */
+		&.icon .ui-button-icon {
+			filter: var(--ui-icon-shadow, none);
 		}
 
 		/* no scale on press: the icon dips instead */
@@ -221,11 +227,11 @@
 		--size: var(--ui-button-size-large);
 		/* the stop square, sized to sit optically level with the spin arrow's ring */
 		--ui-icon-scale: 0.6;
-		--ui-button-hover-bg: var(--ui-surface-raised);
+		--ui-button-hover-bg: var(--ui-spin-hover-bg, var(--ui-surface-raised));
 		--ring: var(--ui-text);
 
 		border-radius: 50%;
-		background-color: var(--ui-surface);
+		background-color: var(--ui-spin-bg, var(--ui-surface));
 		box-shadow:
 			inset 0 0 0 calc(var(--size) * 0.035) var(--ring),
 			var(--ui-shadow);
@@ -275,7 +281,12 @@
 		they never pull the eye from the reels: disabled keeps the violet but sinks it toward Malam
 		(dusk, not grey), and hover only lifts it a little; both fade rather than snap. The dot sits
 		near the top edge, out of the text flow, so the two-line label keeps the whole centre. Smaller
-		than the spin button, which stays the one primary action and the only round one.
+		than the spin button, which stays the one primary action and the only round one. Like the
+		spin it wears a ring drawn inside the square, in a second violet: a deep, saturated one, so
+		the badge has a firm edge on any art and stands out, without the black frame of a gold disc.
+		It is thicker for its size than the spin's (0.055), since violet on violet contrasts less
+		than Kertas on Malam. The label's box (0.8 of the square) and the dot's track both lie
+		inside the ring.
 	*/
 	.feature {
 		--size: var(--ui-feature-size);
@@ -284,23 +295,37 @@
 		/* the dusk state: the same violet sunk toward Malam, text a step lighter than the fill */
 		--ui-feature-dim-bg: color-mix(in srgb, var(--ui-accent) 32%, #0e1014);
 		--ui-feature-dim-text: color-mix(in srgb, var(--ui-accent) 62%, #0e1014);
+		--ring: var(--ui-feature-ring, #5636e8);
+
+		/* the label's size as a share of the badge */
+		--label-size: 0.168;
 
 		background-color: var(--ui-accent);
-		box-shadow: var(--ui-shadow);
+		/* not one flat colour: a breath lighter at the top, a breath deeper at the foot, in every state */
+		background-image: linear-gradient(
+			to bottom,
+			rgba(255, 255, 255, 0.13),
+			rgba(255, 255, 255, 0) 48%,
+			rgba(14, 16, 20, 0.1)
+		);
+		box-shadow:
+			inset 0 0 0 calc(var(--size) * 0.055) var(--ring),
+			var(--ui-shadow);
 		color: var(--ui-accent-contrast);
 		transition:
 			color 0.4s ease,
-			background-color 0.4s ease;
+			background-color 0.4s ease,
+			box-shadow 0.4s ease;
 
 		@media (hover: hover) {
 			&:not(:disabled):hover {
 				transition-duration: 0.2s;
 			}
 		}
-		font-size: calc(var(--size) * 0.18);
+		font-size: calc(var(--size) * var(--label-size));
 		font-weight: 700;
 		line-height: 1.05;
-		letter-spacing: 0.03em;
+		letter-spacing: 0.005em;
 
 		/*
 			A fixed box, two full-size lines tall, under the Kilau dot: the label shrinks to fit it
@@ -310,9 +335,9 @@
 			box-sizing: border-box;
 			display: block;
 			width: calc(var(--size) * 0.8);
-			max-height: calc(var(--size) * 0.18 * 1.05 * 2);
+			max-height: calc(var(--size) * var(--label-size) * 1.05 * 2);
 			margin-top: calc(var(--size) * 0.06);
-			font-size: calc(var(--size) * 0.18 * var(--ui-fit, 1));
+			font-size: calc(var(--size) * var(--label-size) * var(--ui-fit, 1));
 			overflow-wrap: normal;
 			text-wrap: balance;
 			transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -328,9 +353,8 @@
 		&.active {
 			--ui-button-hover-bg: var(--ui-activate);
 			--kilau: var(--ui-activate-contrast);
+			--ring: #2f7fe6;
 
-			/* no frame on the filled state: a dark frame on a coloured square is the look to avoid */
-			box-shadow: var(--ui-shadow);
 			background-color: var(--ui-activate);
 			color: var(--ui-activate-contrast);
 		}
@@ -338,6 +362,7 @@
 		&.muted,
 		&:disabled {
 			--kilau: var(--ui-feature-dim-text);
+			--ring: color-mix(in srgb, #5636e8 45%, #0e1014);
 
 			background-color: var(--ui-feature-dim-bg);
 			color: var(--ui-feature-dim-text);

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Tween } from 'svelte/motion';
-	import { cubicOut } from 'svelte/easing';
+	import { expoOut } from 'svelte/easing';
 
 	import { stateBet } from 'state-shared';
 	import { bookEventAmountToCountUpCurrencyString } from 'utils-shared/amount';
@@ -15,10 +15,11 @@
 	};
 
 	const props: Props = $props();
-	// the amount races up to a new win and slows into it
+	// the amount races up to a new win and slows well before it lands, so the last digits are
+	// read as they settle
 	const winBookEventAmountTween = new Tween(stateBet.winBookEventAmount, {
-		duration: 500,
-		easing: cubicOut,
+		duration: 750,
+		easing: expoOut,
 	});
 	const label = $derived(i18nDerived.win());
 	const value = $derived(
@@ -40,11 +41,22 @@
 </div>
 
 <style lang="scss">
+	/* a new win rises into its place as it fades in; it leaves by fading only */
 	.label-win {
-		transition: opacity 0.2s;
+		transition:
+			opacity 0.2s,
+			transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 
 		&.hidden {
 			opacity: 0;
+			transform: translateY(0.3em);
+			transition:
+				opacity 0.2s,
+				transform 0s 0.2s;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			transform: none !important;
 		}
 
 		&.has-win {

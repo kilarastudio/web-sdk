@@ -42,7 +42,7 @@
 	.bet-stepper {
 		--ui-button-size: calc(var(--stepper-height) - 16px);
 		--ui-button-bg: transparent;
-		--ui-button-hover-bg: var(--ui-field);
+		--ui-button-hover-bg: rgba(243, 244, 246, 0.1);
 		/* larger than the dock's 0.56: the stepper's buttons are smaller, the glyphs should not be */
 		--ui-icon-scale: 0.62;
 		--ui-label-align: center;
@@ -65,7 +65,9 @@
 			position: absolute;
 			inset: 0;
 			z-index: -1;
-			background-color: var(--ui-field);
+			border-radius: var(--ui-radius, 0);
+			/* a step lighter than a hovered button, so the field reads as a field on the dock */
+			background-color: var(--ui-bet-field, rgba(243, 244, 246, 0.11));
 		}
 
 		/* a long amount shrinks to fit (fitText) rather than widening the field past this */

@@ -83,10 +83,22 @@
 		--ui-button-size: 112px;
 		--ui-button-size-large: 220px;
 		--ui-feature-size: 168px;
-		--ui-label-shadow: var(--ui-text-shadow-on-art);
 		--ui-label-name-color: var(--ui-text-on-art);
+		/*
+			No boxes in the footer: its icon buttons are bare icons standing on the scrim, like the
+			labels beside them, with a dark edge of their own and their full touch target. Bodies are
+			kept for the play group, which stands on open art: the spin, the buy bonus, and − and +
+			(.step), which share the spin's surface and shadow so the three read as one group.
+		*/
+		--ui-button-bg: transparent;
+		--ui-button-hover-bg: rgba(243, 244, 246, 0.14);
+		--ui-icon-shadow: drop-shadow(0 1px 2px rgba(14, 16, 20, 0.85))
+			drop-shadow(0 2px 8px rgba(14, 16, 20, 0.5));
+		--ui-text-disabled: rgba(230, 233, 238, 0.42);
+		--ui-icon-scale: 0.6;
+		/* one distance from the screen's edge for everything, the bottom included */
 		--edge: 40px;
-		--footer-bottom: 28px;
+		--footer-bottom: var(--edge);
 		/* the menu opens over the menu button, the first item in the footer */
 		--menu-x: calc(var(--edge) + var(--ui-button-size) / 2);
 		--menu-bottom: var(--footer-bottom);
@@ -96,14 +108,28 @@
 		inset: 0;
 	}
 
-	/* the footer's labels stand on the game's art, so the bottom of the screen fades to dark */
+	/*
+		The footer's labels stand on the game's art, so the bottom of the screen fades to dark:
+		nearly solid behind the labels, where the scrim alone carries the text (it has no shadow),
+		then easing away above the footer.
+	*/
 	.scrim {
+		--footer-top: calc(var(--footer-bottom) + var(--ui-button-size));
+
 		position: absolute;
 		left: 0;
 		right: 0;
 		bottom: 0;
-		height: calc((var(--footer-bottom) + var(--ui-button-size)) * 1.7);
-		background: linear-gradient(to top, var(--ui-scrim-edge), var(--ui-scrim-mid) 55%, transparent);
+		height: calc(var(--footer-top) * 2);
+		background: linear-gradient(
+			to top,
+			var(--ui-scrim-edge),
+			var(--ui-scrim-edge) calc(var(--footer-bottom) + var(--ui-button-size) * 0.5),
+			var(--ui-scrim-mid) var(--footer-top),
+			color-mix(in srgb, var(--ui-scrim-mid) 40%, transparent) 70%,
+			color-mix(in srgb, var(--ui-scrim-mid) 12%, transparent) 88%,
+			transparent
+		);
 	}
 
 	/* a column as wide as the spin button, centred on the stage's height */
@@ -125,6 +151,15 @@
 
 	.buy-bonus {
 		left: var(--edge);
+	}
+
+	.step {
+		--ui-button-bg: var(--ui-spin-bg);
+		--ui-button-hover-bg: var(--ui-spin-hover-bg);
+		--ui-button-shadow: var(--ui-shadow);
+		--ui-icon-shadow: none;
+		--ui-text-disabled: rgba(138, 146, 160, 0.5);
+		--ui-icon-scale: 0.56;
 	}
 
 	.step.hidden {

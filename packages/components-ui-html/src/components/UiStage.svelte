@@ -46,7 +46,9 @@
 	HTML counterpart of <MainContainer standard alignVertical="bottom">: children are laid out in
 	the standard design size (e.g. 1920×1080) and the stage is scaled to fit the canvas, centred
 	horizontally and aligned to the bottom, so the HUD lines up with the game rendered in Pixi. With
-	fill the stage grows past the design size to the canvas edges, at the same scale.
+	fill the stage grows past the design size to the canvas edges, at the same scale. The corner
+	radius (--ui-corner, in screen px) is divided by the scale, so corners are the same size on
+	every screen.
 -->
 <div
 	class="ui-stage"
@@ -55,6 +57,7 @@
 	style:left="{(canvasSizes.width - stageSizes.width * mainLayout.scale) * 0.5}px"
 	style:top="{canvasSizes.height - stageSizes.height * mainLayout.scale}px"
 	style:transform="scale({mainLayout.scale})"
+	style:--ui-radius="calc(var(--ui-corner, 0px) / {mainLayout.scale})"
 >
 	{@render props.children()}
 

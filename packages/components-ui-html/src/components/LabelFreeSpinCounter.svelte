@@ -13,4 +13,5 @@
 	const value = $derived(`${stateUi.freeSpinCounterCurrent} / ${stateUi.freeSpinCounterTotal}`);
 </script>
 
-<UiLabel {label} {value} stacked={props.stacked} />
+<!-- the counter's changed digits roll up into place -->
+<UiLabel {label} {value} roll={1} stacked={props.stacked} />
