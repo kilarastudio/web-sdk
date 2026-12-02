@@ -1,0 +1,13 @@
+rabbit_lie.png
+size: 1024, 1024
+filter: Linear, Linear
+body
+bounds: 2, 2, 762, 314
+ear_back
+bounds: 324, 318, 96, 229
+ear_front
+bounds: 422, 318, 168, 223
+eye_closed
+bounds: 592, 318, 100, 69
+head
+bounds: 2, 318, 320, 250

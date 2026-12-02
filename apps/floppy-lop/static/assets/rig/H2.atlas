@@ -1,0 +1,13 @@
+H2.png
+size: 512, 512
+filter: Linear, Linear
+lid_l
+bounds: 2, 322, 140, 133
+lid_r
+bounds: 144, 322, 142, 133
+mask
+bounds: 2, 2, 481, 318
+pupil_l
+bounds: 288, 322, 67, 68
+pupil_r
+bounds: 357, 322, 66, 68

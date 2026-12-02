@@ -1,13 +1,15 @@
 import { stateGame, cellKey, newRabbitId, type Rabbit, type RabbitPose } from './stateGame.svelte';
-import { animate, cubicOut, flourish, lerp, quadIn, wait } from './motion';
+import { animate, clamp01, flourish, lerp, quadIn, sineInOut, wait } from './motion';
 import { PITCH, CELL } from './constants';
+import { flopSheet } from './rig.svelte';
 import { vacateRabbitCells } from './reels.svelte';
 import type { Cell } from './types';
 
-// The rabbit (style.md, Motion): it lands in one cell (a character, so it may squash a little as
-// it lands; the symbols never do), wobbles, then tips over sideways onto the next one or two
-// cells and lies still. The cells under it turn to the wild tone. In Flop Time it closes its eyes
-// and stays asleep where it lies until the feature ends.
+// The rabbit (style.md, Motion): it lands in one cell, sitting, then flops over sideways onto the
+// next one or two cells and lies still. The cells under it turn to the wild tone. In Flop Time it
+// closes its eyes and stays asleep where it lies until the feature ends.
+// Motion inside a pose is that pose's rig; the change of pose is the flop sheet, 30 frames a
+// second (components/RabbitView.svelte). This file directs them.
 
 const poseOf = (cells: Cell[]): RabbitPose =>
 	cells.length >= 3 ? 'bigflop' : cells.length === 2 ? 'flop' : 'land';
@@ -15,10 +17,37 @@ const poseOf = (cells: Cell[]): RabbitPose =>
 const dirOf = (cells: Cell[]): -1 | 0 | 1 =>
 	cells.length < 2 ? 0 : cells[1].reel > cells[0].reel ? 1 : -1;
 
-const add = (rabbit: Omit<Rabbit, 'id'>) => {
-	stateGame.rabbits.push({ ...rabbit, id: newRabbitId() });
+// how long the rigs' one-off animations last (ms; the rigs' own lengths,
+// output/floppy-lop/rig/rabbit_*/anim.py)
+const LAND_MS = 460;
+const SETTLE_MS = 690;
+const DOZE_MS = { land: 600, flop: 500, bigflop: 500 };
+
+// how much larger than drawn each pose is shown (components/RabbitView.svelte): the lying rabbit
+// fills two cells; over three cells it is the same rabbit enlarged
+export const RABBIT_GROW = { land: 1, flop: 1.18, bigflop: 1.7 };
+
+const add = (rabbit: Omit<Rabbit, 'id' | 'act' | 'frame' | 'grow' | 'flip'> & { act: string }) => {
+	stateGame.rabbits.push({
+		...rabbit,
+		id: newRabbitId(),
+		act: { name: rabbit.act, loop: true, n: 0 },
+		frame: -1,
+		grow: 1,
+		flip: rabbit.dir < 0 && rabbit.pose !== 'land' ? -1 : 1,
+	});
 	// the state's own (reactive) copy, which the animation then moves
 	return stateGame.rabbits[stateGame.rabbits.length - 1];
+};
+
+// its rig plays an animation: a loop, or a one-off followed by the loop `next`
+const play = (rabbit: Rabbit, name: string, next?: string) => {
+	rabbit.act = {
+		name,
+		loop: !next && name !== 'doze',
+		next,
+		n: rabbit.act.n + 1,
+	};
 };
 
 const cover = (cells: Cell[], duration = 160) => {
@@ -27,15 +56,6 @@ const cover = (cells: Cell[], duration = 160) => {
 	return animate(duration, (progress) =>
 		keys.forEach((key, index) => (stateGame.covers[key] = lerp(from[index], 1, progress))),
 	);
-};
-
-const squash = (rabbit: Rabbit, x: number, y: number, duration: number) => {
-	const amount = flourish();
-	return animate(duration, (progress) => {
-		const settle = cubicOut(progress);
-		rabbit.squashX = lerp(1 + (x - 1) * amount, 1, settle);
-		rabbit.squashY = lerp(1 + (y - 1) * amount, 1, settle);
-	});
 };
 
 // from above the board down onto its cell, gathering speed as it falls
@@ -47,19 +67,12 @@ const drop = (rabbit: Rabbit, row: number, duration: number) => {
 	});
 };
 
-const wobble = (rabbit: Rabbit, duration: number) => {
-	const amount = flourish();
-	return animate(duration, (progress) => {
-		rabbit.rotation = amount * 0.1 * Math.sin(progress * Math.PI * 3) * (1 - progress);
-	});
-};
-
-// it tips about the corner of its cell on the side it falls to, gathering speed
-const tip = (rabbit: Rabbit, duration: number) => {
-	rabbit.pivot = 'corner';
-	return animate(duration, (progress) => {
-		rabbit.rotation = rabbit.dir * (Math.PI / 2.4) * quadIn(progress);
-	});
+// it falls asleep where it is: the eyes close, then the slow breathing of sleep
+const fallAsleep = async (rabbit: Rabbit) => {
+	play(rabbit, 'doze');
+	await wait(DOZE_MS[rabbit.pose]);
+	rabbit.asleep = true;
+	play(rabbit, 'sleep');
 };
 
 // A rabbit lands at cells[0] and falls onto the rest. `guaranteed`: the never-alone rule brings
@@ -80,12 +93,9 @@ export const flopRabbit = async ({
 		dir,
 		pose: 'land',
 		asleep: false,
+		act: 'idle',
 		dx: 0,
 		dy: 0,
-		pivot: 'feet',
-		rotation: 0,
-		squashX: 1,
-		squashY: 1,
 		alpha: guaranteed ? 0 : 1,
 	});
 	// The rabbit on the reel gives way to the rabbit drawn by itself, on the wild tone: the tone
@@ -93,50 +103,86 @@ export const flopRabbit = async ({
 	if (guaranteed) {
 		await drop(rabbit, at.row, 420);
 		stateGame.covers[cellKey(at)] = 1;
-		await squash(rabbit, 1.12, 0.84, 220);
+		play(rabbit, 'land', 'idle');
+		await wait(LAND_MS * flourish() + 60);
 	} else {
 		stateGame.covers[cellKey(at)] = 1;
+		await wait(220);
 	}
-	await wobble(rabbit, 380);
 
 	if (dir !== 0) {
-		await tip(rabbit, 230);
+		// it turns to the side it will fall to with a small hop (it faces the other way as it comes
+		// down; it is never shown edge-on), leans back, and tips over its front paws
+		if (dir < 0) {
+			await animate(150, (progress) => {
+				rabbit.dy = -CELL * 0.1 * Math.sin(progress * Math.PI) * flourish();
+				if (progress >= 0.5) rabbit.flip = -1;
+			});
+			rabbit.dy = 0;
+		}
+		// The flop itself is the sheet: the rabbit sinks forward and down onto its belly over its
+		// first two cells, 30 frames a second. The wild tone spreads across a cell with the body, from
+		// the side the rabbit comes from: turned all at once it either stands empty before the rabbit
+		// arrives or pops in under it, and faded in the symbol shows through. A Big Flop is the same
+		// fall growing as it goes, out over the third cell.
+		const sheet = flopSheet();
+		const big = cells.length >= 3;
+		rabbit.cells = cells.slice(0, 2);
+		if (sheet) {
+			const count = sheet.textures.length;
+			const grown = RABBIT_GROW.bigflop / RABBIT_GROW.flop;
+			const spread = (cell: Cell, progress: number, from: number, to: number) => {
+				if (progress < from) return;
+				stateGame.wipes[cellKey(cell)] = dir > 0 ? 1 : -1;
+				stateGame.covers[cellKey(cell)] = clamp01((progress - from) / (to - from));
+			};
+			await animate((count / sheet.fps) * 1000, (progress) => {
+				rabbit.frame = Math.min(count - 1, Math.floor(progress * count));
+				spread(cells[1], progress, 0.22, 0.62);
+				if (big) {
+					rabbit.grow = lerp(1, grown, sineInOut(clamp01((progress - 0.25) / 0.75)));
+					spread(cells[2], progress, 0.55, 0.92);
+				}
+			});
+		}
+		stateGame.wipes = {};
 		// it lies across its cells, the hind end on the cell it landed on
+		cells.slice(1).forEach((cell) => (stateGame.covers[cellKey(cell)] = 1));
 		rabbit.cells = cells;
 		rabbit.pose = poseOf(cells);
-		rabbit.pivot = 'feet';
-		rabbit.rotation = 0;
-		await Promise.all([squash(rabbit, 1.05, 0.84, 240), cover(cells.slice(1))]);
+		play(rabbit, 'idle');
+		rabbit.frame = -1;
+		rabbit.grow = 1;
+		await wait(140);
 	}
 
 	if (asleep) {
-		await wait(200);
-		rabbit.asleep = true;
-		await wait(180);
+		await wait(160);
+		await fallAsleep(rabbit);
 	}
 };
 
-// Flop Time starts with the rabbits the pillows bring, already asleep: each one drops onto its
-// cells lying down, one after another.
+// Flop Time starts with the rabbits the pillows bring: each one drops onto its cells lying down,
+// one after another, settles, and is asleep.
 export const sleepersEnter = async (rabbits: Cell[][]) => {
 	await Promise.all(
 		rabbits.map(async (cells, index) => {
 			await wait(index * 220);
+			const lying = cells.length > 1;
 			const rabbit = add({
 				cells,
 				dir: dirOf(cells),
 				pose: poseOf(cells),
-				asleep: true,
+				asleep: false,
+				act: 'idle',
 				dx: 0,
 				dy: 0,
-				pivot: 'feet',
-				rotation: 0,
-				squashX: 1,
-				squashY: 1,
 				alpha: 0,
 			});
 			await drop(rabbit, Math.min(...cells.map((cell) => cell.row)), 420);
-			await Promise.all([squash(rabbit, 1.04, 0.86, 240), cover(cells)]);
+			play(rabbit, lying ? 'settle' : 'land', 'idle');
+			await Promise.all([wait((lying ? SETTLE_MS : LAND_MS) * 0.7), cover(cells)]);
+			await fallAsleep(rabbit);
 		}),
 	);
 };
@@ -145,18 +191,16 @@ export const sleepersEnter = async (rabbits: Cell[][]) => {
 export const placeSleepers = (rabbits: Cell[][]) => {
 	stateGame.rabbits = [];
 	stateGame.covers = {};
+	stateGame.wipes = {};
 	rabbits.forEach((cells) => {
 		add({
 			cells,
 			dir: dirOf(cells),
 			pose: poseOf(cells),
 			asleep: true,
+			act: 'sleep',
 			dx: 0,
 			dy: 0,
-			pivot: 'feet',
-			rotation: 0,
-			squashX: 1,
-			squashY: 1,
 			alpha: 1,
 		});
 		cells.forEach((cell) => (stateGame.covers[cellKey(cell)] = 1));
@@ -164,7 +208,11 @@ export const placeSleepers = (rabbits: Cell[][]) => {
 };
 
 // Flop Time is over: the sleepers wake where they lie, and leave with the next spin.
-export const wakeRabbits = () => stateGame.rabbits.forEach((rabbit) => (rabbit.asleep = false));
+export const wakeRabbits = () =>
+	stateGame.rabbits.forEach((rabbit) => {
+		rabbit.asleep = false;
+		play(rabbit, 'idle');
+	});
 
 // The base game's rabbits leave before the next spin. `vacate`: no spin follows (Flop Time is
 // starting), so the cells they stood on stay empty until one does.
@@ -181,5 +229,6 @@ export const rabbitsLeave = async ({ vacate = false }: { vacate?: boolean } = {}
 	});
 	stateGame.rabbits = [];
 	stateGame.covers = {};
+	stateGame.wipes = {};
 	if (vacate) vacateRabbitCells();
 };

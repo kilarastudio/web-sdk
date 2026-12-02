@@ -1,0 +1,7 @@
+L3.png
+size: 512, 512
+filter: Linear, Linear
+button
+bounds: 273, 2, 69, 65
+letter
+bounds: 2, 2, 269, 305

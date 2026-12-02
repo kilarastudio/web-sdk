@@ -26,6 +26,8 @@
 	} from '../game/constants';
 	import type { RawSymbol } from '../game/types';
 	import Rabbits from './Rabbits.svelte';
+	import WinRigs from './WinRigs.svelte';
+	import { hasRig } from '../game/rig.svelte';
 	import FluffleBadge from './FluffleBadge.svelte';
 
 	// The board (style.md, Look): square cells in two alternating tones on a see-through panel. A
@@ -39,18 +41,18 @@
 		stopButtonClick: () => slamSpin(),
 	});
 
-	// the symbols and the rabbit at the board's size on screen
+	// the symbols' and the rabbit's still pictures at the board's size on screen
 	$effect(() => {
 		const resolution = Math.min(2.5, Math.max(0.3, layout.scale * renderResolution() * 1.05));
 		for (const name of ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'S'])
 			art.request(`symbols/${name}`, resolution);
-		for (const pose of ['land', 'flop', 'bigflop'])
-			for (const sleep of ['', '-asleep']) art.request(`rabbit/${pose}${sleep}`, resolution);
+		for (const still of ['land', 'flop']) art.request(`rabbit/${still}`, resolution);
 	});
 
 	const tone = $derived({
 		panel: mixColor(PALETTE.base.panel, PALETTE.flop.panel, world.mix),
-		panelAlpha: PALETTE.base.panelAlpha + (PALETTE.flop.panelAlpha - PALETTE.base.panelAlpha) * world.mix,
+		panelAlpha:
+			PALETTE.base.panelAlpha + (PALETTE.flop.panelAlpha - PALETTE.base.panelAlpha) * world.mix,
 		cells: [0, 1].map((index) =>
 			mixColor(PALETTE.base.cells[index], PALETTE.flop.cells[index], world.mix),
 		),
@@ -89,8 +91,17 @@
 			const right = joins(reel + 1, row) ? reach : 0;
 			const up = joins(reel, row - 1) ? reach : 0;
 			const down = joins(reel, row + 1) ? reach : 0;
+			const wipe = context.stateGame.wipes[key];
+			const width = CELL + left + right;
+			if (wipe && alpha < 1) {
+				// spreading with the rabbit: opaque, and only as far as it has got
+				const reached = width * alpha;
+				const x = wipe > 0 ? cellX(reel) - left : cellX(reel) - left + width - reached;
+				graphics.rect(x, cellY(row) - up, reached, CELL + up + down).fill({ color: tone.wild });
+				continue;
+			}
 			graphics
-				.rect(cellX(reel) - left, cellY(row) - up, CELL + left + right, CELL + up + down)
+				.rect(cellX(reel) - left, cellY(row) - up, width, CELL + up + down)
 				.fill({ color: tone.wild, alpha });
 		}
 	};
@@ -115,11 +126,24 @@
 	const textureOf = (symbol: RawSymbol) =>
 		art.texture(symbol.name === 'W' ? 'rabbit/land' : `symbols/${symbol.name}`);
 
-	// a winning symbol grows a little and back, uniformly (symbols never squash)
+	// a winning symbol's rig plays over its cell; its still picture is away meanwhile. A symbol
+	// with no rig (its files failed to load) grows a little and back instead.
+	const actOf = (reel: number, k: number) =>
+		!reelView.spinning[reel] &&
+		context.stateGame.win.acts.find((act) => act.reel === reel && act.row === k);
 	const growOf = (reel: number, k: number) => {
 		const { win } = context.stateGame;
-		if (!win.pulse || reelView.spinning[reel] || !win.cells[cellKey({ reel, row: k })]) return 1;
+		if (!win.pulse || !actOf(reel, k)) return 1;
 		return 1 + (win.pop ? 0.14 : 0.07) * Math.sin(win.pulse * Math.PI);
+	};
+	const riggedOf = (reel: number, k: number) => {
+		const act = actOf(reel, k);
+		if (act && hasRig(act.name)) return true;
+		// a pillow that has just landed plays its thump
+		return (
+			hasRig('S') &&
+			context.stateGame.thumps.acts.some((thump) => thump.reel === reel && thump.row === k)
+		);
 	};
 </script>
 
@@ -139,7 +163,7 @@
 			{#each items as item (item.k)}
 				{@const texture = textureOf(item.symbol)}
 				{@const size = CELL * (SYMBOL_SCALE[item.symbol.name] ?? 1) * growOf(reel, item.k)}
-				{#if texture && !(item.k >= 0 && reelView.vacant[`${reel}:${item.k}`])}
+				{#if texture && !(item.k >= 0 && reelView.vacant[`${reel}:${item.k}`]) && !riggedOf(reel, item.k)}
 					<BaseSprite
 						{texture}
 						anchor={0.5}
@@ -168,6 +192,8 @@
 			/>
 		{/if}
 	{/each}
+
+	<WinRigs />
 
 	<Graphics draw={drawCovers} />
 	<Graphics draw={drawRings} alpha={context.stateGame.win.alpha} />

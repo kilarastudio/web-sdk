@@ -11,6 +11,7 @@
 		loadBackgroundLayout,
 		renderResolution,
 	} from '../game/art.svelte';
+	import { loadRigs } from '../game/rig.svelte';
 	import { FONT, PALETTE } from '../game/constants';
 	import { backgroundKeys } from './Background.svelte';
 	import PressToContinue from './PressToContinue.svelte';
@@ -27,14 +28,11 @@
 	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
 	const unit = $derived(Math.min(canvas.width / 800, canvas.height / 800));
 
-
 	const BAR = { width: 360, height: 14 };
 
 	onMount(() => {
 		(async () => {
-			const font = document.fonts
-				?.load(`800 64px 'Geist Variable'`)
-				.catch(() => undefined);
+			const font = document.fonts?.load(`800 64px 'Geist Variable'`).catch(() => undefined);
 			await loadBackgroundLayout();
 			const format = context.stateLayoutDerived.layoutType() === 'portrait' ? 'tall' : 'wide';
 			const place = getBackgroundLayout()[format];
@@ -51,9 +49,8 @@
 				[];
 			for (const name of ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'S'])
 				list.push({ key: `symbols/${name}`, resolution: board });
-			for (const pose of ['land', 'flop', 'bigflop'])
-				for (const sleep of ['', '-asleep'])
-					list.push({ key: `rabbit/${pose}${sleep}`, resolution: board });
+			for (const still of ['land', 'flop'])
+				list.push({ key: `rabbit/${still}`, resolution: board });
 			for (const set of ['base', 'flop'] as const) {
 				const keys = backgroundKeys(set, format);
 				list.push(
@@ -68,7 +65,14 @@
 				for (const [name, , , size] of place.clouds)
 					list.push({ key: keys.cloud(name), resolution: sprite(size) });
 			}
-			await art.requestAll(list, (share) => (artLoad.share = share));
+			// the pictures fill the first two thirds of the bar, the rigs the rest
+			let pictures = 0;
+			let rigs = 0;
+			const show = () => (artLoad.share = pictures * 0.66 + rigs * 0.34);
+			await Promise.all([
+				art.requestAll(list, (share) => ((pictures = share), show())),
+				loadRigs((share) => ((rigs = share), show())),
+			]);
 			await font;
 			artLoad.ready = true;
 		})();

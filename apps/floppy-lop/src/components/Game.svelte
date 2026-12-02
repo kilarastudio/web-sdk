@@ -27,8 +27,8 @@
 	import PayTable from './PayTable.svelte';
 	import GameRules from './GameRules.svelte';
 
-	// Guide version: the game plays its math (Flop Wild) end to end with the lead's SVG guide art,
-	// loaded by path from static/assets/svg so the final art drops in without code changes.
+	// The game plays its math (Flop Wild) end to end. Symbols and the rabbit are final art with
+	// rigs (static/assets/rig, game/rig.svelte.ts); the background is still the SVG guide art.
 	const context = getContext();
 
 	stateMeta.betModeMeta = betModeMeta(stateUrlDerived.social());

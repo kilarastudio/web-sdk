@@ -1,0 +1,11 @@
+H3.png
+size: 512, 1024
+filter: Linear, Linear
+clock
+bounds: 2, 2, 398, 472
+hammer
+bounds: 2, 476, 78, 63
+ring_l
+bounds: 402, 2, 50, 153
+ring_r
+bounds: 454, 2, 50, 153

@@ -1,20 +1,29 @@
 import { stateGame, cellKey } from './stateGame.svelte';
 import { animate, lerp } from './motion';
 import { rabbitsLeave } from './rabbits.svelte';
-import { isSpinning, startSpin } from './reels.svelte';
+import { isSpinning, reelView, startSpin } from './reels.svelte';
 import type { Cell } from './types';
 
 // What happens on the board between the reels' spins: the win rings, the Fluffle badge, the
 // message over the board.
 
-// A win: its cells are ringed in Kilau and the symbols on them grow a little and back. The
-// rings stay until the next spin. `pop`: the pillows that start or add free spins grow more.
+// A win: its cells are ringed in Kilau and the symbols on them play their win motion (their
+// rigs, components/WinRigs.svelte). The rings stay until the next spin. `pop`: the pillows that
+// start or add free spins. A cell under a rabbit shows the rabbit, not a symbol.
+export const WIN_MS = 900;
+export const WIN_POP_MS = 1100;
 export const ringWin = async (cells: Cell[], { pop = false }: { pop?: boolean } = {}) => {
 	stateGame.win.cells = Object.fromEntries(cells.map((cell) => [cellKey(cell), true]));
 	stateGame.win.pop = pop;
 	stateGame.win.alpha = 1;
-	await animate(pop ? 700 : 460, (progress) => (stateGame.win.pulse = progress));
+	stateGame.win.acts = cells
+		.filter((cell) => !((stateGame.covers[cellKey(cell)] ?? 0) > 0))
+		.map((cell) => ({ ...cell, name: reelView.board[cell.reel]?.[cell.row + 1]?.name ?? '' }))
+		.filter((act) => act.name && act.name !== 'W');
+	stateGame.win.act++;
+	await animate(pop ? WIN_POP_MS : WIN_MS, (progress) => (stateGame.win.pulse = progress));
 	stateGame.win.pulse = 0;
+	stateGame.win.acts = [];
 };
 
 export const clearWin = async () => {

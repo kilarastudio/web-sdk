@@ -1,0 +1,11 @@
+S.png
+size: 512, 1024
+filter: Linear, Linear
+feather_a
+bounds: 187, 483, 128, 77
+feather_b
+bounds: 2, 483, 58, 138
+feather_c
+bounds: 62, 483, 123, 84
+pillow
+bounds: 2, 2, 502, 479

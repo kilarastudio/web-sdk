@@ -1,6 +1,8 @@
 import _ from 'lodash';
 
-import { stateBet } from 'state-shared';
+import { stateBet, stateBetDerived } from 'state-shared';
+
+import { stateGame } from './stateGame.svelte';
 
 import type { RawSymbol } from './types';
 import {
@@ -138,6 +140,24 @@ const loop = () => {
 	if (!frame) frame = requestAnimationFrame(tick);
 };
 
+// A pillow lands with a soft thump (its rig's `land`, components/WinRigs.svelte): for that long
+// its rig stands in for its still picture.
+const THUMP_MS = 450;
+let thumpId = 0;
+const thump = (reelIndex: number, board: RawSymbol[]) => {
+	const acts = _.range(ROWS)
+		.filter((row) => board[row + 1]?.name === 'S')
+		.map((row) => ({ reel: reelIndex, row, name: 'S', id: ++thumpId }));
+	if (!acts.length) return;
+	const ids = new Set(acts.map((act) => act.id));
+	stateGame.thumps.acts = [...stateGame.thumps.acts, ...acts];
+	stateGame.thumps.n++;
+	setTimeout(() => {
+		stateGame.thumps.acts = stateGame.thumps.acts.filter((act) => !ids.has(act.id));
+		stateGame.thumps.n++;
+	}, THUMP_MS / stateBetDerived.timeScale());
+};
+
 // A column has landed: its strip becomes the six symbols it shows, at scroll 0.
 const finish = (reelIndex: number) => {
 	const reel = reels[reelIndex];
@@ -152,6 +172,7 @@ const finish = (reelIndex: number) => {
 	reelView.board[reelIndex] = board;
 	reelView.spinning[reelIndex] = false;
 	reelView.anticipating[reelIndex] = false;
+	thump(reelIndex, board);
 	onLanded(reelIndex);
 	run.resolve?.();
 };
@@ -207,7 +228,13 @@ const planStop = (reelIndex: number, wanted: number, distance: number, board: Ra
 	const n = Math.max(nMin, Math.floor((reach - 2 * distance) / PITCH));
 	const slow = (reach - n * PITCH) / 2;
 	const duration = (3 * slow) / speed;
-	run.plan = { at: at - duration, from: steady(at - duration), distance: slow, duration, final: n * PITCH };
+	run.plan = {
+		at: at - duration,
+		from: steady(at - duration),
+		distance: slow,
+		duration,
+		final: n * PITCH,
+	};
 	board.forEach((symbol, index) => reel.strip.set(index - 1 - n, symbol));
 	return at;
 };
@@ -232,7 +259,8 @@ export const landSpin = ({
 
 	onLanded = (reelIndex) => {
 		const next = reelIndex + 1;
-		if (next < REELS && anticipated[next] > 0 && reels[next].run) reelView.anticipating[next] = true;
+		if (next < REELS && anticipated[next] > 0 && reels[next].run)
+			reelView.anticipating[next] = true;
 		onReelLanded?.(reelIndex);
 	};
 

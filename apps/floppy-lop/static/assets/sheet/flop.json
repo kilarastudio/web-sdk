@@ -1,0 +1,9 @@
+{
+ "frames": 40,
+ "cols": 5,
+ "width": 480,
+ "height": 256,
+ "fps": 30,
+ "strip_cells": 2,
+ "head_share": 0.08571428571428572
+}

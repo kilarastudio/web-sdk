@@ -2,23 +2,32 @@ import type { Cell, GameType } from './types';
 
 export type RabbitPose = 'land' | 'flop' | 'bigflop';
 
-// A rabbit on the board. `cells` starts with the cell it landed on (its hind end when it lies);
-// `dir` is the side it fell to (0: it stands, no room). The rest is its animation, in board
-// units: an offset, a turn round `pivot`, a squash (x, y) about its feet, and its opacity.
+// what a rabbit's rig plays: an animation, looping or once, and the loop that follows a one-off
+export type RabbitAct = { name: string; loop: boolean; next?: string; n: number };
+
+// A rabbit on the board. `cells` are the cells it covers now, starting with the cell it landed
+// on (its hind end when it lies); `dir` is the side it fell to (0: it stands, no room). `pose`
+// picks its rig (land: sitting; flop and bigflop: lying, over two cells or enlarged over three)
+// and `act` what that rig plays. While `frame` is 0 or more, that frame of the flop sheet shows
+// instead of a rig, enlarged by `grow` (a Big Flop grows as it falls). `flip` mirrors it (-1: it
+// fell to the left). The rest is its place: an offset in board units and its opacity.
 export type Rabbit = {
 	id: number;
 	cells: Cell[];
 	dir: -1 | 0 | 1;
 	pose: RabbitPose;
 	asleep: boolean;
+	act: RabbitAct;
+	frame: number;
+	grow: number;
+	flip: number;
 	dx: number;
 	dy: number;
-	pivot: 'feet' | 'corner';
-	rotation: number;
-	squashX: number;
-	squashY: number;
 	alpha: number;
 };
+
+// a winning symbol whose rig plays its win motion over its cell
+export type WinAct = Cell & { name: string };
 
 export const cellKey = ({ reel, row }: Cell) => `${reel}:${row}`;
 
@@ -31,9 +40,25 @@ export const stateGame = $state({
 	// each with its opacity as it comes and goes. The tone is opaque: it covers the reel symbol
 	// there, and in Flop Time the reels spin on under the blanket.
 	covers: {} as Record<string, number>,
+	// a cover that is still spreading with a flopping rabbit: it grows across its cell from the
+	// side the rabbit comes from (1: from the left edge, -1: from the right edge), fully opaque,
+	// and its value in `covers` is how far it has got
+	wipes: {} as Record<string, -1 | 1>,
 	// the last win's cells, ringed in Kilau until the next spin; `pulse` runs 0 to 1 as the
-	// symbols on them grow a little and back (`pop`: more, for the pillows that start Flop Time)
-	win: { cells: {} as Record<string, boolean>, alpha: 0, pulse: 0, pop: false },
+	// win motion plays (`pop`: the pillows that start Flop Time). `acts` are the symbols whose
+	// rigs play it, in place of their still pictures; `act` counts the wins, so the same cells
+	// winning again play again.
+	win: {
+		cells: {} as Record<string, boolean>,
+		alpha: 0,
+		pulse: 0,
+		pop: false,
+		acts: [] as WinAct[],
+		act: 0,
+	},
+	// pillows whose rigs play their thump as their reel stops, in place of their still pictures;
+	// `n` counts the landings
+	thumps: { acts: [] as (WinAct & { id: number })[], n: 0 },
 	// Flop Time's multiplier: 2^(rabbits asleep − 1); `pop` runs 0 to 1 as it changes
 	fluffle: { show: false, value: 1, pop: 0, glow: 0 },
 	// a word over the board for a moment ("+5 FREE SPINS")

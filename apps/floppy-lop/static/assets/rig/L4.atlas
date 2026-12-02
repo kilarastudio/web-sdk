@@ -1,0 +1,7 @@
+L4.png
+size: 256, 512
+filter: Linear, Linear
+button
+bounds: 2, 323, 59, 58
+letter
+bounds: 2, 2, 232, 319

@@ -26,6 +26,7 @@ export const exposeDebug = () => {
 			asleep: rabbit.asleep,
 		})),
 		covers: Object.keys(stateGame.covers).length,
+		winActs: stateGame.win.acts.map((act) => act.name).join(''),
 		fluffle: stateGame.fluffle.show ? stateGame.fluffle.value : 0,
 		freeSpins: stateUi.freeSpinCounterShow
 			? [stateUi.freeSpinCounterCurrent, stateUi.freeSpinCounterTotal]

@@ -3,6 +3,9 @@
 This game's own look and feel. What it shares with every Kilara game is in
 `docs/kilara/style-kilara.md`; how it is built is in `docs/kilara/game-workflow.md`.
 
+Status 2026-12-02: the reel symbols and the rabbit have their final art and animations (see
+[Art and animation](#art-and-animation-2026-12-02)); the background is still guide art.
+
 Status 2026-11-28: the concept was reworked as **Flop Wild** (5×4 board, 1,024 ways). Its math
 design sheet is `math-sdk/games/floppy_lop/MATH.md`; it waits for the user's approval, and no
 SDK build has been done yet. The grey box in `apps/floppy-lop` still plays the old Hop & Flop math (7×7,
@@ -58,6 +61,7 @@ asleep for the rest of the feature.
 
   The adult rule above still holds, except the old "flat bored face": the face is now calm
   rather than bored. Still never: blush, oversized eyes, baby proportions.
+
 - **Decided** (user, 2026-12-01, "kunci konsep A sebagai keputusan"): the symbols are the
   **Nap Kit** set in [Symbols](#symbols) below. It replaces the SVG mock's carrot, apple, clover,
   dandelion and garden tools, which read as an Easter garden and showed no tier. Scatter: a
@@ -93,25 +97,25 @@ starting values, picked so that each symbol's lightness (L*) differs in grayscal
 
 How a tier reads without the pay table:
 
-| | Low | High | Special |
-| --- | --- | --- | --- |
-| Size in the cell | about 65%, with air around it | about 90%, fills the cell | breaks the cell: the rabbit spans 1–3 cells, the pillow overlaps the cell edge a little |
-| Colour | two colours, plain | three or more colours, may carry a pattern (stripes) | the brightest: the pillow is the only pure white, the rabbit the only fur |
-| Content | one family (felt royals A K Q J), each its own letter | different objects, each with one joke | the only face |
-| Win motion | grows a little and back | one short motion that plays the joke | character animation |
+|                  | Low                                                   | High                                                 | Special                                                                                 |
+| ---------------- | ----------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Size in the cell | about 65%, with air around it                         | about 90%, fills the cell                            | breaks the cell: the rabbit spans 1–3 cells, the pillow overlaps the cell edge a little |
+| Colour           | two colours, plain                                    | three or more colours, may carry a pattern (stripes) | the brightest: the pillow is the only pure white, the rabbit the only fur               |
+| Content          | one family (felt royals A K Q J), each its own letter | different objects, each with one joke                | the only face                                                                           |
+| Win motion       | grows a little and back                               | one short motion that plays the joke                 | character animation                                                                     |
 
-| Id | Object | Hue | Fill / shadow | L* | Silhouette | Joke and win motion |
-| --- | --- | --- | --- | --- | --- | --- |
-| H1 | Folding deck chair | red | `#d93339` / `#b0242c`, cream stripes `#fff1d6`, frame `#9a6a44` | 49 | side-on zig-zag, the tallest high | folds halfway and opens again |
-| H2 | Sleep mask with wide-awake eyes printed on it | deep violet | `#5a3fb0` / `#45308c`, printed eyes `#fff1d6` | 36 | wide horizontal band with a strap loop | the printed eyes blink once |
-| H3 | Alarm clock gagged with a sock | teal | `#1fb5a6` / `#158f83`, sock cream with an outline-coloured stripe | 67 | round body, two bells on top, two feet | the hammer shakes; the ring comes out muffled |
-| H4 | Book lying face down | lemon yellow | `#ffe03d` / `#d9c72a`, pages `#fff1d6`, small red bookmark | 89 | tent or roof triangle | one page lifts and drops back; the bookmark is still at page 2 |
-| L1 | Felt A with a sewn button on the bar | orange | `#f5821f` / `#d0661a` | 66 | A | grows a little |
-| L2 | Felt K, button at the joint | pink | `#e8559a` / `#c63f7f` | 58 | K | grows a little |
-| L3 | Felt Q, button on top | blue | `#2d63d8` / `#2149ac` | 45 | Q | grows a little |
-| L4 | Felt J, button at the top | silver grey | `#b9c1c9` / `#939ca6` | 78 | J | grows a little |
-| S | Pillow with a crescent moon, tufted | white | see Palette | 100 | soft, puffy square, a little larger than the cell | — |
-| W | The rabbit (fuzzy lop) | cream wool, grey-brown points | see Palette | — | 1, 2 or 3 cells | landing, Flop, Big Flop |
+| Id  | Object                                        | Hue                           | Fill / shadow                                                     | L*  | Silhouette                                        | Joke and win motion                                            |
+| --- | --------------------------------------------- | ----------------------------- | ----------------------------------------------------------------- | --- | ------------------------------------------------- | -------------------------------------------------------------- |
+| H1  | Folding deck chair                            | red                           | `#d93339` / `#b0242c`, cream stripes `#fff1d6`, frame `#9a6a44`   | 49  | side-on zig-zag, the tallest high                 | folds halfway and opens again                                  |
+| H2  | Sleep mask with wide-awake eyes printed on it | deep violet                   | `#5a3fb0` / `#45308c`, printed eyes `#fff1d6`                     | 36  | wide horizontal band with a strap loop            | the printed eyes blink once                                    |
+| H3  | Alarm clock gagged with a sock                | teal                          | `#1fb5a6` / `#158f83`, sock cream with an outline-coloured stripe | 67  | round body, two bells on top, two feet            | the hammer shakes; the ring comes out muffled                  |
+| H4  | Book lying face down                          | lemon yellow                  | `#ffe03d` / `#d9c72a`, pages `#fff1d6`, small red bookmark        | 89  | tent or roof triangle                             | one page lifts and drops back; the bookmark is still at page 2 |
+| L1  | Felt A with a sewn button on the bar          | orange                        | `#f5821f` / `#d0661a`                                             | 66  | A                                                 | grows a little                                                 |
+| L2  | Felt K, button at the joint                   | pink                          | `#e8559a` / `#c63f7f`                                             | 58  | K                                                 | grows a little                                                 |
+| L3  | Felt Q, button on top                         | blue                          | `#2d63d8` / `#2149ac`                                             | 45  | Q                                                 | grows a little                                                 |
+| L4  | Felt J, button at the top                     | silver grey                   | `#b9c1c9` / `#939ca6`                                             | 78  | J                                                 | grows a little                                                 |
+| S   | Pillow with a crescent moon, tufted           | white                         | see Palette                                                       | 100 | soft, puffy square, a little larger than the cell | —                                                              |
+| W   | The rabbit (fuzzy lop)                        | cream wool, grey-brown points | see Palette                                                       | —   | 1, 2 or 3 cells                                   | landing, Flop, Big Flop                                        |
 
 - The felt letters are drawn as thick strokes by code (no font: SVG in the game cannot load one,
   and system fonts are not licensed for this), so they stay free to use.
@@ -173,70 +177,148 @@ Proposed values from the SVG mock. The art is not final; these are the starting 
 
 Symbols and rabbit, both modes (from B):
 
-| Part | Colour | Shadow |
-| --- | --- | --- |
-| Outline (symbols, rabbit, logo) | `#1f2a44` | |
-| Rabbit wool (since 2026-12-01, after the user's photo) | `#f3e8d6` | `#dccab0` |
-| Rabbit points: ears, muzzle | `#a28d7a`, `#ddcab4` | `#836e5c` |
-| Paying symbols | see [Symbols](#symbols) | |
-| Pillow, stripe, moon | `#ffffff`, `#f5b83d`, `#3b82f6` | `#dbe5ee` |
-| Logo letters | `#ffffff`, `#ff8a2a` | |
+| Part                                                   | Colour                          | Shadow    |
+| ------------------------------------------------------ | ------------------------------- | --------- |
+| Outline (symbols, rabbit, logo)                        | `#1f2a44`                       |           |
+| Rabbit wool (since 2026-12-01, after the user's photo) | `#f3e8d6`                       | `#dccab0` |
+| Rabbit points: ears, muzzle                            | `#a28d7a`, `#ddcab4`            | `#836e5c` |
+| Paying symbols                                         | see [Symbols](#symbols)         |           |
+| Pillow, stripe, moon                                   | `#ffffff`, `#f5b83d`, `#3b82f6` | `#dbe5ee` |
+| Logo letters                                           | `#ffffff`, `#ff8a2a`            |           |
 
 World:
 
-| Part | Base game (B · Padang) | Flop Time (A · Sore) |
-| --- | --- | --- |
-| World outline | `#1f2a44` | `#3a2418` |
-| Sky, lower sky | `#7cc8f4`, `#bfe7fb` | `#f0a85a`, `#f7c886` |
-| Sun, clouds | `#fff6c4`, `#ffffff` | `#fff0c8`, `#fbdcaa` |
+| Part                          | Base game (B · Padang)          | Flop Time (A · Sore)            |
+| ----------------------------- | ------------------------------- | ------------------------------- |
+| World outline                 | `#1f2a44`                       | `#3a2418`                       |
+| Sky, lower sky                | `#7cc8f4`, `#bfe7fb`            | `#f0a85a`, `#f7c886`            |
+| Sun, clouds                   | `#fff6c4`, `#ffffff`            | `#fff0c8`, `#fbdcaa`            |
 | Far hills, shadow, near hills | `#9bd47f`, `#82bf69`, `#6cbb5c` | `#b3a552`, `#9a8e45`, `#86903c` |
-| Grass, shadow, tufts | `#86cf5d`, `#6ab649`, `#4e9a3a` | `#e7c35b`, `#cfa944`, `#b48c33` |
-| Tree, shadow | `#3f9f50`, `#2f8340` | `#748236`, `#5d6a2b` |
-| Trunk, shadow | `#7c5236`, `#5f3c26` | `#7a4a2c`, `#5f3820` |
-| Stone, shadow | `#d8cfbf`, `#b8ad9a` | `#c8724a`, `#a65a39` |
-| Board panel | `rgba(31,42,68,0.45)` | `rgba(58,36,24,0.55)` |
-| Cells | `#f5fbef`, `#e7f4dd` | `#f7e6bf`, `#f1dcaa` |
-| Scatter cell | `#fffbe0` | `#fff3d6` |
-| Wild cell (under a rabbit) | `#ffe08a` | `#cfe0ea` |
+| Grass, shadow, tufts          | `#86cf5d`, `#6ab649`, `#4e9a3a` | `#e7c35b`, `#cfa944`, `#b48c33` |
+| Tree, shadow                  | `#3f9f50`, `#2f8340`            | `#748236`, `#5d6a2b`            |
+| Trunk, shadow                 | `#7c5236`, `#5f3c26`            | `#7a4a2c`, `#5f3820`            |
+| Stone, shadow                 | `#d8cfbf`, `#b8ad9a`            | `#c8724a`, `#a65a39`            |
+| Board panel                   | `rgba(31,42,68,0.45)`           | `rgba(58,36,24,0.55)`           |
+| Cells                         | `#f5fbef`, `#e7f4dd`            | `#f7e6bf`, `#f1dcaa`            |
+| Scatter cell                  | `#fffbe0`                       | `#fff3d6`                       |
+| Wild cell (under a rabbit)    | `#ffe08a`                       | `#cfe0ea`                       |
 
-## What is drawn by code and what is generated
+## Art and animation (2026-12-02)
 
-**SVG guide art (2026-12-01).** The user asked for a playable version with SVG assets, "sebagai
-panduan nanti sebelum pakai art asli": a guide to play and judge before the real art is made.
+The reel symbols and the rabbit have their final art and animations; the background is still the
+SVG guide art. Lines marked **lead** are the lead's decisions; they stand until the user changes
+them.
 
-All of it is in `static/assets/svg`, made by `scripts/art` (run from the app folder):
+**How an animation is made** (user, 2026-12-02): skeleton animation (Rigby2D, `tools/rigby`) where
+a rig can do it, a sprite sheet where that is better. Motion inside one pose is a rig. A change of
+pose is a sheet: the rabbit going from sitting to lying, at 30 frames a second or more ("gerak
+rebah, buat lebih halus, minimal animasi spritesheet 30 fps").
 
-| Asset | How it is made |
-| --- | --- |
-| Reel symbols and pillow | Code-drawn by `symbols.py` from the Symbols table. |
-| Background | Code-drawn by `background.py`: option 1 in layers, in wide and tall, for base and Flop Time, plus `bg/layout.json` for the sprite positions. |
-| Rabbit poses | Generated with GPT Image 2.6 after the user's photo, then vectorised with vtracer by `vectorize_rabbit.py`. A code-drawn rabbit did not read as a cute fuzzy lop. The sources and prompts are in `output/floppy-lop/svg-game/rabbit`. |
+**One style for the board** (user, 2026-12-02, picked from a three-row comparison, "B: kelinci
+garis tebal"): the rabbit keeps its drawing and gets a bolder pen so it sits with the symbols. Its
+silhouette line and inner lines are thickened by code (`final/bold.py`); whiskers, eye and nose
+keep their weight. The symbols were not softened.
 
-Two scripts render check pages:
+| What                           | How                                                                                                              | Where                                                                     |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Reel symbols (H1–H4, L1–L4, S) | Generated with GPT Image 2.6 from the Symbols table; each moving part is its own layer (see below); one rig each | `static/assets/rig/<ID>.*`, still in `static/assets/svg/symbols/<ID>.svg` |
+| Rabbit, sitting (1 cell)       | Rig `rabbit_sit`: `idle`, `land`, `doze`, `sleep`                                                                | `static/assets/rig`                                                       |
+| Rabbit, lying                  | Rig `rabbit_lie`: `settle`, `idle`, `doze`, `sleep`. Shown 1.18× over two cells and 1.7× over three              | `static/assets/rig`                                                       |
+| Sitting → lying                | Sprite sheet, 40 frames at 30 frames a second                                                                    | `static/assets/sheet/flop.webp`, `flop.json`                              |
+| Background                     | Still the code-drawn SVG guide art (`scripts/art/background.py`)                                                 | `static/assets/svg/bg`                                                    |
 
-- `check_sheet.py`: the symbols at phone cell size, plain, in grayscale, with spin blur, and
-  under deuteranopia and protanopia.
-- `preview_scene.py`: the four screens with the board and the real HUD.
+**The flop sheet.** Its frames come from an image-to-video model (Wan 3.0 on OpenRouter) that was
+given two of our own drawings: the sitting rabbit as the first frame and the lying rabbit as the
+last, both on flat green. The 3-second clip is cut to the frames where the rabbit moves, the green
+is keyed out, and the frames are packed in one atlas (`final/flop/frames_in.py`, `video.py`,
+`sheet.py`). The game plays a sprite sheet; no video file ships, so the 2026-12-01 rule (no video
+in the game) holds. A new take costs about $0.30.
 
-Commands:
+**Big Flop** (user, 2026-12-02: "kalau 3 sel, mungkin pakai yang 2 sel tapi diperbesar"): the
+three-cell rabbit is the lying rabbit enlarged. The same sheet plays and grows as it falls, held
+at the corner where the rabbit sat, so it ends centred on its three cells. The separate long-body
+drawing is no longer used.
 
-- Symbols and background: `python3 scripts/art/make_art.py`
-- Rabbit: `uv run --no-project --with vtracer --with pillow python scripts/art/vectorize_rabbit.py <rabbit source folder>`
+**Symbol win motions.** Each lasts one second (0.9 s on screen), ends on the pose it started
+from, and was planned as parts before cutting: what stays still, what moves and how far, and the
+beats. The part that moves is its own layer; a layer is made by a remove-only edit of the chosen
+drawing, and the part is what the two drawings differ by, so nothing shifts.
 
-The final art is still open: these files may be redrawn by hand or replaced. Whatever replaces
-them keeps the file names, the viewBoxes and the layout keys, so the game code stays as it is.
-Sound comes from the sound model.
+| Symbol        | Layers                                          | Motion                                                                                                                     |
+| ------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| H1 chair      | frame, cloth, frame parts in front of the cloth | The frame hops twice and rocks, rigid. The cloth billows out of its sag (cloth is cloth; it is the only thing that bends). |
+| H2 mask       | mask, two pupils, two lids                      | The printed eyes look left, look right, then blink once.                                                                   |
+| H3 clock      | clock, hammer, ring arcs                        | Three short bursts: the hammer beats, the clock shivers and hops, short arcs either side show the muffled ring.            |
+| H4 book       | book (hinged at the spine in the rig)           | It flaps its covers twice like wings and lifts a little; the bookmark trails.                                              |
+| L1–L4 letters | letter, button                                  | The letter pops and leans; the button comes off, turns once in the air and lands back.                                     |
+| S pillow      | pillow, three feathers                          | `win`: fluffed twice, three feathers fly out and drift away. `land`: a soft thump as its reel stops.                       |
+
+The clock and the book were drawn again on 2026-12-02 so that the sock reads as a sock (cuff,
+stripes, heel and toe) and the book as a book (spine with bands, page block, label).
+
+The sources, prompts and build scripts are outside the repo, in the workspace's
+`output/floppy-lop`: `final/` (chosen drawings in `pick/`, `sym_layers.py`, `rabbit_layers.py`,
+`bold.py`, `flop/`, `export_game.py`, `play.py`) and `rig/<name>/` (one folder per rig: layers,
+`rig.py`, `anim.py`). To change an animation: edit that rig's `anim.py`, run `python3
+tools/rigby/build.py output/floppy-lop/rig/<name> --view`, then `export_game.py`.
+
+**Lead's decisions:**
+
+- H1 is drawn side-on (the guide art's front view read as a stool).
+- The lows are drawn at 62% of the cell and the highs at 92%, so the highs read as worth more.
+- A rabbit that falls to the left turns round first with a small hop, then flops. The wild tone
+  spreads across a cell together with the body, from the side the rabbit comes from: turned all at
+  once it either stands empty first or pops in under the rabbit, and faded in the symbol shows
+  through.
+- A letter's button stays inside its own cell when it flies off, so it never lands on a
+  neighbouring symbol.
+- Sleepers that the pillows bring drop in lying down, settle, and then close their eyes.
+- A Big Flop is shown 1.7× (a little taller than its row), not 1.8×, so it does not cover the
+  row above.
+
+**Not done:** sound is untouched; the background is guide art.
 
 ## Motion
 
-To be written as each layer is shown to the user. Fixed from the start:
-
-- A Flop must read without words: the rabbit lands in one cell, wobbles, then falls onto its side
-  across two or three cells and goes still. In Flop Time it closes its eyes and stays.
+- A Flop must read without words: the rabbit lands in one cell, then sinks forward onto its
+  belly across two or three cells and goes still. In Flop Time it closes its eyes and stays.
 - Reel symbols are solid objects (studio rule): no squash or stretch on symbols. The rabbit is a
   character, not a symbol, and may squash on landing.
+- **Decided** (user, 2026-12-01): every animation is 2D animation played live in the game
+  (skeleton rig, sprite sheet or code tween). No video anywhere, also not for the Flop Time
+  entrance or big wins.
+- The flop's timing: 40 sheet frames at 30 frames a second (1.33 s; every frame of the clip's
+  motion is kept, so the fast part has all its in-betweens), then the lying rig's idle.
 
 ## Sound
 
 **Proposed.** Slow music with light percussion and grass; a landing is one soft note, a flop one
 soft thud and then a long falling note; Flop Time is the same tune, slower and warmer.
+
+## Character consistency (rules and verifier)
+
+Asked by the user on 2026-12-01: poses must be one and the same rabbit (ears, face, fur colour).
+
+The master is the sitting pose (`sit-1.png`). Every other pose is measured against it.
+
+1. One master sheet. A new pose is always an image edit of the master with the master attached as reference, never a fresh generation from text.
+2. Reuse before redraw. Head and ears are drawn once, in the master, and reused in every pose by turning and bending them in the rig. Only what a turn cannot give (the body in a new position, paws) is drawn again.
+3. If a head or ear must be redrawn for a new view, the edit prompt names what stays: ear length and shape, the grey muzzle patch, eye shape, line thickness, the fixed colours below.
+4. Fixed colours (flat fills, taken from the master): fur `#f1e0d4`, fur shade `#cfb8a4`, muzzle patch `#c1afa9`, ear `#927e7c`, ear shade `#796766`. No other fill colour may cover 3% or more of a part.
+5. Ears are fully ear-coloured, with no fur-coloured cap at the root.
+6. Same line thickness and line colour in every pose, measured at the size the pose is shown in the game.
+7. No pose goes into the rig, or is shown, before the verifier passes.
+
+Verifier: `tools/rigby/consistency.py LAYERS_DIR CONFIG.json` (shared by all games, see `tools/rigby/README.md`; `uv run --no-project --with numpy --with scipy --with pillow python ...`). It exits 1 on any failure and writes a sheet.
+
+| Check                                                                                             | Bar                            |
+| ------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Each fill colour of body, head and ears (3% of the part or more) exists in the master's same part | Lab distance 5 or less         |
+| Each master colour is still present in the pose                                                   | Lab distance 5 or less         |
+| Front ear length                                                                                  | within 10% of the master       |
+| Front ear slenderness (length / width)                                                            | within 12%                     |
+| Head size                                                                                         | within 20%                     |
+| Head outline overlap after the best turn                                                          | 0.90 or more                   |
+| Line colour, line thickness                                                                       | distance 5 or less, within 20% |
+
+Limit: the head outline check is weak (a rabbit head is a round blob), so it does not prove that eyes, nose and cheeks sit in the same place. Rule 2 is what guarantees the face; a redrawn head also needs a blind reviewer's look.
