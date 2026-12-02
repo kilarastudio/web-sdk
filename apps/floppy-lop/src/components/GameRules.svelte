@@ -4,7 +4,7 @@
 
 	import config from '../game/config';
 	import { FEATURE, FLUFFLE, MODES, modeText, modeWords } from '../game/betModeMeta';
-	import { FLUFFLE_CAP } from '../game/constants';
+	import { NEVER_ALONE_SPIN, NUMBER_CAP } from '../game/constants';
 	import { i18nDerived } from '../i18n/i18nDerived';
 
 	// The rules, as the math implements them (math-sdk/games/floppy_lop/MATH.md, "Aturan yang
@@ -17,7 +17,7 @@
 	const { amount } = modeWords(social);
 	const { betModes } = config;
 	const { times, percent } = stateI18nDerived;
-	const names = { feature: FEATURE, fluffle: FLUFFLE };
+	const names = { feature: FEATURE };
 	const modeRows = [
 		{ title: 'Base', mode: 'base' as const },
 		...MODES.map(({ title, mode }) => ({ title, mode })),
@@ -27,43 +27,47 @@
 		{
 			title: t('HOW TO WIN'),
 			lines: [
-				t('5 reels, 4 rows, 1,024 ways.'),
+				t('5 reels, 5 rows, 15 fixed lines.'),
 				t(
-					'A symbol wins when it lands on 3, 4 or 5 neighbouring reels, starting from the leftmost reel, in any row of each reel.',
+					'A line wins when the same symbol lands on it on 3, 4 or 5 neighbouring reels, starting from the leftmost reel.',
 				),
 				t(
-					'A win pays the value of one way times the number of ways: the number of matching symbols on each of those reels, multiplied together.',
+					'Each line pays once per spin, for its longest run. Wins on different lines are added together.',
 				),
-				t('Every paying symbol pays once per spin, for its longest run of reels.'),
+				t('The lines are shown in the {paytable}.', { paytable: i18nDerived.payTable() }),
 			],
 		},
 		{
 			title: t('THE RABBIT'),
 			lines: [
-				t('The rabbit is wild and substitutes for every paying symbol. It lands on reels 2 to 5 only.'),
+				t(
+					'The rabbit is wild and substitutes for every paying symbol. It lands on reels 2 to 5 only.',
+				),
 				t(
 					'When it lands it flops over sideways, to the left or the right, onto the next cell of its row (a Flop) or the next two (a Big Flop). Every cell under it is wild.',
 				),
 				t(
 					'It never falls onto reel 1, a pillow or another rabbit. With no room on either side it stays on its one cell.',
 				),
-				t('In the base game a rabbit pays ×1 and leaves after the spin.'),
+				t(
+					'Every rabbit carries a number. A line win that runs through a rabbit is multiplied by its number. If the line runs through several rabbits, their numbers are added together first.',
+				),
+				t('A rabbit counts once on a line, however many of its cells the line uses.'),
+				t('In the base game a rabbit leaves after the spin.'),
 			],
 		},
 		{
 			title: FEATURE.toUpperCase(),
 			lines: [
 				t(
-					'3, 4 or 5 pillows anywhere start {feature} with 10 free spins and 1, 2 or 3 rabbits already asleep on the board.',
+					'3, 4 or 5 pillows anywhere start {feature} with 7 free spins and 1, 2 or 3 rabbits already asleep on the board.',
 					names,
 				),
 				t(
-					'A sleeping rabbit stays where it lies for the rest of {feature}: its cells stay wild on every free spin.',
+					'A sleeping rabbit stays where it lies for the rest of {feature}: its cells stay wild and it keeps its number.',
 					names,
 				),
-				t(
-					'A new rabbit lands on a cell no rabbit covers, flops over and falls asleep too.',
-				),
+				t('A new rabbit lands on a cell no rabbit covers, flops over and falls asleep too.'),
 				t('3 or more pillows during {feature} add 5 free spins.', names),
 			],
 		},
@@ -71,12 +75,8 @@
 			title: FLUFFLE.toUpperCase(),
 			lines: [
 				t(
-					'{fluffle} is the multiplier of the sleeping rabbits: ×1 for one rabbit, doubling with every rabbit after it (×2, ×4, ×8 …), up to {cap}.',
-					{ ...names, cap: `×${FLUFFLE_CAP}` },
-				),
-				t(
-					'Ways that use at least one rabbit cell pay × {fluffle}. Other ways pay ×1.',
-					names,
+					'Every new rabbit that falls asleep doubles the number of every rabbit already asleep, up to {cap}, and adds 1 free spin.',
+					{ cap: times(NUMBER_CAP) },
 				),
 			],
 		},
@@ -84,8 +84,8 @@
 			title: t('NEVER ALONE'),
 			lines: [
 				t(
-					'If {feature} started with one rabbit and no other rabbit has joined it by free spin 5, a rabbit drops in on a free cell on free spin 5 and falls asleep too.',
-					names,
+					'If {feature} started with one rabbit and no other rabbit has joined it by free spin {spin}, a rabbit drops in on a free cell on that spin and falls asleep too.',
+					{ ...names, spin: NEVER_ALONE_SPIN },
 				),
 			],
 		},
@@ -125,10 +125,11 @@
 		[i18nDerived.turbo(), t('Plays rounds faster. Results are the same.')],
 		[
 			i18nDerived.buyBonus(),
-			t(
-				'Shows the modes: turn {first} or {second} on, or start {feature} straight away.',
-				{ first: MODES[0].title, second: MODES[1].title, feature: FEATURE },
-			),
+			t('Shows the modes: turn {first} or {second} on, or start {feature} straight away.', {
+				first: MODES[0].title,
+				second: MODES[1].title,
+				feature: FEATURE,
+			}),
 		],
 		[
 			i18nDerived.disable(),

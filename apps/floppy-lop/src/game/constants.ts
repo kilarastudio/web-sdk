@@ -2,15 +2,15 @@ import _ from 'lodash';
 
 import type { PayingSymbol, RawSymbol } from './types';
 
-// The board: 5 reels × 4 rows of square cells on a panel, in board units. A cell is 200 units,
+// The board: 5 reels × 5 rows of square cells on a panel, in board units. A cell is 200 units,
 // the size every symbol SVG is drawn at (viewBox 0 0 200 200), so a symbol fills its cell 1:1.
 export const REELS = 5;
-export const ROWS = 4;
+export const ROWS = 5;
 export const CELL = 200;
 export const GAP = 10;
 export const PITCH = CELL + GAP;
-// the panel's border round the cells
-export const PANEL_PAD = 20;
+// the quilt's folded border round the cells
+export const PANEL_PAD = 30;
 export const BOARD_SIZES = {
 	width: REELS * CELL + (REELS - 1) * GAP,
 	height: ROWS * CELL + (ROWS - 1) * GAP,
@@ -29,16 +29,20 @@ export const cellY = (row: number) => row * PITCH;
 export const PALETTE = {
 	outline: 0x1f2a44,
 	kilau: 0xffc53d,
+	// the night-blue cloth under a landed pillow and down an awaited column
+	night: 0x27407e,
 	malam: 0x0e1014,
 	kertas: 0xf3f4f6,
 	kabut: 0x8a92a0,
 	base: {
 		panel: 0x1f2a44,
 		panelAlpha: 0.45,
-		cells: [0xf5fbef, 0xe7f4dd],
+		cells: [0xfbf5e1, 0xddefd0],
 		scatter: 0xfffbe0,
 		wild: 0xffe08a,
 		sky: 0x7cc8f4,
+		// the quilt: its folded border, the seams between the patches, the stitches, its outline
+		quilt: { border: 0x9ec98a, seam: 0x86b673, stitch: 0xfff8e3, outline: 0x1f2a44 },
 	},
 	flop: {
 		panel: 0x3a2418,
@@ -48,6 +52,7 @@ export const PALETTE = {
 		// a sleeping rabbit lies on a blanket: pale blue, so the sleepers read as staying
 		wild: 0xcfe0ea,
 		sky: 0xf0a85a,
+		quilt: { border: 0xc79a55, seam: 0xad7f3f, stitch: 0xfff0cf, outline: 0x3a2418 },
 	},
 } as const;
 
@@ -59,11 +64,11 @@ export const PAYING: PayingSymbol[] = ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3',
 // The board before the first spin, a padding symbol above and below every reel: no win, one
 // pillow.
 const INITIAL_NAMES = [
-	['L2', 'H1', 'L3', 'H4', 'L1', 'L4'],
-	['H3', 'L4', 'H2', 'L1', 'S', 'L2'],
-	['L1', 'H2', 'L4', 'H3', 'L2', 'H1'],
-	['H4', 'L3', 'H1', 'L2', 'H3', 'L1'],
-	['L3', 'H4', 'L1', 'H2', 'L4', 'H3'],
+	['L2', 'H1', 'L3', 'H4', 'L1', 'L4', 'H2'],
+	['H3', 'L4', 'H2', 'L1', 'S', 'L2', 'H4'],
+	['L1', 'H2', 'L4', 'H3', 'L2', 'H1', 'L3'],
+	['H4', 'L3', 'H1', 'L2', 'H3', 'L1', 'L4'],
+	['L3', 'H4', 'L1', 'H2', 'L4', 'H3', 'L2'],
 ] as const;
 export const INITIAL_BOARD: RawSymbol[][] = INITIAL_NAMES.map((reel) =>
 	reel.map((name) => (name === 'S' ? { name, scatter: true } : { name })),
@@ -88,8 +93,15 @@ export const SPIN = {
 	anticipation: 1000,
 } as const;
 
-// Flop Time: rabbits per pillow count, and the Fluffle cap (math-sdk/games/floppy_lop/MATH.md)
+// The 15 lines: the row each one takes on reels 1 to 5, 0 the top row (readme.txt of the math).
+export const LINES = [
+	[0, 0, 0, 0, 0], [1, 1, 1, 1, 1], [2, 2, 2, 2, 2], [3, 3, 3, 3, 3], [4, 4, 4, 4, 4],
+	[0, 1, 2, 1, 0], [4, 3, 2, 3, 4], [1, 2, 3, 2, 1], [3, 2, 1, 2, 3], [2, 1, 0, 1, 2],
+	[2, 3, 4, 3, 2], [0, 0, 1, 0, 0], [4, 4, 3, 4, 4], [1, 0, 0, 0, 1], [3, 4, 4, 4, 3],
+] as const; // prettier-ignore
+
+// Flop Time: the highest number a doubling can reach, the free spin on which a lone rabbit gets
+// company, and rabbits per pillow count (math-sdk/games/floppy_lop/MATH.md)
+export const NUMBER_CAP = 5000;
+export const NEVER_ALONE_SPIN = 3;
 export const RABBITS_BY_PILLOWS = (pillows: number) => (pillows >= 5 ? 3 : pillows === 4 ? 2 : 1);
-export const FLUFFLE_CAP = 256;
-export const fluffleOf = (asleep: number) =>
-	Math.min(2 ** Math.max(0, asleep - 1), FLUFFLE_CAP);

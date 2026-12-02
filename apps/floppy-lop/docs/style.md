@@ -6,6 +6,13 @@ This game's own look and feel. What it shares with every Kilara game is in
 Status 2026-12-02: the reel symbols and the rabbit have their final art and animations (see
 [Art and animation](#art-and-animation-2026-12-02)), and so has the background.
 
+Status 2026-12-02: the mechanic was redesigned as **numbered rabbits** on a 5×5 board with 15
+lines (user: the game did not feel exciting enough, no multiplier, board too small). The rabbit
+still flops sideways into a 2- or 3-cell wild; it now carries a number that multiplies every
+line win through it, and in Flop Time a new sleeper doubles the numbers of the rabbits already
+asleep (Fluffle). Math and rules: `math-sdk/games/floppy_lop/MATH.md` and `readme.txt`. Text below
+that speaks of 5×4, ways or a Fluffle badge describes the earlier design.
+
 Status 2026-11-28: the concept was reworked as **Flop Wild** (5×4 board, 1,024 ways). Its math
 design sheet is `math-sdk/games/floppy_lop/MATH.md`; it waits for the user's approval, and no
 SDK build has been done yet. The grey box in `apps/floppy-lop` still plays the old Hop & Flop math (7×7,
@@ -67,16 +74,46 @@ asleep for the rest of the feature.
   dandelion and garden tools, which read as an Easter garden and showed no tier. Scatter: a
   pillow with a crescent moon. Wild: the rabbit, in three poses: landed (1 cell), Flop (2 cells),
   Big Flop (3 cells). No eggs, carrots or anything Easter.
-- **Board:** square cells on a translucent panel, two alternating cell tones. A scatter cell has
-  its own light tone. A cell under a rabbit is the wild cell; in Flop Time it is pale blue, like
-  a blanket, so the sleeping rabbits stand out and read as staying (A's own olive made them
-  muddy).
-- **Win highlight:** a Kilau gold ring (`#ffc53d`) with a thin outline-coloured line inside it.
-  Gold alone was too weak on the light cells.
+- **Board: a hand-sewn quilt** (user, 2026-12-02: "A", chosen over a wooden frame lashed with
+  rope and a flat sticker sheet). Drawn by code, so it is sharp at any size:
+  - Square cloth patches in two alternating tones, seams with a cream running stitch between
+    them, a folded border with the same stitch and the world's outline. Flop Time has its own
+    tones (Palette). A cell under a rabbit is the wild cell; in Flop Time it is pale blue, like
+    a blanket.
+  - **Winning cell:** sewn round with thick gold stitches, each on an outline-coloured stitch
+    (gold alone was too weak on light cloth). They are sewn in order from the top left corner
+    clockwise over the first 0.3 of the win, then stay. They lie **behind** the symbol (user,
+    2026-12-02: "symbol harus di depan penanda sel menang"); on a rabbit's cell they lie on its
+    blanket, under the rabbit.
+  - **Landed pillow:** a night-blue patch (`#27407e`) with cream stitches grows from the cell's
+    middle in 260 ms. It reaches 16 units past the cell on every side, because the pillow is
+    larger than its cell and would hide a patch of the cell's own size.
+  - **Anticipation:** the awaited column turns night blue from the top down (320 ms, back in
+    220 ms) and pillow feathers drift down it over the spinning symbols: seven per column,
+    seeded, each with its own speed and sway, none under reduced motion.
+  - Code: `components/Board.svelte`, `components/LaneFeathers.svelte`, `game/quilt.ts`
+    (stitches), `game/marks.svelte.ts` (pillow and lane marks).
+  - Not judged yet: how it feels in play, and readability of blue symbols (Q, the mask) on the
+    night-blue lane while it spins.
 - **HUD** is the shared Kilara HUD. Gold only for wins and buying (win amounts, the Fluffle
   multiplier, the Buy Bonus edge). Buy Bonus is square. On phones there is no dock and the HUD
   stands on a dark scrim.
 - **No sparkles and no gems as decoration**, as in every Kilara game.
+
+### Rabbit numbers (2026-12-02)
+
+- The number stands over the rabbit as letters only, no plate (user: "tanpa frame kotak"): cream
+  (`0xfff8e3`), weight 800, with a navy outline, like the win amount. Over the middle of a lying
+  rabbit; in the top corner of a sitting one.
+- It appears once the rabbit has fallen, swells once when it doubles, and turns Kilau gold while a
+  win runs through that rabbit (gold stays for wins only).
+- A rabbit a win ran through is sewn round as one patch over all its cells, not one per cell
+  (user, 2026-12-02).
+- The Fluffle badge beside the board is gone: the multiplier lives on each rabbit.
+- Code: `components/RabbitView.svelte` (the number), `game/rabbits.svelte.ts` (`setNumbers`,
+  `winNumbers`), `components/Board.svelte` (`drawRings`).
+- Not judged yet: contrast of the cream number on the cream coat on a phone; a Big Flop's enlarged
+  rabbit overlapping the row above on the 5×5 board.
 
 ### Symbols
 
@@ -249,8 +286,8 @@ World:
 | Tree, shadow                  | `#3f9f50`, `#2f8340`            | `#748236`, `#5d6a2b`            |
 | Trunk, shadow                 | `#7c5236`, `#5f3c26`            | `#7a4a2c`, `#5f3820`            |
 | Stone, shadow                 | `#d8cfbf`, `#b8ad9a`            | `#c8724a`, `#a65a39`            |
-| Board panel                   | `rgba(31,42,68,0.45)`           | `rgba(58,36,24,0.55)`           |
-| Cells                         | `#f5fbef`, `#e7f4dd`            | `#f7e6bf`, `#f1dcaa`            |
+| Quilt border, seam, stitch    | `#9ec98a`, `#86b673`, `#fff8e3` | `#c79a55`, `#ad7f3f`, `#fff0cf` |
+| Cells (patches)               | `#fbf5e1`, `#ddefd0`            | `#f7e6bf`, `#f1dcaa`            |
 | Scatter cell                  | `#fffbe0`                       | `#fff3d6`                       |
 | Wild cell (under a rabbit)    | `#ffe08a`                       | `#cfe0ea`                       |
 

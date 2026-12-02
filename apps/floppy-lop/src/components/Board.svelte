@@ -9,7 +9,9 @@
 	import { reelItems, reelView, slamSpin } from '../game/reels.svelte';
 	import { cellKey } from '../game/stateGame.svelte';
 	import { world } from '../game/world.svelte';
-	import { mixColor } from '../game/motion';
+	import { clamp01, mixColor } from '../game/motion';
+	import { marks } from '../game/marks.svelte';
+	import { layStitches, stitchLine, stitchRect, type Stitch } from '../game/quilt';
 	import {
 		BOARD_SIZES,
 		CELL,
@@ -28,12 +30,14 @@
 	import Rabbits from './Rabbits.svelte';
 	import WinRigs from './WinRigs.svelte';
 	import { hasRig } from '../game/rig.svelte';
-	import FluffleBadge from './FluffleBadge.svelte';
+	import LaneFeathers from './LaneFeathers.svelte';
 
-	// The board (style.md, Look): square cells in two alternating tones on a see-through panel. A
-	// pillow's cell has its own light tone, a cell under a rabbit the wild tone (a pale blue
-	// blanket in Flop Time). Everything is drawn in board units (a cell is 200) and the board is
-	// scaled to the room the HUD leaves (stateLayout.ts).
+	// The board (style.md, Board): a hand-sewn quilt. Square cloth patches in two alternating
+	// tones, seams with a running stitch between them, a folded border with the same stitch and
+	// the world's outline. A cell a pillow has landed on is night-blue cloth; a cell under a
+	// rabbit has the wild tone (a pale blue blanket in Flop Time). A winning cell is sewn round
+	// with gold. Everything is drawn in board units (a cell is 200) and the board is scaled to
+	// the room the HUD leaves (stateLayout.ts).
 	const context = getContext();
 	const layout = $derived(context.stateLayoutDerived.boardLayout());
 
@@ -50,31 +54,105 @@
 	});
 
 	const tone = $derived({
-		panel: mixColor(PALETTE.base.panel, PALETTE.flop.panel, world.mix),
-		panelAlpha:
-			PALETTE.base.panelAlpha + (PALETTE.flop.panelAlpha - PALETTE.base.panelAlpha) * world.mix,
 		cells: [0, 1].map((index) =>
 			mixColor(PALETTE.base.cells[index], PALETTE.flop.cells[index], world.mix),
 		),
-		scatter: mixColor(PALETTE.base.scatter, PALETTE.flop.scatter, world.mix),
 		wild: mixColor(PALETTE.base.wild, PALETTE.flop.wild, world.mix),
+		border: mixColor(PALETTE.base.quilt.border, PALETTE.flop.quilt.border, world.mix),
+		seam: mixColor(PALETTE.base.quilt.seam, PALETTE.flop.quilt.seam, world.mix),
+		stitch: mixColor(PALETTE.base.quilt.stitch, PALETTE.flop.quilt.stitch, world.mix),
+		outline: mixColor(PALETTE.base.quilt.outline, PALETTE.flop.quilt.outline, world.mix),
 	});
 
-	// a pillow that has landed lights its cell
-	const isPillowCell = (reel: number, row: number) =>
-		!reelView.spinning[reel] && reelView.board[reel][row + 1]?.name === 'S';
+	// How far a cell has turned into night-blue cloth: a pillow that has landed there (growing as
+	// it lands; a board that was simply set shows it at once).
+	const nightOf = (reel: number, row: number) => {
+		const mark = marks.night[cellKey({ reel, row })];
+		if (mark !== undefined) return mark;
+		return !reelView.spinning[reel] && reelView.board[reel][row + 1]?.name === 'S' ? 1 : 0;
+	};
+
+	const OUTLINE = 6;
+	const PATCH = 16;
+	const STITCH = { dash: 16, gap: 11, width: 3.5 };
+	// the seams' and the border's stitches never change: laid out once
+	const seamStitches = [
+		...stitchRect(
+			-PANEL_PAD / 2 - 1,
+			-PANEL_PAD / 2 - 1,
+			BOARD_SIZES.width + PANEL_PAD + 2,
+			BOARD_SIZES.height + PANEL_PAD + 2,
+			STITCH.dash,
+			STITCH.gap,
+		),
+		..._.range(1, REELS).flatMap((reel) =>
+			stitchLine(
+				cellX(reel) - GAP / 2,
+				0,
+				cellX(reel) - GAP / 2,
+				BOARD_SIZES.height,
+				STITCH.dash,
+				STITCH.gap,
+			),
+		),
+		..._.range(1, ROWS).flatMap((row) =>
+			stitchLine(
+				0,
+				cellY(row) - GAP / 2,
+				BOARD_SIZES.width,
+				cellY(row) - GAP / 2,
+				STITCH.dash,
+				STITCH.gap,
+			),
+		),
+	];
 
 	const drawCells = (graphics: PIXI.Graphics) => {
+		// the folded border and the seams' cloth, then the outline round it all
 		graphics
 			.rect(-PANEL_PAD, -PANEL_PAD, PANEL_SIZES.width, PANEL_SIZES.height)
-			.fill({ color: tone.panel, alpha: tone.panelAlpha });
+			.fill(tone.border)
+			.stroke({ color: tone.outline, width: OUTLINE, alignment: 1 });
+		graphics
+			.rect(-GAP / 2, -GAP / 2, BOARD_SIZES.width + GAP, BOARD_SIZES.height + GAP)
+			.fill(tone.seam);
 		for (const reel of _.range(REELS)) {
 			for (const row of _.range(ROWS)) {
-				graphics
-					.rect(cellX(reel), cellY(row), CELL, CELL)
-					.fill(isPillowCell(reel, row) ? tone.scatter : tone.cells[(reel + row) % 2]);
+				graphics.rect(cellX(reel), cellY(row), CELL, CELL).fill(tone.cells[(reel + row) % 2]);
 			}
 		}
+		layStitches(graphics, seamStitches).stroke({
+			color: tone.stitch,
+			width: STITCH.width,
+			cap: 'round',
+		});
+		// A landed pillow lies on a night-blue patch sewn over its cell. The pillow is larger than
+		// the cell, so the patch reaches PATCH past the cell on every side to show round it.
+		for (const reel of _.range(REELS)) {
+			for (const row of _.range(ROWS)) {
+				const night = nightOf(reel, row);
+				if (night <= 0) continue;
+				const size = (CELL + PATCH * 2) * night;
+				const x = cellX(reel) + (CELL - size) / 2;
+				const y = cellY(row) + (CELL - size) / 2;
+				graphics
+					.rect(x, y, size, size)
+					.fill(PALETTE.night)
+					.stroke({ color: tone.outline, width: 4, alignment: 1 });
+				if (night >= 1)
+					layStitches(
+						graphics,
+						stitchRect(x + 7, y + 7, size - 14, size - 14, STITCH.dash, STITCH.gap),
+					).stroke({ color: tone.stitch, width: STITCH.width, cap: 'round' });
+			}
+		}
+		// an awaited column: night-blue cloth runs down it from the top, seams and all
+		marks.lane.forEach((lane, reel) => {
+			if (lane <= 0) return;
+			graphics
+				.rect(cellX(reel) - GAP / 2, -GAP / 2, CELL + GAP, (BOARD_SIZES.height + GAP) * lane)
+				.fill(PALETTE.night);
+		});
 	};
 
 	// the wild tone under the rabbits: opaque, so it covers the reel symbol there; neighbouring
@@ -106,21 +184,66 @@
 		}
 	};
 
-	// Kilau gold round each winning cell, a thin outline-coloured line inside it (gold alone was
-	// too weak on the light cells)
-	const RING = 12;
-	const drawRings = (graphics: PIXI.Graphics) => {
-		for (const key of Object.keys(context.stateGame.win.cells)) {
-			const [reel, row] = key.split(':').map(Number);
-			const x = cellX(reel);
-			const y = cellY(row);
-			graphics
-				.rect(x + RING / 2, y + RING / 2, CELL - RING, CELL - RING)
-				.stroke({ color: PALETTE.kilau, width: RING, alignment: 0.5 });
-			graphics
-				.rect(x + RING + 1.5, y + RING + 1.5, CELL - RING * 2 - 3, CELL - RING * 2 - 3)
-				.stroke({ color: PALETTE.outline, width: 3, alignment: 0.5 });
+	// A winning cell is sewn round with thick gold stitches, each on an outline-coloured stitch
+	// (gold alone was too weak on the light cloth). They are sewn in order, from the top left
+	// corner clockwise, over the first part of the win's pulse, and then stay until the win is
+	// cleared.
+	const WIN_STITCH = { inset: 8, dash: 24, gap: 13, width: 10, under: 16, sewn: 0.3 };
+	const winStitches = stitchRect(
+		WIN_STITCH.inset,
+		WIN_STITCH.inset,
+		CELL - WIN_STITCH.inset * 2,
+		CELL - WIN_STITCH.inset * 2,
+		WIN_STITCH.dash,
+		WIN_STITCH.gap,
+	);
+	// `covered`: the cells under a rabbit, whose stitches lie on the rabbit's blanket; the others'
+	// lie on the patch, behind the symbol (user, 2026-12-02: "symbol harus di depan penanda sel
+	// menang").
+	const drawRings = (graphics: PIXI.Graphics, covered: boolean) => {
+		const { win } = context.stateGame;
+		const sewn = win.pulse > 0 ? clamp01(win.pulse / WIN_STITCH.sewn) : 1;
+		const count = Math.ceil(winStitches.length * sewn);
+		// each patch to sew round: its top-left corner and its stitches. A cell on its own is one
+		// patch; a rabbit that a win ran through is one patch over all its cells, not one per cell
+		// (user, 2026-12-02).
+		const patches: { x: number; y: number; stitches: Stitch[] }[] = [];
+		if (covered) {
+			for (const rabbit of context.stateGame.rabbits) {
+				if (!rabbit.cells.some((cell) => win.cells[cellKey(cell)])) continue;
+				const reels = rabbit.cells.map((cell) => cell.reel);
+				const span = reels.length * CELL + (reels.length - 1) * GAP;
+				const stitches = stitchRect(
+					WIN_STITCH.inset,
+					WIN_STITCH.inset,
+					span - WIN_STITCH.inset * 2,
+					CELL - WIN_STITCH.inset * 2,
+					WIN_STITCH.dash,
+					WIN_STITCH.gap,
+				);
+				patches.push({
+					x: cellX(Math.min(...reels)),
+					y: cellY(rabbit.cells[0].row),
+					stitches: stitches.slice(0, Math.ceil(stitches.length * sewn)),
+				});
+			}
+		} else {
+			for (const key of Object.keys(win.cells)) {
+				if ((context.stateGame.covers[key] ?? 0) > 0) continue;
+				const [reel, row] = key.split(':').map(Number);
+				patches.push({ x: cellX(reel), y: cellY(row), stitches: winStitches.slice(0, count) });
+			}
 		}
+		if (!patches.length || !count) return;
+		const lay = () => {
+			for (const { x, y, stitches } of patches)
+				for (const [x1, y1, x2, y2] of stitches)
+					graphics.moveTo(x + x1, y + y1).lineTo(x + x2, y + y2);
+		};
+		lay();
+		graphics.stroke({ color: PALETTE.outline, width: WIN_STITCH.under, cap: 'round' });
+		lay();
+		graphics.stroke({ color: PALETTE.kilau, width: WIN_STITCH.width, cap: 'round' });
 	};
 
 	const textureOf = (symbol: RawSymbol) =>
@@ -149,6 +272,7 @@
 
 <Container x={layout.x} y={layout.y} scale={layout.scale}>
 	<Graphics draw={drawCells} />
+	<Graphics draw={(graphics) => drawRings(graphics, false)} alpha={context.stateGame.win.alpha} />
 
 	<Container>
 		<!-- the reels show only inside the board: the padding rows above and below are cut off -->
@@ -177,26 +301,13 @@
 		{/each}
 	</Container>
 
-	<!-- a reel that may bring the last pillow is lit while it keeps spinning -->
-	{#each reelView.anticipating as anticipating, reel (reel)}
-		{#if anticipating}
-			<Rectangle
-				x={cellX(reel) - GAP / 2}
-				y={-GAP / 2}
-				width={CELL + GAP}
-				height={BOARD_SIZES.height + GAP}
-				backgroundColor={0xffffff}
-				backgroundAlpha={0.22}
-				borderColor={0xffffff}
-				borderWidth={8}
-			/>
-		{/if}
-	{/each}
+	<!-- a column that may bring the last pillow: feathers drift down its night-blue lane -->
+	<LaneFeathers />
 
 	<WinRigs />
 
 	<Graphics draw={drawCovers} />
-	<Graphics draw={drawRings} alpha={context.stateGame.win.alpha} />
+	<Graphics draw={(graphics) => drawRings(graphics, true)} alpha={context.stateGame.win.alpha} />
 
 	<Rabbits />
 
@@ -218,5 +329,3 @@
 		/>
 	{/if}
 </Container>
-
-<FluffleBadge />

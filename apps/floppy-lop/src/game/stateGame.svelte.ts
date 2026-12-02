@@ -11,12 +11,17 @@ export type RabbitAct = { name: string; loop: boolean; next?: string; n: number 
 // and `act` what that rig plays. While `frame` is 0 or more, that frame of the flop sheet shows
 // instead of a rig, enlarged by `grow` (a Big Flop grows as it falls). `flip` mirrors it (-1: it
 // fell to the left). The rest is its place: an offset in board units and its opacity.
+// `number` is the multiplier it carries (0: not shown yet): a line win that crosses it pays times
+// it. `numberPop` runs 0 to 1 as the number appears or doubles, `numberWin` as a win uses it.
 export type Rabbit = {
 	id: number;
 	cells: Cell[];
 	dir: -1 | 0 | 1;
 	pose: RabbitPose;
 	asleep: boolean;
+	number: number;
+	numberPop: number;
+	numberWin: number;
 	act: RabbitAct;
 	frame: number;
 	grow: number;
@@ -59,8 +64,6 @@ export const stateGame = $state({
 	// pillows whose rigs play their thump as their reel stops, in place of their still pictures;
 	// `n` counts the landings
 	thumps: { acts: [] as (WinAct & { id: number })[], n: 0 },
-	// Flop Time's multiplier: 2^(rabbits asleep − 1); `pop` runs 0 to 1 as it changes
-	fluffle: { show: false, value: 1, pop: 0, glow: 0 },
 	// a word over the board for a moment ("+5 FREE SPINS")
 	message: { text: '', alpha: 0, rise: 0 },
 });

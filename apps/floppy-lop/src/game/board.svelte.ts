@@ -5,8 +5,8 @@ import { isSpinning, reelView, startSpin } from './reels.svelte';
 import { gust } from './world.svelte';
 import type { Cell } from './types';
 
-// What happens on the board between the reels' spins: the win rings, the Fluffle badge, the
-// message over the board.
+// What happens on the board between the reels' spins: the win rings and the message over the
+// board.
 
 // A win: its cells are ringed in Kilau and the symbols on them play their win motion (their
 // rigs, components/WinRigs.svelte). The rings stay until the next spin. `pop`: the pillows that
@@ -33,24 +33,6 @@ export const clearWin = async () => {
 	const from = stateGame.win.alpha;
 	await animate(120, (progress) => (stateGame.win.alpha = lerp(from, 0, progress)));
 	stateGame.win.cells = {};
-};
-
-// Flop Time's multiplier: it shows when Flop Time starts and pops each time it changes.
-export const setFluffle = async (value: number) => {
-	const changed = !stateGame.fluffle.show || stateGame.fluffle.value !== value;
-	stateGame.fluffle.show = true;
-	stateGame.fluffle.value = value;
-	if (changed) await animate(420, (progress) => (stateGame.fluffle.pop = progress));
-	stateGame.fluffle.pop = 0;
-};
-
-// a win that ran through a rabbit was multiplied: the badge lights for a moment
-export const glowFluffle = () =>
-	animate(600, (progress) => (stateGame.fluffle.glow = Math.sin(progress * Math.PI)));
-
-export const hideFluffle = () => {
-	stateGame.fluffle.show = false;
-	stateGame.fluffle.value = 1;
 };
 
 // a word over the board for a moment: it fades in, rises a little and fades out

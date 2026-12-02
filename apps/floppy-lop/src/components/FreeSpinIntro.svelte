@@ -2,7 +2,7 @@
 	export type EmitterEventFreeSpinIntro =
 		| { type: 'freeSpinIntroShow' }
 		| { type: 'freeSpinIntroHide' }
-		| { type: 'freeSpinIntroUpdate'; totalFreeSpins: number; rabbits: number; fluffle: number };
+		| { type: 'freeSpinIntroUpdate'; totalFreeSpins: number; rabbits: number };
 </script>
 
 <script lang="ts">
@@ -14,11 +14,11 @@
 
 	import { getContext } from '../game/context';
 	import { FONT, PALETTE } from '../game/constants';
-	import { FEATURE, FLUFFLE } from '../game/betModeMeta';
+	import { FEATURE } from '../game/betModeMeta';
 	import PressToContinue from './PressToContinue.svelte';
 
-	// Flop Time is announced over the darkened meadow: its free spins, how many rabbits the
-	// pillows bring asleep, and the Fluffle they start with. It waits for a press; during autoplay
+	// Flop Time is announced over the darkened meadow: its free spins and how many rabbits the
+	// pillows bring asleep. It waits for a press; during autoplay
 	// it goes on by itself.
 	const context = getContext();
 	const t = stateI18nDerived.translate;
@@ -28,7 +28,6 @@
 	let show = $state(false);
 	let freeSpins = $state(0);
 	let rabbits = $state(1);
-	let fluffle = $state(1);
 	let oncomplete = $state(() => {});
 
 	context.eventEmitter.subscribeOnMount({
@@ -37,7 +36,6 @@
 		freeSpinIntroUpdate: async (emitterEvent) => {
 			freeSpins = emitterEvent.totalFreeSpins;
 			rabbits = emitterEvent.rabbits;
-			fluffle = emitterEvent.fluffle;
 			await waitForResolve((resolve) => {
 				oncomplete = resolve;
 				if (context.stateXstateDerived.isAutoBetting()) setTimeout(resolve, AUTO_CONTINUE);
@@ -69,13 +67,7 @@
 			text={t('{count} FREE SPINS', { count: freeSpins })}
 			style={style(96, PALETTE.kertas)}
 		/>
-		<Text anchor={0.5} y={110} text={sleepers} style={style(64, PALETTE.kertas, '700')} />
-		<Text
-			anchor={0.5}
-			y={220}
-			text={`${FLUFFLE.toUpperCase()} ×${fluffle}`}
-			style={style(84, PALETTE.kilau)}
-		/>
+		<Text anchor={0.5} y={120} text={sleepers} style={style(64, PALETTE.kertas, '700')} />
 	</Container>
 
 	<PressToContinue onpress={() => oncomplete()} />

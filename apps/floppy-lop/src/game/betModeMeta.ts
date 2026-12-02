@@ -49,9 +49,9 @@ export const MODES = [
 		type: 'buy',
 		image: 'rabbit/flop-asleep',
 		rule: i18nKey(
-			'Starts {feature} straight away with 4 pillows: two rabbits asleep, {fluffle} ×2 from the first spin.',
+			'Starts {feature} straight away with 4 pillows: two rabbits asleep, each with a number of ×5 or more.',
 		),
-		card: i18nKey('{feature}, two rabbits, ×2.'),
+		card: i18nKey('{feature}, two rabbits from ×5.'),
 	},
 	{
 		key: 'FLUFFLE',
@@ -60,9 +60,9 @@ export const MODES = [
 		type: 'buy',
 		image: 'rabbit/bigflop-asleep',
 		rule: i18nKey(
-			'Starts {feature} straight away with 5 pillows: three rabbits asleep, {fluffle} ×4 from the first spin.',
+			'Starts {feature} straight away with 5 pillows: three rabbits asleep, each with a number of ×10 or more.',
 		),
-		card: i18nKey('{feature}, three rabbits, ×4.'),
+		card: i18nKey('{feature}, three rabbits from ×10.'),
 	},
 ] as const satisfies readonly {
 	key: string;

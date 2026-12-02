@@ -7,7 +7,8 @@
 
 	import { art } from '../game/art.svelte';
 	import { createRig, flopSheet, RIG_CELL, type Rig } from '../game/rig.svelte';
-	import { CELL, GAP, cellX, cellY } from '../game/constants';
+	import { CELL, FONT, GAP, PALETTE, cellX, cellY } from '../game/constants';
+	import { flourish, mixColor } from '../game/motion';
 	import { RABBIT_GROW } from '../game/rabbits.svelte';
 	import type { Rabbit, RabbitPose } from '../game/stateGame.svelte';
 
@@ -16,7 +17,8 @@
 	// second, shown in place of the rigs. A rabbit over three cells (Big Flop) is the lying rabbit
 	// enlarged (user, 2026-12-02). Everything is centred on the cells the rabbit covers, its feet
 	// on the bottom of its row. The art lies with the head on the right; a rabbit that fell to the
-	// left is mirrored.
+	// left is mirrored. Over it stands its number: cream letters with a navy outline, gold while a
+	// win runs through the rabbit (gold is for wins only).
 	const { rabbit }: { rabbit: Rabbit } = $props();
 
 	const RIG_OF: Record<RabbitPose, string> = {
@@ -47,6 +49,41 @@
 	sheet.anchor.set(0.5, 1);
 	sheet.visible = false;
 	root.addChild(sheet);
+
+	// the number: its own container, so a mirrored rabbit does not mirror its number. Letters only,
+	// no plate (user, 2026-12-02): cream with a navy outline, like the win amount.
+	const TAG = { top: 50, font: 84, outline: 16 };
+	const tag = new PIXI.Container();
+	tag.visible = false;
+	getContextParent().addToParent(tag);
+	const label = new PIXI.Text({
+		text: '',
+		style: {
+			fontFamily: FONT,
+			fontSize: TAG.font,
+			fontWeight: '800',
+			fill: PALETTE.base.quilt.stitch,
+			stroke: { color: PALETTE.outline, width: TAG.outline, join: 'round' },
+		},
+	});
+	label.anchor.set(0.5);
+	tag.addChild(label);
+
+	$effect(() => {
+		const { number, numberPop, numberWin, pose, alpha, dy } = rabbit;
+		tag.visible = number > 0;
+		if (!number) return;
+		label.text = `×${number}`;
+		label.style.fill = mixColor(PALETTE.base.quilt.stitch, PALETTE.kilau, numberWin);
+		const reels = rabbit.cells.map((cell) => cell.reel);
+		const left = Math.min(...reels);
+		const span = reels.length * CELL + (reels.length - 1) * GAP;
+		// over the middle of a lying rabbit; in the top corner of a sitting one, clear of its head
+		const x = pose === 'land' ? cellX(left) + CELL - label.width / 2 - 4 : cellX(left) + span / 2;
+		tag.position.set(x, cellY(rabbit.cells[0].row) + TAG.top + dy);
+		tag.scale.set(1 + (0.35 * Math.sin(numberPop * Math.PI) + 0.12 * numberWin) * flourish());
+		tag.alpha = alpha;
+	});
 
 	const rigs: Partial<Record<RabbitPose, Rig | null>> = {};
 	const rigFor = (pose: RabbitPose) => {

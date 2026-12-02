@@ -5,6 +5,7 @@ import { stateBet, stateBetDerived } from 'state-shared';
 import { stateGame } from './stateGame.svelte';
 
 import type { RawSymbol } from './types';
+import { clearPillowMarks, pillowLanded, setLane } from './marks.svelte';
 import {
 	BOARD_SIZES,
 	CELL,
@@ -149,6 +150,7 @@ const thump = (reelIndex: number, board: RawSymbol[]) => {
 		.filter((row) => board[row + 1]?.name === 'S')
 		.map((row) => ({ reel: reelIndex, row, name: 'S', id: ++thumpId }));
 	if (!acts.length) return;
+	for (const act of acts) pillowLanded(act.reel, act.row);
 	const ids = new Set(acts.map((act) => act.id));
 	stateGame.thumps.acts = [...stateGame.thumps.acts, ...acts];
 	stateGame.thumps.n++;
@@ -172,6 +174,7 @@ const finish = (reelIndex: number) => {
 	reelView.board[reelIndex] = board;
 	reelView.spinning[reelIndex] = false;
 	reelView.anticipating[reelIndex] = false;
+	setLane(reelIndex, false);
 	thump(reelIndex, board);
 	onLanded(reelIndex);
 	run.resolve?.();
@@ -195,6 +198,7 @@ export const startSpin = () => {
 		reelView.spinning[reelIndex] = true;
 	});
 	reelView.vacant = {};
+	clearPillowMarks();
 	slammed = false;
 	loop();
 };
@@ -259,8 +263,10 @@ export const landSpin = ({
 
 	onLanded = (reelIndex) => {
 		const next = reelIndex + 1;
-		if (next < REELS && anticipated[next] > 0 && reels[next].run)
+		if (next < REELS && anticipated[next] > 0 && reels[next].run) {
 			reelView.anticipating[next] = true;
+			setLane(next, true);
+		}
 		onReelLanded?.(reelIndex);
 	};
 
@@ -323,6 +329,7 @@ export const settleReels = (board?: RawSymbol[][]) => {
 		reelView.board[reelIndex] = symbols;
 		reelView.spinning[reelIndex] = false;
 		reelView.anticipating[reelIndex] = false;
+		setLane(reelIndex, false);
 	});
 	reelView.vacant = {};
 	publish();

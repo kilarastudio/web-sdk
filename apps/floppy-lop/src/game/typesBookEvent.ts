@@ -4,12 +4,12 @@ import type { SymbolName, RawSymbol, GameType, Position } from './types';
 
 // The books' events (math-sdk/games/floppy_lop/game_events.py; their order is the one
 // verify_books.py checks). Positions count the padding row above the board, so the visible rows
-// are 1 to 4.
+// are 1 to 5.
 
 type BookEventReveal = {
 	index: number;
 	type: 'reveal';
-	// six symbols per reel: the padding row above, the four visible rows, the padding row below
+	// seven symbols per reel: the padding row above, the five visible rows, the padding row below
 	board: RawSymbol[][];
 	paddingPositions: number[];
 	anticipation: number[];
@@ -26,10 +26,11 @@ type BookEventWinInfo = {
 		win: number;
 		positions: Position[];
 		meta: {
-			// the symbol's ways, and how many of them run through a rabbit (those pay × Fluffle)
-			ways: number;
-			fluffleWays: number;
-			globalMult: number;
+			// the line (1 to 15), the rabbits it crosses (by `id`) and the sum of their numbers,
+			// which the line's pay is multiplied by (1 without a rabbit)
+			lineIndex: number;
+			multiplier: number;
+			rabbits: number[];
 			winWithoutMult: number;
 		};
 	}[];
@@ -69,27 +70,31 @@ type BookEventFreeSpinEnd = {
 };
 
 // Flop Time starts: the rabbits the pillows bring, asleep. Each rabbit's cells, the cell it
-// landed on first; `fluffle` is the multiplier they make.
+// landed on first, and the number it carries.
 type BookEventRabbitsEnter = {
 	index: number;
 	type: 'rabbitsEnter';
-	rabbits: Position[][];
-	fluffle: number;
+	rabbits: { cells: Position[]; number: number }[];
 };
 
 // A rabbit lands on `at` and falls onto `cells` (none: no room, it stays on one cell), which
-// turn wild. `guaranteed`: the never-alone rule brought it, it was not on the revealed board. In
-// Flop Time it falls asleep: `asleep` and `fluffle` are the counts afterwards (0 and 1 in the
-// base game).
+// turn wild. `id` is its place among the round's rabbits (winInfo names rabbits by it) and
+// `number` what it carries; `numbers` is every rabbit's number after it came: in Flop Time the
+// ones already asleep have just doubled (Fluffle). `guaranteed`: the never-alone rule brought it,
+// it was not on the revealed board. `asleep`: it stays (Flop Time). `extraSpins`: the free spins
+// its arrival adds.
 type BookEventRabbitFlop = {
 	index: number;
 	type: 'rabbitFlop';
 	at: Position;
 	cells: Position[];
 	bigFlop: boolean;
+	id: number;
+	number: number;
+	numbers: number[];
 	guaranteed: boolean;
-	asleep: number;
-	fluffle: number;
+	asleep: boolean;
+	extraSpins: number;
 };
 
 // customised: a round resumed in the middle of Flop Time

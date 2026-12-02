@@ -14,20 +14,14 @@ import {
 	flopRabbit,
 	placeSleepers,
 	rabbitsLeave,
+	setNumbers,
 	sleepersEnter,
 	wakeRabbits,
+	winNumbers,
 } from './rabbits.svelte';
-import {
-	beginSpin,
-	clearWin,
-	glowFluffle,
-	hideFluffle,
-	ringWin,
-	setFluffle,
-	showMessage,
-} from './board.svelte';
+import { beginSpin, clearWin, ringWin, showMessage, WIN_MS } from './board.svelte';
 import { duskFor, setWorld, sunBack, toFlopTime, toMidday } from './world.svelte';
-import { RABBITS_BY_PILLOWS, fluffleOf } from './constants';
+import { RABBITS_BY_PILLOWS } from './constants';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Cell, Position } from './types';
 
@@ -52,29 +46,32 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await landSpin({ board: bookEvent.board, anticipation: bookEvent.anticipation });
 	},
 	rabbitFlop: async (bookEvent: BookEventOfType<'rabbitFlop'>) => {
-		const asleep = stateGame.gameType === 'freegame';
 		await flopRabbit({
 			cells: [toCell(bookEvent.at), ...bookEvent.cells.map(toCell)],
 			guaranteed: bookEvent.guaranteed,
-			asleep,
+			asleep: bookEvent.asleep,
+			number: bookEvent.number,
 		});
-		if (asleep) await setFluffle(bookEvent.fluffle);
+		// Fluffle: the rabbits already asleep double; the newcomer brings a free spin
+		await setNumbers(bookEvent.numbers);
+		if (bookEvent.extraSpins > 0) stateUi.freeSpinCounterTotal += bookEvent.extraSpins;
 	},
 	rabbitsEnter: async (bookEvent: BookEventOfType<'rabbitsEnter'>) => {
-		await sleepersEnter(bookEvent.rabbits.map((cells) => cells.map(toCell)));
-		await setFluffle(bookEvent.fluffle);
+		await sleepersEnter(
+			bookEvent.rabbits.map((rabbit) => ({
+				cells: rabbit.cells.map(toCell),
+				number: rabbit.number,
+			})),
+		);
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
 		const cells = _.uniqBy(
 			bookEvent.wins.flatMap((win) => win.positions.map(toCell)),
 			(cell) => `${cell.reel}:${cell.row}`,
 		);
-		// ways through a sleeping rabbit paid × Fluffle: the badge says so
-		const multiplied =
-			stateGame.gameType === 'freegame' &&
-			stateGame.fluffle.value > 1 &&
-			bookEvent.wins.some((win) => win.meta.fluffleWays > 0);
-		await Promise.all([ringWin(cells), multiplied ? glowFluffle() : undefined]);
+		// the rabbits a winning line crossed multiplied it: their numbers light
+		const crossed = _.uniq(bookEvent.wins.flatMap((win) => win.meta.rabbits));
+		await Promise.all([ringWin(cells), winNumbers(crossed, WIN_MS)]);
 	},
 	setWin: async (bookEvent: BookEventOfType<'setWin'>) => {
 		eventEmitter.broadcast({ type: 'winShow' });
@@ -114,7 +111,6 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			type: 'freeSpinIntroUpdate',
 			totalFreeSpins: bookEvent.totalFs,
 			rabbits,
-			fluffle: enter?.fluffle ?? fluffleOf(rabbits),
 		});
 		eventEmitter.broadcast({ type: 'freeSpinIntroHide' });
 		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_freespin' });
@@ -156,7 +152,6 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'freeSpinOutroHide' });
 		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_main' });
 		// the sleepers wake where they lie (they leave with the next spin); back to midday
-		hideFluffle();
 		wakeRabbits();
 		await clearWin();
 		stateGame.gameType = 'basegame';
@@ -191,19 +186,21 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 		// the sleepers: those the pillows brought, and every rabbit that has fallen since
 		const enter = last('rabbitsEnter');
+		const flops = bookEvents.filter(
+			(event): event is BookEventOfType<'rabbitFlop'> =>
+				event.type === 'rabbitFlop' && event.index > trigger.index,
+		);
 		const sleepers = [
-			...(enter?.rabbits ?? []),
-			...bookEvents
-				.filter(
-					(event): event is BookEventOfType<'rabbitFlop'> =>
-						event.type === 'rabbitFlop' && event.index > trigger.index,
-				)
-				.map((event) => [event.at, ...event.cells]),
+			...(enter?.rabbits ?? []).map((rabbit) => ({ cells: rabbit.cells, number: rabbit.number })),
+			...flops.map((event) => ({ cells: [event.at, ...event.cells], number: event.number })),
 		];
-		placeSleepers(sleepers.map((cells) => cells.map(toCell)));
-		const flop = last('rabbitFlop');
-		await setFluffle(
-			flop && flop.index > trigger.index ? flop.fluffle : (enter?.fluffle ?? fluffleOf(sleepers.length)),
+		// every number as the last rabbit to come left it (the earlier ones have doubled since)
+		const numbers = _.last(flops)?.numbers ?? sleepers.map((rabbit) => rabbit.number);
+		placeSleepers(
+			sleepers.map((rabbit, index) => ({
+				cells: rabbit.cells.map(toCell),
+				number: numbers[index] ?? rabbit.number,
+			})),
 		);
 
 		const update = last('updateFreeSpin');

@@ -8,6 +8,7 @@ import { world } from './world.svelte';
 import { artLoad } from './art.svelte';
 import { eventEmitter } from './eventEmitter';
 import type { BookEvent } from './typesBookEvent';
+import { marks } from './marks.svelte';
 
 // Dev server only: what the headless checks read from the page (the canvas has no DOM text), and
 // a way to play a book through the replay path (a page opened with replay=true) without loading
@@ -24,10 +25,12 @@ export const exposeDebug = () => {
 			cells: rabbit.cells,
 			pose: rabbit.pose,
 			asleep: rabbit.asleep,
+			number: rabbit.number,
+			numberWin: Math.round(rabbit.numberWin * 100) / 100,
 		})),
 		covers: Object.keys(stateGame.covers).length,
 		winActs: stateGame.win.acts.map((act) => act.name).join(''),
-		fluffle: stateGame.fluffle.show ? stateGame.fluffle.value : 0,
+		lanes: marks.lane.map((lane) => Math.round(lane * 100) / 100),
 		freeSpins: stateUi.freeSpinCounterShow
 			? [stateUi.freeSpinCounterCurrent, stateUi.freeSpinCounterTotal]
 			: null,
