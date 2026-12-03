@@ -3,7 +3,7 @@ time step and lays the frames out in a grid. Serves the viewer itself; needs the
 
     uv run --no-project --with playwright --with pillow python tools/rigby/frames.py NAME OUT_DIR [anim:step:count[:start[:cols]] ...]
 
-No jobs: every animation, 16 frames each across its first 1.6 s. Set KILARA_CHROME if Playwright has no browser of its own.
+No jobs: every animation, 16 frames each across its first 1.6 s. FIT=0.6 draws the character smaller in its cell, so motion that leaves the cell shows. Set KILARA_CHROME if Playwright has no browser of its own.
 What it cannot tell: whether motion feels right. It shows poses, gaps and parts that come loose."""
 import functools, http.server, io, os, sys, threading
 KIT = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(KIT), 'play'))
@@ -18,7 +18,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 with sync_playwright() as p:
     b = browser.launch(p); ctx = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=3, is_mobile=True)
     page = ctx.new_page(); errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
-    page.goto(f'http://127.0.0.1:{srv.server_address[1]}/?c={name}'); page.wait_for_function('window.__viewer'); page.wait_for_timeout(600)
+    page.goto(f'http://127.0.0.1:{srv.server_address[1]}/?c={name}' + (f'&fit={os.environ["FIT"]}' if os.environ.get('FIT') else '')); page.wait_for_function('window.__viewer'); page.wait_for_timeout(600)
     jobs = jobs or [[a, '0.1', '16'] for a in page.evaluate('window.__viewer.names')]
     for job in jobs:
         anim, step, count = job[:3]; start = float(job[3]) if len(job) > 3 else 0; cols_ = int(job[4]) if len(job) > 4 else 8

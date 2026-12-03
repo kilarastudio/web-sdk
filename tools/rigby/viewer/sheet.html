@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="id">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>Rigby: semua animasi</title>
+		<style>
+			:root {
+				--ink: #1f2a44;
+				--paper: #f6f1e4;
+				--line: #d9d0ba;
+				--on: #1f2a44;
+				--cell: #fbf5e1;
+				--art: 150px;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			html,
+			body {
+				margin: 0;
+				background: var(--paper);
+				color: var(--ink);
+				font:
+					13px/1.35 system-ui,
+					-apple-system,
+					sans-serif;
+				-webkit-text-size-adjust: 100%;
+			}
+			header {
+				position: sticky;
+				top: 0;
+				z-index: 5;
+				background: var(--paper);
+				border-bottom: 1px solid var(--line);
+				padding: 8px 10px;
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+			}
+			.row {
+				display: flex;
+				gap: 6px;
+				align-items: center;
+				overflow-x: auto;
+				scrollbar-width: none;
+			}
+			.row > span {
+				flex: none;
+				width: 62px;
+				font-size: 11px;
+				letter-spacing: 0.04em;
+				text-transform: uppercase;
+				opacity: 0.65;
+			}
+			button {
+				flex: none;
+				font: inherit;
+				font-variant-numeric: tabular-nums;
+				color: var(--ink);
+				background: #fff;
+				border: 1px solid var(--line);
+				border-radius: 0;
+				padding: 7px 10px;
+				min-height: 34px;
+				cursor: pointer;
+			}
+			button.on {
+				background: var(--on);
+				border-color: var(--on);
+				color: #fff;
+			}
+			button:focus-visible {
+				outline: 2px solid #9b87ff;
+				outline-offset: 1px;
+			}
+			button.sw {
+				width: 34px;
+				padding: 0;
+			}
+			#grid {
+				position: relative;
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(var(--art), 1fr));
+				gap: 10px;
+				padding: 10px;
+			}
+			#grid canvas {
+				position: absolute;
+				left: 0;
+				top: 0;
+				pointer-events: none;
+				z-index: 2;
+			}
+			.card {
+				min-width: 0;
+				border: 1px solid var(--line);
+				background: #fff;
+			}
+			.card.wide {
+				grid-column: span 2;
+			}
+			.art {
+				background: var(--cell);
+				cursor: pointer;
+			}
+			.meta {
+				display: flex;
+				justify-content: space-between;
+				gap: 8px;
+				padding: 5px 8px 0;
+				font-weight: 650;
+			}
+			.meta small {
+				font-weight: 400;
+				opacity: 0.65;
+				font-variant-numeric: tabular-nums;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			.anims {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 4px;
+				padding: 6px 8px 8px;
+			}
+			.anims button {
+				padding: 5px 7px;
+				min-height: 30px;
+				font-size: 12px;
+			}
+			body.small .anims,
+			body.small .meta small {
+				display: none;
+			}
+			body.small .meta {
+				padding: 2px 4px;
+				font-size: 11px;
+				font-weight: 500;
+			}
+			#note {
+				padding: 0 10px 16px;
+				opacity: 0.7;
+				max-width: 70ch;
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<div class="row" id="all"><span>Semua</span></div>
+			<div class="row">
+				<span>Tempo</span>
+				<button data-speed="1" class="on">1×</button>
+				<button data-speed="0.5">0,5×</button>
+				<button data-speed="0.25">0,25×</button>
+				<button id="loop">Ulang terus</button>
+				<button id="stop">Diam</button>
+			</div>
+			<div class="row">
+				<span>Tampilan</span>
+				<button data-size="large" class="on">Besar</button>
+				<button data-size="small">Ukuran ponsel</button>
+				<button
+					class="sw"
+					data-bg="#fbf5e1"
+					style="background: #fbf5e1"
+					aria-label="Sel krem"
+				></button>
+				<button
+					class="sw"
+					data-bg="#ddefd0"
+					style="background: #ddefd0"
+					aria-label="Sel hijau"
+				></button>
+				<button
+					class="sw"
+					data-bg="#ffe08a"
+					style="background: #ffe08a"
+					aria-label="Sel wild"
+				></button>
+				<button
+					class="sw"
+					data-bg="#cfe0ea"
+					style="background: #cfe0ea"
+					aria-label="Selimut Flop Time"
+				></button>
+				<button
+					class="sw"
+					data-bg="#27407e"
+					style="background: #27407e"
+					aria-label="Kain malam"
+				></button>
+			</div>
+		</header>
+		<div id="grid"></div>
+		<p id="note"></p>
+		<script type="module" src="./sheet.js"></script>
+	</body>
+</html>

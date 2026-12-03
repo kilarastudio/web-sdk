@@ -40,13 +40,14 @@ Keep it with the game's art: `output/<game>/rig/<character>/`. The worked exampl
 
 ## Build, look, check
 
-| Step  | Command                                                                                             | Gives                                                                         |
-| ----- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Build | `python3 tools/rigby/build.py CHARACTER_DIR --view`                                                 | `build/out/<name>.skel .atlas .png`; `--to DIR` also copies them into a game  |
-| Look  | `tools/rigby/serve.sh`, then `http://<machine>:3098/?c=<name>`                                      | every animation as a button, 1 to 20 copies, frame rate; `?bg=` sets the back |
-| Read  | `uv run --no-project --with playwright --with pillow python tools/rigby/frames.py NAME OUT_DIR`     | a contact sheet per animation (`anim:step:count[:start[:cols]]` picks frames) |
-| Check | `uv run --no-project --with numpy --with scipy --with pillow python tools/rigby/consistency.py ...` | are all poses the same character? colours, ears, head, line; exit 1 on a fail |
-| Edit  | `OPENROUTER_API_KEY=... python3 tools/rigby/image_edit.py PROMPT.txt OUT.png ASPECT REF.png ...`    | a part made by a remove-only edit of an approved drawing                      |
+| Step  | Command                                                                                             | Gives                                                                              |
+| ----- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Build | `python3 tools/rigby/build.py CHARACTER_DIR --view`                                                 | `build/out/<name>.skel .atlas .png`; `--to DIR` also copies them into a game       |
+| Look  | `tools/rigby/serve.sh`, then `http://<machine>:3098/?c=<name>`                                      | every animation as a button, 1 to 20 copies, frame rate; `?bg=` sets the back      |
+| Sheet | `tools/rigby/serve.sh`, then `http://<machine>:3098/sheet.html?c=<name>,<name>,...`                 | every character on one page, a button per animation, tempo, phone size, cell tones |
+| Read  | `uv run --no-project --with playwright --with pillow python tools/rigby/frames.py NAME OUT_DIR`     | a contact sheet per animation (`anim:step:count[:start[:cols]]` picks frames)      |
+| Check | `uv run --no-project --with numpy --with scipy --with pillow python tools/rigby/consistency.py ...` | are all poses the same character? colours, ears, head, line; exit 1 on a fail      |
+| Edit  | `OPENROUTER_API_KEY=... python3 tools/rigby/image_edit.py PROMPT.txt OUT.png ASPECT REF.png ...`    | a part made by a remove-only edit of an approved drawing                           |
 
 The build is repeatable: the same folder gives the same bytes.
 
