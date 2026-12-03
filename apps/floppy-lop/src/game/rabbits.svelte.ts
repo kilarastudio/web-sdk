@@ -1,5 +1,6 @@
 import { stateGame, cellKey, newRabbitId, type Rabbit, type RabbitPose } from './stateGame.svelte';
 import { animate, clamp01, flourish, lerp, quadIn, sineInOut, wait } from './motion';
+import { WIN_MS, winOrder } from './board.svelte';
 import { PITCH, CELL } from './constants';
 import { flopSheet } from './rig.svelte';
 import { vacateRabbitCells } from './reels.svelte';
@@ -21,6 +22,17 @@ const dirOf = (cells: Cell[]): -1 | 0 | 1 =>
 
 // how long the rigs' one-off animations last (ms; the rigs' own lengths,
 // output/floppy-lop/rig/rabbit_*/anim.py)
+// Tempo (user, 2026-12-02: the flop was too slow beside the reels, "setiap momen pemain harus
+// merasakan feel dan dopamine"): the reels give a beat every 0.2 s, so nothing here holds the
+// round for long. The flop plays all its drawn frames in FLOP_MS (the sheet's own 30 a second
+// took 1.33 s), nothing stands still before or after it, the number shows as the belly touches
+// down, several rabbits fall together (game/bookEventHandlerMap.ts), and falling asleep does not
+// hold the round.
+const FLOP_MS = 750;
+// a rabbit on the reels hops as its column stops (game/marks.svelte.ts); the flop waits it out
+const HOP_WAIT_MS = 180;
+// how far into the flop the belly is down and the number shows
+const NUMBER_AT = 0.8;
 const LAND_MS = 460;
 const SETTLE_MS = 690;
 const DOZE_MS = { land: 600, flop: 500, bigflop: 500 };
@@ -30,7 +42,18 @@ const DOZE_MS = { land: 600, flop: 500, bigflop: 500 };
 export const RABBIT_GROW = { land: 1, flop: 1.18, bigflop: 1.7 };
 
 const add = (
-	rabbit: Omit<Rabbit, 'id' | 'act' | 'frame' | 'grow' | 'flip' | 'numberPop' | 'numberWin'> & {
+	rabbit: Omit<
+		Rabbit,
+		| 'id'
+		| 'act'
+		| 'frame'
+		| 'grow'
+		| 'flip'
+		| 'numberPop'
+		| 'numberWin'
+		| 'numberOld'
+		| 'numberSwap'
+	> & {
 		act: string;
 	},
 ) => {
@@ -38,6 +61,8 @@ const add = (
 		...rabbit,
 		numberPop: 0,
 		numberWin: 0,
+		numberOld: 0,
+		numberSwap: 0,
 		id: newRabbitId(),
 		act: { name: rabbit.act, loop: true, n: 0 },
 		frame: -1,
@@ -48,15 +73,20 @@ const add = (
 	return stateGame.rabbits[stateGame.rabbits.length - 1];
 };
 
-// its rig plays an animation: a loop, or a one-off followed by the loop `next`
-const play = (rabbit: Rabbit, name: string, next?: string) => {
+// its rig plays an animation: a loop, or a one-off followed by the loop `next`. `mix`: seconds
+// over which it eases in from what the rig was doing (a reaction starts in the middle of a breath)
+const play = (rabbit: Rabbit, name: string, next?: string, mix = 0) => {
 	rabbit.act = {
 		name,
 		loop: !next && name !== 'doze',
 		next,
+		mix,
 		n: rabbit.act.n + 1,
 	};
 };
+const REACT_MIX = 0.08;
+// the loop a rabbit goes back to after a reaction
+const restOf = (rabbit: Rabbit) => (rabbit.asleep ? 'sleep' : 'idle');
 
 const cover = (cells: Cell[], duration = 160) => {
 	const keys = cells.map(cellKey);
@@ -76,11 +106,23 @@ const drop = (rabbit: Rabbit, row: number, duration: number) => {
 };
 
 // its number appears, or changes: the tag swells once and settles
-const NUMBER_MS = 380;
+const NUMBER_MS = 250;
 const popNumber = async (rabbit: Rabbit, value: number) => {
 	rabbit.number = value;
 	await animate(NUMBER_MS, (progress) => (rabbit.numberPop = progress));
 	rabbit.numberPop = 0;
+};
+
+// its number doubles: the sleeper starts a little (its rig's `start`, eyes closed), the old number
+// lifts off and the new one drops into its place (components/RabbitView.svelte)
+const SWAP_MS = 500;
+const swapNumber = async (rabbit: Rabbit, value: number) => {
+	rabbit.numberOld = rabbit.number;
+	rabbit.number = value;
+	if (rabbit.asleep) play(rabbit, 'start', 'sleep', REACT_MIX);
+	await animate(SWAP_MS, (progress) => (rabbit.numberSwap = progress));
+	rabbit.numberSwap = 0;
+	rabbit.numberOld = 0;
 };
 
 // Fluffle: the rabbits already on the board take their new numbers, one after another in the
@@ -93,27 +135,50 @@ export const setNumbers = async (numbers: number[]) => {
 	await Promise.all(
 		changed.map(async (rabbit, order) => {
 			await wait(order * 120);
-			await popNumber(rabbit, numbers[stateGame.rabbits.indexOf(rabbit)]);
+			await swapNumber(rabbit, numbers[stateGame.rabbits.indexOf(rabbit)]);
 		}),
 	);
 };
 
-// a win ran through these rabbits (by their place among the round's rabbits): their tags light
-export const winNumbers = async (ids: number[], duration: number) => {
+// A win ran through these rabbits (by their place among the round's rabbits). Each reacts on
+// the turn of the first column it lies on: awake, the head comes up and the ears lift; asleep,
+// one ear lifts and it breathes in deep. Their numbers turn gold on the last turn, after every
+// column, and stay gold while the win is shown.
+const GOLD_IN_MS = 120;
+const GOLD_OUT_MS = 200;
+export const winRabbits = async (ids: number[], cells: Cell[]) => {
 	const rabbits = ids.map((id) => stateGame.rabbits[id]).filter(Boolean);
 	if (!rabbits.length) return;
-	await animate(duration, (progress) =>
-		rabbits.forEach((rabbit) => (rabbit.numberWin = Math.sin(clamp01(progress * 1.6) * Math.PI))),
-	);
-	rabbits.forEach((rabbit) => (rabbit.numberWin = 0));
+	const order = winOrder(cells);
+	const gold = (value: number) => rabbits.forEach((rabbit) => (rabbit.numberWin = value));
+	rabbits.forEach(async (rabbit) => {
+		await wait(order.delayOf(Math.min(...rabbit.cells.map((cell) => cell.reel))));
+		if (!stateGame.rabbits.includes(rabbit)) return;
+		play(rabbit, rabbit.asleep ? 'win_sleep' : 'win', restOf(rabbit), REACT_MIX);
+	});
+	await wait(order.last);
+	await animate(GOLD_IN_MS, gold);
+	await wait(WIN_MS - GOLD_IN_MS);
+	await animate(GOLD_OUT_MS, (progress) => gold(1 - progress));
+	gold(0);
 };
 
+// A pillow is awaited (a column's lane has lit): the sleepers stir, one ear lifting half as far
+// as for a win.
+export const stirSleepers = () =>
+	stateGame.rabbits.forEach((rabbit) => {
+		if (rabbit.asleep) play(rabbit, 'stir', 'sleep', REACT_MIX);
+	});
+
 // it falls asleep where it is: the eyes close, then the slow breathing of sleep
+// It counts as asleep from the moment its eyes start to close, and nothing waits for it: a win
+// or a doubling that comes meanwhile plays its asleep motion.
 const fallAsleep = async (rabbit: Rabbit) => {
 	play(rabbit, 'doze');
-	await wait(DOZE_MS[rabbit.pose]);
 	rabbit.asleep = true;
-	play(rabbit, 'sleep');
+	const dozing = rabbit.act.n;
+	await wait(DOZE_MS[rabbit.pose]);
+	if (rabbit.act.n === dozing) play(rabbit, 'sleep');
 };
 
 // A rabbit lands at cells[0] and falls onto the rest. `guaranteed`: the never-alone rule brings
@@ -151,8 +216,9 @@ export const flopRabbit = async ({
 		await wait(LAND_MS * flourish() + 60);
 	} else {
 		stateGame.covers[cellKey(at)] = 1;
-		await wait(220);
+		await wait(HOP_WAIT_MS);
 	}
+	let shown: Promise<void> | undefined;
 
 	if (dir !== 0) {
 		// it turns to the side it will fall to with a small hop (it faces the other way as it comes
@@ -180,8 +246,9 @@ export const flopRabbit = async ({
 				stateGame.wipes[cellKey(cell)] = dir > 0 ? 1 : -1;
 				stateGame.covers[cellKey(cell)] = clamp01((progress - from) / (to - from));
 			};
-			await animate((count / sheet.fps) * 1000, (progress) => {
+			await animate(FLOP_MS, (progress) => {
 				rabbit.frame = Math.min(count - 1, Math.floor(progress * count));
+				if (progress >= NUMBER_AT) shown ??= popNumber(rabbit, number);
 				spread(cells[1], progress, 0.22, 0.62);
 				if (big) {
 					rabbit.grow = lerp(1, grown, sineInOut(clamp01((progress - 0.25) / 0.75)));
@@ -197,16 +264,12 @@ export const flopRabbit = async ({
 		play(rabbit, 'idle');
 		rabbit.frame = -1;
 		rabbit.grow = 1;
-		await wait(140);
 	}
 
-	// its number shows once it lies (or stands, with no room to fall)
-	await popNumber(rabbit, number);
+	// its number shows as it comes to lie (or at once, standing with no room to fall)
+	await (shown ?? popNumber(rabbit, number));
 
-	if (asleep) {
-		await wait(100);
-		await fallAsleep(rabbit);
-	}
+	if (asleep) void fallAsleep(rabbit);
 };
 
 // Flop Time starts with the rabbits the pillows bring: each one drops onto its cells lying down,
@@ -214,7 +277,7 @@ export const flopRabbit = async ({
 export const sleepersEnter = async (rabbits: { cells: Cell[]; number: number }[]) => {
 	await Promise.all(
 		rabbits.map(async ({ cells, number }, index) => {
-			await wait(index * 220);
+			await wait(index * 150);
 			const lying = cells.length > 1;
 			const rabbit = add({
 				cells,
@@ -231,7 +294,7 @@ export const sleepersEnter = async (rabbits: { cells: Cell[]; number: number }[]
 			play(rabbit, lying ? 'settle' : 'land', 'idle');
 			await Promise.all([wait((lying ? SETTLE_MS : LAND_MS) * 0.7), cover(cells)]);
 			await popNumber(rabbit, number);
-			await fallAsleep(rabbit);
+			void fallAsleep(rabbit);
 		}),
 	);
 };

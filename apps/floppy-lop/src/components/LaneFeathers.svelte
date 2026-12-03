@@ -6,7 +6,8 @@
 
 	import { marks } from '../game/marks.svelte';
 	import { flourish } from '../game/motion';
-	import { BOARD_SIZES, CELL, GAP, PALETTE, REELS, cellX } from '../game/constants';
+	import { featherGraphic } from '../game/feather';
+	import { BOARD_SIZES, CELL, GAP, REELS, cellX } from '../game/constants';
 
 	// Anticipation (style.md, Board): while a column that may bring the last pillow keeps
 	// spinning, pillow feathers drift down its night-blue lane, over the spinning symbols. Each
@@ -31,26 +32,9 @@
 		return seed / 0x100000000;
 	};
 
-	const feather = () => {
-		const graphics = new PIXI.Graphics();
-		// a quill and a soft vane, drawn pointing up
-		graphics
-			.moveTo(0, -24)
-			.bezierCurveTo(13, -14, 12, 10, 0, 24)
-			.bezierCurveTo(-12, 10, -13, -14, 0, -24)
-			.fill(0xfffdf5)
-			.stroke({ color: PALETTE.outline, width: 4, join: 'round' });
-		graphics
-			.moveTo(0, -16)
-			.lineTo(0, 30)
-			.stroke({ color: PALETTE.outline, width: 3, cap: 'round' });
-		graphics.visible = false;
-		return graphics;
-	};
-
 	const lanes = Array.from({ length: REELS }, () =>
 		Array.from({ length: PER_LANE }, (_, index) => ({
-			view: root.addChild(feather()),
+			view: root.addChild(featherGraphic()),
 			offset: (index + random() * 0.6) / PER_LANE,
 			period: 1.5 + random() * 0.7,
 			x: 0.2 + random() * 0.6,

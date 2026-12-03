@@ -2,7 +2,7 @@ H1.png
 size: 1024, 1024
 filter: Linear, Linear
 cloth
-bounds: 2, 476, 353, 339
+bounds: 2, 476, 347, 332
 frames
 bounds: 2, 2, 429, 472
 frames_front

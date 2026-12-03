@@ -104,4 +104,6 @@ export const LINES = [
 // company, and rabbits per pillow count (math-sdk/games/floppy_lop/MATH.md)
 export const NUMBER_CAP = 5000;
 export const NEVER_ALONE_SPIN = 3;
+// a high symbol's larger win act: five in a row, or a line a rabbit multiplied this much or more
+export const BIG_WIN_TIMES = 10;
 export const RABBITS_BY_PILLOWS = (pillows: number) => (pillows >= 5 ? 3 : pillows === 4 ? 2 : 1);

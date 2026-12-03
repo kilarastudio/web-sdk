@@ -8,6 +8,8 @@ import { animate, cubicOut, sineInOut } from './motion';
 export const marks = $state({
 	night: {} as Record<string, number>,
 	lane: [0, 0, 0, 0, 0],
+	// a rabbit on the reels hops once as its column stops: 0 to 1 over the hop, by "reel:row"
+	hop: {} as Record<string, number>,
 });
 
 const NIGHT_MS = 260;
@@ -23,7 +25,21 @@ export const pillowLanded = (reel: number, row: number) => {
 	});
 };
 
-export const clearPillowMarks = () => (marks.night = {});
+export const clearPillowMarks = () => {
+	marks.night = {};
+	marks.hop = {};
+};
+
+// The rabbit is the symbol that matters most: it answers its column's stop with one small hop
+// (the whole picture, by code), so its landing is felt before it falls over.
+export const RABBIT_HOP_MS = 180;
+export const rabbitLanded = (reel: number, row: number) => {
+	const key = `${reel}:${row}`;
+	marks.hop[key] = 0;
+	void animate(RABBIT_HOP_MS, (progress) => {
+		if (key in marks.hop) marks.hop[key] = progress;
+	}).then(() => delete marks.hop[key]);
+};
 
 const laneRun = [0, 0, 0, 0, 0];
 export const setLane = (reel: number, on: boolean) => {

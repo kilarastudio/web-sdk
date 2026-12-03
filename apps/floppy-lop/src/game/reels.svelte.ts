@@ -5,7 +5,7 @@ import { stateBet, stateBetDerived } from 'state-shared';
 import { stateGame } from './stateGame.svelte';
 
 import type { RawSymbol } from './types';
-import { clearPillowMarks, pillowLanded, setLane } from './marks.svelte';
+import { clearPillowMarks, pillowLanded, rabbitLanded, setLane } from './marks.svelte';
 import {
 	BOARD_SIZES,
 	CELL,
@@ -146,6 +146,7 @@ const loop = () => {
 const THUMP_MS = 450;
 let thumpId = 0;
 const thump = (reelIndex: number, board: RawSymbol[]) => {
+	for (const row of _.range(ROWS)) if (board[row + 1]?.name === 'W') rabbitLanded(reelIndex, row);
 	const acts = _.range(ROWS)
 		.filter((row) => board[row + 1]?.name === 'S')
 		.map((row) => ({ reel: reelIndex, row, name: 'S', id: ++thumpId }));
@@ -158,6 +159,48 @@ const thump = (reelIndex: number, board: RawSymbol[]) => {
 		stateGame.thumps.acts = stateGame.thumps.acts.filter((act) => !ids.has(act.id));
 		stateGame.thumps.n++;
 	}, THUMP_MS / stateBetDerived.timeScale());
+};
+
+// While a column that may bring the last pillow is awaited, the pillows that have landed breathe
+// (their rigs' `wait` loop, components/WinRigs.svelte). When the waiting is over they ease back
+// to rest before their still pictures return.
+const WAIT_END_MS = 220;
+let waitId = 0;
+let waitRun = 0;
+const clearWaits = () => {
+	waitRun++;
+	if (!stateGame.waits.acts.length && !stateGame.waits.ending) return;
+	stateGame.waits.acts = [];
+	stateGame.waits.ending = false;
+	stateGame.waits.n++;
+};
+const updateWaits = () => {
+	const { waits } = stateGame;
+	if (reelView.anticipating.some(Boolean)) {
+		const fresh = reels.flatMap((reel, reelIndex) =>
+			reel.run
+				? []
+				: _.range(ROWS)
+						.filter(
+							(row) =>
+								reelView.board[reelIndex][row + 1]?.name === 'S' &&
+								!waits.acts.some((act) => act.reel === reelIndex && act.row === row),
+						)
+						.map((row) => ({ reel: reelIndex, row, name: 'S', id: ++waitId })),
+		);
+		if (!fresh.length && !waits.ending) return;
+		waitRun++;
+		waits.acts = [...waits.acts, ...fresh];
+		waits.ending = false;
+		waits.n++;
+	} else if (waits.acts.length && !waits.ending) {
+		const run = ++waitRun;
+		waits.ending = true;
+		waits.n++;
+		setTimeout(() => {
+			if (run === waitRun) clearWaits();
+		}, WAIT_END_MS);
+	}
 };
 
 // A column has landed: its strip becomes the six symbols it shows, at scroll 0.
@@ -177,6 +220,7 @@ const finish = (reelIndex: number) => {
 	setLane(reelIndex, false);
 	thump(reelIndex, board);
 	onLanded(reelIndex);
+	updateWaits();
 	run.resolve?.();
 };
 
@@ -199,6 +243,7 @@ export const startSpin = () => {
 	});
 	reelView.vacant = {};
 	clearPillowMarks();
+	clearWaits();
 	slammed = false;
 	loop();
 };
@@ -332,6 +377,7 @@ export const settleReels = (board?: RawSymbol[][]) => {
 		setLane(reelIndex, false);
 	});
 	reelView.vacant = {};
+	clearWaits();
 	publish();
 };
 

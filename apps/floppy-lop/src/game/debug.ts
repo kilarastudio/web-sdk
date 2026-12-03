@@ -30,6 +30,13 @@ export const exposeDebug = () => {
 		})),
 		covers: Object.keys(stateGame.covers).length,
 		winActs: stateGame.win.acts.map((act) => act.name).join(''),
+		winRun: stateGame.win.act,
+		boardAlpha: Math.round(stateGame.board.alpha * 100) / 100,
+		waits: stateGame.waits.acts.length,
+		idles: stateGame.idles.acts.map((act) => act.name).join(''),
+		anticipating: reelView.anticipating.some(Boolean),
+		dim: Math.round(stateGame.win.dim * 100) / 100,
+		acts: stateGame.rabbits.map((rabbit) => rabbit.act.name).join(','),
 		lanes: marks.lane.map((lane) => Math.round(lane * 100) / 100),
 		freeSpins: stateUi.freeSpinCounterShow
 			? [stateUi.freeSpinCounterCurrent, stateUi.freeSpinCounterTotal]

@@ -2,10 +2,14 @@ S.png
 size: 512, 1024
 filter: Linear, Linear
 feather_a
-bounds: 187, 483, 128, 77
+bounds: 2, 483, 62, 112
 feather_b
-bounds: 2, 483, 58, 138
+bounds: 346, 483, 138, 58
 feather_c
-bounds: 62, 483, 123, 84
+bounds: 66, 483, 72, 108
+feather_d
+bounds: 246, 483, 98, 63
+feather_e
+bounds: 140, 483, 104, 92
 pillow
 bounds: 2, 2, 502, 479

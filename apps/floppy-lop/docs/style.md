@@ -210,11 +210,62 @@ the composition and the time-of-day change. They are not the final art.
 
 #### Background, final art (2026-12-02)
 
-The first painted meadow was "too generic" (user). Of three more specific ideas the user chose
-**A, the lazy rabbit's home**: the old tree is its house (round door between the roots, round
-window, bark swirl), the empty hammock is patched and has wool
-caught on its ropes, a path is trodden between door and hammock, a lost slipper lies in the
-grass. Not chosen: B, a dandelion meadow with drifting seeds; C, a world sewn from bedding.
+**Size of the objects (2026-12-03).** The user: "object di background terlalu besar, sehingga
+terasa background nya terlalu padat, tidak ada ruang". An open layout with medium objects (tree
+about 42% of the screen's height, standing free) was built and shown in the game, and rejected:
+"ternyata yang ini terlalu kecil. lebih bagus yang asli. cukup sedikit dikecilkan". What ships
+is the first composition with every object about 18% smaller, no chimney, and on phones the
+hammock and the door placed below the board (the board covers 25% to 69% of a phone's height).
+The user approved this size the same day ("sudah pas").
+Everything below describes that composition.
+
+- **Made as before** (`output/floppy-lop/final/bg`; the first, larger pictures are kept in
+  `v2-large/`, the rejected open layout in `v3-open/`), with these changes to the pipeline: the
+  wide hammock is drawn alone from a close-up crop of the master (`v4/crop`; asked for alone in
+  the full picture the model redrew it); the land picture is brought back to the master's
+  colours (every edit paled the grass a little); below the line of the hills everything counts
+  as land, and anything that runs across more than half the picture is land (in the afternoon
+  picture the straw ground is close to the sky's colour).
+- **Depth in the sky** (user, 2026-12-03: "aku merasa langit, awan, dan mataharinya terlalu
+  flat"; the art's sky was one blue from top to bottom, the sun a plain disc, the clouds' shading
+  barely visible). Three things, all in `export_bg.py`:
+  - the sky is a designed gradient: day `#5ca8f5` at the top through `#96cdfc` to `#d8eeff` at the
+    horizon; afternoon `#e28250` through `#f3ac6c` to `#fbdaa2`. On phones it reaches the
+    horizon's colour at a third of the height, since the hills are behind the board;
+  - the sun and the three clouds are drawn again with volume in the symbols' cel shading
+    (`v5/sprites-day.png`, repainted as `v5/sprites-flop.png`): two shadow tones and a highlight,
+    contour lines between the puffs. They take the places and widths of the first ones;
+  - soft far clouds behind the drawn ones (one small SVG, no outline, 30% white or pale peach),
+    drifting at a third of the near clouds' speed;
+    Flat rings of light round the sun were also built and taken out the same day (user: "cincin
+    matahari berlebihan, membuat kualitas gambarnya jadi jelek, seperti low quality"): no rings,
+    halo or glow round the sun.
+    The rest is not yet judged by the user.
+- **The way into Flop Time** (the user's idea, 2026-12-03: "dari mode normal, pemain klik lanjut.
+  board dan HUD menghilang, animasi matahari turun dan cahaya berubah jadi senja. setelah itu
+  board dan HUD muncul lagi"). After the press on the Flop Time screen the board fades away as one
+  thing and steps back 4% (0.26 s; the HUD is away already), the sun travels from its midday place
+  down to the hills while the picture turns to late afternoon (2 s), then the board and the HUD
+  come back (0.32 s) and the sleepers drop in. About 2.6 s, half that in turbo. The sun is one
+  sun: both times of day draw it at the same spot, moved by `world.mix` (`sunAt` in
+  `Background.svelte`); it rises the same way when Flop Time ends. Code: `freeSpinTrigger` in
+  `bookEventHandlerMap.ts`, `hideBoard` / `showBoard` in `board.svelte.ts`. Not yet judged by the
+  user.
+  - **The way back** is the same in reverse (user, 2026-12-03: "begitu juga animasi balik dari FS
+    ke normal"): after the press on the total-win screen the board goes away with its sleepers,
+    the sun climbs back to its midday place while the light turns to midday (2 s), then the board
+    and the HUD come back; the rabbits are awake by then and leave with the next spin.
+  - **Fixed with it:** coming back, the midday picture was put on the stage after the afternoon
+    one and covered it at once, so the light jumped to midday instead of turning (it did so
+    before this change too, less visibly). The two now have a fixed order.
+  - **Lead:** on phones the afternoon sun now rests at the hills too, where the board covers it
+    (before, just above the board): with the board away it is watched going down, and during
+    Flop Time it has set. The moon and the sky's colour still show the time above the board; the
+    sun's step back up on a retrigger is not seen on a phone.
+- **Flop Time sun and moon:** the sun sits half behind the hills (on wide screens in the gap
+  between the hammock and the board; on phones behind the board); on phones the moon climbs at
+  the left, clear of the crown.
+- **Sizes:** pictures 587 KB, the four background rigs 737 KB.
 
 - **Wide (desktop, tablet):** the board covers the middle, so the tree with its door stands in
   the right strip and the hammock hangs between two posts in the left strip. (A first wide
@@ -297,6 +348,54 @@ The reel symbols and the rabbit have their final art and animations; the backgro
 SVG guide art. Lines marked **lead** are the lead's decisions; they stand until the user changes
 them.
 
+**Second round of animation** (built 2026-12-02 from the list the user agreed, "setuju"; the
+briefs are in [animation-brief.md](animation-brief.md)). Not yet judged by the user on a phone.
+
+| Thing                         | Kind       | Where                                                             | Motion                                                                                                                                                                                                                                      |
+| ----------------------------- | ---------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rabbit, awake, a win crosses  | rig        | `rabbit_sit` / `rabbit_lie`: `win`                                | 0.9 s: head up 6% of the body, both ears lift 25° and fall slowly, one blink, the chest swells once; rear and legs still; back to `idle`                                                                                                    |
+| Rabbit, asleep, a win crosses | rig        | `win_sleep`                                                       | 0.9 s: eyes stay closed, one ear lifts 18° and comes down, one deep breath; back to `sleep`                                                                                                                                                 |
+| Number doubles (Fluffle)      | rig + code | `start`; `swapNumber` in `rabbits.svelte.ts`, `RabbitView.svelte` | 0.5 s: the sleeper starts (up 4%, down), ears late; the old number gathers speed upward and fades, the new one comes down and slows into place                                                                                              |
+| Win order                     | code       | `ringWin`, `winOrder` in `board.svelte.ts`                        | Winning columns start 70 ms apart from the left: stitches, then the symbol's act; a rabbit reacts on its first column's turn, its number turns gold on the last turn                                                                        |
+| Pillow waits                  | rig        | `S`: `wait` (and `rest`)                                          | 1 s loop, swells 5% and back, on every landed pillow while a column is awaited; eases back to rest when the waiting ends                                                                                                                    |
+| Sleeper stirs                 | rig        | `stir`                                                            | When a lane lights in Flop Time: the asleep-win motion at half its size                                                                                                                                                                     |
+| Pillow trigger                | rig + code | `S`: `trigger`; `TriggerFeathers.svelte`                          | 1.4 s: patted three times, each higher (hops 16, 34, 58 px); from 0.65 s five feathers per pillow arc to the middle of the board and sink                                                                                                   |
+| Non-winning symbols           | code       | `win.dim`, `tintOf` in `Board.svelte`                             | To 55% brightness in 120 ms as a win starts, back in 200 ms after the last column's act; rabbits and winners keep their light                                                                                                               |
+| Idle                          | rig + code | `idle` on H1–H4; `idle.svelte.ts`                                 | Board at rest: one symbol every 0.4–0.9 s, never the same twice running. Chair cloth sways (0.6 s), mask blinks (0.4 s), hammer beats once (0.3 s), book's front cover lifts 12° (0.6 s), a letter leans 4° about its foot and back (0.5 s) |
+| Big win, highs                | rig        | `win_big` on H1–H4                                                | Five in a row, or a line a rabbit multiplied ×10 or more: the same act 1.3× as far, the symbol six points larger; 0.9 s                                                                                                                     |
+
+**After the user's first look** (2026-12-02, on the preview page: "scatter trigger, scatter win,
+potongan kain di kursi kurang rapi, perbesar gerakan big win"):
+
+- **Pillow trigger:** higher pats (hops 24, 48, 80 px) that throw feathers: one on the first pat,
+  two on the second, all five on the third; the game's feathers still fly to the middle.
+- **Pillow win:** now played when free spins are added in Flop Time (1.1 s; before, no event
+  used it). Fluffed twice, two feathers on the first puff and three on the second, flying out of
+  the cell.
+- **Feathers** are drawn as feathers (quill, vane with a notch, outline), five layers instead of
+  three ovals, and fly about 1.5 cells.
+- **Chair cloth:** the cloth layer is made whole in `sym_layers.py` (`tidy_cloth`): only cloth
+  colours kept, shape closed and smoothed, gaps filled from the nearest cloth, outline redrawn.
+- **Big win:** 1.6× as far (book 1.45×, the cloth 1.15× so it does not read as torn) and twelve
+  points larger; the mask, whose pupils cannot go farther, tilts 2.4× instead.
+
+**Lead's decisions in this round:**
+
+- Every symbol keeps its full 0.9 s act. The round moves on after 0.9 s as before, so a win is no
+  slower; the later columns (up to 0.28 s behind the first) finish their acts while the win
+  amount is already showing.
+- The pillows that start Flop Time are patted together, without the column sweep.
+- A rabbit reacts on the turn of the first column it lies on; only its number waits for the last
+  turn.
+- With reduced motion: no idle, no trigger feathers, numbers change in place.
+- "Grows 12% instead of 6%" is built as six points on top of each act's own growth (the acts
+  already grow 10% to 20%).
+- The mask's pupils in the big act stop at the edge of the whites (1.2× instead of 1.3×).
+
+How it was checked: `output/floppy-lop/final/brief.py` plays a chosen book through the replay path
+and saves a frame sheet, an animated preview or frame gaps; sheets are in `final/brief/` and
+`rig/_brief/`. All wins and the trigger hold 60 fps with the CPU slowed 4×.
+
 **How an animation is made** (user, 2026-12-02): skeleton animation (Rigby2D, `tools/rigby`) where
 a rig can do it, a sprite sheet where that is better. Motion inside one pose is a rig. A change of
 pose is a sheet: the rabbit going from sitting to lying, at 30 frames a second or more ("gerak
@@ -307,13 +406,13 @@ garis tebal"): the rabbit keeps its drawing and gets a bolder pen so it sits wit
 silhouette line and inner lines are thickened by code (`final/bold.py`); whiskers, eye and nose
 keep their weight. The symbols were not softened.
 
-| What                           | How                                                                                                                                    | Where                                                                     |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Reel symbols (H1–H4, L1–L4, S) | Generated with GPT Image 2.6 from the Symbols table; each moving part is its own layer (see below); one rig each                       | `static/assets/rig/<ID>.*`, still in `static/assets/svg/symbols/<ID>.svg` |
-| Rabbit, sitting (1 cell)       | Rig `rabbit_sit`: `idle`, `land`, `doze`, `sleep`                                                                                      | `static/assets/rig`                                                       |
-| Rabbit, lying                  | Rig `rabbit_lie`: `settle`, `idle`, `doze`, `sleep`. Shown 1.18× over two cells and 1.7× over three                                    | `static/assets/rig`                                                       |
-| Sitting → lying                | Sprite sheet, 40 frames at 30 frames a second                                                                                          | `static/assets/sheet/flop.webp`, `flop.json`                              |
-| Background                     | Generated with GPT Image 2.6 in the symbols' bold-line style, split into layers; tree and hammock are rigs (see Background, final art) | `static/assets/svg/bg`, `static/assets/rig/bg_*`                          |
+| What                           | How                                                                                                                                      | Where                                                                     |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Reel symbols (H1–H4, L1–L4, S) | Generated with GPT Image 2.6 from the Symbols table; each moving part is its own layer (see below); one rig each                         | `static/assets/rig/<ID>.*`, still in `static/assets/svg/symbols/<ID>.svg` |
+| Rabbit, sitting (1 cell)       | Rig `rabbit_sit`: `idle`, `land`, `doze`, `sleep`, `win`, `win_sleep`, `stir`, `start`                                                   | `static/assets/rig`                                                       |
+| Rabbit, lying                  | Rig `rabbit_lie`: `settle`, `idle`, `doze`, `sleep`, `win`, `win_sleep`, `stir`, `start`. Shown 1.18× over two cells and 1.7× over three | `static/assets/rig`                                                       |
+| Sitting → lying                | Sprite sheet, 40 frames at 30 frames a second                                                                                            | `static/assets/sheet/flop.webp`, `flop.json`                              |
+| Background                     | Generated with GPT Image 2.6 in the symbols' bold-line style, split into layers; tree and hammock are rigs (see Background, final art)   | `static/assets/svg/bg`, `static/assets/rig/bg_*`                          |
 
 **The flop sheet.** Its frames come from an image-to-video model (Wan 3.0 on OpenRouter) that was
 given two of our own drawings: the sitting rabbit as the first frame and the lying rabbit as the
@@ -375,8 +474,32 @@ tools/rigby/build.py output/floppy-lop/rig/<name> --view`, then `export_game.py`
 - **Decided** (user, 2026-12-01): every animation is 2D animation played live in the game
   (skeleton rig, sprite sheet or code tween). No video anywhere, also not for the Flop Time
   entrance or big wins.
-- The flop's timing: 40 sheet frames at 30 frames a second (1.33 s; every frame of the clip's
-  motion is kept, so the fast part has all its in-betweens), then the lying rig's idle.
+- The flop's timing: all 40 sheet frames in 0.75 s, then the lying rig's idle. (Until 2026-12-02 it
+  played at the sheet's own 30 frames a second, 1.33 s.)
+
+### Tempo (2026-12-02)
+
+The user: the flop felt too slow beside the reels, and "setiap momen pemain harus merasakan feel
+dan dopamine". Rounds were measured in the game (`output/floppy-lop/final/timeline.py`) and the
+user approved all of these ("kerjakan semua"). Rule that came out of it: the reels beat every
+0.2 s; nothing after them may hold the round without giving the player something, and the reward
+(a rabbit's number, the win amount) shows as early as it can. Slow is kept only where it builds
+tension (a column awaited for a pillow, 1 s) or celebrates (the trigger, 1.4 s).
+
+| Part                          | Before                       | Now                                                    |
+| ----------------------------- | ---------------------------- | ------------------------------------------------------ |
+| Flop (40 frames)              | 1.33 s                       | 0.75 s                                                 |
+| Still before and after a flop | 0.36 s                       | 0.18 s, filled by the rabbit's hop as its column stops |
+| Rabbit's number               | after the flop, 0.38 s       | as the belly touches down (80% of the flop), 0.25 s    |
+| Several rabbits in a spin     | one after another            | together, 0.12 s apart                                 |
+| Falling asleep (Flop Time)    | held the round 0.6 s         | plays while the round goes on                          |
+| Win amount                    | counted after the 0.9 s act  | starts 0.2 s after the win lights (a big win waits)    |
+| Into Flop Time                | light (1.6 s), then sleepers | together; sleepers 0.15 s apart                        |
+| Pillow's breath while waiting | 1.0 s                        | 0.6 s                                                  |
+
+Measured, reels start to round end: win only 4.16 → 3.45 s; one rabbit 3.56 → 2.54 s; one rabbit
+and a win 5.86 → 4.13 s; two rabbits and a win 7.53 → 3.78 s (turbo 4.10 → 2.20 s). Not yet
+judged by the user on a phone.
 
 ## Sound
 

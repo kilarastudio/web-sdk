@@ -16,6 +16,10 @@ export const world = $state({
 });
 
 const TIME_LAPSE = 1600;
+// the sunset into Flop Time and the sunrise out of it, watched on the bare meadow: the sun comes
+// down, or climbs back, as the light turns
+export const SUNSET_MS = 2000;
+export const SUNRISE_MS = 2000;
 const STEP = 700;
 
 const tween = async (
@@ -34,11 +38,14 @@ const tween = async (
 	});
 };
 
-// Into Flop Time: the light goes from midday to late afternoon as a short time-lapse.
-export const toFlopTime = () => tween({ mix: 1, sway: 0, dusk: 0, sunLift: 0 }, TIME_LAPSE);
+// Into Flop Time: the light goes from midday to late afternoon as a short time-lapse, and the
+// sun comes down with it (components/Background.svelte moves it by `mix`).
+export const toFlopTime = (duration = TIME_LAPSE) =>
+	tween({ mix: 1, sway: 0, dusk: 0, sunLift: 0 }, duration);
 
-// Back to midday once Flop Time is over.
-export const toMidday = () => tween({ mix: 0, sway: 1, dusk: 0, sunLift: 0 }, TIME_LAPSE);
+// Back to midday once Flop Time is over: the sun climbs back to its midday place.
+export const toMidday = (duration = TIME_LAPSE) =>
+	tween({ mix: 0, sway: 1, dusk: 0, sunLift: 0 }, duration);
 
 // a free spin has started: the sky counts it
 export const duskFor = (spin: number, total: number) =>

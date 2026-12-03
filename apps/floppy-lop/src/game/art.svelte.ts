@@ -138,6 +138,9 @@ type Format = {
 		flop?: { start: Sprite; end: Sprite } | null;
 	};
 	clouds: [name: string, x: number, y: number, width: number][];
+	// soft clouds far behind the drawn ones: no outline, a little lighter than the sky, drifting
+	// slowly (one picture, `far`, at several places and widths)
+	far?: [x: number, y: number, width: number][];
 	sunRetriggerStep: number;
 	// the tree and hammock rig is drawn this many times its own size
 	rigScale: number;

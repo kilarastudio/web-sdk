@@ -7,21 +7,31 @@ import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 import config from './config';
 import { eventEmitter } from './eventEmitter';
 import { playBookEvent } from './utils';
+import { wait } from './motion';
 import { winLevelFor } from './winLevelMap';
 import { stateGame } from './stateGame.svelte';
-import { landSpin, settleReels } from './reels.svelte';
+import { landSpin, reelView, settleReels } from './reels.svelte';
 import {
 	flopRabbit,
 	placeSleepers,
 	rabbitsLeave,
 	setNumbers,
 	sleepersEnter,
+	stirSleepers,
 	wakeRabbits,
-	winNumbers,
+	winRabbits,
 } from './rabbits.svelte';
-import { beginSpin, clearWin, ringWin, showMessage, WIN_MS } from './board.svelte';
-import { duskFor, setWorld, sunBack, toFlopTime, toMidday } from './world.svelte';
-import { RABBITS_BY_PILLOWS } from './constants';
+import { beginSpin, clearWin, hideBoard, ringWin, showBoard, showMessage } from './board.svelte';
+import {
+	duskFor,
+	setWorld,
+	sunBack,
+	SUNRISE_MS,
+	SUNSET_MS,
+	toFlopTime,
+	toMidday,
+} from './world.svelte';
+import { BIG_WIN_TIMES, RABBITS_BY_PILLOWS, REELS } from './constants';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Cell, Position } from './types';
 
@@ -33,8 +43,23 @@ const BET = BOOK_AMOUNT_MULTIPLIER;
 const MAX_WIN = config.betModes.base.max_win * BOOK_AMOUNT_MULTIPLIER;
 const levelOf = (amount: number) => winLevelFor({ amount, bet: BET, maxWin: MAX_WIN });
 
+// Things that play on while the round moves on (user, 2026-12-02: no moment may hold the player
+// without giving anything): rabbits that fall together, a win's motion under its count-up.
+// `settled` is awaited before whatever must not start on top of them (the next spin, the
+// feature's screens).
+let flops: Promise<void>[] = [];
+let fluffles: BookEventOfType<'rabbitFlop'>[] = [];
+let ringing: Promise<void> = Promise.resolve();
+const settled = () => Promise.all([...flops, ringing]);
+// several rabbits of one spin start to fall this far apart
+const FLOP_STEP_MS = 120;
+// a win's amount starts to count this long after the win lights (a big win waits for the
+// symbols' motion: its screen darkens the board)
+const COUNT_AFTER_MS = 200;
+
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
+		await settled();
 		const isBonusGame = checkIsMultipleRevealEvents({ bookEvents });
 		if (isBonusGame) {
 			eventEmitter.broadcast({ type: 'stopButtonEnable' });
@@ -43,18 +68,44 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 		stateGame.gameType = bookEvent.gameType;
 		beginSpin();
-		await landSpin({ board: bookEvent.board, anticipation: bookEvent.anticipation });
-	},
-	rabbitFlop: async (bookEvent: BookEventOfType<'rabbitFlop'>) => {
-		await flopRabbit({
-			cells: [toCell(bookEvent.at), ...bookEvent.cells.map(toCell)],
-			guaranteed: bookEvent.guaranteed,
-			asleep: bookEvent.asleep,
-			number: bookEvent.number,
+		await landSpin({
+			board: bookEvent.board,
+			anticipation: bookEvent.anticipation,
+			// a column's lane lights (it may bring the last pillow): the sleepers stir
+			onReelLanded: (reel) => {
+				if (reelView.anticipating[reel + 1]) stirSleepers();
+			},
 		});
-		// Fluffle: the rabbits already asleep double; the newcomer brings a free spin
-		await setNumbers(bookEvent.numbers);
-		if (bookEvent.extraSpins > 0) stateUi.freeSpinCounterTotal += bookEvent.extraSpins;
+	},
+	rabbitFlop: async (
+		bookEvent: BookEventOfType<'rabbitFlop'>,
+		{ bookEvents }: BookEventContext,
+	) => {
+		// the rabbits of one spin fall together, each a step after the one before
+		flops.push(
+			flopRabbit({
+				cells: [toCell(bookEvent.at), ...bookEvent.cells.map(toCell)],
+				guaranteed: bookEvent.guaranteed,
+				asleep: bookEvent.asleep,
+				number: bookEvent.number,
+			}),
+		);
+		fluffles.push(bookEvent);
+		const next = bookEvents.find((event) => event.index === bookEvent.index + 1);
+		if (next?.type === 'rabbitFlop') {
+			await wait(FLOP_STEP_MS);
+			return;
+		}
+		await Promise.all(flops);
+		flops = [];
+		const arrived = fluffles;
+		fluffles = [];
+		// Fluffle: the rabbits already asleep double, once for each newcomer in its turn; each
+		// newcomer brings a free spin
+		for (const event of arrived) {
+			await setNumbers(event.numbers);
+			if (event.extraSpins > 0) stateUi.freeSpinCounterTotal += event.extraSpins;
+		}
 	},
 	rabbitsEnter: async (bookEvent: BookEventOfType<'rabbitsEnter'>) => {
 		await sleepersEnter(
@@ -69,11 +120,25 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			bookEvent.wins.flatMap((win) => win.positions.map(toCell)),
 			(cell) => `${cell.reel}:${cell.row}`,
 		);
-		// the rabbits a winning line crossed multiplied it: their numbers light
+		// the rabbits a winning line crossed multiplied it: they react, and their numbers light
 		const crossed = _.uniq(bookEvent.wins.flatMap((win) => win.meta.rabbits));
-		await Promise.all([ringWin(cells), winNumbers(crossed, WIN_MS)]);
+		// a high symbol plays its larger act for five in a row, or on a line a rabbit multiplied
+		// ten times or more
+		const big = bookEvent.wins
+			.filter(
+				(win) =>
+					win.symbol.startsWith('H') && (win.kind >= REELS || win.meta.multiplier >= BIG_WIN_TIMES),
+			)
+			.flatMap((win) => win.positions.map(toCell));
+		void winRabbits(crossed, cells);
+		// the win's motion plays on under its amount (setWin, next)
+		ringing = ringWin(cells, { big });
 	},
 	setWin: async (bookEvent: BookEventOfType<'setWin'>) => {
+		// the amount is the reward: it starts to count as soon as the win has lit, not after the
+		// symbols have finished
+		if (levelOf(bookEvent.amount).type === 'big') await ringing;
+		else await wait(COUNT_AFTER_MS);
 		eventEmitter.broadcast({ type: 'winShow' });
 		await eventEmitter.broadcastAsync({
 			type: 'winUpdate',
@@ -84,6 +149,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			quick: stateGame.gameType === 'freegame',
 		});
 		eventEmitter.broadcast({ type: 'winHide' });
+		await ringing;
 	},
 	setTotalWin: async (bookEvent: BookEventOfType<'setTotalWin'>) => {
 		stateBet.winBookEventAmount = bookEvent.amount;
@@ -96,6 +162,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		bookEvent: BookEventOfType<'freeSpinTrigger'>,
 		{ bookEvents }: BookEventContext,
 	) => {
+		await settled();
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_win_v2' });
 		await ringWin(bookEvent.positions.map(toCell), { pop: true });
 		// what the pillows bring, from the event that places them
@@ -114,21 +181,24 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		});
 		eventEmitter.broadcast({ type: 'freeSpinIntroHide' });
 		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_freespin' });
-		// the base game's rabbits go home; the meadow turns to late afternoon
-		await Promise.all([clearWin(), rabbitsLeave({ vacate: true })]);
+		// The way into Flop Time is watched on the bare meadow (the user's idea, 2026-12-03): the
+		// base game's rabbits go home and the board goes away (the HUD is away already), the sun
+		// comes down and the light turns to late afternoon, then the board and the HUD come back.
+		await Promise.all([clearWin(), rabbitsLeave({ vacate: true }), hideBoard()]);
 		stateGame.gameType = 'freegame';
-		await toFlopTime();
+		await toFlopTime(SUNSET_MS);
 		stateUi.freeSpinCounterShow = true;
 		stateUi.freeSpinCounterCurrent = 0;
 		stateUi.freeSpinCounterTotal = bookEvent.totalFs;
-		await eventEmitter.broadcastAsync({ type: 'uiShow' });
+		await Promise.all([showBoard(), eventEmitter.broadcastAsync({ type: 'uiShow' })]);
 		await eventEmitter.broadcastAsync({ type: 'drawerButtonShow' });
 		eventEmitter.broadcast({ type: 'drawerFold' });
 	},
 	freeSpinRetrigger: async (bookEvent: BookEventOfType<'freeSpinRetrigger'>) => {
+		await settled();
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_win_v2' });
 		const added = bookEvent.totalFs - stateUi.freeSpinCounterTotal;
-		await ringWin(bookEvent.positions.map(toCell), { pop: true });
+		await ringWin(bookEvent.positions.map(toCell), { pop: true, more: true });
 		stateUi.freeSpinCounterTotal = bookEvent.totalFs;
 		// "five more minutes": the sun climbs back a little
 		await Promise.all([showMessage(`+${added} FREE SPINS`), sunBack()]);
@@ -141,6 +211,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		duskFor(bookEvent.amount, bookEvent.total);
 	},
 	freeSpinEnd: async (bookEvent: BookEventOfType<'freeSpinEnd'>) => {
+		await settled();
 		await eventEmitter.broadcastAsync({ type: 'uiHide' });
 		eventEmitter.broadcast({ type: 'freeSpinOutroShow' });
 		await eventEmitter.broadcastAsync({
@@ -151,13 +222,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		});
 		eventEmitter.broadcast({ type: 'freeSpinOutroHide' });
 		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_main' });
-		// the sleepers wake where they lie (they leave with the next spin); back to midday
+		// The way back is watched on the bare meadow too (user, 2026-12-03: "begitu juga animasi
+		// balik dari FS ke normal"): the board goes away with its sleepers (the HUD is away
+		// already), the sun climbs back and the light turns to midday, then the board and the HUD
+		// come back. The sleepers have woken where they lie; they leave with the next spin.
+		await Promise.all([clearWin(), hideBoard()]);
 		wakeRabbits();
-		await clearWin();
 		stateGame.gameType = 'basegame';
 		stateUi.freeSpinCounterShow = false;
-		await toMidday();
-		await eventEmitter.broadcastAsync({ type: 'uiShow' });
+		await toMidday(SUNRISE_MS);
+		await Promise.all([showBoard(), eventEmitter.broadcastAsync({ type: 'uiShow' })]);
 		await eventEmitter.broadcastAsync({ type: 'drawerUnfold' });
 		eventEmitter.broadcast({ type: 'drawerButtonHide' });
 	},

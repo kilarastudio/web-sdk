@@ -6,6 +6,7 @@
 		sun: `bg/${set}/${format}/sun`,
 		moon: `bg/${set}/${format}/moon`,
 		cloud: (name: string) => `bg/${set}/${format}/${name}`,
+		far: `bg/${set}/${format}/far`,
 	});
 	// the tree and hammock rig of one time of day in one format
 	export const backgroundRig = (set: 'base' | 'flop', format: 'wide' | 'tall') =>
@@ -32,6 +33,10 @@
 	// with its right edge and its bottom in view, where the tree and the hammock are. Flop Time's
 	// set fades in over the base set (world.mix); in Flop Time the dusk tint deepens and the moon
 	// climbs a step every free spin, and a retrigger lifts the sun back a step.
+	// The sky has depth (user, 2026-12-03: "langit, awan, dan mataharinya terlalu flat"): a real
+	// gradient, a sun and clouds drawn with volume, and soft far clouds behind the drawn ones that
+	// drift at a third of their speed. (Flat rings of light round the sun were tried and taken out
+	// the same day: they made the picture look low quality.)
 	// What moves: the clouds drift; the sun and the moon sit behind the hills; the tree's crown and
 	// the hammock sway (a rig; the hammock hangs still in Flop Time) and shake in a gust on a big
 	// win.
@@ -57,6 +62,8 @@
 			const moon = place.moon[set];
 			if (moon) art.request(keys.moon, sprite(moon.start[2]));
 			for (const [name, , , width] of place.clouds) art.request(keys.cloud(name), sprite(width));
+			const widest = Math.max(0, ...(place.far ?? []).map((far) => far[2]));
+			if (widest) art.request(keys.far, sprite(widest));
 		}
 	});
 
@@ -74,10 +81,23 @@
 	});
 
 	const CLOUD_SPEED = 9;
-	const cloudX = (x: number, width: number, index: number) => {
+	// the far clouds move at a third of the near ones' speed: that difference is the depth
+	const FAR_SPEED = 3;
+	const drift = (x: number, width: number, speed: number) => {
 		const span = place.size[0] + width * 2;
-		const travelled = time * CLOUD_SPEED * (1 + index * 0.35);
-		return ((((x + width + travelled) % span) + span) % span) - width;
+		return ((((x + width + time * speed) % span) + span) % span) - width;
+	};
+	const cloudX = (x: number, width: number, index: number) =>
+		drift(x, width, CLOUD_SPEED * (1 + index * 0.35));
+
+	// The sun is one sun: as the light turns it travels from its midday place down to its
+	// afternoon place (and back up when Flop Time ends), each time of day drawing its own picture
+	// of it at that same spot.
+	const sunAt = (name: 'base' | 'flop') => {
+		const day = place.sun.base;
+		const dusk = place.sun.flop;
+		if (!day || !dusk) return place.sun[name];
+		return day.map((value, index) => lerp(value, dusk[index], world.mix)) as typeof day;
 	};
 
 	const height = (key: string, width: number) => {
@@ -101,7 +121,7 @@
 <!-- the pictures arrive at different times: zIndex keeps the layers in order, back to front -->
 {#snippet set(name: 'base' | 'flop')}
 	{@const keys = backgroundKeys(name, format)}
-	{@const sun = place.sun[name]}
+	{@const sun = sunAt(name)}
 	{@const moon = place.moon[name]}
 	{#if art.texture(keys.sky)}
 		<BaseSprite
@@ -120,6 +140,19 @@
 			alpha={world.dusk * layout.dusk.maxAlpha}
 		/>
 	{/if}
+	{#each place.far ?? [] as [x, y, width], index (index)}
+		{#if art.texture(keys.far)}
+			<BaseSprite
+				texture={art.texture(keys.far)}
+				zIndex={1.5}
+				anchor={0.5}
+				x={drift(x, width, FAR_SPEED * (1 + index * 0.2))}
+				{y}
+				{width}
+				height={height(keys.far, width)}
+			/>
+		{/if}
+	{/each}
 	{#if sun && art.texture(keys.sun)}
 		<BaseSprite
 			texture={art.texture(keys.sun)}
@@ -177,14 +210,19 @@
 	{/key}
 {/snippet}
 
-<Container x={cover.x} y={cover.y} scale={cover.scale} zIndex={-2}>
+<!--
+	The afternoon lies over midday whichever of the two is put on the stage last: coming back from
+	Flop Time the midday picture is added second, and without an order of its own it covered the
+	afternoon at once (the light jumped to midday instead of turning).
+-->
+<Container x={cover.x} y={cover.y} scale={cover.scale} zIndex={-2} sortableChildren>
 	{#if world.mix < 0.999}
-		<Container sortableChildren>
+		<Container sortableChildren zIndex={0}>
 			{@render set('base')}
 		</Container>
 	{/if}
 	{#if world.mix > 0.001}
-		<Container sortableChildren filters={fading ? [fade] : []}>
+		<Container sortableChildren zIndex={1} filters={fading ? [fade] : []}>
 			{@render set('flop')}
 		</Container>
 	{/if}

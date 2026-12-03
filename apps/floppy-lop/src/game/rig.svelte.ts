@@ -58,6 +58,9 @@ export const loadRig = (name: string) =>
 
 export const hasRig = (name: string) => Boolean(data[name]);
 
+export const hasAnimation = (name: string, animation: string) =>
+	Boolean(data[name]?.animationNames.includes(animation));
+
 export const createRig = (name: string): Rig | undefined =>
 	data[name] ? new RigbySkeleton(data[name]) : undefined;
 

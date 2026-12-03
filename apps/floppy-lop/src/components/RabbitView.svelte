@@ -8,7 +8,7 @@
 	import { art } from '../game/art.svelte';
 	import { createRig, flopSheet, RIG_CELL, type Rig } from '../game/rig.svelte';
 	import { CELL, FONT, GAP, PALETTE, cellX, cellY } from '../game/constants';
-	import { flourish, mixColor } from '../game/motion';
+	import { clamp01, cubicOut, flourish, mixColor, quadIn } from '../game/motion';
 	import { RABBIT_GROW } from '../game/rabbits.svelte';
 	import type { Rabbit, RabbitPose } from '../game/stateGame.svelte';
 
@@ -68,13 +68,35 @@
 	});
 	label.anchor.set(0.5);
 	tag.addChild(label);
+	// the number it had, while it doubles: it lifts off as the new one drops into its place
+	const labelOld = new PIXI.Text({ text: '', style: label.style.clone() });
+	labelOld.anchor.set(0.5);
+	labelOld.visible = false;
+	tag.addChild(labelOld);
+	const SWAP = { lift: 70, drop: 90 };
 
 	$effect(() => {
-		const { number, numberPop, numberWin, pose, alpha, dy } = rabbit;
+		const { number, numberPop, numberWin, numberOld, numberSwap, pose, alpha, dy } = rabbit;
 		tag.visible = number > 0;
 		if (!number) return;
 		label.text = `×${number}`;
 		label.style.fill = mixColor(PALETTE.base.quilt.stitch, PALETTE.kilau, numberWin);
+		// doubling: the old number gathers speed upward and is gone by the middle; the new one
+		// comes down from above and slows into its place (with reduced motion they change in place)
+		const swapping = numberSwap > 0 && numberOld > 0;
+		labelOld.visible = swapping;
+		if (swapping) {
+			const off = quadIn(clamp01(numberSwap / 0.45));
+			const on = cubicOut(clamp01((numberSwap - 0.45) / 0.55));
+			labelOld.text = `×${numberOld}`;
+			labelOld.y = -SWAP.lift * off * flourish();
+			labelOld.alpha = 1 - off;
+			label.y = -SWAP.drop * (1 - on) * flourish();
+			label.alpha = clamp01((numberSwap - 0.45) / 0.15);
+		} else {
+			label.y = 0;
+			label.alpha = 1;
+		}
 		const reels = rabbit.cells.map((cell) => cell.reel);
 		const left = Math.min(...reels);
 		const span = reels.length * CELL + (reels.length - 1) * GAP;
@@ -141,14 +163,14 @@
 
 	// what its rig plays
 	$effect(() => {
-		const { name, loop, next } = rabbit.act;
+		const { name, loop, next, mix } = rabbit.act;
 		void rabbit.act.n;
 		const pose = rabbit.pose;
 		untrack(() => {
 			const rig = rigFor(pose);
 			if (!rig || !rig.hasAnimation(name)) return;
 			rig.timeScale = stateBetDerived.timeScale();
-			rig.play(name, loop, 0);
+			rig.play(name, loop, mix ?? 0);
 			if (next && rig.hasAnimation(next)) rig.queue(next, true, 0.12);
 		});
 	});

@@ -7,50 +7,72 @@
   "sun": {
    "base": [
     183,
-    153,
-    174
+    171,
+    139
    ],
    "flop": [
-    250,
-    632,
-    177
+    445,
+    648,
+    156
    ]
   },
   "moon": {
    "flop": {
     "start": [
+     420,
      330,
-     330,
-     74
+     78
     ],
     "end": [
-     330,
+     420,
      120,
-     74
+     78
     ]
    }
   },
   "clouds": [
    [
     "cloud-1",
-    1181,
-    149,
-    315
+    1173,
+    168,
+    242
    ],
    [
     "cloud-2",
-    213,
-    340,
-    281
+    212,
+    345,
+    212
    ],
    [
     "cloud-3",
-    1388,
-    404,
-    190
+    1369,
+    403,
+    144
    ]
   ],
   "sunRetriggerStep": 30,
+  "far": [
+   [
+    300,
+    430,
+    560
+   ],
+   [
+    1020,
+    300,
+    440
+   ],
+   [
+    1560,
+    520,
+    620
+   ],
+   [
+    720,
+    540,
+    400
+   ]
+  ],
   "rigScale": 0.625
  },
  "tall": {
@@ -61,44 +83,61 @@
   "sun": {
    "base": [
     330,
-    182,
-    188
+    195,
+    139
    ],
    "flop": [
-    330,
-    392,
-    187
+    430,
+    978,
+    139
    ]
   },
   "moon": {
    "flop": {
     "start": [
-     520,
-     360,
-     78
+     215,
+     330,
+     60
     ],
     "end": [
-     520,
-     190,
-     78
+     215,
+     170,
+     60
     ]
    }
   },
   "clouds": [
    [
     "cloud-1",
-    433,
-    254,
-    212
+    404,
+    245,
+    158
    ],
    [
     "cloud-2",
     211,
-    403,
-    341
+    369,
+    249
    ]
   ],
   "sunRetriggerStep": 30,
+  "far": [
+   [
+    250,
+    330,
+    420
+   ],
+   [
+    790,
+    140,
+    320
+   ],
+   [
+    640,
+    440,
+    480
+   ]
+  ],
   "rigScale": 0.625
  },
  "_note": "Coordinates are in the background's own space (wide 1920x1080, tall 1080x1920); [x, y, w] is a sprite's centre and width. The background covers the screen anchored to the right and bottom edges, so on narrow screens the left part is cut first. The tree and the hammock are the rig bg_<format>_<day|flop>, drawn rigScale times its own size.",

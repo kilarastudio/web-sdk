@@ -2,6 +2,6 @@ bg_tall_day.webp
 size: 2048, 4096
 filter: Linear, Linear
 hammock
-bounds: 915, 2, 966, 694
+bounds: 808, 2, 928, 449
 tree
-bounds: 2, 2, 911, 2828
+bounds: 2, 2, 804, 2748

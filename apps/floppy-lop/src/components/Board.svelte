@@ -1,6 +1,8 @@
 <script lang="ts">
 	import _ from 'lodash';
 	import type * as PIXI from 'pixi.js';
+	import { AlphaFilter } from 'pixi.js';
+	import { onMount } from 'svelte';
 
 	import { BaseSprite, Container, Graphics, Rectangle, Text } from 'pixi-svelte';
 
@@ -9,7 +11,7 @@
 	import { reelItems, reelView, slamSpin } from '../game/reels.svelte';
 	import { cellKey } from '../game/stateGame.svelte';
 	import { world } from '../game/world.svelte';
-	import { clamp01, mixColor } from '../game/motion';
+	import { clamp01, flourish, mixColor } from '../game/motion';
 	import { marks } from '../game/marks.svelte';
 	import { layStitches, stitchLine, stitchRect, type Stitch } from '../game/quilt';
 	import {
@@ -31,6 +33,8 @@
 	import WinRigs from './WinRigs.svelte';
 	import { hasRig } from '../game/rig.svelte';
 	import LaneFeathers from './LaneFeathers.svelte';
+	import TriggerFeathers from './TriggerFeathers.svelte';
+	import { LEAN_DEG, startIdle } from '../game/idle.svelte';
 
 	// The board (style.md, Board): a hand-sewn quilt. Square cloth patches in two alternating
 	// tones, seams with a running stitch between them, a folded border with the same stitch and
@@ -202,15 +206,18 @@
 	// menang").
 	const drawRings = (graphics: PIXI.Graphics, covered: boolean) => {
 		const { win } = context.stateGame;
-		const sewn = win.pulse > 0 ? clamp01(win.pulse / WIN_STITCH.sewn) : 1;
-		const count = Math.ceil(winStitches.length * sewn);
+		// how far a patch is sewn: from its column's turn in the win's sweep (`delay`, ms)
+		const sewnOf = (delay: number) =>
+			win.pulse > 0 ? clamp01((win.pulse * win.span - delay) / (WIN_STITCH.sewn * win.span)) : 1;
 		// each patch to sew round: its top-left corner and its stitches. A cell on its own is one
 		// patch; a rabbit that a win ran through is one patch over all its cells, not one per cell
 		// (user, 2026-12-02).
 		const patches: { x: number; y: number; stitches: Stitch[] }[] = [];
 		if (covered) {
 			for (const rabbit of context.stateGame.rabbits) {
-				if (!rabbit.cells.some((cell) => win.cells[cellKey(cell)])) continue;
+				const crossed = rabbit.cells.filter((cell) => win.cells[cellKey(cell)]);
+				if (!crossed.length) continue;
+				const sewn = sewnOf(Math.min(...crossed.map((cell) => win.delays[cellKey(cell)] ?? 0)));
 				const reels = rabbit.cells.map((cell) => cell.reel);
 				const span = reels.length * CELL + (reels.length - 1) * GAP;
 				const stitches = stitchRect(
@@ -231,10 +238,11 @@
 			for (const key of Object.keys(win.cells)) {
 				if ((context.stateGame.covers[key] ?? 0) > 0) continue;
 				const [reel, row] = key.split(':').map(Number);
+				const count = Math.ceil(winStitches.length * sewnOf(win.delays[key] ?? 0));
 				patches.push({ x: cellX(reel), y: cellY(row), stitches: winStitches.slice(0, count) });
 			}
 		}
-		if (!patches.length || !count) return;
+		if (!patches.some((patch) => patch.stitches.length)) return;
 		const lay = () => {
 			for (const { x, y, stitches } of patches)
 				for (const [x1, y1, x2, y2] of stitches)
@@ -259,18 +267,65 @@
 		if (!win.pulse || !actOf(reel, k)) return 1;
 		return 1 + (win.pop ? 0.14 : 0.07) * Math.sin(win.pulse * Math.PI);
 	};
+	// While a win shows, the symbols that did not win are dim: 55% as bright (docs/
+	// animation-brief.md). The winners and the rabbits keep their light.
+	const DIM = 0x8c8c8c;
+	const tintOf = (reel: number, k: number) => {
+		const { win } = context.stateGame;
+		if (win.dim <= 0 || win.cells[cellKey({ reel, row: k })]) return 0xffffff;
+		return mixColor(0xffffff, DIM, win.dim);
+	};
 	const riggedOf = (reel: number, k: number) => {
 		const act = actOf(reel, k);
 		if (act && hasRig(act.name)) return true;
-		// a pillow that has just landed plays its thump
+		// a high symbol stirring while the board rests
+		const idle = idleOf(reel, k);
+		if (idle && idle.name.startsWith('H') && hasRig(idle.name)) return true;
+		// a pillow that has just landed plays its thump, and breathes while the last one is awaited
+		const here = (act: { reel: number; row: number }) => act.reel === reel && act.row === k;
 		return (
 			hasRig('S') &&
-			context.stateGame.thumps.acts.some((thump) => thump.reel === reel && thump.row === k)
+			(context.stateGame.thumps.acts.some(here) || context.stateGame.waits.acts.some(here))
 		);
 	};
+	// the board at rest: one symbol stirs at a time (game/idle.svelte.ts). A letter leans 4
+	// degrees and back about the foot of its cell, from rest and back to rest in one curve.
+	const idleOf = (reel: number, k: number) =>
+		!reelView.spinning[reel] &&
+		context.stateGame.idles.acts.find((act) => act.reel === reel && act.row === k);
+	const leanOf = (reel: number, k: number) => {
+		const idle = idleOf(reel, k);
+		if (!idle || !idle.name.startsWith('L')) return 0;
+		return ((LEAN_DEG * Math.PI) / 180) * (0.5 - 0.5 * Math.cos(idle.lean * Math.PI * 2));
+	};
+
+	// a rabbit on the reels hops once as its column stops: up 9% of a cell and back, from rest to rest
+	const hopOf = (reel: number, k: number) => {
+		const hop = marks.hop[cellKey({ reel, row: k })];
+		return hop === undefined
+			? 0
+			: -CELL * 0.09 * (0.5 - 0.5 * Math.cos(hop * Math.PI * 2)) * flourish();
+	};
+
+	onMount(() => startIdle());
+
+	// The board goes away and comes back as one thing (game/board.svelte.ts): faded as a whole,
+	// not symbol by symbol through the cells, and stepping back 4% as it goes.
+	const fade = new AlphaFilter({ alpha: 1, resolution: 'inherit' });
+	const shown = $derived(context.stateGame.board.alpha);
+	$effect(() => {
+		fade.alpha = shown;
+	});
+	const step = $derived(layout.scale * (0.96 + 0.04 * shown));
 </script>
 
-<Container x={layout.x} y={layout.y} scale={layout.scale}>
+<Container
+	x={layout.x + ((layout.scale - step) * BOARD_SIZES.width) / 2}
+	y={layout.y + ((layout.scale - step) * BOARD_SIZES.height) / 2}
+	scale={step}
+	visible={shown > 0}
+	filters={shown < 1 ? [fade] : []}
+>
 	<Graphics draw={drawCells} />
 	<Graphics draw={(graphics) => drawRings(graphics, false)} alpha={context.stateGame.win.alpha} />
 
@@ -287,14 +342,17 @@
 			{#each items as item (item.k)}
 				{@const texture = textureOf(item.symbol)}
 				{@const size = CELL * (SYMBOL_SCALE[item.symbol.name] ?? 1) * growOf(reel, item.k)}
+				{@const lean = leanOf(reel, item.k)}
 				{#if texture && !(item.k >= 0 && reelView.vacant[`${reel}:${item.k}`]) && !riggedOf(reel, item.k)}
 					<BaseSprite
 						{texture}
 						anchor={0.5}
-						x={cellX(reel) + CELL / 2}
-						y={item.y + CELL / 2}
+						x={cellX(reel) + CELL / 2 + (size / 2) * Math.sin(lean)}
+						y={item.y + CELL / 2 + (size / 2) * (1 - Math.cos(lean)) + hopOf(reel, item.k)}
 						width={size}
 						height={size}
+						rotation={lean}
+						tint={tintOf(reel, item.k)}
 					/>
 				{/if}
 			{/each}
@@ -310,6 +368,9 @@
 	<Graphics draw={(graphics) => drawRings(graphics, true)} alpha={context.stateGame.win.alpha} />
 
 	<Rabbits />
+
+	<!-- the pillows that start Flop Time send their feathers to the middle of the board -->
+	<TriggerFeathers />
 
 	{#if context.stateGame.message.alpha > 0}
 		<Text
