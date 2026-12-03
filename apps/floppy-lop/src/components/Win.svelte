@@ -32,7 +32,8 @@
 
 	// A spin's win counts up over the board, in Kilau. Under the bet it is only acknowledged
 	// (small, quick); a big win darkens the screen and climbs its levels, each named as the count
-	// reaches it. A press finishes the count.
+	// reaches it. In Flop Time every win is a small one; the outro names the total's level. A press
+	// finishes the count.
 	const context = getContext();
 	const layout = $derived(context.stateLayoutDerived.boardLayout());
 

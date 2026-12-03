@@ -8,7 +8,7 @@ import config from './config';
 import { eventEmitter } from './eventEmitter';
 import { playBookEvent } from './utils';
 import { wait } from './motion';
-import { winLevelFor } from './winLevelMap';
+import { winLevelFor, winLevelMap } from './winLevelMap';
 import { stateGame } from './stateGame.svelte';
 import { landSpin, reelView, settleReels } from './reels.svelte';
 import {
@@ -56,6 +56,10 @@ const FLOP_STEP_MS = 120;
 // a win's amount starts to count this long after the win lights (a big win waits for the
 // symbols' motion: its screen darkens the board)
 const COUNT_AFTER_MS = 200;
+// In Flop Time every spin's win shows as a small win, however big (user, 2026-12-03: a big screen
+// after nearly every free spin was too many; Pragmatic's way): the big screen is the outro's,
+// for the feature's total. SMALL_TOP is the largest small win.
+const SMALL_TOP = winLevelMap[5];
 
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
@@ -135,18 +139,21 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		ringing = ringWin(cells, { big });
 	},
 	setWin: async (bookEvent: BookEventOfType<'setWin'>) => {
+		const feature = stateGame.gameType === 'freegame';
+		const won = levelOf(bookEvent.amount);
+		const level = feature && won.type === 'big' ? SMALL_TOP : won;
 		// the amount is the reward: it starts to count as soon as the win has lit, not after the
 		// symbols have finished
-		if (levelOf(bookEvent.amount).type === 'big') await ringing;
+		if (level.type === 'big') await ringing;
 		else await wait(COUNT_AFTER_MS);
 		eventEmitter.broadcast({ type: 'winShow' });
 		await eventEmitter.broadcastAsync({
 			type: 'winUpdate',
 			amount: bookEvent.amount,
 			bet: BET,
-			winLevelData: levelOf(bookEvent.amount),
+			winLevelData: level,
 			// a single free spin's win shows quicker: the feature goes on
-			quick: stateGame.gameType === 'freegame',
+			quick: feature,
 		});
 		eventEmitter.broadcast({ type: 'winHide' });
 		await ringing;
