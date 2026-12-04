@@ -276,8 +276,9 @@
 	}
 
 	/*
-		Buy bonus: a square badge filled with the brand violet, so it is the one coloured control in
-		the HUD, with the Kilau dot from the Kilara wordmark in Malam. Its state changes are quiet so
+		Buy bonus: a square badge filled with a violet a step deeper than the brand accent, so it is
+		the one coloured control in the HUD, with a white extra-bold label and the Kilau dot from the
+		Kilara wordmark in white. Its state changes are quiet so
 		they never pull the eye from the reels: disabled keeps the violet but sinks it toward Malam
 		(dusk, not grey), and hover only lifts it a little; both fade rather than snap. The dot sits
 		near the top edge, out of the text flow, so the two-line label keeps the whole centre. Smaller
@@ -290,21 +291,26 @@
 	*/
 	.feature {
 		--size: var(--ui-feature-size);
-		--ui-button-hover-bg: var(--ui-accent-hover);
-		--kilau: var(--ui-accent-contrast);
+		/*
+			A deeper violet than the brand accent, so a white label reads firmly on it (4.6:1); the
+			pale accent with a dark label looked like a placeholder. Hover lifts it one step.
+		*/
+		--fill: var(--ui-feature-bg, #7458ff);
+		--ui-button-hover-bg: var(--ui-feature-hover-bg, #8068ff);
+		--kilau: var(--ui-feature-text, #ffffff);
 		/* the dusk state: the same violet sunk toward Malam, text a step lighter than the fill */
-		--ui-feature-dim-bg: color-mix(in srgb, var(--ui-accent) 32%, #0e1014);
+		--ui-feature-dim-bg: color-mix(in srgb, var(--fill) 32%, #0e1014);
 		--ui-feature-dim-text: color-mix(in srgb, var(--ui-accent) 62%, #0e1014);
-		--ring: var(--ui-feature-ring, #5636e8);
+		--ring: var(--ui-feature-ring, #3a1fc4);
 
 		/* the label's size as a share of the badge */
-		--label-size: 0.168;
+		--label-size: 0.19;
 
-		background-color: var(--ui-accent);
+		background-color: var(--fill);
 		box-shadow:
 			inset 0 0 0 calc(var(--size) * 0.055) var(--ring),
 			var(--ui-shadow);
-		color: var(--ui-accent-contrast);
+		color: var(--ui-feature-text, #ffffff);
 		transition:
 			color 0.4s ease,
 			background-color 0.4s ease,
@@ -316,9 +322,9 @@
 			}
 		}
 		font-size: calc(var(--size) * var(--label-size));
-		font-weight: 700;
+		font-weight: 800;
 		line-height: 1.05;
-		letter-spacing: 0.005em;
+		letter-spacing: 0;
 
 		/*
 			A fixed box, two full-size lines tall, under the Kilau dot: the label shrinks to fit it
@@ -332,6 +338,8 @@
 			margin-top: calc(var(--size) * 0.06);
 			font-size: calc(var(--size) * var(--label-size) * var(--ui-fit, 1));
 			overflow-wrap: normal;
+			/* lines break between words only, also in Korean and Japanese (ja carries a zero-width space) */
+			word-break: keep-all;
 			text-wrap: balance;
 			transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
 		}
@@ -355,7 +363,7 @@
 		&.muted,
 		&:disabled {
 			--kilau: var(--ui-feature-dim-text);
-			--ring: color-mix(in srgb, #5636e8 45%, #0e1014);
+			--ring: color-mix(in srgb, #3a1fc4 45%, #0e1014);
 
 			background-color: var(--ui-feature-dim-bg);
 			color: var(--ui-feature-dim-text);

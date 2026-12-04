@@ -44,7 +44,8 @@ export default {
 	BALANCE: '残高',
 	WIN: '配当',
 	STOP: '停止',
-	'BUY BONUS': 'ボーナス購入',
+	// a zero-width space after ボーナス: the buy bonus badge breaks its two lines there, never mid-word
+	'BUY BONUS': 'ボーナス\u200B購入',
 	DISABLE: '解除',
 	'FREE SPINS': 'フリースピン',
 	'-': '-',

@@ -66,8 +66,8 @@
 			inset: 0;
 			z-index: -1;
 			border-radius: var(--ui-radius, 0);
-			/* a step lighter than a hovered button, so the field reads as a field on the dock */
-			background-color: var(--ui-bet-field, rgba(243, 244, 246, 0.11));
+			/* solid, the spin button's own grey, so the bet and the spin read as one pair on the dock */
+			background-color: var(--ui-bet-field, var(--ui-spin-bg, rgba(243, 244, 246, 0.11)));
 		}
 
 		/* a long amount shrinks to fit (fitText) rather than widening the field past this */
