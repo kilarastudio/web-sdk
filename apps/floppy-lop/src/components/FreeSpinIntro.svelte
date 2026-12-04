@@ -10,11 +10,12 @@
 	import { FadeContainer } from 'components-pixi';
 	import { stateI18nDerived } from 'state-shared';
 	import { waitForResolve } from 'utils-shared/wait';
-	import { Container, Text } from 'pixi-svelte';
+	import { BitmapText, Container, Text } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
 	import { FONT, PALETTE } from '../game/constants';
 	import { FEATURE } from '../game/betModeMeta';
+	import { TITLE_FONT, supportsTitleFont } from '../game/gameFont';
 	import PressToContinue from './PressToContinue.svelte';
 
 	// Flop Time is announced over the darkened meadow: its free spins and how many rabbits the
@@ -60,7 +61,16 @@
 	<CanvasSizeRectangle backgroundColor={PALETTE.malam} backgroundAlpha={0.7} />
 
 	<Container x={layout.centre.x} y={layout.centre.y} scale={layout.scale}>
-		<Text anchor={0.5} y={-190} text={FEATURE.toUpperCase()} style={style(150, PALETTE.kertas)} />
+		{#if supportsTitleFont(FEATURE.toUpperCase())}
+			<BitmapText
+				anchor={0.5}
+				y={-190}
+				text={FEATURE.toUpperCase()}
+				style={{ fontFamily: TITLE_FONT, fontSize: 150 }}
+			/>
+		{:else}
+			<Text anchor={0.5} y={-190} text={FEATURE.toUpperCase()} style={style(150, PALETTE.kertas)} />
+		{/if}
 		<Text
 			anchor={0.5}
 			y={-20}
@@ -70,5 +80,5 @@
 		<Text anchor={0.5} y={120} text={sleepers} style={style(64, PALETTE.kertas, '700')} />
 	</Container>
 
-	<PressToContinue onpress={() => oncomplete()} />
+	<PressToContinue inside onpress={() => oncomplete()} />
 </FadeContainer>

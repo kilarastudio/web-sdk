@@ -319,6 +319,27 @@
 	const step = $derived(layout.scale * (0.96 + 0.04 * shown));
 </script>
 
+{#snippet symbolSprite(reel: number, item: { k: number; y: number; symbol: RawSymbol })}
+	{@const texture = textureOf(item.symbol)}
+	{@const size = CELL * (SYMBOL_SCALE[item.symbol.name] ?? 1) * growOf(reel, item.k)}
+	{@const lean = leanOf(reel, item.k)}
+	{#if texture && !(item.k >= 0 && reelView.vacant[`${reel}:${item.k}`]) && !riggedOf(reel, item.k)}
+		<!-- a rabbit that will fall to the left already faces left as it comes down the reel -->
+		<BaseSprite
+			{texture}
+			anchor={0.5}
+			x={cellX(reel) + CELL / 2 + (size / 2) * Math.sin(lean)}
+			y={item.y + CELL / 2 + (size / 2) * (1 - Math.cos(lean)) + hopOf(reel, item.k)}
+			scale={{
+				x: (size / texture.width) * (item.symbol.left ? -1 : 1),
+				y: size / texture.height,
+			}}
+			rotation={lean}
+			tint={tintOf(reel, item.k)}
+		/>
+	{/if}
+{/snippet}
+
 <Container
 	x={layout.x + ((layout.scale - step) * BOARD_SIZES.width) / 2}
 	y={layout.y + ((layout.scale - step) * BOARD_SIZES.height) / 2}
@@ -330,32 +351,30 @@
 	<Graphics draw={(graphics) => drawRings(graphics, false)} alpha={context.stateGame.win.alpha} />
 
 	<Container>
-		<!-- the reels show only inside the board: the padding rows above and below are cut off -->
-		<Rectangle
-			isMask
-			x={-PANEL_PAD}
-			y={-GAP + 1}
-			width={PANEL_SIZES.width}
-			height={BOARD_SIZES.height + GAP * 2 - 2}
-		/>
+		<!-- A moving column shows only inside the cells (user, 2026-12-04: the symbols ran out over
+		     the seam and the border at the top and bottom): cut at the edge of the top and bottom
+		     rows. -->
+		<Rectangle isMask x={-PANEL_PAD} y={0} width={PANEL_SIZES.width} height={BOARD_SIZES.height} />
 		{#each reelItems() as items, reel (reel)}
-			{#each items as item (item.k)}
-				{@const texture = textureOf(item.symbol)}
-				{@const size = CELL * (SYMBOL_SCALE[item.symbol.name] ?? 1) * growOf(reel, item.k)}
-				{@const lean = leanOf(reel, item.k)}
-				{#if texture && !(item.k >= 0 && reelView.vacant[`${reel}:${item.k}`]) && !riggedOf(reel, item.k)}
-					<BaseSprite
-						{texture}
-						anchor={0.5}
-						x={cellX(reel) + CELL / 2 + (size / 2) * Math.sin(lean)}
-						y={item.y + CELL / 2 + (size / 2) * (1 - Math.cos(lean)) + hopOf(reel, item.k)}
-						width={size}
-						height={size}
-						rotation={lean}
-						tint={tintOf(reel, item.k)}
-					/>
-				{/if}
-			{/each}
+			{#if reelView.spinning[reel]}
+				{#each items as item (item.k)}
+					{@render symbolSprite(reel, item)}
+				{/each}
+			{/if}
+		{/each}
+	</Container>
+	<!-- A column at rest is not cut: the pillow is larger than its cell, and a rabbit hops. They sit in
+	     a container of their own, so they keep this place in the drawing order (under the rabbits'
+	     blanket) when a column stops and its symbols are made anew. -->
+	<Container>
+		{#each reelItems() as items, reel (reel)}
+			{#if !reelView.spinning[reel]}
+				{#each items as item (item.k)}
+					{#if item.k >= 0 && item.k < ROWS}
+						{@render symbolSprite(reel, item)}
+					{/if}
+				{/each}
+			{/if}
 		{/each}
 	</Container>
 

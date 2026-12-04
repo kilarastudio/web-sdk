@@ -166,6 +166,78 @@ How a tier reads without the pay table:
   deuteranopia; the pillow's amber stripe `#f5b83d` against the win gold; H4 (L* 89) on the
   Flop Time cells (L* 92), where only the outline holds it.
 
+### Game font and scatter label (2026-12-04)
+
+The user asked for a custom-designed font in the game and a scatter symbol that carries its own
+label. Three lettering directions were shown (`output/floppy-lop/final/font/dir`: A puffy pillow
+letters, B chunky bouncy cartoon letters, C woolly letters); the user chose **B for win amounts**
+and **C for the scatter label** ("scatter C, angka kemenangan B").
+
+- **Floppy Gold** (win amounts): chunky gold digits with their navy outline, one shadow tone, a
+  lighter band and a hard navy drop, all baked into a bitmap font
+  (`static/assets/fonts/floppy-gold.fnt` + `.png`, 18 glyphs: digits, `. ,`, `$ € £ ¥`, `x +`).
+  Drawn by the image model as one glyph sheet in the style of board B, cut and set on one line by
+  `output/floppy-lop/final/font/build_font.py`. Used by `components/GameAmount.svelte` in the spin
+  win and the Flop Time total. An amount with any character outside the font (a currency written
+  in letters, another script's digits) is drawn whole in the UI font, gold with an outline, so one
+  amount is never set in two fonts (`game/gameFont.ts`).
+- **Scatter label:** a cream wool plaque with SCATTER in navy woolly capitals across the pillow's
+  lower third. It is part of the pillow's layer, so it moves with the pillow in every animation
+  (`output/floppy-lop/final/font/scatter_label.py`; the pillow without it is kept as
+  `rig/S/layers/pillow.plain.rgba`). SCATTER stays English in every language.
+- **Floppy Cream** (win titles): the same lettering in cream, the 18 capitals that BIG, SUPER,
+  MEGA, EPIC and MAX WIN and FLOP TIME need (`floppy-cream.fnt`). The win titles are English in
+  every language so they can be drawn in it (lead's choice after "lakukan sesuai saranmu"; the
+  user has not confirmed it in words). The translated keys are still in the catalogs.
+- **Big win scene** (user, 2026-12-04: the win must not be monotonous and should be more
+  immersive; the lead's proposal "the deeper the sleep, the bigger the win" was accepted with
+  "lakukan sesuai saranmu"). `components/BigWinScene.svelte`, all by code and the lying rabbit's
+  rig. Each level adds one thing that happens:
+  - BIG: the screen dims by 42%, the title drops in over the board, the amount counts in gold,
+    18 feathers burst from the middle;
+  - SUPER: the rabbit drops in above the title and falls asleep, everything thumps, the amount
+    jumps;
+  - MEGA: 26 feathers rain over the whole screen, gusts go through the tree every 2.4 s, and the
+    day turns to late afternoon (it turns back when the win ends);
+  - a new level's title drops in and knocks the old one off, with a new burst of feathers.
+  - EPIC: night falls (the sky deepens, the moon climbs), the rabbit snores (three drawn Z's
+    rise from it, 2.6 s apart) and the amount breathes with it;
+  - MAX: the hardest thump, a second rain of feathers, and the amount grows by a fifth.
+  The rabbit sleeps on the title's letters, so it rests on something (it floated over the
+  symbols before). When the win ends the amount flies to the HUD's WIN field (0.32 s).
+- **Small win** (`components/SmallWin.svelte`): the gold digits drop in one after another and
+  bounce once (40 ms apart, 220 ms each), two feathers puff out of each winning cell (up to
+  eight cells, wins of the bet or more), and the amount flies to the WIN field at the end. The
+  display is no longer than before.
+- **Flop Time intro:** FLOP TIME is set in Floppy Cream; the free spins and sleepers lines stay
+  translated in the UI font; PRESS TO CONTINUE stands on the panel as on the total screen.
+- **No backdrop behind the win** (user, 2026-12-04). A night-blue blanket pulled up over the
+  board was built first; the user asked "bagaimana kalau background birunya dihilangkan saja" and
+  chose the version without it ("iya, pakai ini"): the board stays in view, only dimmed.
+- **Flop Time total** uses the same scene with FLOP TIME WON as a headline above it (user:
+  "kenapa tidak pakai effect win yang sama dengan win biasa?"); a total under BIG still gets the
+  opening feather burst. Its PRESS TO CONTINUE stands on the board's panel near its bottom edge,
+  where the HUD cannot cover it (user: "press continue nya ketutup").
+- **Preview:** a dev page opened with `&wins=1` shows a button for every kind of win and for the
+  Flop Time total at each level (`game/debug.ts`).
+- **Stuffing, not feathers** (user, 2026-12-04, on the feather: "aku tidak suka ini. terlalu
+  statis, bagaimana kalau dibuat isi bantal? untuk win effect dan scatter"). What flies out of
+  pillows and through the wins is now tufts of pillow stuffing: clumps of overlapping white puffs
+  with the outline, a shadow tone and short wool marks, in three shapes (`game/feather.ts`). They
+  tumble as they fly and puff wider and taller. The pillow's rig throws the same tufts
+  (`output/floppy-lop/final/font/pillow_fluff.py`; the layers keep the names `feather_a` to
+  `feather_e`). The anticipation lane and the pillows' trigger use them too. Wherever this
+  document says "feathers", read tufts.
+- **Open:** sound for the scene; none of this has been judged in motion by the user or seen on
+  a real phone; the feathers from winning cells and the flight to the WIN field were only seen
+  through the preview buttons, not in a played round.
+- **Background outline (same day):** the user found the background's outline too thick. Every
+  background picture is thinned to 65% of its line width by
+  `output/floppy-lop/final/bg/v6/apply.py 0.65` (always from the committed pictures; a first
+  version left ragged lines, "terlihat seperti assetsnya pixelated low quality", and was rewritten
+  to work at two to three times the size). The far hill's line, which did not join across the
+  hammock's left post on wide screens, is repaired in the same step (`v6/hills.py`).
+
 ### Background
 
 **Decided** (user, 2026-12-01, "kunci opsi 1"): **Hammock Kosong**, chosen over a burrow with a
@@ -411,8 +483,14 @@ keep their weight. The symbols were not softened.
 | Reel symbols (H1–H4, L1–L4, S) | Generated with GPT Image 2.6 from the Symbols table; each moving part is its own layer (see below); one rig each                         | `static/assets/rig/<ID>.*`, still in `static/assets/svg/symbols/<ID>.svg` |
 | Rabbit, sitting (1 cell)       | Rig `rabbit_sit`: `idle`, `land`, `doze`, `sleep`, `win`, `win_sleep`, `stir`, `start`                                                   | `static/assets/rig`                                                       |
 | Rabbit, lying                  | Rig `rabbit_lie`: `settle`, `idle`, `doze`, `sleep`, `win`, `win_sleep`, `stir`, `start`. Shown 1.18× over two cells and 1.7× over three | `static/assets/rig`                                                       |
-| Sitting → lying                | Sprite sheet, 40 frames at 30 frames a second                                                                                            | `static/assets/sheet/flop.webp`, `flop.json`                              |
+| Sitting → lying                | Sprite sheet, 43 frames at 30 frames a second                                                                                            | `static/assets/sheet/flop.webp`, `flop.json`                              |
 | Background                     | Generated with GPT Image 2.6 in the symbols' bold-line style, split into layers; tree and hammock are rigs (see Background, final art)   | `static/assets/svg/bg`, `static/assets/rig/bg_*`                          |
+
+Sitting rabbit, 2026-12-04 (the user: the strokes round the chin looked wrong, the chest read as a beard and did not join
+the body): the head layer is cut along the approved drawing's jaw (`output/floppy-lop/final/rabbit/parts/head_jaw.py`), and
+the chest tuft's outline inside the body is a fold in the wool's shadow colour, navy only at the silhouette
+(`parts/chest_soft.py`). The flop sheet was made again from that drawing: take `final/flop/soft-2`, clip frames 16 to 58,
+same prompt and model (Wan 3.0); the sheet before it is kept in `final/flop/v1`.
 
 **The flop sheet.** Its frames come from an image-to-video model (Wan 3.0 on OpenRouter) that was
 given two of our own drawings: the sitting rabbit as the first frame and the lying rabbit as the
@@ -488,7 +566,7 @@ tension (a column awaited for a pillow, 1 s) or celebrates (the trigger, 1.4 s).
 
 | Part                          | Before                       | Now                                                    |
 | ----------------------------- | ---------------------------- | ------------------------------------------------------ |
-| Flop (40 frames)              | 1.33 s                       | 0.75 s                                                 |
+| Flop (43 frames)              | 1.43 s                       | 0.75 s                                                 |
 | Still before and after a flop | 0.36 s                       | 0.18 s, filled by the rabbit's hop as its column stops |
 | Rabbit's number               | after the flop, 0.38 s       | as the belly touches down (80% of the flop), 0.25 s    |
 | Several rabbits in a spin     | one after another            | together, 0.12 s apart                                 |

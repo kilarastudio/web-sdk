@@ -67,7 +67,8 @@ const add = (
 		act: { name: rabbit.act, loop: true, n: 0 },
 		frame: -1,
 		grow: 1,
-		flip: rabbit.dir < 0 && rabbit.pose !== 'land' ? -1 : 1,
+		// the art faces right; a rabbit that falls (or fell) to the left is mirrored from the start
+		flip: rabbit.dir < 0 ? -1 : 1,
 	});
 	// the state's own (reactive) copy, which the animation then moves
 	return stateGame.rabbits[stateGame.rabbits.length - 1];
@@ -221,15 +222,8 @@ export const flopRabbit = async ({
 	let shown: Promise<void> | undefined;
 
 	if (dir !== 0) {
-		// it turns to the side it will fall to with a small hop (it faces the other way as it comes
-		// down; it is never shown edge-on), leans back, and tips over its front paws
-		if (dir < 0) {
-			await animate(150, (progress) => {
-				rabbit.dy = -CELL * 0.1 * Math.sin(progress * Math.PI) * flourish();
-				if (progress >= 0.5) rabbit.flip = -1;
-			});
-			rabbit.dy = 0;
-		}
+		// it already faces the side it falls to (on the reel, and dropping in), and tips over its
+		// front paws
 		// The flop itself is the sheet: the rabbit sinks forward and down onto its belly over its
 		// first two cells, 30 frames a second. The wild tone spreads across a cell with the body, from
 		// the side the rabbit comes from: turned all at once it either stands empty before the rabbit

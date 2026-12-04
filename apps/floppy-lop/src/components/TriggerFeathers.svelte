@@ -6,7 +6,7 @@
 
 	import { getContext } from '../game/context';
 	import { WIN_POP_MS } from '../game/board.svelte';
-	import { featherGraphic } from '../game/feather';
+	import { fluffGraphic } from '../game/feather';
 	import { clamp01, cubicOut, flourish, sineInOut } from '../game/motion';
 	import { BOARD_SIZES, CELL, cellX, cellY } from '../game/constants';
 
@@ -33,7 +33,7 @@
 		return seed / 0x100000000;
 	};
 	const pool = Array.from({ length: PER_PILLOW * MAX_PILLOWS }, (_, index) => ({
-		view: root.addChild(featherGraphic()),
+		view: root.addChild(fluffGraphic()),
 		// a little after one another out of the same pillow
 		late: (index % PER_PILLOW) * 0.035 + random() * 0.02,
 		// where in the middle it ends, how high its arc is and to which side it bows

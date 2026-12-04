@@ -9,6 +9,8 @@ import { artLoad } from './art.svelte';
 import { eventEmitter } from './eventEmitter';
 import type { BookEvent } from './typesBookEvent';
 import { marks } from './marks.svelte';
+import { winLevelMap } from './winLevelMap';
+import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 
 // Dev server only: what the headless checks read from the page (the canvas has no DOM text), and
 // a way to play a book through the replay path (a page opened with replay=true) without loading
@@ -66,5 +68,86 @@ export const exposeDebug = () => {
 		if (stateReplayDerived.start()) eventEmitter.broadcast({ type: 'resumeBet' });
 	};
 	target.__floppyTurbo = (on: boolean) => (stateBet.isTurbo = on);
+	// shows a win of this book amount at this level, without a round (for looking at the win display)
+	target.__floppyWin = async (amount: number, level: keyof typeof winLevelMap, quick = false) => {
+		eventEmitter.broadcast({ type: 'winShow' });
+		await eventEmitter.broadcastAsync({
+			type: 'winUpdate',
+			amount,
+			bet: BOOK_AMOUNT_MULTIPLIER,
+			winLevelData: winLevelMap[level],
+			quick,
+		});
+		eventEmitter.broadcast({ type: 'winHide' });
+	};
 	target.__floppyScrolls = reelTravel;
+	// A page opened with wins=1 gets a row of buttons, one for each kind of win, to watch the win
+	// displays without playing for them (works on a phone, where there is no console).
+	if (new URLSearchParams(location.search).get('wins')) {
+		const wins: [string, number, keyof typeof winLevelMap][] = [
+			['Small', 60, 3],
+			['Medium', 345, 5],
+			['BIG', 1500, 6],
+			['SUPER', 4000, 7],
+			['MEGA', 12000, 8],
+			['EPIC', 40000, 9],
+			['MAX', 5000000, 10],
+		];
+		const bar = document.createElement('div');
+		bar.style.cssText =
+			'position:fixed;top:36px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:96vw';
+		let busy = false;
+		for (const [name, amount, level] of wins) {
+			const button = document.createElement('button');
+			button.textContent = name;
+			button.style.cssText =
+				'font:700 12px system-ui;padding:8px 10px;border:0;border-radius:2px;background:#1f2a44;color:#fff1d6';
+			button.onclick = async () => {
+				if (busy) return;
+				busy = true;
+				await (target.__floppyWin as (amount: number, level: number) => Promise<void>)(amount, level);
+				busy = false;
+			};
+			bar.append(button);
+		}
+		for (const [name, amount, level] of [
+			['FT small', 450, 5],
+			['FT BIG', 1500, 6],
+			['FT SUPER', 4000, 7],
+			['FT MEGA', 12000, 8],
+		] as [string, number, keyof typeof winLevelMap][]) {
+			const button = document.createElement('button');
+			button.textContent = name;
+			button.style.cssText =
+				'font:700 12px system-ui;padding:8px 10px;border:0;border-radius:2px;background:#5a3fb0;color:#fff1d6';
+			button.onclick = async () => {
+				if (busy) return;
+				busy = true;
+				eventEmitter.broadcast({ type: 'freeSpinOutroShow' });
+				await eventEmitter.broadcastAsync({
+					type: 'freeSpinOutroCountUp',
+					amount,
+					bet: BOOK_AMOUNT_MULTIPLIER,
+					winLevelData: winLevelMap[level],
+				});
+				eventEmitter.broadcast({ type: 'freeSpinOutroHide' });
+				busy = false;
+			};
+			bar.append(button);
+		}
+		const intro = document.createElement('button');
+		intro.textContent = 'FT intro';
+		intro.style.cssText =
+			'font:700 12px system-ui;padding:8px 10px;border:0;border-radius:2px;background:#5a3fb0;color:#fff1d6';
+		intro.onclick = async () => {
+			if (busy) return;
+			busy = true;
+			eventEmitter.broadcast({ type: 'freeSpinIntroShow' });
+			await eventEmitter.broadcastAsync({ type: 'freeSpinIntroUpdate', totalFreeSpins: 10, rabbits: 2 });
+			eventEmitter.broadcast({ type: 'freeSpinIntroHide' });
+			busy = false;
+		};
+		bar.append(intro);
+		document.body.append(bar);
+	}
 };

@@ -6,7 +6,7 @@
 
 	import { marks } from '../game/marks.svelte';
 	import { flourish } from '../game/motion';
-	import { featherGraphic } from '../game/feather';
+	import { fluffGraphic } from '../game/feather';
 	import { BOARD_SIZES, CELL, GAP, REELS, cellX } from '../game/constants';
 
 	// Anticipation (style.md, Board): while a column that may bring the last pillow keeps
@@ -34,7 +34,7 @@
 
 	const lanes = Array.from({ length: REELS }, () =>
 		Array.from({ length: PER_LANE }, (_, index) => ({
-			view: root.addChild(featherGraphic()),
+			view: root.addChild(fluffGraphic()),
 			offset: (index + random() * 0.6) / PER_LANE,
 			period: 1.5 + random() * 0.7,
 			x: 0.2 + random() * 0.6,

@@ -16,26 +16,23 @@
 </script>
 
 <script lang="ts">
-	import { Container, Text } from 'pixi-svelte';
 	import { FadeContainer, WinCountUpProvider } from 'components-pixi';
-	import { CanvasSizeRectangle } from 'components-layout';
 	import { OnMount } from 'components-shared';
 	import { countUpEasing } from 'utils-shared/amount';
-	import { stateI18nDerived } from 'state-shared';
 	import { waitForResolve, waitForTimeout } from 'utils-shared/wait';
 
+	import BigWinScene from './BigWinScene.svelte';
+	import SmallWin from './SmallWin.svelte';
 	import PressToContinue from './PressToContinue.svelte';
 	import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
-	import { FONT, PALETTE } from '../game/constants';
 	import { getContext } from '../game/context';
 	import { winClimb } from '../game/winLevelMap';
 
-	// A spin's win counts up over the board, in Kilau. Under the bet it is only acknowledged
-	// (small, quick); a big win darkens the screen and climbs its levels, each named as the count
-	// reaches it. In Flop Time every win is a small one; the outro names the total's level. A press
+	// A spin's win counts up over the board, in the game's gold digits. Under the bet it is only
+	// acknowledged (small, quick); a big win is its own scene (BigWinScene) and climbs its levels,
+	// each named as the count reaches it. In Flop Time every win is a small one; the outro names the total's level. A press
 	// finishes the count.
 	const context = getContext();
-	const layout = $derived(context.stateLayoutDerived.boardLayout());
 
 	let show = $state(false);
 	let amount = $state(0);
@@ -43,6 +40,8 @@
 	let quick = $state(false);
 	let winLevelData = $state<WinLevelData>();
 	let oncomplete = $state(() => {});
+	// counts the wins shown: each big win gets a scene of its own
+	let run = $state(0);
 
 	context.eventEmitter.subscribeOnMount({
 		winShow: () => (show = true),
@@ -52,16 +51,9 @@
 			bet = emitterEvent.bet;
 			quick = emitterEvent.quick ?? false;
 			winLevelData = emitterEvent.winLevelData;
+			run++;
 			await waitForResolve((resolve) => (oncomplete = resolve));
 		},
-	});
-
-	const textStyle = (fontSize: number, fill: number) => ({
-		fontFamily: FONT,
-		fontSize,
-		fontWeight: '800' as const,
-		fill,
-		stroke: { color: PALETTE.outline, width: fontSize * 0.12, join: 'round' as const },
 	});
 </script>
 
@@ -79,10 +71,6 @@
 		>
 			{#snippet children({ countUpText, countUpAmount, startCountUp, finishCountUp, countUpCompleted })}
 				{@const level = climb.levelAt({ shown: countUpAmount, completed: countUpCompleted })}
-				{#if isBigWin}
-					<CanvasSizeRectangle backgroundColor={PALETTE.malam} backgroundAlpha={0.6} />
-				{/if}
-
 				<OnMount
 					onmount={async () => {
 						await startCountUp();
@@ -91,23 +79,25 @@
 					}}
 				/>
 
-				<Container x={layout.centre.x} y={layout.centre.y} scale={layout.scale}>
-					{#if isBigWin}
-						<Text
-							anchor={0.5}
-							y={-130}
-							text={stateI18nDerived.translate(level.text)}
-							style={textStyle(110, PALETTE.kertas)}
+				{#if isBigWin}
+					{#key run}
+						<BigWinScene
+							level={level.level}
+							title={level.text}
+							amount={countUpText}
+							leaving={!show}
 						/>
-						<Text anchor={0.5} y={40} text={countUpText} style={textStyle(170, PALETTE.kilau)} />
-					{:else}
-						<Text
-							anchor={0.5}
-							text={countUpText}
-							style={textStyle(below ? 90 : 130, PALETTE.kilau)}
+					{/key}
+				{:else}
+					{#key run}
+						<SmallWin
+							amount={countUpText}
+							size={below ? 90 : 130}
+							feathers={!below}
+							leaving={!show}
 						/>
-					{/if}
-				</Container>
+					{/key}
+				{/if}
 
 				<PressToContinue
 					label={false}

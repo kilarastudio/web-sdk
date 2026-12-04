@@ -11,6 +11,9 @@
 		onpress: () => void;
 		// false: a press is taken without the words being shown (skipping a win's count)
 		label?: boolean;
+		// true: the words stand on the board's panel, near its bottom edge (on the win scene's
+		// blanket), where the HUD can never cover them
+		inside?: boolean;
 	};
 
 	const props: Props = $props();
@@ -20,7 +23,12 @@
 	const fontSize = $derived(Math.max(15, Math.min(24, canvas.width * 0.018)));
 	// under the board, never past the screen's bottom edge
 	const y = $derived(
-		Math.min(layout.panel.y + layout.panel.height + fontSize * 1.6, canvas.height - fontSize * 1.8),
+		props.inside
+			? layout.panel.y + layout.panel.height - fontSize * 2
+			: Math.min(
+					layout.panel.y + layout.panel.height + fontSize * 1.6,
+					canvas.height - fontSize * 1.8,
+				),
 	);
 </script>
 

@@ -4,14 +4,14 @@ filter: Linear, Linear
 body
 bounds: 2, 2, 459, 424
 ear_back
-bounds: 2, 673, 108, 231
+bounds: 2, 687, 108, 231
 ear_front
 bounds: 325, 428, 132, 242
 eye_closed
-bounds: 321, 673, 100, 68
+bounds: 321, 687, 100, 68
 eye_half
-bounds: 201, 673, 118, 78
+bounds: 201, 687, 118, 78
 head
-bounds: 2, 428, 321, 243
+bounds: 2, 428, 321, 257
 tail
-bounds: 112, 673, 87, 129
+bounds: 112, 687, 87, 129

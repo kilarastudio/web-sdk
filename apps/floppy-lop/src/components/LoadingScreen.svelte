@@ -11,6 +11,7 @@
 		loadBackgroundLayout,
 		renderResolution,
 	} from '../game/art.svelte';
+	import { loadGameFont } from '../game/gameFont';
 	import { loadRigs } from '../game/rig.svelte';
 	import { FONT, PALETTE } from '../game/constants';
 	import { backgroundKeys, backgroundRig } from './Background.svelte';
@@ -66,6 +67,7 @@
 			let rigs = 0;
 			const show = () => (artLoad.share = pictures * 0.66 + rigs * 0.34);
 			await Promise.all([
+				loadGameFont(),
 				art.requestAll(list, (share) => ((pictures = share), show())),
 				loadRigs(
 					(share) => ((rigs = share), show()),

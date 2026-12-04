@@ -2,7 +2,8 @@ import type config from './config';
 
 export type SymbolName = keyof typeof config.symbols;
 export type PayingSymbol = Exclude<SymbolName, 'W' | 'S'>;
-export type RawSymbol = { name: SymbolName; scatter?: boolean; wild?: boolean };
+// `left`: a rabbit that will fall to the left, drawn facing left on the reel (set by the game)
+export type RawSymbol = { name: SymbolName; scatter?: boolean; wild?: boolean; left?: boolean };
 export type BetMode = keyof typeof config.betModes;
 export type GameType = (typeof config.gameTypes)[number];
 

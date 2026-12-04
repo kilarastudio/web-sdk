@@ -71,9 +71,20 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 
 		stateGame.gameType = bookEvent.gameType;
+		// A rabbit faces the side it will fall to from the moment it shows on the reel (user,
+		// 2026-12-04): the spin's rabbits that fall to the left are marked on its board.
+		const board = bookEvent.board.map((reel) => [...reel]);
+		for (const event of bookEvents) {
+			if (event.index <= bookEvent.index) continue;
+			if (event.type === 'reveal') break;
+			if (event.type !== 'rabbitFlop' || event.guaranteed || !event.cells.length) continue;
+			const { reel, row } = event.at;
+			if (event.cells[0].reel < reel && board[reel]?.[row])
+				board[reel][row] = { ...board[reel][row], left: true };
+		}
 		beginSpin();
 		await landSpin({
-			board: bookEvent.board,
+			board,
 			anticipation: bookEvent.anticipation,
 			// a column's lane lights (it may bring the last pillow): the sleepers stir
 			onReelLanded: (reel) => {
