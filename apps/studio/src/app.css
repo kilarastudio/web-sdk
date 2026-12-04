@@ -1,0 +1,233 @@
+/* Kilara Studio: a flat, quiet tool. Colour only where it says something (status, the one thing
+   selected); the art is the brightest thing on the page. */
+:root {
+	--bg: #121317;
+	--panel: #1a1c22;
+	--raised: #22252d;
+	--line: #2c3039;
+	--text: #e8e9ee;
+	--muted: #9095a3;
+	--faint: #646a78;
+	--accent: #9b87ff;
+	--ok: #5fcf8f;
+	--warn: #f0b65a;
+	--bad: #ef6b6b;
+	--radius: 0;
+	--checker: repeating-conic-gradient(#2a2d35 0% 25%, #23262d 0% 50%) 50% / 16px 16px;
+	color-scheme: dark;
+	font:
+		13px/1.4 'Geist Variable',
+		system-ui,
+		-apple-system,
+		sans-serif;
+	color: var(--text);
+	background: var(--bg);
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+	margin: 0;
+	height: 100%;
+}
+
+button,
+select,
+input,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	background: var(--raised);
+	border: 0;
+	border-radius: var(--radius);
+	padding: 6px 10px;
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+button:hover {
+	background: #2b2f39;
+}
+
+button.on {
+	background: var(--accent);
+	color: #15121f;
+}
+
+button:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+select,
+input,
+textarea {
+	background: var(--raised);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: 5px 7px;
+}
+
+input[type='range'] {
+	padding: 0;
+	border: 0;
+	background: none;
+	accent-color: var(--accent);
+}
+
+input[type='checkbox'] {
+	accent-color: var(--accent);
+}
+
+textarea {
+	font:
+		12px/1.45 ui-monospace,
+		'SF Mono',
+		Menlo,
+		monospace;
+	resize: vertical;
+}
+
+h1,
+h2,
+h3 {
+	margin: 0;
+	font-weight: 600;
+}
+
+h2 {
+	font-size: 15px;
+}
+
+h3 {
+	font-size: 12px;
+	color: var(--muted);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+.muted {
+	color: var(--muted);
+}
+
+.faint {
+	color: var(--faint);
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.checker {
+	background: var(--checker);
+}
+
+.mono {
+	font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+	font-size: 12px;
+}
+
+::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+	background: #2f333d;
+}
+
+/* docs */
+.markdown {
+	line-height: 1.6;
+	color: #d6d8df;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+	color: var(--text);
+	margin: 1.6em 0 0.5em;
+	text-transform: none;
+	letter-spacing: 0;
+}
+
+.markdown h1 {
+	font-size: 22px;
+}
+
+.markdown h2 {
+	font-size: 18px;
+}
+
+.markdown h3 {
+	font-size: 15px;
+}
+
+.markdown a {
+	color: var(--accent);
+}
+
+.markdown code {
+	background: var(--raised);
+	padding: 1px 5px;
+	border-radius: var(--radius);
+	font-size: 12px;
+}
+
+.markdown pre {
+	background: var(--panel);
+	padding: 12px;
+	border-radius: var(--radius);
+	overflow: auto;
+	font-size: 12px;
+}
+
+.markdown pre code {
+	background: none;
+	padding: 0;
+}
+
+.markdown table {
+	border-collapse: collapse;
+	margin: 1em 0;
+	font-size: 12px;
+}
+
+.markdown th,
+.markdown td {
+	border: 1px solid var(--line);
+	padding: 5px 8px;
+	text-align: left;
+	vertical-align: top;
+}
+
+.markdown th {
+	background: var(--panel);
+}
+
+.markdown blockquote {
+	margin: 1em 0;
+	padding: 4px 14px;
+	border-left: 2px solid var(--accent);
+	color: var(--muted);
+}
+
+.markdown img {
+	max-width: 100%;
+}
+
+.markdown hr {
+	border: 0;
+	border-top: 1px solid var(--line);
+}

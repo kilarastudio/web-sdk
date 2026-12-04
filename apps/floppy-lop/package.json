@@ -41,6 +41,7 @@
 		"pixi.js": "8.22.0",
 		"rgs-requests": "workspace:*",
 		"state-shared": "workspace:*",
+		"studio-bridge": "workspace:*",
 		"svelte": "5.57.2",
 		"utils-bet": "workspace:*",
 		"utils-book": "workspace:*",

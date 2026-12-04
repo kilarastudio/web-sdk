@@ -1,0 +1,13 @@
+{
+	"name": "studio-bridge",
+	"version": "0.0.0",
+	"private": true,
+	"main": "./index.ts",
+	"types": "./index.ts",
+	"type": "module",
+	"license": "MIT",
+	"dependencies": {
+		"state-shared": "workspace:*",
+		"svelte": "5.57.2"
+	}
+}

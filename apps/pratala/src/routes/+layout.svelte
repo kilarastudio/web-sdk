@@ -16,10 +16,18 @@
 
 	// the dev server's page for looking at the symbols' animations: the game's address with ?symbols
 	const gallery = dev && new URLSearchParams(location.search).has('symbols');
+	// Kilara Studio's stage (apps/studio): the game's address with ?studio, inside the studio
+	const studio = dev && new URLSearchParams(location.search).has('studio');
 </script>
 
 <GlobalStyle>
-	{#if gallery}
+	{#if studio}
+		{#await import('../dev/StudioStage.svelte') then { default: StudioStage }}
+			<LoadI18n {messagesMap}>
+				<StudioStage />
+			</LoadI18n>
+		{/await}
+	{:else if gallery}
 		{#await import('../dev/SymbolGallery.svelte') then { default: SymbolGallery }}
 			<LoadI18n {messagesMap}>
 				<SymbolGallery />
@@ -39,6 +47,8 @@
 	the page to end on time by itself, onto the game's HTML loading screen (LoadingScreen), so it
 	waits for nothing.
 -->
-<StudioIntro />
+{#if !studio}
+	<StudioIntro />
+{/if}
 
 {@render props.children()}
