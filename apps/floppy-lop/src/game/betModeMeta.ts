@@ -28,8 +28,8 @@ export const MODES = [
 		mode: 'flop_spin',
 		type: 'activate',
 		image: 'rabbit/land',
-		rule: i18nKey('At least one rabbit lands on every spin.'),
-		card: i18nKey('A rabbit on every spin.'),
+		rule: i18nKey('At least one rabbit lands on every base game spin.'),
+		card: i18nKey('A rabbit on every base spin.'),
 	},
 	{
 		key: 'FLOP_TIME',

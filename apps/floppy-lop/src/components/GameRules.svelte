@@ -53,6 +53,9 @@
 					'Every rabbit carries a number. A line win that runs through a rabbit is multiplied by its number. If the line runs through several rabbits, their numbers are added together first.',
 				),
 				t('A rabbit counts once on a line, however many of its cells the line uses.'),
+				t(
+					'Base game numbers: a Flop rabbit, or one with no room to fall, carries ×2, ×3, ×5, ×10, ×25, ×50 or ×100. A Big Flop rabbit carries ×3, ×5, ×10, ×25, ×50 or ×100.',
+				),
 				t('In the base game a rabbit leaves after the spin.'),
 			],
 		},
@@ -67,8 +70,22 @@
 					'A sleeping rabbit stays where it lies for the rest of {feature}: its cells stay wild and it keeps its number.',
 					names,
 				),
+				t(
+					'3 pillows: one rabbit, numbered like any new rabbit in {feature}. 4 pillows: two rabbits, each ×5 to ×500. 5 pillows: three rabbits, each ×10 to ×500.',
+					names,
+				),
 				t('A new rabbit lands on a cell no rabbit covers, flops over and falls asleep too.'),
-				t('3 or more pillows during {feature} add 5 free spins.', names),
+				t(
+					'A new rabbit in {feature} carries ×2, ×3, ×5, ×25, ×50, ×100, ×250 or ×500.',
+					names,
+				),
+				t(
+					'3 or more pillows during {feature} add 5 free spins. Pillows under a sleeping rabbit do not count.',
+					names,
+				),
+				t(
+					'In a bought round the pillows land on a normal spin first, and that spin pays its wins too.',
+				),
 			],
 		},
 		{
@@ -78,13 +95,16 @@
 					'Every new rabbit that falls asleep doubles the number of every rabbit already asleep, up to {cap}, and adds 1 free spin.',
 					{ cap: times(NUMBER_CAP) },
 				),
+				t(
+					'Rabbits fall one at a time, reel by reel from reel 2 and top to bottom. Each doubling happens before the lines of that spin are paid.',
+				),
 			],
 		},
 		{
 			title: t('NEVER ALONE'),
 			lines: [
 				t(
-					'If {feature} started with one rabbit and no other rabbit has joined it by free spin {spin}, a rabbit drops in on a free cell on that spin and falls asleep too.',
+					'If {feature} started with one rabbit and no other rabbit has joined it by free spin {spin}, a rabbit drops in on that spin, on a cell of reels 2 to 5 with no pillow or rabbit. It falls asleep, doubles the first rabbit and adds 1 free spin like any new rabbit.',
 					{ ...names, spin: NEVER_ALONE_SPIN },
 				),
 			],
