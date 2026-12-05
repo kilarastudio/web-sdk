@@ -8,7 +8,10 @@ us without stories: it reads the game's own files and plays the game's own code.
 pnpm --filter studio dev        # http://localhost:3090
 ```
 
-or `./dev-studio.sh` from the workspace root (prints the Tailscale link for a phone).
+or `./dev-studio.sh` from the workspace root, which prints the Tailscale link
+(`http://<tailscale-ip>:3090`). Every server listens on all addresses and the stage frames follow
+the address the studio was opened at, so the whole studio works from a phone or another computer
+on the tailnet; on a narrow screen the tabs move to a bar along the top.
 
 ## Tabs
 

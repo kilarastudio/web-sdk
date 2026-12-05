@@ -115,4 +115,25 @@
 		padding: 20px 32px 60px;
 		max-width: 980px;
 	}
+	@media (max-width: 820px) {
+		.view {
+			grid-template-columns: 1fr;
+			height: auto;
+		}
+
+		aside {
+			border-right: 0;
+			border-bottom: 1px solid var(--line);
+		}
+
+		.toc,
+		aside h3:nth-of-type(2) {
+			display: none;
+		}
+
+		article {
+			padding: 14px 16px 40px;
+			overflow: visible;
+		}
+	}
 </style>

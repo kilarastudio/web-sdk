@@ -219,4 +219,21 @@
 	.pad {
 		padding: 20px;
 	}
+	@media (max-width: 820px) {
+		.view {
+			grid-template-columns: 1fr;
+			grid-template-rows: auto 1fr;
+		}
+
+		aside {
+			border-right: 0;
+			border-bottom: 1px solid var(--line);
+			max-height: 150px;
+		}
+
+		.stage {
+			flex: none;
+			height: 72vh;
+		}
+	}
 </style>

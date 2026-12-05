@@ -483,4 +483,29 @@
 		border: 0;
 		background: #000;
 	}
+	@media (max-width: 820px) {
+		.view {
+			height: auto;
+			min-height: 100%;
+		}
+
+		.body {
+			flex-direction: column;
+		}
+
+		.grid {
+			grid-template-columns: repeat(auto-fill, minmax(calc(var(--cell) + 24px), 1fr));
+			overflow: visible;
+		}
+
+		aside {
+			width: auto;
+			border-left: 0;
+			border-top: 1px solid var(--line);
+		}
+
+		.live {
+			height: 80vh;
+		}
+	}
 </style>

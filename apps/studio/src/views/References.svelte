@@ -341,4 +341,35 @@
 	.doc article {
 		overflow: auto;
 	}
+	@media (max-width: 820px) {
+		.view {
+			grid-template-columns: 1fr;
+			height: auto;
+		}
+
+		aside {
+			border-right: 0;
+			border-bottom: 1px solid var(--line);
+		}
+
+		aside ul {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 2px;
+		}
+
+		aside li button {
+			width: auto;
+		}
+
+		.body {
+			overflow: visible;
+		}
+
+		.doc {
+			width: auto;
+			border-left: 0;
+			border-top: 1px solid var(--line);
+		}
+	}
 </style>

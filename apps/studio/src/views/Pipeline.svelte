@@ -343,4 +343,24 @@
 	a {
 		color: var(--text);
 	}
+	@media (max-width: 820px) {
+		.view {
+			grid-template-columns: 1fr;
+			height: auto;
+		}
+
+		.body {
+			overflow-x: auto;
+		}
+
+		table {
+			min-width: 720px;
+		}
+
+		aside {
+			width: auto;
+			border-left: 0;
+			border-top: 1px solid var(--line);
+		}
+	}
 </style>

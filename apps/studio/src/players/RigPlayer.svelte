@@ -17,6 +17,7 @@
 
 	let host: HTMLDivElement;
 	let app: PIXI.Application | undefined;
+	let resizer: ResizeObserver | undefined;
 	let skeleton = $state<Skeleton | undefined>();
 	let names = $state<string[]>([]);
 	let animation = $state('');
@@ -92,6 +93,9 @@
 				if (gone) return next.destroy(true);
 				app = next;
 				host.appendChild(app.canvas);
+				// Pixi follows the window's size by itself; the box can change without it
+				resizer = new ResizeObserver(() => app?.resize());
+				resizer.observe(host);
 				const data = await loadRigby(repo(rig.skel, Date.now()), repo(rig.atlas, Date.now()));
 				if (gone) return;
 				const made = new RigbySkeleton(data, { autoUpdate: false });
@@ -132,6 +136,7 @@
 		})();
 		return () => {
 			gone = true;
+			resizer?.disconnect();
 			app?.destroy(true, { children: true });
 		};
 	});
@@ -178,6 +183,7 @@
 		flex: 1;
 		min-height: 0;
 		position: relative;
+		overflow: hidden;
 	}
 
 	.canvas :global(canvas) {

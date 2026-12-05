@@ -143,4 +143,45 @@
 		min-height: 0;
 		overflow: hidden;
 	}
+	/* a phone over Tailscale: the tabs become a bar along the top */
+	@media (max-width: 820px) {
+		.shell {
+			grid-template-columns: 1fr;
+			grid-template-rows: auto 1fr;
+		}
+
+		nav {
+			flex-direction: row;
+			align-items: center;
+			gap: 8px;
+			padding: 8px;
+			border-right: 0;
+			border-bottom: 1px solid var(--line);
+			overflow-x: auto;
+		}
+
+		.brand {
+			display: none;
+		}
+
+		ul {
+			flex-direction: row;
+		}
+
+		li button {
+			padding: 7px 10px;
+		}
+
+		li button.on {
+			box-shadow: inset 0 -2px 0 var(--accent);
+		}
+
+		kbd {
+			display: none;
+		}
+
+		main {
+			overflow: auto;
+		}
+	}
 </style>

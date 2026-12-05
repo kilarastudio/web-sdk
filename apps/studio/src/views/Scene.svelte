@@ -365,7 +365,13 @@
 					disabled={busy || !readyCount || !events.length}
 					title="Enter"
 				>
-					{busy ? 'Playing…' : readyCount ? 'Play' : 'Stage loading…'}
+					{busy
+						? 'Playing…'
+						: !readyCount
+							? 'Stage loading…'
+							: events.length
+								? 'Play'
+								: 'Pick a template'}
 				</button>
 			</div>
 			{#if source}<p class="faint">{source}</p>{/if}
@@ -704,5 +710,23 @@
 	p {
 		margin: 0;
 		font-size: 12px;
+	}
+	/* a phone: the stage on top, the events under it, the page scrolls */
+	@media (max-width: 820px) {
+		.view {
+			grid-template-columns: 1fr;
+			height: auto;
+		}
+
+		.frames {
+			height: 62vh;
+			flex: none;
+		}
+
+		aside {
+			border-left: 0;
+			border-top: 1px solid var(--line);
+			overflow: visible;
+		}
 	}
 </style>
