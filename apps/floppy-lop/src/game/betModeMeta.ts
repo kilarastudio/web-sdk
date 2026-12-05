@@ -47,7 +47,7 @@ export const MODES = [
 		title: 'Snuggle',
 		mode: 'snuggle',
 		type: 'buy',
-		image: 'rabbit/flop-asleep',
+		image: 'rabbit/snuggle',
 		rule: i18nKey(
 			'Starts {feature} straight away with 4 pillows: two rabbits asleep, each with a number of ×5 or more.',
 		),
@@ -58,7 +58,7 @@ export const MODES = [
 		title: 'Fluffle',
 		mode: 'fluffle',
 		type: 'buy',
-		image: 'rabbit/bigflop-asleep',
+		image: 'rabbit/fluffle',
 		rule: i18nKey(
 			'Starts {feature} straight away with 5 pillows: three rabbits asleep, each with a number of ×10 or more.',
 		),
