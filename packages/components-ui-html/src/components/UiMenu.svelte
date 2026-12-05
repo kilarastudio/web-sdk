@@ -27,8 +27,9 @@
 	the menu button's place. The layout sets --menu-x (centre of the menu button), --menu-bottom
 	(its bottom edge) and --menu-gap, in stage pixels; a layout with something above the menu
 	button sets --menu-direction: row-reverse and --menu-align: flex-end, so the card opens beside
-	the close button instead, its foot level with the button's. It opens by rising a little out of the menu
-	button as it fades in, its rows following one after another, and closes with a short fade.
+	the close button instead, its foot level with the button's. It opens by rising a little out of
+	the menu button as it fades in, its rows following one after another, and closes with a short
+	fade.
 -->
 {#if stateUi.menuOpen}
 	<div

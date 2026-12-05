@@ -78,11 +78,11 @@
 			style:transform="translateY({drawerTween.current}px)"
 			inert={drawerTween.current !== DRAWER_Y.unfold}
 		>
-			<div class="buy-bonus">
+			<div class="buy-bonus" class:away={stateUi.menuOpen}>
 				<ButtonBuyBonus />
 			</div>
 
-			<div class="spin-row">
+			<div class="spin-row" class:away={stateUi.menuOpen}>
 				<div class="step" class:hidden={stateUi.freeSpinCounterShow}>
 					<ButtonDecrease />
 				</div>
@@ -152,7 +152,8 @@
 		--win-bottom: calc(var(--spin-row-bottom) + var(--ui-button-size-large) + 32px);
 		/* with the drawer folded the win line rests 24px above the footer, clear of its labels */
 		--win-drop: calc(var(--win-bottom) - var(--footer-bottom) - var(--ui-button-size) - 24px);
-		/* the menu opens over the menu button, the first item in the footer */
+		/* the menu opens over the menu button, the first item in the footer; the play row above it
+		   steps away while it is open, so the card covers none of it (user, 2026-12-05) */
 		--menu-x: calc(var(--edge) + var(--ui-button-size) / 2);
 		--menu-bottom: var(--footer-bottom);
 		--menu-gap: 16px;
@@ -215,6 +216,28 @@
 
 	.step.hidden {
 		visibility: hidden;
+	}
+
+	/* while the menu is open: the menu's card stands where the play row's left end is */
+	.buy-bonus,
+	.spin-row {
+		transition: opacity 160ms ease-out;
+	}
+
+	.away {
+		opacity: 0;
+		visibility: hidden;
+		transition:
+			opacity 110ms ease-out,
+			visibility 0s 110ms;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.buy-bonus,
+		.spin-row,
+		.away {
+			transition: none;
+		}
 	}
 
 	.buy-bonus {
