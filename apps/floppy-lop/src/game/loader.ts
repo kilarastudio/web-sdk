@@ -28,9 +28,9 @@ const NAVY = '#1f2a44';
 const PATCH = '#fbf5e1';
 const SEAM = '#86b673';
 
-// the title's picture (static/assets/svg/ui/title.svg, built by
-// output/floppy-lop/final/welcome/title.py) and its width over height
-export const TITLE = { path: 'svg/ui/title.svg', ratio: 1271 / 653 };
+// the title's picture (static/assets/svg/ui/title.svg: the logo without the rabbit as WebP, built by
+// output/floppy-lop/logo/export_game.py) and its width over height
+export const TITLE = { path: 'svg/ui/title.svg', ratio: 550 / 329.5 };
 
 const TITLE_WIDTH = 400;
 const BAR = { width: 360, height: 22 };
