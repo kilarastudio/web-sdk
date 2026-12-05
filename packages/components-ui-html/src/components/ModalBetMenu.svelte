@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { zIndex } from 'constants-shared/zIndex';
-	import { stateBet, stateConfig, stateModal } from 'state-shared';
+	import { stateBet, stateConfig, stateI18nDerived, stateModal } from 'state-shared';
 	import { getContextEventEmitter } from 'utils-event-emitter';
 	import { numberToCurrencyString } from 'utils-shared/amount';
 	import { CURRENCY_META } from 'utils-shared/currency';
@@ -18,11 +18,22 @@
 	// short enough for a chip: 1.50, 2.5K, 1.2M
 	const compact = (value: number) => {
 		if (value === stateConfig.betMenuOptions.at(-1)) return i18nDerived.max();
-		if (value > 999999) return `${(value / 1000000).toFixed(2)}M`;
-		if (value > 999) return `${(value / 1000).toFixed(2)}K`;
+		// in the language's own separators, like every other amount (0,20 in German)
+		const fixed = (amount: number, digits: number) =>
+			stateI18nDerived.number(amount, {
+				minimumFractionDigits: digits,
+				maximumFractionDigits: digits,
+				useGrouping: false,
+			});
+		if (value > 999999) return `${fixed(value / 1000000, 2)}M`;
+		if (value > 999) return `${fixed(value / 1000, 2)}K`;
 
-		// the currency's own decimals: 100 for JPY, 0.000010 for BTC
-		return value.toFixed(CURRENCY_META[stateBet.currency]?.decimals ?? 2);
+		// the currency's own decimals (100 for JPY, 0.000010 for BTC), more only when a level needs
+		// them to show as itself (a 1.20 level in KRW is 1.2, not 1)
+		let digits = CURRENCY_META[stateBet.currency]?.decimals ?? 2;
+		while (digits < 6 && Math.abs(Math.round(value * 10 ** digits) - value * 10 ** digits) > 1e-6)
+			digits++;
+		return fixed(value, digits);
 	};
 
 	const choose = (value: number) => {

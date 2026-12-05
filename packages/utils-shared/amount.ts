@@ -1,4 +1,4 @@
-import { stateI18n } from 'state-shared';
+import { stateI18nDerived } from 'state-shared';
 
 import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 import { stateBet } from 'state-shared';
@@ -32,9 +32,16 @@ const formatCurrency = (value: number, win: boolean) => {
 		decimals: 2,
 		after: true,
 	};
-	const amount = stateI18n.i18n.number(value, {
-		minimumFractionDigits: meta.decimals,
-		maximumFractionDigits: win ? Math.max(meta.decimals, 4) : meta.decimals,
+	// Latin digits in every language, like the multipliers (stateI18nDerived.number): Intl's own
+	// default for ar is Arabic-Indic digits on some browsers (Safari), Latin on others (Chrome)
+	// a non-zero amount never shows as 0: a bet below the currency's smallest unit (a 0.20 level
+	// in a currency without decimals, such as KRW) gets just enough decimals to show it
+	let decimals = meta.decimals;
+	while (value !== 0 && decimals < 6 && Math.round(Math.abs(value) * 10 ** decimals) === 0)
+		decimals++;
+	const amount = stateI18nDerived.number(value, {
+		minimumFractionDigits: decimals,
+		maximumFractionDigits: win ? Math.max(decimals, 4) : decimals,
 	});
 	return meta.after ? `${amount} ${meta.symbol}` : `${meta.symbol}${amount}`;
 };
