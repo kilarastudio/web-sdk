@@ -1,4 +1,5 @@
-const DEFAULT_VOLUME_VALUE = 75;
+// Full volume by default: each game's mix is set at full volume, so that is what a player first hears.
+export const DEFAULT_VOLUME_VALUE = 100;
 
 export const stateSound = $state({
 	volumeValueMaster: DEFAULT_VOLUME_VALUE,

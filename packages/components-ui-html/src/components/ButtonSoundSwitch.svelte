@@ -1,3 +1,11 @@
+<script lang="ts" module>
+	import { DEFAULT_VOLUME_VALUE } from 'state-shared';
+
+	// the master level before AUDIO was turned off, to go back to when it is turned on again (the
+	// switch unmounts with the menu, so this lives with the module)
+	let levelBeforeOff = DEFAULT_VOLUME_VALUE;
+</script>
+
 <script lang="ts">
 	import { stateSound } from 'state-shared';
 
@@ -12,8 +20,9 @@
 		context.eventEmitter.broadcast({ type: 'soundPressGeneral' });
 
 		if (stateSound.volumeValueMaster === 0) {
-			stateSound.volumeValueMaster = 50;
+			stateSound.volumeValueMaster = levelBeforeOff;
 		} else {
+			levelBeforeOff = stateSound.volumeValueMaster;
 			stateSound.volumeValueMaster = 0;
 		}
 	};
