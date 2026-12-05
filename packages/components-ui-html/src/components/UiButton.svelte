@@ -369,6 +369,19 @@
 			color: var(--ui-feature-dim-text);
 		}
 
+		/*
+			A mode is on and a round is playing: the badge keeps the activate colour, sunk toward
+			Malam like the violet one, so it still reads as the mode's switch and not as buy bonus.
+		*/
+		&.active.muted,
+		&.active:disabled {
+			--kilau: color-mix(in srgb, var(--ui-activate) 78%, #0e1014);
+			--ring: color-mix(in srgb, #2f7fe6 45%, #0e1014);
+
+			background-color: color-mix(in srgb, var(--ui-activate) 34%, #0e1014);
+			color: color-mix(in srgb, var(--ui-activate) 78%, #0e1014);
+		}
+
 		/* hover: the Kilau dot runs once around the frame */
 		@media (hover: hover) {
 			&:not(:disabled):hover .ui-button-kilau {

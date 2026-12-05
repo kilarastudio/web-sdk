@@ -24,9 +24,13 @@
 	};
 </script>
 
+<!--
+	While a mode is on, the badge says DISABLE in the activate colour, also during a round (it only
+	sinks toward Malam while it cannot be pressed): it never turns back into BUY BONUS mid-spin.
+-->
 <UiButton
 	kind="feature"
-	label={active && !disabled ? i18nDerived.disable() : i18nDerived.buyBonus()}
+	label={active ? i18nDerived.disable() : i18nDerived.buyBonus()}
 	{active}
 	{disabled}
 	{onpress}
