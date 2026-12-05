@@ -613,6 +613,26 @@ Measured, reels start to round end: win only 4.16 → 3.45 s; one rabbit 3.56 �
 and a win 5.86 → 4.13 s; two rabbits and a win 7.53 → 3.78 s (turbo 4.10 → 2.20 s). Not yet
 judged by the user on a phone.
 
+## Opening (2026-12-05)
+
+The user asked to connect the Kilara Studio intro and to design a welcome screen that shows the
+max win and the main gameplay. The order is Pratala's: studio intro (HTML, ends at 2.7 s by CSS)
+→ loading screen (HTML, `game/loader.ts`, on the intro's Malam) → welcome screen in the meadow
+(`components/WelcomeScreen.svelte`) → a press starts the game. Measured locally: welcome at about
+3.7 s.
+
+- **Title:** no drawn logo yet. A stand-in from the palette's logo colours: Geist 800 as paths,
+  FLOPPY in white over LOP in orange, LOP tilted 6° as if it flopped, navy outline and drop
+  (`static/assets/svg/ui/title.svg`, built by `output/floppy-lop/final/welcome/title.py`). Lead's
+  choice; replace the file when the logo is drawn.
+- **Loading bar:** a navy trough filled by a cream quilt patch with a green running stitch.
+- **Welcome:** the title, WIN UP TO and the max win in Floppy Gold, then three quilt-patch cards
+  that each play what they say: RABBIT WILDS (a rabbit sits, flops onto the next cell with the
+  flop sheet, both cells turn wild, ×3 pops up), FLOP TIME (three pillows land a beat apart),
+  FLUFFLE (a sleeping rabbit on Flop Time's blue cells, its number doubling ×2 → ×16). Rows on a
+  tall screen, side by side on a wide one; the three descriptions share one text size, fitted to
+  the longest. Reduced motion keeps the changes without the movement.
+
 ## Sound
 
 Built 2026-12-05: the map, what plays when and how each sound was made are in

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	import { Container, Rectangle, Text } from 'pixi-svelte';
+	import { FadeContainer } from 'components-pixi';
+	import { GameLoader } from 'components-ui-html';
 
 	import { getContext } from '../game/context';
 	import {
@@ -12,14 +13,19 @@
 		renderResolution,
 	} from '../game/art.svelte';
 	import { loadGameFont } from '../game/gameFont';
+	import { loaderHtml } from '../game/loader';
 	import { loadRigs } from '../game/rig.svelte';
-	import { FONT, PALETTE } from '../game/constants';
 	import { backgroundKeys, backgroundRig } from './Background.svelte';
-	import PressToContinue from './PressToContinue.svelte';
+	import WelcomeScreen from './WelcomeScreen.svelte';
 
-	// The game's name and a bar while the art loads: the background of the screen's format (both
-	// times of day, so Flop Time never waits for its sky), the symbols and the rabbit. Then a
-	// press starts the game.
+	// The game opens in three steps after the Kilara Studio intro: the loading screen, then the
+	// welcome screen (the title, the top prize and the game in three cards), which stands in the
+	// meadow itself and leaves it once the player presses, so the game opens in the same meadow
+	// with nothing covering it. The loading screen is HTML (game/loader.ts), already in the page
+	// from the server, so it shows the moment the intro ends; GameLoader carries its bar on with the
+	// load and fades it out over the welcome screen when it is full.
+	// What loads: the background of the screen's format (both times of day, so Flop Time never
+	// waits for its sky), the symbols, the rabbit and their rigs, the title, and the audio.
 	type Props = {
 		onloaded: () => void;
 	};
@@ -27,9 +33,14 @@
 	const props: Props = $props();
 	const context = getContext();
 	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
-	const unit = $derived(Math.min(canvas.width / 800, canvas.height / 800));
 
-	const BAR = { width: 360, height: 14 };
+	let pressed = $state(false);
+	let filled = $state(false);
+	const stage = $derived(pressed ? 'leaving' : filled ? 'welcome' : 'loading');
+	// the art is most of the wait; the audio (one sprite) the rest
+	const progress = $derived(
+		100 * (0.85 * artLoad.share + 0.15 * (context.stateApp.loadingProgress / 100)),
+	);
 
 	onMount(() => {
 		(async () => {
@@ -52,6 +63,15 @@
 				list.push({ key: `symbols/${name}`, resolution: board });
 			for (const still of ['land', 'flop'])
 				list.push({ key: `rabbit/${still}`, resolution: board });
+			// the title, as wide as the welcome screen ever draws it
+			list.push({
+				key: 'ui/title',
+				resolution: (viewBox) =>
+					Math.min(
+						2,
+						(Math.min(canvas.width, canvas.height) * 0.75 * renderResolution()) / viewBox.width,
+					),
+			});
 			for (const set of ['base', 'flop'] as const) {
 				const keys = backgroundKeys(set, format);
 				list.push({ key: keys.sky, resolution: full }, { key: keys.land, resolution: full });
@@ -80,37 +100,17 @@
 	});
 </script>
 
-<Container x={canvas.width / 2} y={canvas.height / 2} scale={unit}>
-	<Text
-		anchor={0.5}
-		y={-70}
-		text="FLOPPY LOP"
-		style={{
-			fontFamily: FONT,
-			fontSize: 76,
-			fontWeight: '800',
-			fill: PALETTE.kertas,
-			letterSpacing: 3,
-			stroke: { color: PALETTE.outline, width: 10, join: 'round' },
-		}}
-	/>
-	<Rectangle
-		anchor={0.5}
-		y={30}
-		width={BAR.width}
-		height={BAR.height}
-		backgroundColor={PALETTE.outline}
-		backgroundAlpha={0.55}
-	/>
-	<Rectangle
-		x={-BAR.width / 2}
-		y={30 - BAR.height / 2}
-		width={Math.max(0.01, BAR.width * artLoad.share)}
-		height={BAR.height}
-		backgroundColor={PALETTE.kertas}
-	/>
-</Container>
+<GameLoader
+	html={loaderHtml()}
+	{progress}
+	loaded={artLoad.ready && context.stateApp.loaded}
+	onend={() => (filled = true)}
+/>
 
-{#if artLoad.ready && context.stateApp.loaded}
-	<PressToContinue onpress={() => props.onloaded()} />
-{/if}
+<FadeContainer
+	show={stage === 'welcome'}
+	duration={320}
+	oncomplete={() => pressed && props.onloaded()}
+>
+	<WelcomeScreen onpress={() => stage === 'welcome' && (pressed = true)} />
+</FadeContainer>

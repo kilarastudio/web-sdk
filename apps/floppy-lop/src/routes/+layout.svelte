@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { type Snippet } from 'svelte';
 	import { dev } from '$app/environment';
-	import { GlobalStyle } from 'components-ui-html';
+	import { GlobalStyle, StudioIntro } from 'components-ui-html';
 	import { Authenticate, LoadI18n } from 'components-shared';
 	import Game from '../components/Game.svelte';
 	import { setContext } from '../game/context';
@@ -34,6 +34,13 @@
 	{/if}
 </GlobalStyle>
 
-<!-- No page loader and no studio intro yet: the game's own first screen is the loading screen. -->
+<!--
+	The Kilara Studio intro. Never show a Stake Engine loader or logo. hooks.server.ts writes it into
+	the page to end on time by itself, onto the game's HTML loading screen (LoadingScreen), so it
+	waits for nothing.
+-->
+{#if !studio}
+	<StudioIntro />
+{/if}
 
 {@render props.children()}
