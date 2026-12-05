@@ -12,6 +12,8 @@ export type EmitterEventUi =
 	| { type: 'hotKeyEscape' }
 	| { type: 'stopButtonClick' }
 	| { type: 'stopButtonEnable' }
+	// the round's reels are all still: nothing is left to stop, a press is for the next round
+	| { type: 'stopButtonDone' }
 	| { type: 'uiShow' }
 	| { type: 'uiHide' }
 	| { type: 'drawerUnfold' }
@@ -21,7 +23,8 @@ export type EmitterEventUi =
 	// sound
 	| { type: 'soundBetMode'; betModeKey: string }
 	| { type: 'soundPressGeneral' }
-	| { type: 'soundPressBet' }
+	// next: the press was kept for the next round (the round is ending), not a stop
+	| { type: 'soundPressBet'; next?: boolean }
 	// bet services
 	| { type: 'resumeBet' }
 	| { type: 'autoBet' }

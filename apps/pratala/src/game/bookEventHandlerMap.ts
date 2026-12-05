@@ -148,6 +148,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (bookEvent.gameType === 'basegame') await resetGlint();
 		await landSpin(bookEvent);
 		eventEmitter.broadcast({ type: 'soundScatterCounterClear' });
+		// a round of one spin has nothing left to stop: the HUD keeps a press for the next round
+		if (!isBonusGame) eventEmitter.broadcast({ type: 'stopButtonDone' });
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>, { bookEvents }: BookEventContext) => {
 		const applied = appliedSpots(bookEvent.wins);
