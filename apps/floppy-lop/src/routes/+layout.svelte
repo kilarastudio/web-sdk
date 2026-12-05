@@ -2,17 +2,19 @@
 	import { type Snippet } from 'svelte';
 	import { dev } from '$app/env';
 	import { GlobalStyle, StudioIntro } from 'components-ui-html';
-	import { Authenticate, LoadI18n } from 'components-shared';
+	import { Authenticate } from 'components-shared';
 	import Game from '../components/Game.svelte';
+	import LoadLanguage from '../components/LoadLanguage.svelte';
 	import { setContext } from '../game/context';
-
-	import messagesMap from '../i18n/messagesMap';
+	import { loadLanguage } from '../i18n/language';
 
 	type Props = { children: Snippet };
 
 	const props: Props = $props();
 
 	setContext();
+	// asked for now, while the player is authenticated, not after
+	loadLanguage();
 
 	// Kilara Studio's stage (apps/studio): the game's address with ?studio, inside the studio
 	const studio = dev && new URLSearchParams(location.search).has('studio');
@@ -21,15 +23,15 @@
 <GlobalStyle>
 	{#if studio}
 		{#await import('../dev/StudioStage.svelte') then { default: StudioStage }}
-			<LoadI18n {messagesMap}>
+			<LoadLanguage>
 				<StudioStage />
-			</LoadI18n>
+			</LoadLanguage>
 		{/await}
 	{:else}
 		<Authenticate>
-			<LoadI18n {messagesMap}>
+			<LoadLanguage>
 				<Game />
-			</LoadI18n>
+			</LoadLanguage>
 		</Authenticate>
 	{/if}
 </GlobalStyle>
