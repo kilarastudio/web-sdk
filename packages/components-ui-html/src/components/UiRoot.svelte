@@ -41,6 +41,17 @@
 		--ui-text-disabled: rgba(138, 146, 160, 0.5);
 		--ui-surface: rgba(14, 16, 20, 0.84);
 		--ui-surface-raised: rgba(30, 32, 37, 0.97);
+		/*
+			The dock is clear frosted glass: a thin Malam over the game's art, blurred so the art
+			comes through as its colour and never as its lines. The backdrop is dimmed (brightness)
+			rather than covered, which keeps the glass clear and the white text readable on bright
+			art; without the dimming, more saturation turns bright art muddy (green grass went olive
+			at 160%). Where the browser cannot blur, the dock falls back to --ui-surface.
+		*/
+		--ui-surface-glass: rgba(14, 16, 20, 0.48);
+		--ui-glass-filter: blur(20px) saturate(135%) brightness(0.85);
+		/* under the glass's edge pixel: about as dark as the glass looks on art (see UiBar) */
+		--ui-glass-edge: rgba(14, 16, 20, 0.55);
 		--ui-field: rgba(243, 244, 246, 0.07);
 		--ui-button-bg: var(--ui-surface);
 		/*
