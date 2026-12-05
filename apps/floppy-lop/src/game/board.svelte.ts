@@ -4,6 +4,9 @@ import { rabbitsLeave } from './rabbits.svelte';
 import { isSpinning, reelView, startSpin } from './reels.svelte';
 import { gust } from './world.svelte';
 import { clearIdles } from './idle.svelte';
+import { puff } from './breeze.svelte';
+import { stateBetDerived } from 'state-shared';
+import { sfxSymbolWins } from './sfx';
 import type { Cell } from './types';
 
 // What happens on the board between the reels' spins: the win rings and the message over the
@@ -70,6 +73,14 @@ export const ringWin = async (
 		}))
 		.filter((act) => act.name && act.name !== 'W');
 	const run = ++stateGame.win.act;
+	// each winning symbol is heard with its act, on its column's turn (the pillows' own sounds are
+	// the trigger's and the retrigger's)
+	if (!pop)
+		sfxSymbolWins(
+			[...stateGame.win.acts]
+				.sort((a, b) => (a.delay ?? 0) - (b.delay ?? 0))
+				.map((act) => ({ name: act.name, delay: (act.delay ?? 0) / stateBetDerived.timeScale() })),
+		);
 	if (pop) gust();
 	void dimTo(1, DIM_IN_MS);
 	await animate(span, (progress) => (stateGame.win.pulse = progress));
@@ -125,6 +136,7 @@ export const showMessage = async (text: string) => {
 // stay), and the reels start if they are not running yet.
 export const beginSpin = () => {
 	clearIdles();
+	puff();
 	clearWin();
 	if (stateGame.gameType === 'basegame') rabbitsLeave();
 	if (!isSpinning()) startSpin();

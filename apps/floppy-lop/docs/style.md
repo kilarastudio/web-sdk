@@ -159,8 +159,8 @@ How a tier reads without the pay table:
 - Kept off the paying symbols: pure white (pillow only), the win gold `#ffc53d` and anything
   amber (H4's shadow leans olive, not gold), the rabbit's chestnut and the meadow green as a
   main fill.
-- Win motions move rigid parts only (a chair leg turning, a page lifting). The symbols never
-  squash or stretch.
+- Win motions move rigid parts only (a chair leg turning, a page lifting). (Since 2026-12-04
+  symbols may squash softly; see Motion.)
 - Pairs to check first: H1 red against H3 teal in grayscale; H2 violet against L3 blue (Q) under
   protanopia; L1 orange against H4 yellow under
   deuteranopia; the pillow's amber stripe `#f5b83d` against the win gold; H4 (L* 89) on the
@@ -203,8 +203,8 @@ and **C for the scatter label** ("scatter C, angka kemenangan B").
   - EPIC: night falls (the sky deepens, the moon climbs), the rabbit snores (three drawn Z's
     rise from it, 2.6 s apart) and the amount breathes with it;
   - MAX: the hardest thump, a second rain of feathers, and the amount grows by a fifth.
-  The rabbit sleeps on the title's letters, so it rests on something (it floated over the
-  symbols before). When the win ends the amount flies to the HUD's WIN field (0.32 s).
+    The rabbit sleeps on the title's letters, so it rests on something (it floated over the
+    symbols before). When the win ends the amount flies to the HUD's WIN field (0.32 s).
 - **Small win** (`components/SmallWin.svelte`): the gold digits drop in one after another and
   bounce once (40 ms apart, 220 ms each), two feathers puff out of each winning cell (up to
   eight cells, wins of the bet or more), and the amount flies to the WIN field at the end. The
@@ -423,18 +423,18 @@ them.
 **Second round of animation** (built 2026-12-02 from the list the user agreed, "setuju"; the
 briefs are in [animation-brief.md](animation-brief.md)). Not yet judged by the user on a phone.
 
-| Thing                         | Kind       | Where                                                             | Motion                                                                                                                                                                                                                                      |
-| ----------------------------- | ---------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rabbit, awake, a win crosses  | rig        | `rabbit_sit` / `rabbit_lie`: `win`                                | 0.9 s: head up 6% of the body, both ears lift 25° and fall slowly, one blink, the chest swells once; rear and legs still; back to `idle`                                                                                                    |
-| Rabbit, asleep, a win crosses | rig        | `win_sleep`                                                       | 0.9 s: eyes stay closed, one ear lifts 18° and comes down, one deep breath; back to `sleep`                                                                                                                                                 |
-| Number doubles (Fluffle)      | rig + code | `start`; `swapNumber` in `rabbits.svelte.ts`, `RabbitView.svelte` | 0.5 s: the sleeper starts (up 4%, down), ears late; the old number gathers speed upward and fades, the new one comes down and slows into place                                                                                              |
-| Win order                     | code       | `ringWin`, `winOrder` in `board.svelte.ts`                        | Winning columns start 70 ms apart from the left: stitches, then the symbol's act; a rabbit reacts on its first column's turn, its number turns gold on the last turn                                                                        |
-| Pillow waits                  | rig        | `S`: `wait` (and `rest`)                                          | 1 s loop, swells 5% and back, on every landed pillow while a column is awaited; eases back to rest when the waiting ends                                                                                                                    |
-| Sleeper stirs                 | rig        | `stir`                                                            | When a lane lights in Flop Time: the asleep-win motion at half its size                                                                                                                                                                     |
-| Pillow trigger                | rig + code | `S`: `trigger`; `TriggerFeathers.svelte`                          | 1.4 s: patted three times, each higher (hops 16, 34, 58 px); from 0.65 s five feathers per pillow arc to the middle of the board and sink                                                                                                   |
-| Non-winning symbols           | code       | `win.dim`, `tintOf` in `Board.svelte`                             | To 55% brightness in 120 ms as a win starts, back in 200 ms after the last column's act; rabbits and winners keep their light                                                                                                               |
-| Idle                          | rig + code | `idle` on H1–H4; `idle.svelte.ts`                                 | Board at rest: one symbol every 0.4–0.9 s, never the same twice running. Chair cloth sways (0.6 s), mask blinks (0.4 s), hammer beats once (0.3 s), book's front cover lifts 12° (0.6 s), a letter leans 4° about its foot and back (0.5 s) |
-| Big win, highs                | rig        | `win_big` on H1–H4                                                | Five in a row, or a line a rabbit multiplied ×10 or more: the same act 1.3× as far, the symbol six points larger; 0.9 s                                                                                                                     |
+| Thing                         | Kind       | Where                                                             | Motion                                                                                                                                                               |
+| ----------------------------- | ---------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rabbit, awake, a win crosses  | rig        | `rabbit_sit` / `rabbit_lie`: `win`                                | 0.9 s: head up 6% of the body, both ears lift 25° and fall slowly, one blink, the chest swells once; rear and legs still; back to `idle`                             |
+| Rabbit, asleep, a win crosses | rig        | `win_sleep`                                                       | 0.9 s: eyes stay closed, one ear lifts 18° and comes down, one deep breath; back to `sleep`                                                                          |
+| Number doubles (Fluffle)      | rig + code | `start`; `swapNumber` in `rabbits.svelte.ts`, `RabbitView.svelte` | 0.5 s: the sleeper starts (up 4%, down), ears late; the old number gathers speed upward and fades, the new one comes down and slows into place                       |
+| Win order                     | code       | `ringWin`, `winOrder` in `board.svelte.ts`                        | Winning columns start 70 ms apart from the left: stitches, then the symbol's act; a rabbit reacts on its first column's turn, its number turns gold on the last turn |
+| Pillow waits                  | rig        | `S`: `wait` (and `rest`)                                          | 1 s loop, swells 5% and back, on every landed pillow while a column is awaited; eases back to rest when the waiting ends                                             |
+| Sleeper stirs                 | rig        | `stir`                                                            | When a lane lights in Flop Time: the asleep-win motion at half its size                                                                                              |
+| Pillow trigger                | rig + code | `S`: `trigger`; `TriggerFeathers.svelte`                          | 1.4 s: patted three times, each higher (hops 16, 34, 58 px); from 0.65 s five feathers per pillow arc to the middle of the board and sink                            |
+| Non-winning symbols           | code       | `win.dim`, `tintOf` in `Board.svelte`                             | To 55% brightness in 120 ms as a win starts, back in 200 ms after the last column's act; rabbits and winners keep their light                                        |
+| Idle                          | rig + code | `idle.svelte.ts`, `breeze.svelte.ts`; `idle` on H1–H4             | See "Breeze, idle and soft landing" (2026-12-04), which replaced one symbol every 0.4–0.9 s                                                                          |
+| Big win, highs                | rig        | `win_big` on H1–H4                                                | Five in a row, or a line a rabbit multiplied ×10 or more: the same act 1.3× as far, the symbol six points larger; 0.9 s                                              |
 
 **After the user's first look** (2026-12-02, on the preview page: "scatter trigger, scatter win,
 potongan kain di kursi kurang rapi, perbesar gerakan big win"):
@@ -547,8 +547,42 @@ tools/rigby/build.py output/floppy-lop/rig/<name> --view`, then `export_game.py`
 
 - A Flop must read without words: the rabbit lands in one cell, then sinks forward onto its
   belly across two or three cells and goes still. In Flop Time it closes its eyes and stays.
-- Reel symbols are solid objects (studio rule): no squash or stretch on symbols. The rabbit is a
-  character, not a symbol, and may squash on landing.
+- Symbols are soft things here and may squash and stretch (user, 2026-12-04: "tanpa jelly saya
+  cabut, karena itu untuk pratala"; the solid-symbol rule is Pratala's). One soft swing, never a
+  wobble that goes on. Until that day they were kept solid.
+
+### Breeze, idle and soft landing (2026-12-04)
+
+The user asked for idle and spin to feel sleepy ("mengantuk"), breezy ("sepoi-sepoi") and
+satisfying. Built by code, no new art; not yet judged by the user in motion.
+
+- **One breeze** (`game/breeze.svelte.ts`): it swells and dies away once per loop of the tree's
+  sway (7 s at midday, 9 s in Flop Time; the tree's rig sets the beat). The clouds drift faster
+  while it blows and slower as it dies (0.7 to 1.6 times their speed), anticipation feathers are
+  pushed sideways by it, and a spin sends a small puff (1.4 s).
+- **Idle** (`game/idle.svelte.ts`): the breeze crosses the board once per loop, a moment before
+  the tree's crown leans: column after column from the left (170 ms apart, rows 26 ms apart)
+  each symbol leans with it about its foot and swells, 1.5 s from rest to rest, then the board
+  lies still. Letters lean 8° and swell 7%, the pillow 5° and 7%, highs 4.5° and 3.5%; each
+  wave is 75–100% of that, and 55% in Flop Time. In the stillness one high stirs on its own
+  (its rig's `idle`) every 2.6–4.4 s. A spin cuts a wave short in 160 ms.
+- **Soft landing** (`landPose` in `game/reels.svelte.ts`): a
+  symbol is 8% longer while its column runs. As the column arrives each symbol sinks into the
+  quilt: flatter and half as much wider about its foot, deepest at 76% of the slowing-in (when
+  the column looks as if it has just arrived; later read as a stop and then a squash), back
+  with one soft swing, 340 ms, bottom row first and each row 22 ms later. Nothing is drawn under it: a grey oval, and then a darker cell, both read as a
+  dirty flash (two blind reviews) and were taken out.
+  Letters give 19%, mask 15%, book 12%, chair 10%, clock 9%. The pillow and the rabbit keep their own landings
+  (thump, hop). A column counts as landed when its symbols are back in shape: about 0.2 s more
+  per spin (turbo: scaled with the rest).
+- Reduced motion: no wave, no stir, no stretch or squash; clouds drift at one speed.
+- **Approved** by the user on the two recordings (2026-12-04): "sudah pas, lanjut".
+- **Rabbits nod off** (`nodOff` in `game/rabbits.svelte.ts`): after 9 s of rest the base game's
+  rabbits on the board play `doze` and then `sleep`, 0.7 s apart. A nap only: they leave with
+  the next spin as always. Not with reduced motion.
+- **Dropped:** a leaf shadow on the board. The tree stands far to the right of the board, and
+  both tries at a soft tone on the cloth read as dirty.
+- **Not done yet:** sound (breeze bed, soft landing notes); the game has no audio at all yet.
 - **Decided** (user, 2026-12-01): every animation is 2D animation played live in the game
   (skeleton rig, sprite sheet or code tween). No video anywhere, also not for the Flop Time
   entrance or big wins.
@@ -581,8 +615,9 @@ judged by the user on a phone.
 
 ## Sound
 
-**Proposed.** Slow music with light percussion and grass; a landing is one soft note, a flop one
-soft thud and then a long falling note; Flop Time is the same tune, slower and warmer.
+Built 2026-12-05: the map, what plays when and how each sound was made are in
+[sound.md](sound.md). Every high symbol and the letters have their own win sound on their rig's
+beats (user: "win symbol high harusnya punya sound effect sendiri, misal jam alarm").
 
 ## Character consistency (rules and verifier)
 

@@ -27,6 +27,8 @@
 	import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 	import { getContext } from '../game/context';
 	import { winClimb } from '../game/winLevelMap';
+	import { sfx, sfxLoop, sfxStop } from '../game/sfx';
+	import { stateGame } from '../game/stateGame.svelte';
 
 	// A spin's win counts up over the board, in the game's gold digits. Under the bet it is only
 	// acknowledged (small, quick); a big win is its own scene (BigWinScene) and climbs its levels,
@@ -42,6 +44,30 @@
 	let oncomplete = $state(() => {});
 	// counts the wins shown: each big win gets a scene of its own
 	let run = $state(0);
+
+	// the count is heard: a big win brings its own music (its levels' hits are BigWinScene's), a
+	// smaller one ticks while it climbs and ends on a plink
+	const soundsStart = (data: WinLevelData, below: boolean, quick: boolean) => {
+		if (data.type === 'big') {
+			context.eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_bigwin' });
+			return;
+		}
+		// a free spin's win stays small: no flourish, only the tally (the feature goes on)
+		if (data.type === 'medium' && !quick) sfx('sfx_win_medium');
+		if (!below && data.presentDuration) sfxLoop('sfx_win_countup');
+	};
+	const soundsEnd = (data: WinLevelData) => {
+		sfxStop('sfx_win_countup');
+		if (data.type === 'big') sfx('sfx_winlevel_end');
+		else if (data.presentDuration) sfx('sfx_win_collect');
+	};
+	const musicBack = (data: WinLevelData) => {
+		if (data.type !== 'big') return;
+		context.eventEmitter.broadcast({
+			type: 'soundMusic',
+			name: stateGame.gameType === 'freegame' ? 'bgm_freespin' : 'bgm_main',
+		});
+	};
 
 	context.eventEmitter.subscribeOnMount({
 		winShow: () => (show = true),
@@ -69,12 +95,22 @@
 			easing={isBigWin ? climb.easing : countUpEasing}
 			oncomplete={() => {}}
 		>
-			{#snippet children({ countUpText, countUpAmount, startCountUp, finishCountUp, countUpCompleted })}
+			{#snippet children({
+				countUpText,
+				countUpAmount,
+				startCountUp,
+				finishCountUp,
+				countUpCompleted,
+			})}
 				{@const level = climb.levelAt({ shown: countUpAmount, completed: countUpCompleted })}
 				<OnMount
 					onmount={async () => {
+						const data = winLevelData!;
+						soundsStart(data, below, quick);
 						await startCountUp();
+						soundsEnd(data);
 						await waitForTimeout(isBigWin ? (quick ? 700 : 1200) : below ? 150 : 350);
+						musicBack(data);
 						oncomplete();
 					}}
 				/>

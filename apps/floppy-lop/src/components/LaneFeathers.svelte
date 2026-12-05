@@ -5,6 +5,7 @@
 	import { getContextParent } from 'pixi-svelte';
 
 	import { marks } from '../game/marks.svelte';
+	import { breeze } from '../game/breeze.svelte';
 	import { flourish } from '../game/motion';
 	import { fluffGraphic } from '../game/feather';
 	import { BOARD_SIZES, CELL, GAP, REELS, cellX } from '../game/constants';
@@ -75,7 +76,7 @@
 				const swing = Math.sin(time * item.swing + item.phase);
 				item.view.visible = true;
 				item.view.position.set(
-					cellX(reel) + CELL * item.x + swing * item.sway,
+					cellX(reel) + CELL * item.x + swing * item.sway + breeze.level * 16,
 					-CELL * 0.2 + FALL * age,
 				);
 				item.view.rotation = swing * 0.5;

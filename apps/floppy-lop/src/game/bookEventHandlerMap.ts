@@ -32,6 +32,7 @@ import {
 	toMidday,
 } from './world.svelte';
 import { BIG_WIN_TIMES, RABBITS_BY_PILLOWS, REELS } from './constants';
+import { sfx } from './sfx';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Cell, Position } from './types';
 
@@ -91,6 +92,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				if (reelView.anticipating[reel + 1]) stirSleepers();
 			},
 		});
+		// a round of one spin has nothing left to stop: the HUD keeps a press for the next round
+		if (!isBonusGame) eventEmitter.broadcast({ type: 'stopButtonDone' });
 	},
 	rabbitFlop: async (
 		bookEvent: BookEventOfType<'rabbitFlop'>,
@@ -145,6 +148,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 					win.symbol.startsWith('H') && (win.kind >= REELS || win.meta.multiplier >= BIG_WIN_TIMES),
 			)
 			.flatMap((win) => win.positions.map(toCell));
+		// the win is heard as it lights: brighter when a high symbol is in it
+		sfx(bookEvent.wins.some((win) => win.symbol.startsWith('H')) ? 'sfx_win_high' : 'sfx_win_low');
 		void winRabbits(crossed, cells);
 		// the win's motion plays on under its amount (setWin, next)
 		ringing = ringWin(cells, { big });
@@ -181,7 +186,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		{ bookEvents }: BookEventContext,
 	) => {
 		await settled();
-		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_win_v2' });
+		sfx('sfx_scatter_win');
 		await ringWin(bookEvent.positions.map(toCell), { pop: true });
 		// what the pillows bring, from the event that places them
 		const enter = bookEvents.find(
@@ -192,6 +197,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 		await eventEmitter.broadcastAsync({ type: 'uiHide' });
 		eventEmitter.broadcast({ type: 'freeSpinIntroShow' });
+		// the base game's music makes way for Flop Time's tune
+		eventEmitter.broadcast({ type: 'soundStop', name: 'bgm_main' });
+		sfx('jng_flop_time');
 		await eventEmitter.broadcastAsync({
 			type: 'freeSpinIntroUpdate',
 			totalFreeSpins: bookEvent.totalFs,
@@ -204,6 +212,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// comes down and the light turns to late afternoon, then the board and the HUD come back.
 		await Promise.all([clearWin(), rabbitsLeave({ vacate: true }), hideBoard()]);
 		stateGame.gameType = 'freegame';
+		sfx('sfx_sunset');
 		await toFlopTime(SUNSET_MS);
 		stateUi.freeSpinCounterShow = true;
 		stateUi.freeSpinCounterCurrent = 0;
@@ -214,7 +223,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	freeSpinRetrigger: async (bookEvent: BookEventOfType<'freeSpinRetrigger'>) => {
 		await settled();
-		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_win_v2' });
+		sfx('sfx_retrigger');
 		const added = bookEvent.totalFs - stateUi.freeSpinCounterTotal;
 		await ringWin(bookEvent.positions.map(toCell), { pop: true, more: true });
 		stateUi.freeSpinCounterTotal = bookEvent.totalFs;
@@ -248,6 +257,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		wakeRabbits();
 		stateGame.gameType = 'basegame';
 		stateUi.freeSpinCounterShow = false;
+		sfx('sfx_sunrise');
 		await toMidday(SUNRISE_MS);
 		await Promise.all([showBoard(), eventEmitter.broadcastAsync({ type: 'uiShow' })]);
 		await eventEmitter.broadcastAsync({ type: 'drawerUnfold' });

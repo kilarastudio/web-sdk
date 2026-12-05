@@ -13,6 +13,7 @@
 	import { createRig, type Rig } from '../game/rig.svelte';
 	import { duskFor, gust, toFlopTime, toMidday, world } from '../game/world.svelte';
 	import { winFieldPoint } from '../game/winField';
+	import { sfxWinLevel } from '../game/sfx';
 
 	// A big win's scene: the deeper the sleep, the bigger the win (user, 2026-12-04: the win must
 	// not be monotonous; "lakukan sesuai saranmu"). Each level adds one thing that happens, so a
@@ -34,7 +35,13 @@
 	// `headline`: a line that stands at the top of the board from the start (FLOP TIME WON, on the
 	// feature's total); the rest then sits a little lower. A `level` under BIG shows no title and
 	// plays none of the levels' events: the dim, the headline, the amount and one burst.
-	type Props = { level: number; title: string; amount: string; leaving: boolean; headline?: string };
+	type Props = {
+		level: number;
+		title: string;
+		amount: string;
+		leaving: boolean;
+		headline?: string;
+	};
 	const { level, title, amount, leaving, headline = '' }: Props = $props();
 
 	const BIG = 6;
@@ -43,7 +50,11 @@
 	const EPIC = 9;
 	const MAX = 10;
 	// board units, from the panel's middle
-	const BED = { halfWidth: PANEL_SIZES.width / 2 + 34, halfHeight: PANEL_SIZES.height / 2 + 34, fold: 84 };
+	const BED = {
+		halfWidth: PANEL_SIZES.width / 2 + 34,
+		halfHeight: PANEL_SIZES.height / 2 + 34,
+		fold: 84,
+	};
 	const PLACE = { title: -84, amount: 104, headline: -394, lower: 150 };
 	const SIZE = { title: 124, amount: 176, rabbit: 0.8, headline: 92 };
 	const RISE_MS = 320;
@@ -63,7 +74,12 @@
 	getContextParent().addToParent(root);
 
 	// a line of the game's letters, with the UI font standing in where they lack a character
-	const label = (font: string, size: number, fill: number, supports: (text: unknown) => boolean) => {
+	const label = (
+		font: string,
+		size: number,
+		fill: number,
+		supports: (text: unknown) => boolean,
+	) => {
 		const drawn = new PIXI.BitmapText({ text: '', style: { fontFamily: font, fontSize: size } });
 		const plain = new PIXI.Text({
 			text: '',
@@ -94,7 +110,11 @@
 				(game ? drawn : plain).text = text;
 			},
 			// the scale at which the line fits the bed
-			fit: () => Math.min(1, (BED.halfWidth * 2 - 190) / Math.max(1, drawn.visible ? drawn.width : plain.width)),
+			fit: () =>
+				Math.min(
+					1,
+					(BED.halfWidth * 2 - 190) / Math.max(1, drawn.visible ? drawn.width : plain.width),
+				),
 		};
 	};
 	const fallen = label(TITLE_FONT, SIZE.title, 0xfff1d6, supportsTitleFont);
@@ -166,12 +186,18 @@
 		const now = performance.now();
 		const to = level;
 		untrack(() => {
+			let hit = 0;
 			for (let step = BIG; step <= to; step++) {
 				if (reached[step] !== undefined) continue;
 				// the first burst waits for the dim; a level reached later strikes at once
 				reached[step] = step === BIG && now - born < RISE_MS ? born + RISE_MS * 0.7 : now;
-				if (step > BIG) thumps.push({ at: now, power: step === MAX ? 0.34 : 0.1 });
+				hit = step;
 			}
+			// one thump for the moment, however many levels it passed
+			if (hit > BIG) thumps.push({ at: now, power: hit === MAX ? 0.34 : 0.1 });
+			// the level's hit strikes with its burst; levels passed in one moment (a count finished at
+			// once) are heard as the highest of them only (2026-12-05 audit: three hits stacked)
+			if (hit) setTimeout(() => sfxWinLevel(hit), Math.max(0, reached[hit] - now));
 		});
 	});
 
@@ -261,9 +287,14 @@
 
 		// the amount: it breathes with the snore from EPIC, grows at MAX, and flies to the HUD's WIN
 		// field when the win ends
-		const breath = lively && reached[EPIC] !== undefined ? 0.03 * Math.sin((since(reached[EPIC]) / SNORE_MS) * Math.PI * 2) : 0;
-		const grown = reached[MAX] !== undefined ? 1 + 0.2 * cubicOut(clamp01(since(reached[MAX]) / 420)) : 1;
-		const widest = (canvas.width * 0.94) / unit / Math.max(1, count.view.width / count.view.scale.x);
+		const breath =
+			lively && reached[EPIC] !== undefined
+				? 0.03 * Math.sin((since(reached[EPIC]) / SNORE_MS) * Math.PI * 2)
+				: 0;
+		const grown =
+			reached[MAX] !== undefined ? 1 + 0.2 * cubicOut(clamp01(since(reached[MAX]) / 420)) : 1;
+		const widest =
+			(canvas.width * 0.94) / unit / Math.max(1, count.view.width / count.view.scale.x);
 		const size = Math.min(count.fit() * grown, widest) * (1 + jump + breath);
 		let place = { x: 0, y: PLACE.amount + lower, scale: size };
 		if (left && lively) {
@@ -385,7 +416,10 @@
 			item.view.rotation = item.turn * (1 + turns * 3.2) + swing * 0.3;
 			item.view.scale.set(unit * item.size * (1 + puff), unit * item.size * (1 - puff));
 			// a feather comes in with the rain, and is not there before its first fall from the top
-			item.view.alpha = turns - item.offset < 1 - item.offset && fallShare > item.offset ? 0 : clamp01(raining / 500);
+			item.view.alpha =
+				turns - item.offset < 1 - item.offset && fallShare > item.offset
+					? 0
+					: clamp01(raining / 500);
 		}
 	};
 

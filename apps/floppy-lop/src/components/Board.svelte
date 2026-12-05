@@ -8,11 +8,11 @@
 
 	import { getContext } from '../game/context';
 	import { art, renderResolution } from '../game/art.svelte';
-	import { reelItems, reelView, slamSpin } from '../game/reels.svelte';
+	import { landPose, reelItems, reelView, slamSpin } from '../game/reels.svelte';
 	import { cellKey } from '../game/stateGame.svelte';
 	import { world } from '../game/world.svelte';
 	import { clamp01, flourish, mixColor } from '../game/motion';
-	import { marks } from '../game/marks.svelte';
+	import { fadingNight, marks } from '../game/marks.svelte';
 	import { layStitches, stitchLine, stitchRect, type Stitch } from '../game/quilt';
 	import {
 		BOARD_SIZES,
@@ -34,7 +34,7 @@
 	import { hasRig } from '../game/rig.svelte';
 	import LaneFeathers from './LaneFeathers.svelte';
 	import TriggerFeathers from './TriggerFeathers.svelte';
-	import { LEAN_DEG, startIdle } from '../game/idle.svelte';
+	import { breezePose, startIdle } from '../game/idle.svelte';
 
 	// The board (style.md, Board): a hand-sewn quilt. Square cloth patches in two alternating
 	// tones, seams with a running stitch between them, a folded border with the same stitch and
@@ -71,7 +71,7 @@
 	// How far a cell has turned into night-blue cloth: a pillow that has landed there (growing as
 	// it lands; a board that was simply set shows it at once).
 	const nightOf = (reel: number, row: number) => {
-		const mark = marks.night[cellKey({ reel, row })];
+		const mark = marks.night[cellKey({ reel, row })] ?? fadingNight[cellKey({ reel, row })];
 		if (mark !== undefined) return mark;
 		return !reelView.spinning[reel] && reelView.board[reel][row + 1]?.name === 'S' ? 1 : 0;
 	};
@@ -288,16 +288,17 @@
 			(context.stateGame.thumps.acts.some(here) || context.stateGame.waits.acts.some(here))
 		);
 	};
-	// the board at rest: one symbol stirs at a time (game/idle.svelte.ts). A letter leans 4
-	// degrees and back about the foot of its cell, from rest and back to rest in one curve.
+	// the board at rest (game/idle.svelte.ts): now and then one high symbol stirs on its own
 	const idleOf = (reel: number, k: number) =>
 		!reelView.spinning[reel] &&
 		context.stateGame.idles.acts.find((act) => act.reel === reel && act.row === k);
-	const leanOf = (reel: number, k: number) => {
-		const idle = idleOf(reel, k);
-		if (!idle || !idle.name.startsWith('L')) return 0;
-		return ((LEAN_DEG * Math.PI) / 180) * (0.5 - 0.5 * Math.cos(idle.lean * Math.PI * 2));
-	};
+	// the breeze crossing the board: a symbol leans with it about the foot of its cell and swells
+	// a little (a symbol under a rabbit's blanket is not seen and is left alone)
+	const still = { lean: 0, swell: 1 };
+	const breezeOf = (reel: number, k: number, name: string) =>
+		k < 0 || k >= ROWS || (context.stateGame.covers[cellKey({ reel, row: k })] ?? 0) > 0
+			? still
+			: breezePose(reel, k, name);
 
 	// a rabbit on the reels hops once as its column stops: up 9% of a cell and back, from rest to rest
 	const hopOf = (reel: number, k: number) => {
@@ -321,18 +322,24 @@
 
 {#snippet symbolSprite(reel: number, item: { k: number; y: number; symbol: RawSymbol })}
 	{@const texture = textureOf(item.symbol)}
-	{@const size = CELL * (SYMBOL_SCALE[item.symbol.name] ?? 1) * growOf(reel, item.k)}
-	{@const lean = leanOf(reel, item.k)}
+	{@const blown = breezeOf(reel, item.k, item.symbol.name)}
+	{@const land = landPose(reel, item.k, item.symbol.name)}
+	{@const size = CELL * (SYMBOL_SCALE[item.symbol.name] ?? 1) * growOf(reel, item.k) * blown.swell}
+	{@const lean = blown.lean}
 	{#if texture && !(item.k >= 0 && reelView.vacant[`${reel}:${item.k}`]) && !riggedOf(reel, item.k)}
 		<!-- a rabbit that will fall to the left already faces left as it comes down the reel -->
 		<BaseSprite
 			{texture}
 			anchor={0.5}
 			x={cellX(reel) + CELL / 2 + (size / 2) * Math.sin(lean)}
-			y={item.y + CELL / 2 + (size / 2) * (1 - Math.cos(lean)) + hopOf(reel, item.k)}
+			y={item.y +
+				CELL / 2 +
+				(size / 2) * (1 - Math.cos(lean)) +
+				hopOf(reel, item.k) +
+				(size * (1 - land.sy)) / 2}
 			scale={{
-				x: (size / texture.width) * (item.symbol.left ? -1 : 1),
-				y: size / texture.height,
+				x: ((size * land.sx) / texture.width) * (item.symbol.left ? -1 : 1),
+				y: (size * land.sy) / texture.height,
 			}}
 			rotation={lean}
 			tint={tintOf(reel, item.k)}

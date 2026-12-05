@@ -51,9 +51,23 @@
 
 	const WAIT_SPEED = 1 / 0.6;
 
+	const RETIRE_MS = 120;
+	const retire = (rigs: Rig[]) => {
+		if (!rigs.length) return;
+		const start = performance.now();
+		const step = (now: number) => {
+			const t = Math.min(1, (now - start) / RETIRE_MS);
+			for (const rig of rigs) if (!rig.destroyed) rig.alpha = 1 - t * t;
+			if (t < 1) requestAnimationFrame(step);
+			else for (const rig of rigs) if (!rig.destroyed) rig.destroy();
+		};
+		requestAnimationFrame(step);
+	};
+
 	let wins: Rig[] = [];
-	const clearWins = () => {
-		for (const rig of wins) rig.destroy();
+	const clearWins = (fade = false) => {
+		if (fade) retire(wins);
+		else for (const rig of wins) rig.destroy();
 		wins = [];
 	};
 	$effect(() => {
@@ -73,7 +87,7 @@
 		});
 	});
 	$effect(() => {
-		if (!context.stateGame.win.acts.length) untrack(clearWins);
+		if (!context.stateGame.win.acts.length) untrack(() => clearWins(true));
 	});
 
 	// landed pillows breathe while the last one is awaited (`wait`, a 1 s loop); when the waiting
@@ -120,7 +134,7 @@
 			const live = new Set(acts.map((act) => act.id));
 			for (const [id, rig] of idles) {
 				if (live.has(id)) continue;
-				rig.destroy();
+				retire([rig]);
 				idles.delete(id);
 			}
 			for (const act of acts) {

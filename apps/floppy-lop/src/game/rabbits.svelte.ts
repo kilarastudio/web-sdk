@@ -5,6 +5,7 @@ import { PITCH, CELL } from './constants';
 import { flopSheet } from './rig.svelte';
 import { vacateRabbitCells } from './reels.svelte';
 import type { Cell } from './types';
+import { sfx } from './sfx';
 
 // The rabbit (style.md, Motion): it lands in one cell, sitting, then flops over sideways onto the
 // next one or two cells and lies still. The cells under it turn to the wild tone. In Flop Time it
@@ -110,6 +111,7 @@ const drop = (rabbit: Rabbit, row: number, duration: number) => {
 const NUMBER_MS = 250;
 const popNumber = async (rabbit: Rabbit, value: number) => {
 	rabbit.number = value;
+	sfx('sfx_number_pop');
 	await animate(NUMBER_MS, (progress) => (rabbit.numberPop = progress));
 	rabbit.numberPop = 0;
 };
@@ -121,6 +123,7 @@ const swapNumber = async (rabbit: Rabbit, value: number) => {
 	rabbit.numberOld = rabbit.number;
 	rabbit.number = value;
 	if (rabbit.asleep) play(rabbit, 'start', 'sleep', REACT_MIX);
+	sfx('sfx_number_double');
 	await animate(SWAP_MS, (progress) => (rabbit.numberSwap = progress));
 	rabbit.numberSwap = 0;
 	rabbit.numberOld = 0;
@@ -158,6 +161,8 @@ export const winRabbits = async (ids: number[], cells: Cell[]) => {
 		play(rabbit, rabbit.asleep ? 'win_sleep' : 'win', restOf(rabbit), REACT_MIX);
 	});
 	await wait(order.last);
+	// the numbers turning gold is the multiplier at work: a warm chord
+	sfx('sfx_win_rabbit');
 	await animate(GOLD_IN_MS, gold);
 	await wait(WIN_MS - GOLD_IN_MS);
 	await animate(GOLD_OUT_MS, (progress) => gold(1 - progress));
@@ -181,6 +186,24 @@ const fallAsleep = async (rabbit: Rabbit) => {
 	await wait(DOZE_MS[rabbit.pose]);
 	if (rabbit.act.n === dozing) play(rabbit, 'sleep');
 };
+
+// The board has lain at rest for a while (game/idle.svelte.ts): the base game's rabbits nod off
+// where they are, one after another, eyes drooping and then the slow breathing of sleep. It is
+// only a nap: they are not Flop Time's sleepers, and they leave with the next spin as always.
+const NOD_GAP_MS = 700;
+export const nodOff = () =>
+	stateGame.rabbits
+		.filter((rabbit) => !rabbit.asleep && rabbit.frame < 0 && rabbit.act.name === 'idle')
+		.forEach(async (rabbit, index) => {
+			const before = rabbit.act.n;
+			await wait(index * NOD_GAP_MS, { timeScaled: false });
+			if (rabbit.act.n !== before || !stateGame.rabbits.includes(rabbit)) return;
+			if (index === 0) sfx('sfx_doze');
+			play(rabbit, 'doze');
+			const dozing = rabbit.act.n;
+			await wait(DOZE_MS[rabbit.pose], { timeScaled: false });
+			if (rabbit.act.n === dozing) play(rabbit, 'sleep');
+		});
 
 // A rabbit lands at cells[0] and falls onto the rest. `guaranteed`: the never-alone rule brings
 // it, so it was not on the revealed board and drops in from above.
@@ -213,6 +236,7 @@ export const flopRabbit = async ({
 	if (guaranteed) {
 		await drop(rabbit, at.row, 420);
 		stateGame.covers[cellKey(at)] = 1;
+		sfx('sfx_rabbit_land');
 		play(rabbit, 'land', 'idle');
 		await wait(LAND_MS * flourish() + 60);
 	} else {
@@ -231,10 +255,12 @@ export const flopRabbit = async ({
 		// fall growing as it goes, out over the third cell.
 		const sheet = flopSheet();
 		const big = cells.length >= 3;
+		rabbit.lieOn = cells;
 		rabbit.cells = cells.slice(0, 2);
 		if (sheet) {
 			const count = sheet.textures.length;
 			const grown = RABBIT_GROW.bigflop / RABBIT_GROW.flop;
+			sfx(big ? 'sfx_bigflop' : 'sfx_rabbit_flop');
 			const spread = (cell: Cell, progress: number, from: number, to: number) => {
 				if (progress < from) return;
 				stateGame.wipes[cellKey(cell)] = dir > 0 ? 1 : -1;
@@ -285,6 +311,7 @@ export const sleepersEnter = async (rabbits: { cells: Cell[]; number: number }[]
 				alpha: 0,
 			});
 			await drop(rabbit, Math.min(...cells.map((cell) => cell.row)), 420);
+			sfx('sfx_sleeper_drop');
 			play(rabbit, lying ? 'settle' : 'land', 'idle');
 			await Promise.all([wait((lying ? SETTLE_MS : LAND_MS) * 0.7), cover(cells)]);
 			await popNumber(rabbit, number);

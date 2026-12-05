@@ -17,6 +17,7 @@
 	import { winClimb } from '../game/winLevelMap';
 	import BigWinScene from './BigWinScene.svelte';
 	import PressToContinue from './PressToContinue.svelte';
+	import { sfx } from '../game/sfx';
 
 	// What Flop Time won, counted up on the win scene's blanket under FLOP TIME WON (a big total
 	// names its level and plays that level's events, as a spin's big win does), then a press back
@@ -55,11 +56,26 @@
 			easing={isBigWin ? climb.easing : undefined}
 			oncomplete={() => {}}
 		>
-			{#snippet children({ countUpText, countUpAmount, startCountUp, finishCountUp, countUpCompleted })}
+			{#snippet children({
+				countUpText,
+				countUpAmount,
+				startCountUp,
+				finishCountUp,
+				countUpCompleted,
+			})}
 				{@const level = climb.levelAt({ shown: countUpAmount, completed: countUpCompleted })}
 				<OnMount
 					onmount={async () => {
+						// a big total gets the big win's music (its levels' hits are BigWinScene's); a
+						// smaller one its own short tune, alone
+						if (isBigWin)
+							context.eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_bigwin' });
+						else {
+							context.eventEmitter.broadcast({ type: 'soundStop', name: 'bgm_freespin' });
+							sfx('jng_flop_time_won');
+						}
 						await startCountUp();
+						sfx(isBigWin ? 'sfx_winlevel_end' : 'sfx_win_collect');
 						if (context.stateXstateDerived.isAutoBetting()) setTimeout(oncomplete, AUTO_CONTINUE);
 					}}
 				/>

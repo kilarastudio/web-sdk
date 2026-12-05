@@ -5,6 +5,7 @@
 	import { getContextParent } from 'pixi-svelte';
 
 	import { createRig, loadRig, rigLoad, type Rig } from '../game/rig.svelte';
+	import { syncBreeze } from '../game/breeze.svelte';
 
 	// The tree and the hammock of one time of day in one screen format: a rig (tools/rigby), laid
 	// on the background in its own units. It loops `animation` (idle: the crown and the hammock
@@ -27,6 +28,13 @@
 	// the parent container may take its children down with it before this view's own clean-up runs
 	const live = () => (rig && !rig.destroyed ? rig : undefined);
 	let blown = untrack(() => gust);
+	// the loops' lengths in seconds (final/bg anim.py): the breeze keeps the beat of the one playing
+	const LOOP_S: Record<string, number> = { idle: 7, calm: 9 };
+	const RUSTLE_S = 1.1;
+	const loopFrom = (loop: string, delay = 0) => {
+		const seconds = LOOP_S[loop];
+		if (seconds) setTimeout(() => syncBreeze(seconds), delay * 1000);
+	};
 
 	$effect(() => {
 		void rigLoad.count;
@@ -38,6 +46,7 @@
 			if (!rig) return;
 			root.addChild(rig);
 			rig.play(animation, true, 0);
+			loopFrom(animation);
 		});
 	});
 
@@ -57,8 +66,10 @@
 				blown = now;
 				rig.play('rustle', false, 0.1);
 				rig.queue(loop, true, 0.25);
+				loopFrom(loop, RUSTLE_S);
 			} else {
 				rig.play(loop, true, 0.4);
+				loopFrom(loop);
 			}
 		});
 	});

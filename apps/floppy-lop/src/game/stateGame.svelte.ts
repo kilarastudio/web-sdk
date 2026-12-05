@@ -34,6 +34,8 @@ export type Rabbit = {
 	dx: number;
 	dy: number;
 	alpha: number;
+	// while it falls: the cells it will lie on, so its number already stands over their middle
+	lieOn?: Cell[];
 };
 
 // a winning symbol whose rig plays its win motion over its cell. `delay` (ms): its column's turn in
@@ -81,9 +83,9 @@ export const stateGame = $state({
 	// landed pillows that breathe while a column that may bring the last one is awaited (their
 	// rigs' `wait` loop); `ending`: the waiting is over and they ease back to rest
 	waits: { acts: [] as (WinAct & { id: number })[], ending: false, n: 0 },
-	// symbols that stir while the board is at rest, one at a time (game/idle.svelte.ts): a high
-	// plays its rig's `idle`, a letter leans (`lean`, 0 to 1 over its motion)
-	idles: { acts: [] as (WinAct & { id: number; lean: number })[], n: 0 },
+	// high symbols that stir while the board is at rest, one at a time, each playing its rig's
+	// `idle` (game/idle.svelte.ts)
+	idles: { acts: [] as (WinAct & { id: number })[], n: 0 },
 	// how much of the board shows: it goes away while the sun sets into Flop Time (0 to 1)
 	board: { alpha: 1 },
 	// a word over the board for a moment ("+5 FREE SPINS")

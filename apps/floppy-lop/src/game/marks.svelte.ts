@@ -25,10 +25,28 @@ export const pillowLanded = (reel: number, row: number) => {
 	});
 };
 
-export const clearPillowMarks = () => {
-	marks.night = {};
+// a spin starts: the patches fade as the columns gather speed (gone in one frame they flashed)
+const NIGHT_OUT_MS = 180;
+// `resting`: the pillows of a board that was set at once (no mark tween ran for them), by "reel:row"
+export const clearPillowMarks = (resting: string[] = []) => {
 	marks.hop = {};
+	const from: Record<string, number> = { ...marks.night };
+	for (const key of resting) from[key] ??= 1;
+	marks.night = {};
+	if (!Object.keys(from).length) return;
+	fading = from;
+	void animate(NIGHT_OUT_MS, (progress) => {
+		if (fading !== from) return;
+		for (const key of Object.keys(from)) fadingNight[key] = from[key] * (1 - sineInOut(progress));
+	}).then(() => {
+		if (fading !== from) return;
+		fading = {};
+		for (const key of Object.keys(fadingNight)) delete fadingNight[key];
+	});
 };
+let fading: Record<string, number> = {};
+// what is left of the last spin's patches while they fade, by "reel:row"
+export const fadingNight = $state({} as Record<string, number>);
 
 // The rabbit is the symbol that matters most: it answers its column's stop with one small hop
 // (the whole picture, by code), so its landing is felt before it falls over.

@@ -59,6 +59,10 @@ it. Rabbits never dim.
 
 ## 4. Idle
 
+**Replaced on 2026-12-04** by the breeze wave and the slow lone stir (style.md, "Breeze, idle and
+soft landing"); the rig idles in the table are still what a stirring high plays. Since the same
+day symbols may squash softly on landing.
+
 One random symbol every 0.4 to 0.9 s, never the same one twice running, only while the board is
 at rest.
 

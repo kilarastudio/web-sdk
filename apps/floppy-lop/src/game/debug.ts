@@ -5,6 +5,7 @@ import { stateLayout } from './stateLayout';
 import { stateXstate } from './stateXstate';
 import { reelTravel, reelView } from './reels.svelte';
 import { world } from './world.svelte';
+import { breeze } from './breeze.svelte';
 import { artLoad } from './art.svelte';
 import { eventEmitter } from './eventEmitter';
 import type { BookEvent } from './typesBookEvent';
@@ -67,6 +68,31 @@ export const exposeDebug = () => {
 		);
 		if (stateReplayDerived.start()) eventEmitter.broadcast({ type: 'resumeBet' });
 	};
+	// every value that moves something on screen, for the frame-by-frame smoothness audit
+	// (output/floppy-lop/audio/tools/av_audit.py)
+	target.__floppyMotion = () => ({
+		reels: reelTravel(),
+		board: stateGame.board.alpha,
+		dim: stateGame.win.dim,
+		pulse: stateGame.win.pulse,
+		winAlpha: stateGame.win.alpha,
+		msg: [stateGame.message.alpha, stateGame.message.rise],
+		world: [world.mix, world.dusk, world.sunLift, world.sway],
+		breeze: breeze.level,
+		lanes: [...marks.lane],
+		covers: Object.values(stateGame.covers).reduce((sum, value) => sum + value, 0),
+		rabbits: stateGame.rabbits.map((r) => [
+			r.id,
+			r.dx,
+			r.dy,
+			r.alpha,
+			r.frame,
+			r.grow,
+			r.numberPop,
+			r.numberWin,
+			r.numberSwap,
+		]),
+	});
 	target.__floppyTurbo = (on: boolean) => (stateBet.isTurbo = on);
 	// shows a win of this book amount at this level, without a round (for looking at the win display)
 	target.__floppyWin = async (amount: number, level: keyof typeof winLevelMap, quick = false) => {
@@ -105,7 +131,10 @@ export const exposeDebug = () => {
 			button.onclick = async () => {
 				if (busy) return;
 				busy = true;
-				await (target.__floppyWin as (amount: number, level: number) => Promise<void>)(amount, level);
+				await (target.__floppyWin as (amount: number, level: number) => Promise<void>)(
+					amount,
+					level,
+				);
 				busy = false;
 			};
 			bar.append(button);
@@ -143,7 +172,11 @@ export const exposeDebug = () => {
 			if (busy) return;
 			busy = true;
 			eventEmitter.broadcast({ type: 'freeSpinIntroShow' });
-			await eventEmitter.broadcastAsync({ type: 'freeSpinIntroUpdate', totalFreeSpins: 10, rabbits: 2 });
+			await eventEmitter.broadcastAsync({
+				type: 'freeSpinIntroUpdate',
+				totalFreeSpins: 10,
+				rabbits: 2,
+			});
 			eventEmitter.broadcast({ type: 'freeSpinIntroHide' });
 			busy = false;
 		};

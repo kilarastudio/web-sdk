@@ -22,6 +22,7 @@
 	import { getContext } from '../game/context';
 	import { art, getBackgroundLayout, renderResolution } from '../game/art.svelte';
 	import { world } from '../game/world.svelte';
+	import { breeze, startBreeze } from '../game/breeze.svelte';
 	import { lerp, mixColor } from '../game/motion';
 	import { backgroundCover, backgroundFormat } from '../game/background';
 	import { PALETTE } from '../game/constants';
@@ -37,7 +38,7 @@
 	// gradient, a sun and clouds drawn with volume, and soft far clouds behind the drawn ones that
 	// drift at a third of their speed. (Flat rings of light round the sun were tried and taken out
 	// the same day: they made the picture look low quality.)
-	// What moves: the clouds drift; the sun and the moon sit behind the hills; the tree's crown and
+	// What moves: the clouds drift with the breeze; the sun and the moon sit behind the hills; the tree's crown and
 	// the hammock sway (a rig; the hammock hangs still in Flop Time) and shake in a gust on a big
 	// win.
 	const context = getContext();
@@ -67,18 +68,10 @@
 		}
 	});
 
-	// a clock for the things that drift and sway, in seconds
-	let time = $state(0);
-	onMount(() => {
-		let frame = 0;
-		const start = performance.now();
-		const tick = (now: number) => {
-			time = (now - start) / 1000;
-			frame = requestAnimationFrame(tick);
-		};
-		frame = requestAnimationFrame(tick);
-		return () => cancelAnimationFrame(frame);
-	});
+	// the clock for the things that drift is the breeze (game/breeze.svelte.ts): the clouds move
+	// on while it blows and slow down as it dies away, in time with the tree and the board
+	const time = $derived(breeze.run);
+	onMount(() => startBreeze());
 
 	const CLOUD_SPEED = 9;
 	// the far clouds move at a third of the near ones' speed: that difference is the depth

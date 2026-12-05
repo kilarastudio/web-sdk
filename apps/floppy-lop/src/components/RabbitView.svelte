@@ -97,11 +97,14 @@
 			label.y = 0;
 			label.alpha = 1;
 		}
-		const reels = rabbit.cells.map((cell) => cell.reel);
+		const reels = (rabbit.lieOn ?? rabbit.cells).map((cell) => cell.reel);
 		const left = Math.min(...reels);
 		const span = reels.length * CELL + (reels.length - 1) * GAP;
-		// over the middle of a lying rabbit; in the top corner of a sitting one, clear of its head
-		const x = pose === 'land' ? cellX(left) + CELL - label.width / 2 - 4 : cellX(left) + span / 2;
+		// over the middle of a lying rabbit (or one falling to lie); in the top corner of a sitting one, clear of its head
+		const x =
+			pose === 'land' && !rabbit.lieOn
+				? cellX(left) + CELL - label.width / 2 - 4
+				: cellX(left) + span / 2;
 		tag.position.set(x, cellY(rabbit.cells[0].row) + TAG.top + dy);
 		tag.scale.set(1 + (0.35 * Math.sin(numberPop * Math.PI) + 0.12 * numberWin) * flourish());
 		tag.alpha = alpha;
