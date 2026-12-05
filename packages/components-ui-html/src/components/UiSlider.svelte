@@ -1,5 +1,5 @@
 <!--
-	A level from 0 to 100: a mute button, a flat track with a Kertas fill and a square knob, and
+	A level from 0 to 100: a mute button, a flat track with a Kertas fill and a square violet knob, and
 	the value. The mute button puts the level to 0 and back to where it was.
 -->
 <script lang="ts">
@@ -142,14 +142,14 @@
 		);
 	}
 
-	/* the knob: a square, like everything else in the menus */
+	/* the knob: a square, like everything else in the menus, in Kilau violet */
 	@mixin knob {
 		box-sizing: border-box;
 		width: var(--knob);
 		height: var(--knob);
 		border: none;
 		border-radius: min(var(--ui-radius, 0px), calc(var(--knob) / 4));
-		background: var(--ui-text);
+		background: var(--ui-accent);
 	}
 
 	input::-webkit-slider-runnable-track {
