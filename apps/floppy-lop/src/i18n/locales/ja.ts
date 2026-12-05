@@ -107,10 +107,11 @@ export default {
 		'ウサギはWild。1〜2マスに横倒しになり、通るすべてのラインに自分の数字を掛けます。',
 	'3 or more pillows start {spins} free spins. Sleeping rabbits stay put and keep their numbers.':
 		'枕3個以上でフリースピン{spins}回。眠っているウサギはその場にとどまり、数字を保持します。',
-	'Each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
-		'新たに眠るウサギが、すでに眠っているすべてのウサギの数字を倍にします（最大{cap}）。',
-	'{feature} triggers about 6 times as often.': '{feature}の発生頻度が約6倍になります。',
-	'{feature} about 6× as often.': '{feature}発生頻度 約6×。',
+	'In every {feature}, each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
+		'すべての{feature}で、新たに眠るウサギが、すでに眠っているすべてのウサギの数字を倍にします（最大{cap}）。',
+	'{feature} triggers about {often} times as often.':
+		'{feature}の発生頻度が約{often}倍になります。',
+	'{feature} about {often}× as often.': '{feature}発生頻度 約{often}×。',
 	'At least one rabbit lands on every base game spin.':
 		'ベースゲームの毎スピンで、少なくとも1匹のウサギが出現します。',
 	'A rabbit on every base spin.': 'ベースの毎スピンにウサギ。',
@@ -135,4 +136,17 @@ export default {
 	'SUPER WIN': 'SUPER WIN',
 	'MEGA WIN': 'MEGA WIN',
 	'EPIC WIN': 'EPIC WIN',
+	'{fluffle} is part of every {feature}, not only the {fluffle} mode.':
+		'{fluffle}は{fluffle}モードだけでなく、すべての{feature}で発生します。',
+	'Opens the {paytable} and these rules.': '{paytable}とこのルールを開きます。',
+	'Sets the master, music and sound effect volumes.':
+		'マスター音量、音楽の音量、効果音の音量を調整します。',
+	'Closes the menu.': 'メニューを閉じます。',
+	'Closes the open panel. Pressing outside it or ESC does the same.':
+		'開いているパネルを閉じます。パネルの外側やESCを押しても同じです。',
+	'In the list of amounts, the highest {amount}.': '金額一覧の中で最も高いベット額です。',
+	'Sets the {amount} picked in the list. In {bonus}, starts or turns on the mode picked.':
+		'一覧で選んだベット額を適用します。{bonus}では、選んだモードを開始またはオンにします。',
+	'Starts autoplay with the number of rounds and the limits chosen.':
+		'選んだラウンド数と上限でオートプレイを開始します。',
 };

@@ -103,10 +103,10 @@ export default {
 		'兔子是Wild。它会躺倒压住1或2格，并用自己的数字乘以经过它的每条线。',
 	'3 or more pillows start {spins} free spins. Sleeping rabbits stay put and keep their numbers.':
 		'3个或以上枕头开启{spins}次免费旋转。入睡的兔子留在原处并保留数字。',
-	'Each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
-		'每只新入睡的兔子都会让所有已入睡兔子的数字翻倍，最高{cap}。',
-	'{feature} triggers about 6 times as often.': '{feature}的触发频率约为6倍。',
-	'{feature} about 6× as often.': '{feature}频率约6×。',
+	'In every {feature}, each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
+		'在每次{feature}中，每只新入睡的兔子都会让所有已入睡兔子的数字翻倍，最高{cap}。',
+	'{feature} triggers about {often} times as often.': '{feature}的触发频率约为{often}倍。',
+	'{feature} about {often}× as often.': '{feature}频率约{often}×。',
 	'At least one rabbit lands on every base game spin.': '基础游戏每次旋转至少出现1只兔子。',
 	'A rabbit on every base spin.': '基础游戏每转必有兔子。',
 	'Starts {feature} straight away with 3 pillows: one rabbit asleep, and it never sleeps alone.':
@@ -130,4 +130,16 @@ export default {
 	'SUPER WIN': 'SUPER WIN',
 	'MEGA WIN': 'MEGA WIN',
 	'EPIC WIN': 'EPIC WIN',
+	'{fluffle} is part of every {feature}, not only the {fluffle} mode.':
+		'{fluffle}在每次{feature}中都会生效，不只是{fluffle}模式。',
+	'Opens the {paytable} and these rules.': '打开{paytable}和这些规则。',
+	'Sets the master, music and sound effect volumes.': '调整主音量、音乐音量和音效音量。',
+	'Closes the menu.': '关闭菜单。',
+	'Closes the open panel. Pressing outside it or ESC does the same.':
+		'关闭当前打开的面板。点击面板外部或按ESC也可关闭。',
+	'In the list of amounts, the highest {amount}.': '金额列表中最高的投注额。',
+	'Sets the {amount} picked in the list. In {bonus}, starts or turns on the mode picked.':
+		'应用在列表中选择的投注额。在{bonus}中，开始或开启所选模式。',
+	'Starts autoplay with the number of rounds and the limits chosen.':
+		'按所选局数和限额开始自动游戏。',
 };

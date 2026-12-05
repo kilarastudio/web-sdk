@@ -106,10 +106,11 @@ export default {
 		'Kaninen er Wild. Den vælter over på 1 eller 2 felter og ganger hver linje gennem den med sin multiplikator.',
 	'3 or more pillows start {spins} free spins. Sleeping rabbits stay put and keep their numbers.':
 		'3 eller flere puder starter {spins} gratis spins. Sovende kaniner bliver liggende og beholder deres multiplikatorer.',
-	'Each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
-		'Hver ny sovende kanin fordobler multiplikatoren for hver kanin, der allerede sover, op til {cap}.',
-	'{feature} triggers about 6 times as often.': '{feature} udløses cirka 6 gange så ofte.',
-	'{feature} about 6× as often.': '{feature} cirka 6× så ofte.',
+	'In every {feature}, each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
+		'I hver {feature} fordobler hver ny sovende kanin multiplikatoren for hver kanin, der allerede sover, op til {cap}.',
+	'{feature} triggers about {often} times as often.':
+		'{feature} udløses cirka {often} gange så ofte.',
+	'{feature} about {often}× as often.': '{feature} cirka {often}× så ofte.',
 	'At least one rabbit lands on every base game spin.':
 		'Mindst én kanin lander på hvert spin i basisspillet.',
 	'A rabbit on every base spin.': 'En kanin på hvert basisspin.',
@@ -134,4 +135,17 @@ export default {
 	'SUPER WIN': 'SUPER WIN',
 	'MEGA WIN': 'MEGA WIN',
 	'EPIC WIN': 'EPIC WIN',
+	'{fluffle} is part of every {feature}, not only the {fluffle} mode.':
+		'{fluffle} er en del af hver {feature}, ikke kun {fluffle}-tilstanden.',
+	'Opens the {paytable} and these rules.': 'Åbner {paytable} og disse regler.',
+	'Sets the master, music and sound effect volumes.':
+		'Indstiller hovedlydstyrken samt lydstyrken for musik og effekter.',
+	'Closes the menu.': 'Lukker menuen.',
+	'Closes the open panel. Pressing outside it or ESC does the same.':
+		'Lukker det åbne panel. Et tryk uden for det eller på ESC gør det samme.',
+	'In the list of amounts, the highest {amount}.': 'Den højeste indsats på listen over beløb.',
+	'Sets the {amount} picked in the list. In {bonus}, starts or turns on the mode picked.':
+		'Bruger den indsats, der er valgt på listen. I {bonus} starter eller aktiverer den den valgte tilstand.',
+	'Starts autoplay with the number of rounds and the limits chosen.':
+		'Starter autospil med det valgte antal runder og de valgte grænser.',
 };

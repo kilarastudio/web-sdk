@@ -108,10 +108,11 @@ export default {
 		'El conejo es Wild. Se desploma sobre 1 o 2 casillas y multiplica por su número cada línea que pasa por él.',
 	'3 or more pillows start {spins} free spins. Sleeping rabbits stay put and keep their numbers.':
 		'3 o más almohadas inician {spins} giros gratis. Los conejos dormidos no se mueven y conservan sus números.',
-	'Each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
-		'Cada nuevo dormilón duplica el número de cada conejo ya dormido, hasta {cap}.',
-	'{feature} triggers about 6 times as often.': '{feature} se activa unas 6 veces más a menudo.',
-	'{feature} about 6× as often.': '{feature} unas 6× más a menudo.',
+	'In every {feature}, each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
+		'En cada {feature}, cada nuevo dormilón duplica el número de cada conejo ya dormido, hasta {cap}.',
+	'{feature} triggers about {often} times as often.':
+		'{feature} se activa unas {often} veces más a menudo.',
+	'{feature} about {often}× as often.': '{feature} unas {often}× más a menudo.',
 	'At least one rabbit lands on every base game spin.':
 		'Al menos un conejo cae en cada giro del juego base.',
 	'A rabbit on every base spin.': 'Un conejo en cada giro base.',
@@ -136,4 +137,17 @@ export default {
 	'SUPER WIN': 'SUPER WIN',
 	'MEGA WIN': 'MEGA WIN',
 	'EPIC WIN': 'EPIC WIN',
+	'{fluffle} is part of every {feature}, not only the {fluffle} mode.':
+		'{fluffle} forma parte de cada {feature}, no solo del modo {fluffle}.',
+	'Opens the {paytable} and these rules.': 'Abre {paytable} y estas reglas.',
+	'Sets the master, music and sound effect volumes.':
+		'Ajusta el volumen general, el de la música y el de los efectos.',
+	'Closes the menu.': 'Cierra el menú.',
+	'Closes the open panel. Pressing outside it or ESC does the same.':
+		'Cierra el panel abierto. Pulsar fuera de él o ESC hace lo mismo.',
+	'In the list of amounts, the highest {amount}.': 'La apuesta más alta de la lista de importes.',
+	'Sets the {amount} picked in the list. In {bonus}, starts or turns on the mode picked.':
+		'Aplica la apuesta elegida en la lista. En {bonus}, inicia o activa el modo elegido.',
+	'Starts autoplay with the number of rounds and the limits chosen.':
+		'Inicia el juego automático con el número de rondas y los límites elegidos.',
 };

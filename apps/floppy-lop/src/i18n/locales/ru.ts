@@ -105,11 +105,11 @@ export default {
 		'Кролик — это Wild. Он заваливается на 1 или 2 ячейки и умножает каждую линию через него на свой множитель.',
 	'3 or more pillows start {spins} free spins. Sleeping rabbits stay put and keep their numbers.':
 		'3 или более подушек запускают {spins} фриспинов. Спящие кролики остаются на месте и сохраняют множители.',
-	'Each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
-		'Каждый новый уснувший кролик удваивает множитель всех уже спящих, вплоть до {cap}.',
-	'{feature} triggers about 6 times as often.':
-		'Функция {feature} запускается примерно в 6 раз чаще.',
-	'{feature} about 6× as often.': '{feature} примерно в 6 раз чаще.',
+	'In every {feature}, each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
+		'В каждой функции {feature} каждый новый уснувший кролик удваивает множитель всех уже спящих, вплоть до {cap}.',
+	'{feature} triggers about {often} times as often.':
+		'Функция {feature} запускается примерно в {often} раза чаще.',
+	'{feature} about {often}× as often.': '{feature} примерно в {often} раза чаще.',
 	'At least one rabbit lands on every base game spin.':
 		'В каждом вращении основной игры выпадает хотя бы один кролик.',
 	'A rabbit on every base spin.': 'Кролик в каждом базовом вращении.',
@@ -135,4 +135,17 @@ export default {
 	'SUPER WIN': 'SUPER WIN',
 	'MEGA WIN': 'MEGA WIN',
 	'EPIC WIN': 'EPIC WIN',
+	'{fluffle} is part of every {feature}, not only the {fluffle} mode.':
+		'{fluffle} действует в каждой функции {feature}, а не только в режиме {fluffle}.',
+	'Opens the {paytable} and these rules.': 'Открывает раздел {paytable} и эти правила.',
+	'Sets the master, music and sound effect volumes.':
+		'Настраивает общую громкость, громкость музыки и звуковых эффектов.',
+	'Closes the menu.': 'Закрывает меню.',
+	'Closes the open panel. Pressing outside it or ESC does the same.':
+		'Закрывает открытую панель. Нажатие за её пределами или клавиши ESC делает то же самое.',
+	'In the list of amounts, the highest {amount}.': 'Самая высокая ставка в списке сумм.',
+	'Sets the {amount} picked in the list. In {bonus}, starts or turns on the mode picked.':
+		'Применяет ставку, выбранную в списке. В разделе {bonus} запускает или включает выбранный режим.',
+	'Starts autoplay with the number of rounds and the limits chosen.':
+		'Запускает автоигру с выбранным числом раундов и лимитами.',
 };

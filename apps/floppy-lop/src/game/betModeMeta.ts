@@ -19,8 +19,8 @@ export const MODES = [
 		mode: 'pillow_hunt',
 		type: 'activate',
 		image: 'symbols/S',
-		rule: i18nKey('{feature} triggers about 6 times as often.'),
-		card: i18nKey('{feature} about 6× as often.'),
+		rule: i18nKey('{feature} triggers about {often} times as often.'),
+		card: i18nKey('{feature} about {often}× as often.'),
 	},
 	{
 		key: 'FLOP_SPIN',
@@ -77,9 +77,17 @@ export const MODES = [
 export const FEATURE = 'Flop Time';
 export const FLUFFLE = 'Fluffle';
 
-// a mode's rule or card in the player's language, the feature names filled in
+// How much more often Pillow Hunt triggers Flop Time than the base game, from the math's lookup
+// tables (math v2): 1 in 53.4 spins against 1 in 296.7, 5.56 times. Said as "about 5.5".
+export const PILLOW_HUNT_OFTEN = 5.5;
+
+// a mode's rule or card in the player's language, the feature names and numbers filled in
 export const modeText = (text: string) =>
-	stateI18nDerived.translate(text, { feature: FEATURE, fluffle: FLUFFLE });
+	stateI18nDerived.translate(text, {
+		feature: FEATURE,
+		fluffle: FLUFFLE,
+		often: stateI18nDerived.number(PILLOW_HUNT_OFTEN),
+	});
 
 // Social play must not show "bet" or "buy": the words a mode uses in each kind of play.
 export const modeWords = (social: boolean) => ({

@@ -106,11 +106,11 @@ export default {
 		'Thỏ là Wild. Thỏ ngả xuống 1 hoặc 2 ô và nhân mọi dòng đi qua nó với số của mình.',
 	'3 or more pillows start {spins} free spins. Sleeping rabbits stay put and keep their numbers.':
 		'3 gối trở lên mở {spins} vòng quay miễn phí. Thỏ đang ngủ nằm yên tại chỗ và giữ nguyên số.',
-	'Each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
-		'Mỗi chú thỏ mới chìm vào giấc ngủ nhân đôi số của mọi chú thỏ đang ngủ, tối đa {cap}.',
-	'{feature} triggers about 6 times as often.':
-		'{feature} kích hoạt thường xuyên hơn khoảng 6 lần.',
-	'{feature} about 6× as often.': '{feature} thường xuyên hơn khoảng 6×.',
+	'In every {feature}, each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
+		'Trong mọi {feature}, mỗi chú thỏ mới chìm vào giấc ngủ nhân đôi số của mọi chú thỏ đang ngủ, tối đa {cap}.',
+	'{feature} triggers about {often} times as often.':
+		'{feature} kích hoạt thường xuyên hơn khoảng {often} lần.',
+	'{feature} about {often}× as often.': '{feature} thường xuyên hơn khoảng {often}×.',
 	'At least one rabbit lands on every base game spin.':
 		'Ít nhất một chú thỏ xuất hiện ở mỗi lượt quay trò chơi cơ bản.',
 	'A rabbit on every base spin.': 'Có thỏ ở mọi lượt quay cơ bản.',
@@ -135,4 +135,17 @@ export default {
 	'SUPER WIN': 'SUPER WIN',
 	'MEGA WIN': 'MEGA WIN',
 	'EPIC WIN': 'EPIC WIN',
+	'{fluffle} is part of every {feature}, not only the {fluffle} mode.':
+		'{fluffle} có trong mọi {feature}, không chỉ ở chế độ {fluffle}.',
+	'Opens the {paytable} and these rules.': 'Mở {paytable} và các quy tắc này.',
+	'Sets the master, music and sound effect volumes.':
+		'Điều chỉnh âm lượng chính, âm lượng nhạc và âm lượng hiệu ứng.',
+	'Closes the menu.': 'Đóng menu.',
+	'Closes the open panel. Pressing outside it or ESC does the same.':
+		'Đóng bảng đang mở. Nhấn ra ngoài bảng hoặc nhấn ESC cũng vậy.',
+	'In the list of amounts, the highest {amount}.': '{amount} cao nhất trong danh sách số tiền.',
+	'Sets the {amount} picked in the list. In {bonus}, starts or turns on the mode picked.':
+		'Áp dụng {amount} đã chọn trong danh sách. Trong {bonus}, bắt đầu hoặc bật chế độ đã chọn.',
+	'Starts autoplay with the number of rounds and the limits chosen.':
+		'Bắt đầu tự động chơi với số vòng và các giới hạn đã chọn.',
 };

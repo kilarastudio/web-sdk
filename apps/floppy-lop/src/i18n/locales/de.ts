@@ -109,10 +109,11 @@ export default {
 		'Der Hase ist Wild. Er plumpst auf 1 oder 2 Felder und multipliziert jede Linie durch ihn mit seiner Zahl.',
 	'3 or more pillows start {spins} free spins. Sleeping rabbits stay put and keep their numbers.':
 		'3 oder mehr Kissen starten {spins} Freispiele. Schlafende Hasen bleiben liegen und behalten ihre Zahlen.',
-	'Each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
-		'Jeder neue Schläfer verdoppelt die Zahl jedes bereits schlafenden Hasen, bis zu {cap}.',
-	'{feature} triggers about 6 times as often.': '{feature} wird etwa 6-mal so oft ausgelöst.',
-	'{feature} about 6× as often.': '{feature} etwa 6× so oft.',
+	'In every {feature}, each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
+		'In jedem {feature} verdoppelt jeder neue Schläfer die Zahl jedes bereits schlafenden Hasen, bis zu {cap}.',
+	'{feature} triggers about {often} times as often.':
+		'{feature} wird etwa {often}-mal so oft ausgelöst.',
+	'{feature} about {often}× as often.': '{feature} etwa {often}× so oft.',
 	'At least one rabbit lands on every base game spin.':
 		'Bei jedem Spin im Basisspiel landet mindestens ein Hase.',
 	'A rabbit on every base spin.': 'Ein Hase bei jedem Basis-Spin.',
@@ -137,4 +138,17 @@ export default {
 	'SUPER WIN': 'SUPER WIN',
 	'MEGA WIN': 'MEGA WIN',
 	'EPIC WIN': 'EPIC WIN',
+	'{fluffle} is part of every {feature}, not only the {fluffle} mode.':
+		'{fluffle} gehört zu jedem {feature}, nicht nur zum Modus {fluffle}.',
+	'Opens the {paytable} and these rules.': 'Öffnet {paytable} und diese Regeln.',
+	'Sets the master, music and sound effect volumes.':
+		'Stellt die Gesamt-, Musik- und Effektlautstärke ein.',
+	'Closes the menu.': 'Schließt das Menü.',
+	'Closes the open panel. Pressing outside it or ESC does the same.':
+		'Schließt das geöffnete Fenster. Ein Druck daneben oder auf ESC tut dasselbe.',
+	'In the list of amounts, the highest {amount}.': 'Der höchste Einsatz in der Liste der Beträge.',
+	'Sets the {amount} picked in the list. In {bonus}, starts or turns on the mode picked.':
+		'Übernimmt den in der Liste gewählten Einsatz. In {bonus} startet oder aktiviert es den gewählten Modus.',
+	'Starts autoplay with the number of rounds and the limits chosen.':
+		'Startet Autoplay mit der gewählten Anzahl Runden und den gewählten Limits.',
 };

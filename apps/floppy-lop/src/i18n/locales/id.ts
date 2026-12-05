@@ -107,10 +107,11 @@ export default {
 		'Kelinci adalah Wild. Kelinci rebah ke 1 atau 2 sel dan mengalikan setiap garis yang melewatinya dengan angkanya.',
 	'3 or more pillows start {spins} free spins. Sleeping rabbits stay put and keep their numbers.':
 		'3 bantal atau lebih memulai {spins} putaran gratis. Kelinci yang tidur tetap di tempat dan mempertahankan angkanya.',
-	'Each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
-		'Setiap kelinci baru yang tertidur menggandakan angka semua kelinci yang sudah tidur, hingga {cap}.',
-	'{feature} triggers about 6 times as often.': '{feature} terpicu sekitar 6 kali lebih sering.',
-	'{feature} about 6× as often.': '{feature} sekitar 6× lebih sering.',
+	'In every {feature}, each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
+		'Di setiap {feature}, setiap kelinci baru yang tertidur menggandakan angka semua kelinci yang sudah tidur, hingga {cap}.',
+	'{feature} triggers about {often} times as often.':
+		'{feature} terpicu sekitar {often} kali lebih sering.',
+	'{feature} about {often}× as often.': '{feature} sekitar {often}× lebih sering.',
 	'At least one rabbit lands on every base game spin.':
 		'Setidaknya satu kelinci mendarat di setiap putaran permainan dasar.',
 	'A rabbit on every base spin.': 'Kelinci di setiap putaran dasar.',
@@ -135,4 +136,17 @@ export default {
 	'SUPER WIN': 'SUPER WIN',
 	'MEGA WIN': 'MEGA WIN',
 	'EPIC WIN': 'EPIC WIN',
+	'{fluffle} is part of every {feature}, not only the {fluffle} mode.':
+		'{fluffle} berlaku di setiap {feature}, bukan hanya di mode {fluffle}.',
+	'Opens the {paytable} and these rules.': 'Membuka {paytable} dan aturan ini.',
+	'Sets the master, music and sound effect volumes.':
+		'Mengatur volume utama, volume musik, dan volume efek suara.',
+	'Closes the menu.': 'Menutup menu.',
+	'Closes the open panel. Pressing outside it or ESC does the same.':
+		'Menutup panel yang terbuka. Menekan di luarnya atau ESC juga sama.',
+	'In the list of amounts, the highest {amount}.': '{amount} tertinggi dalam daftar jumlah.',
+	'Sets the {amount} picked in the list. In {bonus}, starts or turns on the mode picked.':
+		'Memakai {amount} yang dipilih di daftar. Di {bonus}, memulai atau menyalakan mode yang dipilih.',
+	'Starts autoplay with the number of rounds and the limits chosen.':
+		'Memulai main otomatis dengan jumlah ronde dan batas yang dipilih.',
 };

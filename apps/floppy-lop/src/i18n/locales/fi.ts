@@ -107,11 +107,11 @@ export default {
 		'Kani on Wild. Se kellahtaa 1 tai 2 ruutuun ja kertoo jokaisen kauttaan kulkevan linjan kertoimellaan.',
 	'3 or more pillows start {spins} free spins. Sleeping rabbits stay put and keep their numbers.':
 		'Vähintään 3 tyynyä käynnistää {spins} ilmaiskierrosta. Nukkuvat kanit pysyvät paikallaan ja säilyttävät kertoimensa.',
-	'Each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
-		'Jokainen uusi nukkuja tuplaa jokaisen jo nukkuvan kanin kertoimen, enintään arvoon {cap}.',
-	'{feature} triggers about 6 times as often.':
-		'{feature} -ominaisuus käynnistyy noin 6 kertaa niin usein.',
-	'{feature} about 6× as often.': '{feature} noin 6× niin usein.',
+	'In every {feature}, each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
+		'Jokaisessa {feature} -ominaisuudessa jokainen uusi nukkuja tuplaa jokaisen jo nukkuvan kanin kertoimen, enintään arvoon {cap}.',
+	'{feature} triggers about {often} times as often.':
+		'{feature} -ominaisuus käynnistyy noin {often} kertaa niin usein.',
+	'{feature} about {often}× as often.': '{feature} noin {often}× niin usein.',
 	'At least one rabbit lands on every base game spin.':
 		'Vähintään yksi kani osuu jokaisella peruspelin pyöräytyksellä.',
 	'A rabbit on every base spin.': 'Kani jokaisella peruspyöräytyksellä.',
@@ -136,4 +136,17 @@ export default {
 	'SUPER WIN': 'SUPER WIN',
 	'MEGA WIN': 'MEGA WIN',
 	'EPIC WIN': 'EPIC WIN',
+	'{fluffle} is part of every {feature}, not only the {fluffle} mode.':
+		'{fluffle} kuuluu jokaiseen {feature} -ominaisuuteen, ei vain {fluffle} -tilaan.',
+	'Opens the {paytable} and these rules.': 'Näyttää {paytable} -osion ja nämä säännöt.',
+	'Sets the master, music and sound effect volumes.':
+		'Säätää yleisen äänenvoimakkuuden sekä musiikin ja äänitehosteiden voimakkuuden.',
+	'Closes the menu.': 'Sulkee valikon.',
+	'Closes the open panel. Pressing outside it or ESC does the same.':
+		'Sulkee avoimen paneelin. Painallus sen ulkopuolelle tai ESC-näppäimeen tekee saman.',
+	'In the list of amounts, the highest {amount}.': 'Summaluettelon suurin panos.',
+	'Sets the {amount} picked in the list. In {bonus}, starts or turns on the mode picked.':
+		'Ottaa käyttöön luettelosta valitun panoksen. {bonus} -näkymässä käynnistää tai kytkee päälle valitun tilan.',
+	'Starts autoplay with the number of rounds and the limits chosen.':
+		'Aloittaa autopelin valitulla kierrosmäärällä ja valituilla rajoilla.',
 };

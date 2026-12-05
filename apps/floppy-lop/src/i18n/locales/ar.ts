@@ -102,10 +102,11 @@ export default {
 		'الأرنب Wild. ينقلب فوق خانة أو خانتين، ويضرب كل خط يمر عبره في رقمه.',
 	'3 or more pillows start {spins} free spins. Sleeping rabbits stay put and keep their numbers.':
 		'3 وسائد أو أكثر تبدأ {spins} لفات مجانية. تبقى الأرانب النائمة في مكانها وتحتفظ بأرقامها.',
-	'Each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
-		'كل نائم جديد يضاعف رقم كل أرنب نائم بالفعل، حتى {cap}.',
-	'{feature} triggers about 6 times as often.': 'يُفعَّل {feature} بنحو 6 أضعاف المعتاد.',
-	'{feature} about 6× as often.': '{feature} أكثر بنحو 6×.',
+	'In every {feature}, each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
+		'في كل {feature}، كل نائم جديد يضاعف رقم كل أرنب نائم بالفعل، حتى {cap}.',
+	'{feature} triggers about {often} times as often.':
+		'يُفعَّل {feature} بنحو {often} أضعاف المعتاد.',
+	'{feature} about {often}× as often.': '{feature} أكثر بنحو {often}×.',
 	'At least one rabbit lands on every base game spin.':
 		'يهبط أرنب واحد على الأقل في كل لفة من اللعبة الأساسية.',
 	'A rabbit on every base spin.': 'أرنب في كل لفة أساسية.',
@@ -130,4 +131,17 @@ export default {
 	'SUPER WIN': 'SUPER WIN',
 	'MEGA WIN': 'MEGA WIN',
 	'EPIC WIN': 'EPIC WIN',
+	'{fluffle} is part of every {feature}, not only the {fluffle} mode.':
+		'{fluffle} جزء من كل {feature}، وليس من وضع {fluffle} فقط.',
+	'Opens the {paytable} and these rules.': 'يفتح {paytable} وهذه القواعد.',
+	'Sets the master, music and sound effect volumes.':
+		'يضبط مستوى الصوت العام ومستوى صوت الموسيقى والمؤثرات.',
+	'Closes the menu.': 'يغلق القائمة.',
+	'Closes the open panel. Pressing outside it or ESC does the same.':
+		'يغلق اللوحة المفتوحة. ويؤدي الضغط خارجها أو على ESC الأمر نفسه.',
+	'In the list of amounts, the highest {amount}.': 'أعلى {amount} في قائمة المبالغ.',
+	'Sets the {amount} picked in the list. In {bonus}, starts or turns on the mode picked.':
+		'يثبّت {amount} المختار من القائمة. وفي {bonus} يبدأ الوضع المختار أو يفعّله.',
+	'Starts autoplay with the number of rounds and the limits chosen.':
+		'يبدأ اللعب التلقائي بعدد الجولات والحدود المختارة.',
 };

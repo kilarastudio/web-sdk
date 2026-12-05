@@ -105,11 +105,11 @@ export default {
 		'Tavşan bir Wild sembolüdür. 1 veya 2 hücreye yan yatar ve içinden geçen her çizgiyi kendi sayısıyla çarpar.',
 	'3 or more pillows start {spins} free spins. Sleeping rabbits stay put and keep their numbers.':
 		'3 veya daha fazla yastık {spins} bedava dönüş başlatır. Uyuyan tavşanlar yerinde kalır ve sayılarını korur.',
-	'Each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
-		'Uykuya dalan her yeni tavşan, zaten uyuyan her tavşanın sayısını {cap} değerine kadar ikiye katlar.',
-	'{feature} triggers about 6 times as often.':
-		'{feature} özelliği yaklaşık 6 kat daha sık tetiklenir.',
-	'{feature} about 6× as often.': '{feature} yaklaşık 6× daha sık.',
+	'In every {feature}, each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
+		'Her {feature} özelliğinde, uykuya dalan her yeni tavşan, zaten uyuyan her tavşanın sayısını {cap} değerine kadar ikiye katlar.',
+	'{feature} triggers about {often} times as often.':
+		'{feature} özelliği yaklaşık {often} kat daha sık tetiklenir.',
+	'{feature} about {often}× as often.': '{feature} yaklaşık {often}× daha sık.',
 	'At least one rabbit lands on every base game spin.':
 		'Ana oyundaki her dönüşte en az bir tavşan gelir.',
 	'A rabbit on every base spin.': 'Her ana dönüşte bir tavşan.',
@@ -134,4 +134,17 @@ export default {
 	'SUPER WIN': 'SUPER WIN',
 	'MEGA WIN': 'MEGA WIN',
 	'EPIC WIN': 'EPIC WIN',
+	'{fluffle} is part of every {feature}, not only the {fluffle} mode.':
+		'{fluffle}, yalnızca {fluffle} modunda değil, her {feature} özelliğinde geçerlidir.',
+	'Opens the {paytable} and these rules.': '{paytable} bölümünü ve bu kuralları açar.',
+	'Sets the master, music and sound effect volumes.':
+		'Genel sesi, müzik sesini ve ses efektlerini ayarlar.',
+	'Closes the menu.': 'Menüyü kapatır.',
+	'Closes the open panel. Pressing outside it or ESC does the same.':
+		'Açık paneli kapatır. Panelin dışına veya ESC tuşuna basmak da aynısını yapar.',
+	'In the list of amounts, the highest {amount}.': 'Tutar listesindeki en yüksek bahis.',
+	'Sets the {amount} picked in the list. In {bonus}, starts or turns on the mode picked.':
+		'Listeden seçilen bahsi uygular. {bonus} bölümünde seçilen modu başlatır veya açar.',
+	'Starts autoplay with the number of rounds and the limits chosen.':
+		'Otomatik oyunu seçilen tur sayısı ve limitlerle başlatır.',
 };

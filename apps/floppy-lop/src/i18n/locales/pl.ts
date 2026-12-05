@@ -106,11 +106,11 @@ export default {
 		'Królik jest Wild. Przewraca się na 1 lub 2 pola i mnoży każdą linię, która przez niego przechodzi, przez swój mnożnik.',
 	'3 or more pillows start {spins} free spins. Sleeping rabbits stay put and keep their numbers.':
 		'3 lub więcej poduszek uruchamia {spins} darmowych spinów. Śpiące króliki zostają na miejscu i zachowują mnożniki.',
-	'Each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
-		'Każdy nowy śpioch podwaja mnożnik każdego już śpiącego królika, maksymalnie do {cap}.',
-	'{feature} triggers about 6 times as often.':
-		'Funkcja {feature} uruchamia się około 6 razy częściej.',
-	'{feature} about 6× as often.': '{feature} około 6× częściej.',
+	'In every {feature}, each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
+		'W każdej funkcji {feature} każdy nowy śpioch podwaja mnożnik każdego już śpiącego królika, maksymalnie do {cap}.',
+	'{feature} triggers about {often} times as often.':
+		'Funkcja {feature} uruchamia się około {often} raza częściej.',
+	'{feature} about {often}× as often.': '{feature} około {often}× częściej.',
 	'At least one rabbit lands on every base game spin.':
 		'W każdym spinie gry podstawowej pojawia się co najmniej jeden królik.',
 	'A rabbit on every base spin.': 'Królik w każdym spinie podstawowym.',
@@ -136,4 +136,16 @@ export default {
 	'SUPER WIN': 'SUPER WIN',
 	'MEGA WIN': 'MEGA WIN',
 	'EPIC WIN': 'EPIC WIN',
+	'{fluffle} is part of every {feature}, not only the {fluffle} mode.':
+		'{fluffle} działa w każdej funkcji {feature}, nie tylko w trybie {fluffle}.',
+	'Opens the {paytable} and these rules.': 'Otwiera sekcję {paytable} i te zasady.',
+	'Sets the master, music and sound effect volumes.': 'Ustawia głośność ogólną, muzyki i efektów.',
+	'Closes the menu.': 'Zamyka menu.',
+	'Closes the open panel. Pressing outside it or ESC does the same.':
+		'Zamyka otwarty panel. Naciśnięcie poza nim lub klawisza ESC działa tak samo.',
+	'In the list of amounts, the highest {amount}.': 'Najwyższa stawka na liście kwot.',
+	'Sets the {amount} picked in the list. In {bonus}, starts or turns on the mode picked.':
+		'Ustawia stawkę wybraną z listy. W sekcji {bonus} uruchamia lub włącza wybrany tryb.',
+	'Starts autoplay with the number of rounds and the limits chosen.':
+		'Uruchamia autogrę z wybraną liczbą rund i limitami.',
 };

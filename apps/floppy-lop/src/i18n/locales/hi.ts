@@ -104,10 +104,11 @@ export default {
 		'खरगोश Wild है। यह 1 या 2 सेल पर लुढ़कता है और इससे होकर जाने वाली हर लाइन को अपने नंबर से गुणा करता है।',
 	'3 or more pillows start {spins} free spins. Sleeping rabbits stay put and keep their numbers.':
 		'3 या अधिक तकिये {spins} फ्री स्पिन शुरू करते हैं। सोए हुए खरगोश अपनी जगह रहते हैं और अपने नंबर बनाए रखते हैं।',
-	'Each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
-		'सो जाने वाला हर नया खरगोश पहले से सोए हर खरगोश का नंबर {cap} तक दोगुना करता है।',
-	'{feature} triggers about 6 times as often.': '{feature} लगभग 6 गुना अधिक बार ट्रिगर होता है।',
-	'{feature} about 6× as often.': '{feature} लगभग 6× अधिक बार।',
+	'In every {feature}, each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
+		'हर {feature} में, सो जाने वाला हर नया खरगोश पहले से सोए हर खरगोश का नंबर {cap} तक दोगुना करता है।',
+	'{feature} triggers about {often} times as often.':
+		'{feature} लगभग {often} गुना अधिक बार ट्रिगर होता है।',
+	'{feature} about {often}× as often.': '{feature} लगभग {often}× अधिक बार।',
 	'At least one rabbit lands on every base game spin.':
 		'बेस गेम के हर स्पिन पर कम से कम एक खरगोश आता है।',
 	'A rabbit on every base spin.': 'हर बेस स्पिन पर एक खरगोश।',
@@ -132,4 +133,17 @@ export default {
 	'SUPER WIN': 'SUPER WIN',
 	'MEGA WIN': 'MEGA WIN',
 	'EPIC WIN': 'EPIC WIN',
+	'{fluffle} is part of every {feature}, not only the {fluffle} mode.':
+		'{fluffle} हर {feature} का हिस्सा है, सिर्फ़ {fluffle} मोड का नहीं।',
+	'Opens the {paytable} and these rules.': '{paytable} और ये नियम खोलता है।',
+	'Sets the master, music and sound effect volumes.':
+		'मुख्य, संगीत और साउंड इफ़ेक्ट का वॉल्यूम सेट करता है।',
+	'Closes the menu.': 'मेनू बंद करता है।',
+	'Closes the open panel. Pressing outside it or ESC does the same.':
+		'खुला पैनल बंद करता है। उसके बाहर दबाने या ESC दबाने से भी यही होता है।',
+	'In the list of amounts, the highest {amount}.': 'राशियों की सूची में सबसे ऊँचा {amount}।',
+	'Sets the {amount} picked in the list. In {bonus}, starts or turns on the mode picked.':
+		'सूची में चुना गया {amount} लागू करता है। {bonus} में चुना गया मोड शुरू या चालू करता है।',
+	'Starts autoplay with the number of rounds and the limits chosen.':
+		'चुनी गई राउंड संख्या और सीमाओं के साथ ऑटोप्ले शुरू करता है।',
 };

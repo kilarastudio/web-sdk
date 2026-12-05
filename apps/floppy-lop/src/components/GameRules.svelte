@@ -96,6 +96,11 @@
 		{
 			title: FLUFFLE.toUpperCase(),
 			lines: [
+				// the mechanic and the 1,000× mode share the name: say where the mechanic plays
+				t('{fluffle} is part of every {feature}, not only the {fluffle} mode.', {
+					...names,
+					fluffle: FLUFFLE,
+				}),
 				t(
 					'Every new rabbit that falls asleep doubles the number of every rabbit already asleep, up to {cap}, and adds 1 free spin.',
 					{ cap: times(NUMBER_CAP) },
@@ -145,9 +150,21 @@
 				{ amount },
 			),
 		],
+		[i18nDerived.max(), t('In the list of amounts, the highest {amount}.', { amount })],
+		[
+			i18nDerived.confirm(),
+			t('Sets the {amount} picked in the list. In {bonus}, starts or turns on the mode picked.', {
+				amount,
+				bonus: i18nDerived.buyBonus(),
+			}),
+		],
 		[
 			i18nDerived.autoSpin(),
 			t('Plays a chosen number of rounds in a row, with optional limits. Press it again to stop.'),
+		],
+		[
+			i18nDerived.startAutoplay(),
+			t('Starts autoplay with the number of rounds and the limits chosen.'),
 		],
 		[i18nDerived.turbo(), t('Plays rounds faster. Results are the same.')],
 		[
@@ -172,7 +189,14 @@
 				paytable: i18nDerived.payTable(),
 			}),
 		],
+		[
+			i18nDerived.info(),
+			t('Opens the {paytable} and these rules.', { paytable: i18nDerived.payTable() }),
+		],
+		[i18nDerived.settings(), t('Sets the master, music and sound effect volumes.')],
 		[i18nDerived.audio(), t('Mutes or unmutes all sound. Volumes are in the settings.')],
+		[i18nDerived.menuExit(), t('Closes the menu.')],
+		['×', t('Closes the open panel. Pressing outside it or ESC does the same.')],
 	];
 
 	const general = [

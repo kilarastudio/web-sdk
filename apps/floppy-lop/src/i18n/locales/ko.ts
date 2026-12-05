@@ -105,10 +105,11 @@ export default {
 		'토끼는 Wild입니다. 칸 1개 또는 2개 위로 쓰러지며, 자신을 지나는 모든 라인에 숫자를 곱합니다.',
 	'3 or more pillows start {spins} free spins. Sleeping rabbits stay put and keep their numbers.':
 		'베개 3개 이상이면 프리 스핀 {spins}회가 시작됩니다. 잠든 토끼는 자리를 지키며 숫자를 유지합니다.',
-	'Each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
-		'새로 잠든 토끼마다 이미 잠든 모든 토끼의 숫자를 최대 {cap}까지 두 배로 만듭니다.',
-	'{feature} triggers about 6 times as often.': '{feature}이 약 6배 더 자주 발동됩니다.',
-	'{feature} about 6× as often.': '{feature} 약 6× 더 자주.',
+	'In every {feature}, each new sleeper doubles the number of every rabbit already asleep, up to {cap}.':
+		'모든 {feature}에서 새로 잠든 토끼마다 이미 잠든 모든 토끼의 숫자를 최대 {cap}까지 두 배로 만듭니다.',
+	'{feature} triggers about {often} times as often.':
+		'{feature}이 약 {often}배 더 자주 발동됩니다.',
+	'{feature} about {often}× as often.': '{feature} 약 {often}× 더 자주.',
 	'At least one rabbit lands on every base game spin.':
 		'베이스 게임의 모든 스핀에서 토끼가 최소 1마리 나타납니다.',
 	'A rabbit on every base spin.': '베이스 스핀마다 토끼 등장.',
@@ -133,4 +134,17 @@ export default {
 	'SUPER WIN': 'SUPER WIN',
 	'MEGA WIN': 'MEGA WIN',
 	'EPIC WIN': 'EPIC WIN',
+	'{fluffle} is part of every {feature}, not only the {fluffle} mode.':
+		'{fluffle}은 {fluffle} 모드뿐 아니라 모든 {feature}에서 적용됩니다.',
+	'Opens the {paytable} and these rules.': '{paytable} 및 이 규칙을 엽니다.',
+	'Sets the master, music and sound effect volumes.':
+		'마스터 볼륨, 음악 볼륨, 효과음 볼륨을 조절합니다.',
+	'Closes the menu.': '메뉴를 닫습니다.',
+	'Closes the open panel. Pressing outside it or ESC does the same.':
+		'열린 패널을 닫습니다. 패널 바깥이나 ESC를 눌러도 같습니다.',
+	'In the list of amounts, the highest {amount}.': '금액 목록에서 가장 높은 베팅 금액입니다.',
+	'Sets the {amount} picked in the list. In {bonus}, starts or turns on the mode picked.':
+		'목록에서 고른 베팅 금액을 적용합니다. {bonus}에서는 고른 모드를 시작하거나 켭니다.',
+	'Starts autoplay with the number of rounds and the limits chosen.':
+		'선택한 라운드 수와 한도로 자동 플레이를 시작합니다.',
 };

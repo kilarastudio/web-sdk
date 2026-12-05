@@ -154,9 +154,11 @@
 		),
 		card(
 			FLUFFLE.toUpperCase(),
-			t('Each new sleeper doubles the number of every rabbit already asleep, up to {cap}.', {
-				cap: stateI18nDerived.times(NUMBER_CAP),
-			}),
+			// in every Flop Time, not only the Fluffle mode that shares the name
+			t(
+				'In every {feature}, each new sleeper doubles the number of every rabbit already asleep, up to {cap}.',
+				{ feature: FEATURE, cap: stateI18nDerived.times(NUMBER_CAP) },
+			),
 			{ width: PAIR, height: CELL + 70 },
 		),
 	];
