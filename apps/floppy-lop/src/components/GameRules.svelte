@@ -14,6 +14,8 @@
 	// sentence to translate.
 	const t = stateI18nDerived.translate;
 	const social = stateUrlDerived.social();
+	// Social play is English only and may not say pay, paid or bought: a line that would has its
+	// social wording beside it, untranslated.
 	const { amount } = modeWords(social);
 	const { betModes } = config;
 	const { times, percent } = stateI18nDerived;
@@ -31,18 +33,22 @@
 				t(
 					'A line wins when the same symbol lands on it on 3, 4 or 5 neighbouring reels, starting from the leftmost reel.',
 				),
-				t(
-					'Each line pays once per spin, for its longest run. Wins on different lines are added together.',
-				),
+				social
+					? 'Each line wins once per spin, for its longest run. Wins on different lines are added together.'
+					: t(
+							'Each line pays once per spin, for its longest run. Wins on different lines are added together.',
+						),
 				t('The lines are shown in the {paytable} above.', { paytable: i18nDerived.payTable() }),
 			],
 		},
 		{
 			title: t('THE RABBIT'),
 			lines: [
-				t(
-					'The rabbit is wild and substitutes for every paying symbol. It lands on reels 2 to 5 only.',
-				),
+				social
+					? 'The rabbit is wild and substitutes for every symbol except the pillow. It lands on reels 2 to 5 only.'
+					: t(
+							'The rabbit is wild and substitutes for every paying symbol. It lands on reels 2 to 5 only.',
+						),
 				t(
 					'When it lands it flops over sideways, to the left or the right, onto the next cell of its row (a Flop) or the next two (a Big Flop). Every cell under it is wild.',
 				),
@@ -80,9 +86,11 @@
 					'3 or more pillows during {feature} add 5 free spins. Pillows under a sleeping rabbit do not count.',
 					names,
 				),
-				t(
-					'In a bought round the pillows land on a normal spin first, and that spin pays its wins too.',
-				),
+				social
+					? "In an instantly triggered round the pillows land on a normal spin first, and that spin's wins count too."
+					: t(
+							'In a bought round the pillows land on a normal spin first, and that spin pays its wins too.',
+						),
 			],
 		},
 		{
@@ -92,9 +100,11 @@
 					'Every new rabbit that falls asleep doubles the number of every rabbit already asleep, up to {cap}, and adds 1 free spin.',
 					{ cap: times(NUMBER_CAP) },
 				),
-				t(
-					'Rabbits fall one at a time, reel by reel from reel 2 and top to bottom. Each doubling happens before the lines of that spin are paid.',
-				),
+				social
+					? 'Rabbits fall one at a time, reel by reel from reel 2 and top to bottom. Each doubling happens before the line wins of that spin are added up.'
+					: t(
+							'Rabbits fall one at a time, reel by reel from reel 2 and top to bottom. Each doubling happens before the lines of that spin are paid.',
+						),
 			],
 		},
 		{

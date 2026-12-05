@@ -84,8 +84,6 @@ export default {
 	GENERAL: 'THÔNG TIN CHUNG',
 	'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.':
 		'15 dòng: một biểu tượng thắng trên 3, 4 hoặc 5 cuộn liền kề của một dòng, bắt đầu từ cuộn ngoài cùng bên trái.',
-	'Values are what one line pays, as multiples of the base play amount.':
-		'Các giá trị là số tiền một dòng trả, tính theo bội số của mức chơi cơ bản.',
 	'Values are what one line pays, as multiples of the base bet.':
 		'Các giá trị là số tiền một dòng trả, tính theo bội số của mức cược cơ bản.',
 	RABBIT: 'THỎ',

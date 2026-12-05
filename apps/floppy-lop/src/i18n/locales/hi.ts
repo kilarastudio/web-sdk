@@ -82,8 +82,6 @@ export default {
 	GENERAL: 'सामान्य',
 	'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.':
 		'15 लाइनें: सबसे बाईं रील से शुरू होकर, किसी लाइन की 3, 4 या 5 लगातार रीलों पर सिंबल जीतता है।',
-	'Values are what one line pays, as multiples of the base play amount.':
-		'मान बताते हैं कि एक लाइन कितना देती है, बेस प्ले राशि के गुणज के रूप में।',
 	'Values are what one line pays, as multiples of the base bet.':
 		'मान बताते हैं कि एक लाइन कितना देती है, बेस दांव के गुणज के रूप में।',
 	RABBIT: 'खरगोश',

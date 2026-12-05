@@ -83,8 +83,6 @@ export default {
 	GENERAL: 'GENEL',
 	'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.':
 		'15 çizgi: bir sembol, en soldaki makaradan başlayarak bir çizginin 3, 4 veya 5 yan yana makarasında kazanır.',
-	'Values are what one line pays, as multiples of the base play amount.':
-		'Değerler, bir çizginin ödediği tutarı ana oyun tutarının katları olarak gösterir.',
 	'Values are what one line pays, as multiples of the base bet.':
 		'Değerler, bir çizginin ödediği tutarı ana bahsin katları olarak gösterir.',
 	RABBIT: 'TAVŞAN',

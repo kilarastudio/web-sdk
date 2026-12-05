@@ -85,8 +85,6 @@ export default {
 	GENERAL: 'YLEISTÄ',
 	'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.':
 		'15 linjaa: symboli voittaa 3, 4 tai 5 vierekkäisellä rullalla linjalla vasemmanpuoleisimmasta rullasta alkaen.',
-	'Values are what one line pays, as multiples of the base play amount.':
-		'Arvot ovat yhden linjan maksamia voittoja peruspelisumman kerrannaisina.',
 	'Values are what one line pays, as multiples of the base bet.':
 		'Arvot ovat yhden linjan maksamia voittoja peruspanoksen kerrannaisina.',
 	RABBIT: 'KANI',

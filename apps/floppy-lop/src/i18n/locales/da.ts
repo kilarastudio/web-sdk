@@ -84,8 +84,6 @@ export default {
 	GENERAL: 'GENERELT',
 	'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.':
 		'15 linjer: et symbol vinder på 3, 4 eller 5 hjul ved siden af hinanden på en linje, startende fra hjulet længst til venstre.',
-	'Values are what one line pays, as multiples of the base play amount.':
-		'Værdierne er, hvad én linje udbetaler, som multipla af grundspillebeløbet.',
 	'Values are what one line pays, as multiples of the base bet.':
 		'Værdierne er, hvad én linje udbetaler, som multipla af grundindsatsen.',
 	RABBIT: 'KANIN',

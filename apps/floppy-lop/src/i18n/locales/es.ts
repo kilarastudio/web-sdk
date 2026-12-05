@@ -86,8 +86,6 @@ export default {
 	GENERAL: 'GENERAL',
 	'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.':
 		'15 líneas: un símbolo gana en 3, 4 o 5 rodillos contiguos de una línea, empezando por el rodillo de más a la izquierda.',
-	'Values are what one line pays, as multiples of the base play amount.':
-		'Los valores son lo que paga una línea, en múltiplos del importe de juego base.',
 	'Values are what one line pays, as multiples of the base bet.':
 		'Los valores son lo que paga una línea, en múltiplos de la apuesta base.',
 	RABBIT: 'CONEJO',

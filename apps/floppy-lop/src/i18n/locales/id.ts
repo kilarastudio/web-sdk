@@ -85,8 +85,6 @@ export default {
 	GENERAL: 'UMUM',
 	'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.':
 		'15 garis: simbol menang pada 3, 4 atau 5 gulungan berdampingan di satu garis, dimulai dari gulungan paling kiri.',
-	'Values are what one line pays, as multiples of the base play amount.':
-		'Nilai adalah bayaran satu garis, sebagai kelipatan jumlah main dasar.',
 	'Values are what one line pays, as multiples of the base bet.':
 		'Nilai adalah bayaran satu garis, sebagai kelipatan taruhan dasar.',
 	RABBIT: 'KELINCI',

@@ -81,8 +81,6 @@ export default {
 	GENERAL: '一般信息',
 	'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.':
 		'15条线：从最左边的转轴开始，图标在一条线上的3、4或5个相邻转轴上连续出现即可获奖。',
-	'Values are what one line pays, as multiples of the base play amount.':
-		'数值为一条线的赔付，以基础游戏金额的倍数表示。',
 	'Values are what one line pays, as multiples of the base bet.':
 		'数值为一条线的赔付，以基础投注额的倍数表示。',
 	RABBIT: '兔子',

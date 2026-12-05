@@ -83,8 +83,6 @@ export default {
 	GENERAL: '일반',
 	'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.':
 		'15라인: 맨 왼쪽 릴부터 라인의 이웃한 릴 3개, 4개 또는 5개에 같은 심볼이 놓이면 당첨됩니다.',
-	'Values are what one line pays, as multiples of the base play amount.':
-		'값은 라인 하나의 당첨금이며, 기본 플레이 금액의 배수입니다.',
 	'Values are what one line pays, as multiples of the base bet.':
 		'값은 라인 하나의 당첨금이며, 기본 베팅 금액의 배수입니다.',
 	RABBIT: '토끼',

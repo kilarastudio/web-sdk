@@ -86,8 +86,6 @@ export default {
 	GENERAL: 'GÉNÉRAL',
 	'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.':
 		'15 lignes : un symbole gagne sur 3, 4 ou 5 rouleaux adjacents d’une ligne, en partant du rouleau le plus à gauche.',
-	'Values are what one line pays, as multiples of the base play amount.':
-		'Les valeurs indiquent ce que paie une ligne, en multiples du montant de jeu de base.',
 	'Values are what one line pays, as multiples of the base bet.':
 		'Les valeurs indiquent ce que paie une ligne, en multiples de la mise de base.',
 	RABBIT: 'LAPIN',

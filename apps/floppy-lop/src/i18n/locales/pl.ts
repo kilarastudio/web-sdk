@@ -84,8 +84,6 @@ export default {
 	GENERAL: 'OGÓLNE',
 	'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.':
 		'15 linii: symbol wygrywa na 3, 4 lub 5 sąsiednich bębnach linii, licząc od skrajnie lewego bębna.',
-	'Values are what one line pays, as multiples of the base play amount.':
-		'Wartości to wypłata jednej linii jako wielokrotność podstawowej kwoty gry.',
 	'Values are what one line pays, as multiples of the base bet.':
 		'Wartości to wypłata jednej linii jako wielokrotność stawki podstawowej.',
 	RABBIT: 'KRÓLIK',

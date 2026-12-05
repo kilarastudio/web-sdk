@@ -26,11 +26,10 @@
 		{t(
 			'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.',
 		)}
-		{t(
-			social
-				? 'Values are what one line pays, as multiples of the base play amount.'
-				: 'Values are what one line pays, as multiples of the base bet.',
-		)}
+		<!-- social play is English only and may not say "pays" -->
+		{social
+			? 'Values are what one line wins, as multiples of the base play amount.'
+			: t('Values are what one line pays, as multiples of the base bet.')}
 	</p>
 </UiInfoSection>
 
@@ -40,9 +39,9 @@
 	{/each}
 	<UiPayCard image={artUrl('rabbit/land')}>
 		<p>
-			<strong>{t('RABBIT')}</strong>: {t(
-				'Wild, on reels 2 to 5. It substitutes for every paying symbol.',
-			)}
+			<strong>{t('RABBIT')}</strong>: {social
+				? 'Wild, on reels 2 to 5. It substitutes for every symbol except the pillow.'
+				: t('Wild, on reels 2 to 5. It substitutes for every paying symbol.')}
 		</p>
 		<p>
 			{t('It flops over onto 1 or 2 more cells of its row, and every cell under it is wild.')}

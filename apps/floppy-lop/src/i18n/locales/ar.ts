@@ -82,8 +82,6 @@ export default {
 	GENERAL: 'معلومات عامة',
 	'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.':
 		'15 خطًا: يفوز الرمز على 3 أو 4 أو 5 بكرات متجاورة من الخط، بدءًا من البكرة الأولى من اليسار.',
-	'Values are what one line pays, as multiples of the base play amount.':
-		'القيم هي ما يدفعه خط واحد، كمضاعفات لمبلغ اللعب الأساسي.',
 	'Values are what one line pays, as multiples of the base bet.':
 		'القيم هي ما يدفعه خط واحد، كمضاعفات للرهان الأساسي.',
 	RABBIT: 'الأرنب',

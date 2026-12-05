@@ -85,8 +85,6 @@ export default {
 	GENERAL: '一般',
 	'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.':
 		'15ライン：一番左のリールから、ライン上の隣り合う3、4または5リールに同じシンボルが並ぶと配当になります。',
-	'Values are what one line pays, as multiples of the base play amount.':
-		'数値は1ラインの配当で、基本プレイ額の倍数です。',
 	'Values are what one line pays, as multiples of the base bet.':
 		'数値は1ラインの配当で、基本ベット額の倍数です。',
 	RABBIT: 'ウサギ',

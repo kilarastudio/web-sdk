@@ -87,8 +87,6 @@ export default {
 	GENERAL: 'ALLGEMEINES',
 	'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.':
 		'15 Linien: Ein Symbol gewinnt auf 3, 4 oder 5 benachbarten Walzen einer Linie, beginnend mit der Walze ganz links.',
-	'Values are what one line pays, as multiples of the base play amount.':
-		'Die Werte zeigen, was eine Linie zahlt, als Vielfache des Grundspielbetrags.',
 	'Values are what one line pays, as multiples of the base bet.':
 		'Die Werte zeigen, was eine Linie zahlt, als Vielfache des Grundeinsatzes.',
 	RABBIT: 'HASE',

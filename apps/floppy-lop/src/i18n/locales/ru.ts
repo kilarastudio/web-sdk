@@ -83,8 +83,6 @@ export default {
 	GENERAL: 'ОБЩЕЕ',
 	'15 lines: a symbol wins on 3, 4 or 5 neighbouring reels of a line, starting from the leftmost reel.':
 		'15 линий: символ выигрывает на 3, 4 или 5 соседних барабанах линии, начиная с крайнего левого барабана.',
-	'Values are what one line pays, as multiples of the base play amount.':
-		'Значения — выплата одной линии, указанная как множитель базовой суммы игры.',
 	'Values are what one line pays, as multiples of the base bet.':
 		'Значения — выплата одной линии, указанная как множитель базовой ставки.',
 	RABBIT: 'КРОЛИК',
