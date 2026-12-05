@@ -2,10 +2,10 @@
 	import * as PIXI from 'pixi.js';
 	import { untrack } from 'svelte';
 
-	import { getContextParent } from 'pixi-svelte';
 	import { stateBetDerived } from 'state-shared';
 
 	import { getContext } from '../game/context';
+	import { addLayer } from '../game/layer';
 	import { createRig, hasAnimation, RIG_CELL, type Rig } from '../game/rig.svelte';
 	import { CELL, SYMBOL_SCALE, cellX, cellY } from '../game/constants';
 
@@ -15,8 +15,7 @@
 	// mask's printed eyes look about and blink, the clock tries to ring, the book flaps its covers,
 	// a letter's button comes off, the pillow is fluffed). A pillow landing: its thump.
 	const context = getContext();
-	const layer = new PIXI.Container();
-	getContextParent().addToParent(layer);
+	const layer = addLayer(new PIXI.Container());
 
 	const place = (
 		act: { reel: number; row: number; name: string; delay?: number },

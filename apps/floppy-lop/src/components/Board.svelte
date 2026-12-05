@@ -111,7 +111,9 @@
 		),
 	];
 
-	const drawCells = (graphics: PIXI.Graphics) => {
+	// The quilt itself: drawn again only when its tones change (the light turning), not when a mark
+	// on it moves. Its stitches are most of the board's geometry.
+	const drawQuilt = (graphics: PIXI.Graphics) => {
 		// the folded border and the seams' cloth, then the outline round it all
 		graphics
 			.rect(-PANEL_PAD, -PANEL_PAD, PANEL_SIZES.width, PANEL_SIZES.height)
@@ -130,6 +132,10 @@
 			width: STITCH.width,
 			cap: 'round',
 		});
+	};
+
+	// What lies on the quilt and moves: the patches under landed pillows and the awaited lanes.
+	const drawMarks = (graphics: PIXI.Graphics) => {
 		// A landed pillow lies on a night-blue patch sewn over its cell. The pillow is larger than
 		// the cell, so the patch reaches PATCH past the cell on every side to show round it.
 		for (const reel of _.range(REELS)) {
@@ -354,7 +360,8 @@
 	visible={shown > 0}
 	filters={shown < 1 ? [fade] : []}
 >
-	<Graphics draw={drawCells} />
+	<Graphics draw={drawQuilt} />
+	<Graphics draw={drawMarks} />
 	<Graphics draw={(graphics) => drawRings(graphics, false)} alpha={context.stateGame.win.alpha} />
 
 	<Container>

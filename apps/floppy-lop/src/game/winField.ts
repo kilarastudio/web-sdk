@@ -8,3 +8,10 @@ export const winFieldPoint = () => {
 	if (box.width < 2 || box.height < 2) return undefined;
 	return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
 };
+
+// The field for one flight, looked up once as the flight starts: reading the page's layout on
+// every frame of the flight made the browser lay the page out on every frame.
+export const winFieldOnce = () => {
+	let point: ReturnType<typeof winFieldPoint> | null = null;
+	return () => (point === null ? (point = winFieldPoint()) : point);
+};

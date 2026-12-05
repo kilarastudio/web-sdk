@@ -4,10 +4,10 @@
 
 	import { OnPressFullScreen } from 'components-layout';
 	import { OnHotkey } from 'components-shared';
-	import { getContextParent } from 'pixi-svelte';
 	import { stateI18nDerived } from 'state-shared';
 
 	import { getContext } from '../game/context';
+	import { addLayer } from '../game/layer';
 	import config from '../game/config';
 	import { art } from '../game/art.svelte';
 	import { FEATURE, FLUFFLE } from '../game/betModeMeta';
@@ -53,8 +53,7 @@
 		prompt: 26,
 	};
 
-	const root = new PIXI.Container();
-	getContextParent().addToParent(root);
+	const root = addLayer(new PIXI.Container());
 
 	// --- the title and the top prize ---------------------------------------------------------
 
@@ -532,10 +531,7 @@
 			}
 		};
 		PIXI.Ticker.shared.add(tick);
-		return () => {
-			PIXI.Ticker.shared.remove(tick);
-			root.destroy({ children: true });
-		};
+		return () => PIXI.Ticker.shared.remove(tick);
 	});
 </script>
 

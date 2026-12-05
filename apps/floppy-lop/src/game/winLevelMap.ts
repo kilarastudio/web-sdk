@@ -17,7 +17,14 @@ export const winLevelMap = {
 		presentDuration: 0.6 * SECOND,
 	},
 	3: { level: 3, alias: 'small', type: 'small', above: 1, text: null, presentDuration: 1 * SECOND },
-	4: { level: 4, alias: 'nice', type: 'medium', above: 2, text: null, presentDuration: 1.4 * SECOND },
+	4: {
+		level: 4,
+		alias: 'nice',
+		type: 'medium',
+		above: 2,
+		text: null,
+		presentDuration: 1.4 * SECOND,
+	},
 	5: {
 		level: 5,
 		alias: 'substantial',
@@ -71,7 +78,6 @@ export const winLevelMap = {
 export type WinLevelMap = typeof winLevelMap;
 export type WinLevel = keyof typeof winLevelMap;
 export type WinLevelData = WinLevelMap[WinLevel];
-export type WinLevelAlias = WinLevelData['alias'];
 export type BigWinLevelData = Extract<WinLevelData, { type: 'big' }>;
 
 const LEVELS = Object.values(winLevelMap) as WinLevelData[];

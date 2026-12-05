@@ -1,9 +1,7 @@
 <script lang="ts">
 	import * as PIXI from 'pixi.js';
-	import { onMount } from 'svelte';
 
-	import { getContextParent } from 'pixi-svelte';
-
+	import { addLayer } from '../game/layer';
 	import { marks } from '../game/marks.svelte';
 	import { breeze } from '../game/breeze.svelte';
 	import { flourish } from '../game/motion';
@@ -18,8 +16,7 @@
 	const PER_LANE = 7;
 	const FALL = BOARD_SIZES.height + CELL * 0.4;
 
-	const root = new PIXI.Container();
-	getContextParent().addToParent(root);
+	const root = addLayer(new PIXI.Container());
 	const mask = new PIXI.Graphics()
 		.rect(-GAP / 2, -GAP / 2, BOARD_SIZES.width + GAP, BOARD_SIZES.height + GAP)
 		.fill(0xffffff);
@@ -48,7 +45,6 @@
 
 	let time = $state(0);
 	const active = $derived(marks.lane.some((lane) => lane > 0));
-	onMount(() => () => root.destroy({ children: true }));
 
 	// the clock runs only while a lane is lit
 	$effect(() => {

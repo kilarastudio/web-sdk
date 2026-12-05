@@ -3,10 +3,10 @@
 	import * as PIXI from 'pixi.js';
 	import { onMount } from 'svelte';
 
-	import { getContextParent } from 'pixi-svelte';
 	import { stateI18nDerived, stateUi } from 'state-shared';
 
 	import { getContext } from '../game/context';
+	import { addLayer } from '../game/layer';
 	import { art, renderResolution } from '../game/art.svelte';
 	import { FEATURE } from '../game/betModeMeta';
 	import { FONT, PALETTE, REELS, ROWS } from '../game/constants';
@@ -64,8 +64,7 @@
 		),
 	);
 
-	const root = new PIXI.Container();
-	getContextParent().addToParent(root);
+	const root = addLayer(new PIXI.Container());
 
 	const title = new PIXI.Sprite();
 	title.anchor.set(0.5, 0);
@@ -232,6 +231,11 @@
 	// once and turns gold when the third pillow is in.
 	const FILL = { fall: 220, empty: 180, row: 200, line: 520 };
 	const BOB = { period: 3200, rise: 3.5, lean: 0.035 };
+	// the clock reads the count as a plain number, not the derived on every frame
+	let pillowCount = 0;
+	$effect(() => {
+		pillowCount = pillows;
+	});
 	let lineAt = -1e6;
 	let lineGold = false;
 	let last = performance.now();
@@ -240,10 +244,14 @@
 			const now = performance.now();
 			const elapsed = now - last;
 			last = now;
-			if (!root.visible) return;
+			if (!root.visible) {
+				// a rig out of sight is not updated
+				for (const slot of slots) if (slot.rig) slot.rig.autoUpdate = false;
+				return;
+			}
 			const motion = flourish();
 			// a fourth and fifth place join the row for a fourth and fifth pillow
-			const count = Math.max(NEEDED, Math.min(REELS, pillows));
+			const count = Math.max(NEEDED, Math.min(REELS, pillowCount));
 			let width = 0;
 			slots.forEach((slot, index) => {
 				const wanted = index < count ? 1 : 0;
@@ -254,7 +262,7 @@
 			});
 			let x = WIDTH / 2 - ((width - 1) * STEP) / 2;
 			slots.forEach((slot, index) => {
-				const filled = index < pillows;
+				const filled = index < pillowCount;
 				if (filled !== slot.filled) {
 					slot.filled = filled;
 					slot.at = now;
@@ -289,8 +297,9 @@
 					slot.pillow.y = 0;
 					slot.shade.alpha = SHADE * gone;
 				}
+				if (slot.rig) slot.rig.autoUpdate = slot.view.visible && slot.pillow.visible;
 			});
-			const gold = pillows >= NEEDED;
+			const gold = pillowCount >= NEEDED;
 			if (gold !== lineGold) {
 				lineGold = gold;
 				lineAt = now;
@@ -301,9 +310,6 @@
 			line.pivot.y = (-swell * 6 * motion) / Math.max(0.01, line.scale.y);
 		};
 		PIXI.Ticker.shared.add(tick);
-		return () => {
-			PIXI.Ticker.shared.remove(tick);
-			root.destroy({ children: true });
-		};
+		return () => PIXI.Ticker.shared.remove(tick);
 	});
 </script>

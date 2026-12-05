@@ -1,6 +1,6 @@
 """Builds one character from its folder to the files a game loads (.skel + .atlas + .png).
 
-    python3 tools/rigby/build.py CHARACTER_DIR [--view] [--to DIR]
+    python3 tools/rigby/build.py CHARACTER_DIR [--view] [--to DIR] [--webp [QUALITY]]
 
 CHARACTER_DIR holds:
     character.json   {"name": "rabbit", "hide": ["eye_closed"], "fades": {"flop": {"eye_half": [0.2, 0.46]}}}
@@ -9,6 +9,8 @@ CHARACTER_DIR holds:
     anim.py          animations         (rigkit.Anim)
 Everything else is written to CHARACTER_DIR/build; the game files land in build/out.
 --view copies them into the viewer (tools/rigby/viewer/assets/<name>), --to DIR into a game's assets.
+--webp writes the page a game gets (--to) as WebP, quality 92 unless given, and points the atlas at it:
+about a quarter of the PNG's size and not told apart on screen.
 "hide": layers hidden in the rig's own pose (an animation shows them). "fades": per animation, layers that fade in between two times.
 """
 import json, os, shutil, subprocess, sys, zipfile
@@ -48,6 +50,10 @@ def main():
     if not args or args[0].startswith('-'): sys.exit(__doc__)
     if not os.path.exists(os.path.join(HOME, 'bin', 'rigby.js')): sys.exit(f'Rigby2D not found at {HOME}; run tools/rigby/setup.sh')
     to = os.path.abspath(args[args.index('--to') + 1]) if '--to' in args else None
+    webp = None
+    if '--webp' in args:
+        after = args[args.index('--webp') + 1:]
+        webp = after[0] if after and after[0].isdigit() else '92'
     os.chdir(args[0]); c = json.load(open('character.json')); name = c['name']; proj = f'build/{name}.rigby'
     os.makedirs('build/out', exist_ok=True)
     run('node', os.path.join(KIT, 'mkpsd.mjs'), 'layers', f'build/{name}.psd', show=True)
@@ -66,6 +72,11 @@ def main():
     for d in dests:
         os.makedirs(d, exist_ok=True)
         for f in os.listdir('build/out'): shutil.copy(os.path.join('build/out', f), d)
+        if webp and d == to:
+            run('node', os.path.join(KIT, 'webp.mjs'), os.path.join(d, f'{name}.png'), os.path.join(d, f'{name}.webp'), webp, show=True)
+            os.remove(os.path.join(d, f'{name}.png'))
+            atlas = os.path.join(d, f'{name}.atlas')
+            open(atlas, 'w').write(open(atlas).read().replace(f'{name}.png', f'{name}.webp', 1))
         print('copied to', d)
     print('built', os.path.abspath('build/out'), sorted(os.listdir('build/out')))
 

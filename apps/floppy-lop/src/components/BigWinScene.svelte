@@ -2,17 +2,17 @@
 	import * as PIXI from 'pixi.js';
 	import { onMount, untrack } from 'svelte';
 
-	import { getContextParent } from 'pixi-svelte';
 	import { stateBetDerived } from 'state-shared';
 
 	import { getContext } from '../game/context';
+	import { addLayer } from '../game/layer';
 	import { FONT, PALETTE, PANEL_SIZES } from '../game/constants';
 	import { fluffGraphic } from '../game/feather';
 	import { GAME_FONT, TITLE_FONT, supportsGameFont, supportsTitleFont } from '../game/gameFont';
 	import { clamp01, cubicOut, flourish, quadIn } from '../game/motion';
 	import { createRig, type Rig } from '../game/rig.svelte';
 	import { duskFor, gust, toFlopTime, toMidday, world } from '../game/world.svelte';
-	import { winFieldPoint } from '../game/winField';
+	import { winFieldOnce } from '../game/winField';
 	import { sfxWinLevel } from '../game/sfx';
 
 	// A big win's scene: the deeper the sleep, the bigger the win (user, 2026-12-04: the win must
@@ -71,7 +71,7 @@
 	const dim = new PIXI.Graphics();
 	const air = new PIXI.Container();
 	root.addChild(dim, bed, air);
-	getContextParent().addToParent(root);
+	addLayer(root);
 
 	// a line of the game's letters, with the UI font standing in where they lack a character
 	const label = (
@@ -180,6 +180,7 @@
 	let left = 0;
 	let night = false;
 	let flyFrom: { x: number; y: number; scale: number } | undefined;
+	const field = winFieldOnce();
 	const speed = () => stateBetDerived.timeScale();
 
 	$effect(() => {
@@ -299,7 +300,7 @@
 		let place = { x: 0, y: PLACE.amount + lower, scale: size };
 		if (left && lively) {
 			flyFrom ??= place;
-			const to = winFieldPoint();
+			const to = field();
 			if (to) {
 				const fly = cubicOut(gone);
 				place = {
@@ -434,7 +435,6 @@
 		return () => {
 			cancelAnimationFrame(request);
 			if (dusk) void toMidday(700);
-			if (!root.destroyed) root.destroy({ children: true });
 		};
 	});
 </script>

@@ -103,7 +103,8 @@ export const installClock = () => {
 		addTimer(handler, delay, args, false)) as typeof window.setTimeout;
 	window.setInterval = ((handler: TimerHandler, delay?: number, ...args: unknown[]) =>
 		addTimer(handler, delay, args, true)) as typeof window.setInterval;
-	window.clearTimeout = (id?: number) => void (id !== undefined && timers.delete(id));
+	window.clearTimeout = ((id?: number) =>
+		void (id !== undefined && timers.delete(id))) as typeof window.clearTimeout;
 	window.clearInterval = window.clearTimeout;
 
 	real.raf(loop);

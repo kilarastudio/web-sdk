@@ -2,8 +2,7 @@
 	import * as PIXI from 'pixi.js';
 	import { untrack } from 'svelte';
 
-	import { getContextParent } from 'pixi-svelte';
-
+	import { addLayer } from '../game/layer';
 	import { createRig, loadRig, rigLoad, type Rig } from '../game/rig.svelte';
 	import { syncBreeze } from '../game/breeze.svelte';
 
@@ -22,8 +21,7 @@
 	const { name, x, y, scale, animation, gust }: Props = $props();
 
 	// the rig may arrive later than this view: it goes into a container that is here from the start
-	const root = new PIXI.Container();
-	getContextParent().addToParent(root);
+	const root = addLayer(new PIXI.Container());
 	let rig: Rig | undefined;
 	// the parent container may take its children down with it before this view's own clean-up runs
 	const live = () => (rig && !rig.destroyed ? rig : undefined);

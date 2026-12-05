@@ -75,10 +75,7 @@
 					names,
 				),
 				t('A new rabbit lands on a cell no rabbit covers, flops over and falls asleep too.'),
-				t(
-					'A new rabbit in {feature} carries ×2, ×3, ×5, ×25, ×50, ×100, ×250 or ×500.',
-					names,
-				),
+				t('A new rabbit in {feature} carries ×2, ×3, ×5, ×25, ×50, ×100, ×250 or ×500.', names),
 				t(
 					'3 or more pillows during {feature} add 5 free spins. Pillows under a sleeping rabbit do not count.',
 					names,

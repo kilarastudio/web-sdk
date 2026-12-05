@@ -82,6 +82,32 @@ const stir = () => {
 	}
 };
 
+// A puff's three drawings, made once for each size and shared by every tuft (a big win puts some
+// seventy tufts on screen): its outline, its shaded body, and its lit part. They are never
+// destroyed; a tuft's Graphics only borrow them.
+type PuffShapes = {
+	back: PIXI.GraphicsContext;
+	front: PIXI.GraphicsContext;
+	lit: PIXI.GraphicsContext;
+};
+const shapes = new Map<number, PuffShapes>();
+const shapesOf = (r: number) => {
+	let made = shapes.get(r);
+	if (!made) {
+		made = {
+			back: new PIXI.GraphicsContext().circle(0, 0, r + OUTLINE).fill(PALETTE.outline),
+			front: new PIXI.GraphicsContext()
+				.circle(0, 0, r)
+				.fill(TONE.shade)
+				.circle(-r * 0.14, -r * 0.14, r * 0.86)
+				.fill(TONE.fill),
+			lit: new PIXI.GraphicsContext().circle(0, 0, r * 0.86).fill(TONE.fill),
+		};
+		shapes.set(r, made);
+	}
+	return made;
+};
+
 let made = 0;
 export const fluffGraphic = (shape = made++) => {
 	const view = new PIXI.Container();
@@ -89,21 +115,15 @@ export const fluffGraphic = (shape = made++) => {
 	const backs = view.addChild(new PIXI.Container());
 	const fronts = view.addChild(new PIXI.Container());
 	const puffs = TUFTS[shape % TUFTS.length].map(([x, y, r], index) => {
-		const back = backs.addChild(new PIXI.Graphics().circle(0, 0, r + OUTLINE).fill(PALETTE.outline));
-		const front = fronts.addChild(
-			new PIXI.Graphics()
-				.circle(0, 0, r)
-				.fill(TONE.shade)
-				.circle(-r * 0.14, -r * 0.14, r * 0.86)
-				.fill(TONE.fill),
-		);
+		const back = backs.addChild(new PIXI.Graphics(shapesOf(r).back));
+		const front = fronts.addChild(new PIXI.Graphics(shapesOf(r).front));
 		back.position.set(x, y);
 		front.position.set(x, y);
 		return { back, front, x, y, r, phase: shape * 1.3 + index * 2.1 };
 	});
 	// the shade of one puff must not show on its neighbour: the lit parts go on top again
 	const lit = puffs.map((puff) => {
-		const top = fronts.addChild(new PIXI.Graphics().circle(0, 0, puff.r * 0.86).fill(TONE.fill));
+		const top = fronts.addChild(new PIXI.Graphics(shapesOf(puff.r).lit));
 		top.position.set(puff.x - puff.r * 0.14, puff.y - puff.r * 0.14);
 		return { ...puff, lit: top };
 	});

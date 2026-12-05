@@ -2,15 +2,15 @@
 	import * as PIXI from 'pixi.js';
 	import { onMount, untrack } from 'svelte';
 
-	import { getContextParent } from 'pixi-svelte';
 	import { stateBetDerived } from 'state-shared';
 
 	import { getContext } from '../game/context';
+	import { addLayer } from '../game/layer';
 	import { CELL, FONT, PALETTE, cellX, cellY } from '../game/constants';
 	import { fluffGraphic } from '../game/feather';
 	import { GAME_FONT, supportsGameFont } from '../game/gameFont';
 	import { clamp01, cubicOut, flourish } from '../game/motion';
-	import { winFieldPoint } from '../game/winField';
+	import { winFieldOnce } from '../game/winField';
 
 	// A small win: its gold digits drop in one after another and bounce once (40 ms apart, 220 ms
 	// each, so the whole amount stands within a third of a second and the round is no longer than
@@ -33,7 +33,7 @@
 	const line = new PIXI.Container();
 	const air = new PIXI.Container();
 	root.addChild(air, line);
-	getContextParent().addToParent(root);
+	addLayer(root);
 
 	const glyphs: PIXI.BitmapText[] = [];
 	const plain = new PIXI.Text({
@@ -64,7 +64,10 @@
 			}
 			const characters = [...text];
 			while (glyphs.length < characters.length) {
-				const glyph = new PIXI.BitmapText({ text: '', style: { fontFamily: GAME_FONT, fontSize: 100 } });
+				const glyph = new PIXI.BitmapText({
+					text: '',
+					style: { fontFamily: GAME_FONT, fontSize: 100 },
+				});
 				glyph.anchor.set(0, 0.5);
 				glyphs.push(line.addChild(glyph));
 			}
@@ -91,7 +94,9 @@
 	};
 	const cells = untrack(() =>
 		feathers && flourish() > 0
-			? context.stateGame.win.acts.slice(0, MAX_CELLS).map((act) => ({ reel: act.reel, row: act.row }))
+			? context.stateGame.win.acts
+					.slice(0, MAX_CELLS)
+					.map((act) => ({ reel: act.reel, row: act.row }))
 			: [],
 	);
 	const puffs = cells.flatMap((cell) =>
@@ -109,6 +114,7 @@
 	const born = performance.now();
 	let left = 0;
 	let from: { x: number; y: number } | undefined;
+	const field = winFieldOnce();
 	$effect(() => {
 		if (leaving) untrack(() => (left ||= performance.now()));
 	});
@@ -125,7 +131,7 @@
 		// the line: on the board's middle, or on its way to the WIN field
 		let at = { x: layout.centre.x, y: layout.centre.y };
 		let scale = (unit * size) / 100;
-		const to = left && lively ? winFieldPoint() : undefined;
+		const to = left && lively ? field() : undefined;
 		if (to) {
 			from ??= at;
 			const fly = cubicOut(gone);
@@ -170,9 +176,6 @@
 		};
 		frame(performance.now());
 		request = requestAnimationFrame(tick);
-		return () => {
-			cancelAnimationFrame(request);
-			if (!root.destroyed) root.destroy({ children: true });
-		};
+		return () => cancelAnimationFrame(request);
 	});
 </script>

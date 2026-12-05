@@ -4,7 +4,4 @@ import type { EmitterEventFreeSpinOutro } from '../components/FreeSpinOutro.svel
 import type { EmitterEventSound } from '../components/Sound.svelte';
 
 export type EmitterEventGame =
-	| EmitterEventWin
-	| EmitterEventFreeSpinIntro
-	| EmitterEventFreeSpinOutro
-	| EmitterEventSound;
+	EmitterEventWin | EmitterEventFreeSpinIntro | EmitterEventFreeSpinOutro | EmitterEventSound;

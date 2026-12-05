@@ -42,7 +42,7 @@ Keep it with the game's art: `output/<game>/rig/<character>/`. The worked exampl
 
 | Step  | Command                                                                                             | Gives                                                                              |
 | ----- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Build | `python3 tools/rigby/build.py CHARACTER_DIR --view`                                                 | `build/out/<name>.skel .atlas .png`; `--to DIR` also copies them into a game       |
+| Build | `python3 tools/rigby/build.py CHARACTER_DIR --view`                                                 | `build/out/<name>.skel .atlas .png`; `--to DIR` also copies them into a game, `--webp` as a WebP page (q92) |
 | Look  | `tools/rigby/serve.sh`, then `http://<machine>:3098/?c=<name>`                                      | every animation as a button, 1 to 20 copies, frame rate; `?bg=` sets the back      |
 | Sheet | `tools/rigby/serve.sh`, then `http://<machine>:3098/sheet.html?c=<name>,<name>,...`                 | every character on one page, a button per animation, tempo, phone size, cell tones |
 | Read  | `uv run --no-project --with playwright --with pillow python tools/rigby/frames.py NAME OUT_DIR`     | a contact sheet per animation (`anim:step:count[:start[:cols]]` picks frames)      |

@@ -33,22 +33,15 @@ export const PALETTE = {
 	night: 0x27407e,
 	malam: 0x0e1014,
 	kertas: 0xf3f4f6,
-	kabut: 0x8a92a0,
 	base: {
-		panel: 0x1f2a44,
-		panelAlpha: 0.45,
 		cells: [0xfbf5e1, 0xddefd0],
-		scatter: 0xfffbe0,
 		wild: 0xffe08a,
 		sky: 0x7cc8f4,
 		// the quilt: its folded border, the seams between the patches, the stitches, its outline
 		quilt: { border: 0x9ec98a, seam: 0x86b673, stitch: 0xfff8e3, outline: 0x1f2a44 },
 	},
 	flop: {
-		panel: 0x3a2418,
-		panelAlpha: 0.55,
 		cells: [0xf7e6bf, 0xf1dcaa],
-		scatter: 0xfff3d6,
 		// a sleeping rabbit lies on a blanket: pale blue, so the sleepers read as staying
 		wild: 0xcfe0ea,
 		sky: 0xf0a85a,

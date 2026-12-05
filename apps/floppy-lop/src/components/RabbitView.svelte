@@ -2,9 +2,9 @@
 	import * as PIXI from 'pixi.js';
 	import { untrack } from 'svelte';
 
-	import { getContextParent } from 'pixi-svelte';
 	import { stateBetDerived } from 'state-shared';
 
+	import { addLayer } from '../game/layer';
 	import { art } from '../game/art.svelte';
 	import { createRig, flopSheet, RIG_CELL, type Rig } from '../game/rig.svelte';
 	import { CELL, FONT, GAP, PALETTE, cellX, cellY } from '../game/constants';
@@ -37,8 +37,7 @@
 	// cells: it is shown this much larger, about its feet (game/rabbits.svelte.ts reads these too).
 	const GROW = RABBIT_GROW;
 
-	const root = new PIXI.Container();
-	getContextParent().addToParent(root);
+	const root = addLayer(new PIXI.Container());
 	// where the sheet's strip is held while it grows into a Big Flop, from the strip's middle
 	const sheetAnchor = (strip: number) => {
 		const k = GROW.bigflop / GROW.flop;
@@ -53,9 +52,8 @@
 	// the number: its own container, so a mirrored rabbit does not mirror its number. Letters only,
 	// no plate (user, 2026-12-02): cream with a navy outline, like the win amount.
 	const TAG = { top: 50, font: 84, outline: 16 };
-	const tag = new PIXI.Container();
+	const tag = addLayer(new PIXI.Container());
 	tag.visible = false;
-	getContextParent().addToParent(tag);
 	const label = new PIXI.Text({
 		text: '',
 		style: {
@@ -160,8 +158,9 @@
 			}
 		}
 		sheet.visible = onSheet || (!rig && Boolean(art.texture(STILL_OF[pose])));
+		// a rig out of sight is not updated: it picks up where it was when it shows again
 		for (const [key, other] of Object.entries(rigs))
-			if (other) other.visible = !onSheet && key === pose;
+			if (other) other.visible = other.autoUpdate = !onSheet && key === pose;
 	});
 
 	// what its rig plays

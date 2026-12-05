@@ -14,6 +14,7 @@
 	import { betModeMeta } from '../game/betModeMeta';
 	import { MAX_RENDER_RESOLUTION } from '../game/art.svelte';
 	import { exposeDebug } from '../game/debug';
+	import { adaptResolution } from '../game/quality';
 	import EnableSound from './EnableSound.svelte';
 	import EnableGameActor from './EnableGameActor.svelte';
 	import ResumeBet from './ResumeBet.svelte';
@@ -29,7 +30,8 @@
 	import GameRules from './GameRules.svelte';
 
 	// The game plays its math (Flop Wild) end to end. Symbols and the rabbit are final art with
-	// rigs (static/assets/rig, game/rig.svelte.ts); the background is still the SVG guide art.
+	// rigs (static/assets/rig, game/rig.svelte.ts); the background is layered art with a rig for
+	// the tree and the hammock.
 	const context = getContext();
 
 	stateMeta.betModeMeta = betModeMeta(stateUrlDerived.social());
@@ -37,6 +39,14 @@
 	onMount(() => {
 		context.stateLayout.showLoadingScreen = true;
 		if (dev) exposeDebug();
+	});
+
+	// the sharpness steps down if the device cannot hold the frame rate; watched from the first
+	// press on, since loading is no measure of play
+	$effect(() => {
+		const app = context.stateApp.pixiApplication;
+		if (!app || context.stateLayout.showLoadingScreen) return;
+		return adaptResolution(app);
 	});
 
 	// The HUD is mounted from the loading screen on (below); meanwhile Space only leaves the
@@ -63,7 +73,7 @@
 	});
 </script>
 
-<!-- up to 3× so the vector art stays sharp on a 3× phone -->
+<!-- up to 3× so the art stays sharp on a 3× phone; 2× where the device cannot keep up (game/quality.ts) -->
 <App maxResolution={MAX_RENDER_RESOLUTION}>
 	<EnableSound />
 	<EnableHotkey />

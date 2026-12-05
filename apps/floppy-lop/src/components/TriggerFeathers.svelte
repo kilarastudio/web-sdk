@@ -1,10 +1,9 @@
 <script lang="ts">
 	import * as PIXI from 'pixi.js';
-	import { onMount, untrack } from 'svelte';
-
-	import { getContextParent } from 'pixi-svelte';
+	import { untrack } from 'svelte';
 
 	import { getContext } from '../game/context';
+	import { addLayer } from '../game/layer';
 	import { WIN_POP_MS } from '../game/board.svelte';
 	import { fluffGraphic } from '../game/feather';
 	import { clamp01, cubicOut, flourish, sineInOut } from '../game/motion';
@@ -23,9 +22,7 @@
 	const SINK = 110;
 
 	const context = getContext();
-	const root = new PIXI.Container();
-	getContextParent().addToParent(root);
-	onMount(() => () => root.destroy({ children: true }));
+	const root = addLayer(new PIXI.Container());
 
 	let seed = 20261203;
 	const random = () => {

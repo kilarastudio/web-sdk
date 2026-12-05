@@ -6,7 +6,7 @@ import { stateXstate } from './stateXstate';
 import { reelTravel, reelView } from './reels.svelte';
 import { world } from './world.svelte';
 import { breeze } from './breeze.svelte';
-import { artLoad } from './art.svelte';
+import { art, artLoad, renderResolution } from './art.svelte';
 import { eventEmitter } from './eventEmitter';
 import type { BookEvent } from './typesBookEvent';
 import { marks } from './marks.svelte';
@@ -21,6 +21,7 @@ export const exposeDebug = () => {
 	target.__floppy = () => ({
 		loading: stateLayout.showLoadingScreen,
 		loaded: artLoad.ready,
+		resolution: renderResolution(),
 		xstate: JSON.stringify(stateXstate.value),
 		replay: stateReplay.phase,
 		gameType: stateGame.gameType,
@@ -68,6 +69,8 @@ export const exposeDebug = () => {
 		);
 		if (stateReplayDerived.start()) eventEmitter.broadcast({ type: 'resumeBet' });
 	};
+	// every picture the game holds and its size in pixels (the GPU memory the art takes)
+	target.__floppyArt = () => art.stats();
 	// every value that moves something on screen, for the frame-by-frame smoothness audit
 	// (output/floppy-lop/audio/tools/av_audit.py)
 	target.__floppyMotion = () => ({
