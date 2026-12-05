@@ -387,12 +387,12 @@
 
 	/*
 		The two kinds of mode read apart at a glance. Buying pays now and plays the feature: Kilau,
-		the colour of a win. Activating arms the mode for the rounds that follow: Langit, the HUD's
+		the HUD's violet, also on hover. Activating arms the mode for the rounds that follow: Langit, the HUD's
 		colour for something switched on. Each kind's cost wears its colour too.
 	*/
 	.card.buy {
 		--kind: var(--ui-accent);
-		--kind-hover: #ffd466;
+		--kind-hover: var(--ui-accent-hover);
 	}
 
 	.card.activate {
@@ -416,11 +416,18 @@
 		}
 	}
 
+	/* the bet stepper is solid like the spin button, so the game's art never shows through it */
 	.bet {
+		--ui-field-hover: var(--ui-spin-hover-bg, var(--ui-surface-raised));
+
 		position: relative;
 		width: min(100%, calc(var(--u) * 20));
 		border-radius: var(--ui-radius, 0);
-		background-color: var(--ui-surface);
+		background-color: var(--ui-spin-bg, var(--ui-surface-raised));
+
+		:global(.ui-stepper) {
+			background-color: transparent;
+		}
 	}
 
 	@keyframes drop-in {
