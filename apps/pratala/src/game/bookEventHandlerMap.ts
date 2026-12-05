@@ -131,6 +131,8 @@ const animateSymbols = async ({ positions }: { positions: Position[] }) => {
 	});
 };
 
+const WIN_FADE_MS = 400;
+
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
 		eventEmitter.broadcast({ type: 'tumbleWinAmountReset' });
@@ -148,7 +150,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (bookEvent.gameType === 'basegame') await resetGlint();
 		await landSpin(bookEvent);
 		eventEmitter.broadcast({ type: 'soundScatterCounterClear' });
-		// a round of one spin has nothing left to stop: the HUD keeps a press for the next round
+		// a round of one spin has nothing left to stop: the spin button waits, muted, for the round to end
 		if (!isBonusGame) eventEmitter.broadcast({ type: 'stopButtonDone' });
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>, { bookEvents }: BookEventContext) => {
@@ -426,6 +428,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		});
 		winLevelSoundsStop();
 		eventEmitter.broadcast({ type: 'winHide' });
+		// a base round ends only when its win has faded (FadeContainer, 400 ms): the next spin cannot
+		// start under it (2026-12-05)
+		if (!quick) await waitForTimeout(WIN_FADE_MS);
 	},
 	finalWin: async (bookEvent: BookEventOfType<'finalWin'>) => {
 		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });

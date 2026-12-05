@@ -67,10 +67,10 @@
 		soundBetMode: () => music('bgm_main'),
 		soundPressGeneral: () => sound.players.once.play({ name: 'sfx_btn_general' }),
 		// The spin button is a stop button while a round's reels run (the shared HUD): only a press
-		// that starts a spin, or is kept for the next one, breathes in; a stop is a soft tap
-		// (2026-12-05 audit: stops sounded like spins)
-		soundPressBet: ({ next }) =>
-			context.stateXstateDerived.isIdle() || next
+		// that starts a spin sounds like one; a stop is a soft tap (2026-12-05 audit: stops sounded
+		// like spins)
+		soundPressBet: () =>
+			context.stateXstateDerived.isIdle()
 				? sound.players.once.play({ name: 'sfx_btn_spin', forcePlay: true })
 				: sound.players.once.play({ name: 'sfx_btn_general', forcePlay: true }),
 		// game

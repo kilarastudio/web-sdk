@@ -5,7 +5,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	import { stateBet, stateBetDerived, stateModal, stateUrlDerived } from 'state-shared';
+	import { stateBet, stateBetDerived, stateModal } from 'state-shared';
 
 	import { getContext } from '../context';
 
@@ -26,17 +26,13 @@
 	let stopDisabled = $state(false);
 
 	// Once a round's reels are all still there is nothing left to stop; the game says so with
-	// `stopButtonDone`. From then the button is a spin button again: a press is kept and the next
-	// round starts the moment this one ends (2026-12-05: in quick play 7 of 16 presses fell in a
-	// round's last moments, were taken as an empty stop, and the player had to press twice).
+	// `stopButtonDone`. Until the round has truly ended (its win shown and gone) the button is a
+	// spin button that waits: muted, and a press does nothing. It was a stop with nothing to stop.
+	// A press is not kept for the next round (tried on 2026-12-05 and taken out the same day, user:
+	// the next spin may only start when the round before has really finished).
 	// A game that never sends it keeps the old behaviour.
 	let stopDone = $state(false);
-	let queued = $state(false);
-	const canQueue = () =>
-		stopDone &&
-		!stateBetDerived.hasAutoBetCounter() &&
-		!stateBet.isSpaceHold &&
-		!stateUrlDerived.replay();
+	const waiting = () => stopDone && !stateBetDerived.hasAutoBetCounter() && !stateBet.isSpaceHold;
 
 	const bet = () => {
 		if (stateBetDerived.activeBetMode()?.type === 'buy') stateBet.activeBetModeKey = 'BASE';
@@ -58,21 +54,15 @@
 
 	const onpress = () => {
 		const idle = context.stateXstateDerived.isIdle();
-		const next = !idle && canQueue();
-		context.eventEmitter.broadcast({ type: 'soundPressBet', next });
+		if (!idle && waiting()) return;
+		context.eventEmitter.broadcast({ type: 'soundPressBet' });
 
 		if (idle) betOrSayWhy();
-		else if (next) queued = true;
 		else stop();
 	};
 
-	// the round has ended: a kept press starts the next one, unless a sheet was opened meanwhile
 	$effect(() => {
-		if (!context.stateXstateDerived.isIdle()) return;
-		stopDone = false;
-		if (!queued) return;
-		queued = false;
-		if (!stateModal.modal) betOrSayWhy();
+		if (context.stateXstateDerived.isIdle()) stopDone = false;
 	});
 
 	const getKey = () => {
@@ -82,8 +72,7 @@
 		}
 
 		if (!context.stateXstateDerived.isIdle()) {
-			if (canQueue())
-				return stateBetDerived.isBetCostAvailable() ? 'spin_default' : 'spin_disabled';
+			if (waiting()) return 'spin_disabled';
 			if (stopDisabled) return 'stop_disabled';
 			if (stateBetDerived.hasAutoBetCounter()) return 'stop_default';
 			if (stateBet.isTurbo) return 'stop_disabled';

@@ -57,6 +57,10 @@ const FLOP_STEP_MS = 120;
 // a win's amount starts to count this long after the win lights (a big win waits for the
 // symbols' motion: its screen darkens the board)
 const COUNT_AFTER_MS = 200;
+// a win's notice leaves in this long (its fade in Win.svelte, 400 ms, not turbo-scaled; SmallWin
+// and BigWinScene are gone sooner): a base round ends only when it has gone, so the next spin
+// cannot start under it (user, 2026-12-05)
+const WIN_LEAVE_MS = 400;
 // In Flop Time every spin's win shows as a small win, however big (user, 2026-12-03: a big screen
 // after nearly every free spin was too many; Pragmatic's way): the big screen is the outro's,
 // for the feature's total. SMALL_TOP is the largest small win.
@@ -92,7 +96,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				if (reelView.anticipating[reel + 1]) stirSleepers();
 			},
 		});
-		// a round of one spin has nothing left to stop: the HUD keeps a press for the next round
+		// a round of one spin has nothing left to stop: the spin button waits, muted, for the round to end
 		if (!isBonusGame) eventEmitter.broadcast({ type: 'stopButtonDone' });
 	},
 	rabbitFlop: async (
@@ -172,7 +176,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			quick: feature,
 		});
 		eventEmitter.broadcast({ type: 'winHide' });
-		await ringing;
+		await Promise.all([ringing, feature ? undefined : wait(WIN_LEAVE_MS, { timeScaled: false })]);
 	},
 	setTotalWin: async (bookEvent: BookEventOfType<'setTotalWin'>) => {
 		stateBet.winBookEventAmount = bookEvent.amount;
