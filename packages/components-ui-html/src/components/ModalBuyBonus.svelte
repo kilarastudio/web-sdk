@@ -539,6 +539,34 @@
 		}
 	}
 
+	/*
+		The mini player (popout S, 400×225): too little room for every line at a size that can be
+		read, so a card keeps its name, what it does, its price and its call to action. Its return,
+		top prize and price multiplier are in the confirmation the card opens, and in the rules.
+	*/
+	@media (max-height: 299px) and (min-aspect-ratio: 1/1) {
+		/* the room those lines leave goes to the text that stays; tighter gaps leave the price
+		   (the widest line, shrunk to its card) as wide as it was */
+		.bonus-scene {
+			--u: clamp(7px, 3.4vh + 1px, 13px);
+
+			padding-inline: calc(var(--u) * 0.8);
+		}
+
+		.cards {
+			gap: calc(var(--u) * 0.55);
+		}
+
+		.card {
+			padding-inline: 0.4em;
+		}
+
+		.facts,
+		.times {
+			display: none;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.card {
 			animation: none;
