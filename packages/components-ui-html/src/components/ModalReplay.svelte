@@ -11,7 +11,7 @@
 		stateReplayDerived,
 		stateUrlDerived,
 	} from 'state-shared';
-	import { numberToCurrencyString } from 'utils-shared/amount';
+	import { numberToCurrencyString, numberToWinCurrencyString } from 'utils-shared/amount';
 
 	import UiSheet from './UiSheet.svelte';
 	import UiAction from './UiAction.svelte';
@@ -49,7 +49,8 @@
 		{ label: i18nDerived.replayWinMultiplier(), value: stateI18nDerived.times(payoutMultiplier) },
 		{
 			label: i18nDerived.replayTotalWin(),
-			value: numberToCurrencyString(bet * payoutMultiplier),
+			// a win keeps its sub-cent part (0.5x on a 0.01 bet is 0.005), as the HUD shows it
+			value: numberToWinCurrencyString(bet * payoutMultiplier),
 			total: true,
 			win: true,
 		},
