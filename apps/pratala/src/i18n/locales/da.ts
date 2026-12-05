@@ -53,8 +53,8 @@ export default {
 		'Erstatter knappen {button}, mens ANTE eller BOOST er slået til. Tryk på den for at slå tilstanden fra.',
 	'On a phone held upright during free spins, shows or hides the controls.':
 		'Viser eller skjuler kontrollerne under gratis spins på en telefon, der holdes lodret.',
-	'{paytable}, these rules, settings and the audio switch.':
-		'{paytable}, disse regler, indstillinger og lydkontakten.',
+	'{info} (the {paytable} and these rules), settings and the audio switch.':
+		'{info} ({paytable} og disse regler), indstillinger og lydkontakten.',
 	'Mutes or unmutes all sound. Volumes are in the settings.':
 		'Slår al lyd fra eller til igen. Lydstyrken indstilles under indstillinger.',
 	'The most a round can win is {multiplier} the base {amount}. Reaching it ends the round.':

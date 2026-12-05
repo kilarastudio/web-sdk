@@ -63,7 +63,8 @@ export default {
 		'Træffere i træk hæver multiplikatoren, op til {top}.',
 	'PRESS TO START': 'TRYK FOR AT STARTE',
 	'Press the amount to choose it from a list.': 'Tryk på beløbet for at vælge det fra en liste.',
-	'Open {paytable}, {info} and the {audio} switch.': 'Åbn {paytable}, {info} og kontakten {audio}.',
+	'Open {info} (the {paytable} and the rules) and the {audio} switch.':
+		'Åbn {info} ({paytable} og reglerne) og kontakten {audio}.',
 	'Turn every sound of the game on or off.': 'Tænd eller sluk for alle lyde i spillet.',
 	'BIG WIN': 'BIG WIN',
 	'MEGA WIN': 'MEGA WIN',

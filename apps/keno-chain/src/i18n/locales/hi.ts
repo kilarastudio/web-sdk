@@ -62,7 +62,8 @@ export default {
 	'Hits in a row raise the multiplier, up to {top}.': 'लगातार हिट गुणक को {top} तक बढ़ाते हैं।',
 	'PRESS TO START': 'शुरू करने के लिए दबाएँ',
 	'Press the amount to choose it from a list.': 'सूची से चुनने के लिए राशि दबाएँ।',
-	'Open {paytable}, {info} and the {audio} switch.': '{paytable}, {info} और {audio} स्विच खोलें।',
+	'Open {info} (the {paytable} and the rules) and the {audio} switch.':
+		'{info} ({paytable} और नियम) और {audio} स्विच खोलें।',
 	'Turn every sound of the game on or off.': 'गेम की हर आवाज़ चालू या बंद करें।',
 	'BIG WIN': 'BIG WIN',
 	'MEGA WIN': 'MEGA WIN',

@@ -248,7 +248,7 @@
 		{ label: t('Turbo'), text: t('Show the draw faster.') },
 		{
 			label: i18nDerived.menu(),
-			text: t('Open {paytable}, {info} and the {audio} switch.', {
+			text: t('Open {info} (the {paytable} and the rules) and the {audio} switch.', {
 				paytable: i18nDerived.payTable(),
 				info: i18nDerived.info(),
 				audio: i18nDerived.audio(),

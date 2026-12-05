@@ -54,6 +54,7 @@ export default {
 	'AUTO SPIN': 'AUTOPELI',
 	PAYTABLE: 'VOITTOTAULUKKO',
 	INFO: 'INFO',
+	'GAME RULES': 'PELIN SÄÄNNÖT',
 	'SOUND ON': 'ÄÄNET PÄÄLLÄ',
 	'SOUND OFF': 'ÄÄNET POIS',
 	EXIT: 'POISTU',

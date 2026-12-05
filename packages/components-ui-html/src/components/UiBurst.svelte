@@ -17,8 +17,7 @@
 	import BurstPlay from './BurstPlay.svelte';
 	import ButtonMenu from './ButtonMenu.svelte';
 	import ButtonMenuClose from './ButtonMenuClose.svelte';
-	import ButtonPayTable from './ButtonPayTable.svelte';
-	import ButtonGameRules from './ButtonGameRules.svelte';
+	import ButtonInfo from './ButtonInfo.svelte';
 	import ButtonSettings from './ButtonSettings.svelte';
 	import ButtonSoundSwitch from './ButtonSoundSwitch.svelte';
 	import ButtonAutoSpin from './ButtonAutoSpin.svelte';
@@ -261,8 +260,7 @@
 					onclick={() => (stateUi.menuOpen = false)}
 				></div>
 				<nav class="menu-card" style:top="{topEl?.offsetHeight ?? 0}px">
-					<ButtonPayTable />
-					<ButtonGameRules />
+					<ButtonInfo />
 					<ButtonSettings />
 					<ButtonSoundSwitch />
 				</nav>

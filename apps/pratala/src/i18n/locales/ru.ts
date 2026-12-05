@@ -51,8 +51,8 @@ export default {
 		'Заменяет кнопку {button}, пока включён ANTE или BOOST. Нажмите её, чтобы выключить режим.',
 	'On a phone held upright during free spins, shows or hides the controls.':
 		'На телефоне в вертикальном положении во время фриспинов показывает или скрывает элементы управления.',
-	'{paytable}, these rules, settings and the audio switch.':
-		'{paytable}, эти правила, настройки и переключатель звука.',
+	'{info} (the {paytable} and these rules), settings and the audio switch.':
+		'{info} ({paytable} и эти правила), настройки и переключатель звука.',
 	'Mutes or unmutes all sound. Volumes are in the settings.':
 		'Выключает или включает весь звук. Громкость настраивается в настройках.',
 	'The most a round can win is {multiplier} the base {amount}. Reaching it ends the round.':

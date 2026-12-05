@@ -52,8 +52,8 @@ export default {
 		'ANTE veya BOOST açıkken {button} düğmesinin yerini alır. Modu kapatmak için basın.',
 	'On a phone held upright during free spins, shows or hides the controls.':
 		'Bedava dönüş sırasında dikey tutulan bir telefonda kontrolleri gösterir veya gizler.',
-	'{paytable}, these rules, settings and the audio switch.':
-		'{paytable}, bu kurallar, ayarlar ve ses düğmesi.',
+	'{info} (the {paytable} and these rules), settings and the audio switch.':
+		'{info} ({paytable} ve bu kurallar), ayarlar ve ses düğmesi.',
 	'Mutes or unmutes all sound. Volumes are in the settings.':
 		'Tüm sesi kapatır veya açar. Ses seviyeleri ayarlardadır.',
 	'The most a round can win is {multiplier} the base {amount}. Reaching it ends the round.':

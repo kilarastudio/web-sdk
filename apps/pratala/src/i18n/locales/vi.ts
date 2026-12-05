@@ -51,8 +51,8 @@ export default {
 		'Thay thế nút {button} khi ANTE hoặc BOOST đang bật. Nhấn để tắt chế độ.',
 	'On a phone held upright during free spins, shows or hides the controls.':
 		'Trên điện thoại cầm dọc trong vòng quay miễn phí, hiện hoặc ẩn các nút điều khiển.',
-	'{paytable}, these rules, settings and the audio switch.':
-		'{paytable}, các quy tắc này, cài đặt và nút bật/tắt âm thanh.',
+	'{info} (the {paytable} and these rules), settings and the audio switch.':
+		'{info} ({paytable} và các quy tắc này), cài đặt và nút bật/tắt âm thanh.',
 	'Mutes or unmutes all sound. Volumes are in the settings.':
 		'Tắt hoặc bật lại toàn bộ âm thanh. Âm lượng nằm trong phần cài đặt.',
 	'The most a round can win is {multiplier} the base {amount}. Reaching it ends the round.':

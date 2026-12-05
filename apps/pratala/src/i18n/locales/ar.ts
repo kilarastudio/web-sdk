@@ -51,8 +51,8 @@ export default {
 		'يحل محل زر {button} أثناء تفعيل ANTE أو BOOST. اضغط عليه لإيقاف الوضع.',
 	'On a phone held upright during free spins, shows or hides the controls.':
 		'على الهاتف في الوضع العمودي أثناء اللفات المجانية، يُظهر عناصر التحكم أو يخفيها.',
-	'{paytable}, these rules, settings and the audio switch.':
-		'{paytable}، وهذه القواعد، والإعدادات، ومفتاح الصوت.',
+	'{info} (the {paytable} and these rules), settings and the audio switch.':
+		'{info} ({paytable} وهذه القواعد)، والإعدادات، ومفتاح الصوت.',
 	'Mutes or unmutes all sound. Volumes are in the settings.':
 		'يكتم كل الأصوات أو يعيد تشغيلها. مستويات الصوت موجودة في الإعدادات.',
 	'The most a round can win is {multiplier} the base {amount}. Reaching it ends the round.':

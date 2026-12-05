@@ -88,7 +88,6 @@
 {/snippet}
 
 <Modals
-	gameRulesSize="large"
 	autoplay={{
 		extra: autoNumbers,
 		profitLimit: true,
@@ -160,7 +159,7 @@
 		--ui-chosen-ink: #150c40;
 		/* the bonus emblems are painted, not pixel art */
 		--ui-bonus-image-rendering: auto;
-		/* the paytable and the info: larger where the screen has room (user, 2026-11-27) */
+		/* the info (paytable and rules): larger where the screen has room (user, 2026-11-27) */
 		--ui-sheet-large: 1080px;
 		--ui-sheet-max-height: 920px;
 		/* soft corners for the menus, sheets and the bonus screen, which stand outside the HUD (its

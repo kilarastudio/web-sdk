@@ -64,7 +64,8 @@ export default {
 		'연속 적중으로 배수가 올라갑니다. 최대 {top}.',
 	'PRESS TO START': '눌러서 시작',
 	'Press the amount to choose it from a list.': '금액을 누르면 목록에서 선택할 수 있습니다.',
-	'Open {paytable}, {info} and the {audio} switch.': '{paytable}, {info}, {audio} 스위치를 엽니다.',
+	'Open {info} (the {paytable} and the rules) and the {audio} switch.':
+		'{info}({paytable} 및 규칙)와 {audio} 스위치를 엽니다.',
 	'Turn every sound of the game on or off.': '게임의 모든 소리를 켜거나 끕니다.',
 	'BIG WIN': 'BIG WIN',
 	'MEGA WIN': 'MEGA WIN',

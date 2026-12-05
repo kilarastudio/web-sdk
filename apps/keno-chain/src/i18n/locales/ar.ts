@@ -62,7 +62,8 @@ export default {
 	'Hits in a row raise the multiplier, up to {top}.': 'الإصابات المتتالية ترفع المضاعف حتى {top}.',
 	'PRESS TO START': 'اضغط للبدء',
 	'Press the amount to choose it from a list.': 'اضغط على المبلغ لاختياره من قائمة.',
-	'Open {paytable}, {info} and the {audio} switch.': 'افتح {paytable} و{info} ومفتاح {audio}.',
+	'Open {info} (the {paytable} and the rules) and the {audio} switch.':
+		'افتح {info} ({paytable} والقواعد) ومفتاح {audio}.',
 	'Turn every sound of the game on or off.': 'تشغيل كل أصوات اللعبة أو إيقافها.',
 	'BIG WIN': 'BIG WIN',
 	'MEGA WIN': 'MEGA WIN',

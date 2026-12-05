@@ -54,6 +54,7 @@ export default {
 	'AUTO SPIN': 'OTO DÖNÜŞ',
 	PAYTABLE: 'ÖDEME TABLOSU',
 	INFO: 'BİLGİ',
+	'GAME RULES': 'OYUN KURALLARI',
 	'SOUND ON': 'SES AÇIK',
 	'SOUND OFF': 'SES KAPALI',
 	EXIT: 'ÇIKIŞ',

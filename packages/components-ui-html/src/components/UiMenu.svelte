@@ -4,8 +4,7 @@
 	import { stateModal, stateUi } from 'state-shared';
 
 	import UiStage from './UiStage.svelte';
-	import ButtonPayTable from './ButtonPayTable.svelte';
-	import ButtonGameRules from './ButtonGameRules.svelte';
+	import ButtonInfo from './ButtonInfo.svelte';
 	import ButtonSettings from './ButtonSettings.svelte';
 	import ButtonSoundSwitch from './ButtonSoundSwitch.svelte';
 	import ButtonMenuClose from './ButtonMenuClose.svelte';
@@ -40,8 +39,7 @@
 	<UiStage fill={props.fill}>
 		<div class="ui-menu" out:fade|global={{ duration: 110 }}>
 			<nav class="ui-menu-card">
-				<ButtonPayTable />
-				<ButtonGameRules />
+				<ButtonInfo />
 				<ButtonSettings />
 				<ButtonSoundSwitch />
 			</nav>

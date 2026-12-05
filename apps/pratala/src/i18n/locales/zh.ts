@@ -49,7 +49,8 @@ export default {
 		'ANTE或BOOST开启时会替代{button}按钮。按下即可关闭该模式。',
 	'On a phone held upright during free spins, shows or hides the controls.':
 		'免费旋转期间手机竖屏时，显示或隐藏控件。',
-	'{paytable}, these rules, settings and the audio switch.': '{paytable}、本规则、设置和声音开关。',
+	'{info} (the {paytable} and these rules), settings and the audio switch.':
+		'{info}（{paytable}和这些规则）、设置和音频开关。',
 	'Mutes or unmutes all sound. Volumes are in the settings.':
 		'将所有声音静音或取消静音。音量可在设置中调整。',
 	'The most a round can win is {multiplier} the base {amount}. Reaching it ends the round.':

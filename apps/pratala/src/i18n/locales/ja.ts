@@ -53,8 +53,8 @@ export default {
 		'ANTEまたはBOOSTがオンの間、{button}ボタンの位置に表示されます。押すとモードがオフになります。',
 	'On a phone held upright during free spins, shows or hides the controls.':
 		'フリースピン中、スマートフォンを縦向きで持っているときに、操作ボタンを表示または非表示にします。',
-	'{paytable}, these rules, settings and the audio switch.':
-		'{paytable}、このルール、設定、サウンドのオン/オフ。',
+	'{info} (the {paytable} and these rules), settings and the audio switch.':
+		'{info}（{paytable}とこのルール）、設定、サウンドのオン/オフ。',
 	'Mutes or unmutes all sound. Volumes are in the settings.':
 		'すべてのサウンドをミュートまたはミュート解除します。音量は設定で調整できます。',
 	'The most a round can win is {multiplier} the base {amount}. Reaching it ends the round.':

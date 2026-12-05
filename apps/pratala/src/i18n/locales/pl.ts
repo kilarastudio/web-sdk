@@ -51,8 +51,8 @@ export default {
 		'Zastępuje przycisk {button}, gdy włączony jest ANTE lub BOOST. Naciśnij go, aby wyłączyć tryb.',
 	'On a phone held upright during free spins, shows or hides the controls.':
 		'Na telefonie trzymanym pionowo pokazuje lub ukrywa sterowanie podczas darmowych spinów.',
-	'{paytable}, these rules, settings and the audio switch.':
-		'{paytable}, te zasady, ustawienia i przełącznik dźwięku.',
+	'{info} (the {paytable} and these rules), settings and the audio switch.':
+		'{info} ({paytable} i te zasady), ustawienia i przełącznik dźwięku.',
 	'Mutes or unmutes all sound. Volumes are in the settings.':
 		'Wycisza lub włącza cały dźwięk. Poziomy głośności znajdują się w ustawieniach.',
 	'The most a round can win is {multiplier} the base {amount}. Reaching it ends the round.':

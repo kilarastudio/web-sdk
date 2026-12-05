@@ -55,6 +55,7 @@ export default {
 	'AUTO SPIN': 'オートスピン',
 	PAYTABLE: '配当表',
 	INFO: '情報',
+	'GAME RULES': 'ゲームルール',
 	'SOUND ON': 'サウンドオン',
 	'SOUND OFF': 'サウンドオフ',
 	EXIT: '終了',

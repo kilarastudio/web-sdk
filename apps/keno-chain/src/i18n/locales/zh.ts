@@ -60,7 +60,8 @@ export default {
 	'Hits in a row raise the multiplier, up to {top}.': '连续命中可提高倍数，最高{top}。',
 	'PRESS TO START': '点击开始',
 	'Press the amount to choose it from a list.': '点按金额，从列表中选择。',
-	'Open {paytable}, {info} and the {audio} switch.': '打开{paytable}、{info}和{audio}开关。',
+	'Open {info} (the {paytable} and the rules) and the {audio} switch.':
+		'打开{info}（{paytable}和规则）和{audio}开关。',
 	'Turn every sound of the game on or off.': '开启或关闭游戏的所有声音。',
 	'BIG WIN': 'BIG WIN',
 	'MEGA WIN': 'MEGA WIN',

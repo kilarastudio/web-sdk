@@ -63,8 +63,8 @@ export default {
 		'Art arda isabetler çarpanı {top} değerine kadar yükseltir.',
 	'PRESS TO START': 'BAŞLAMAK İÇİN BASIN',
 	'Press the amount to choose it from a list.': 'Listeden seçmek için tutarına basın.',
-	'Open {paytable}, {info} and the {audio} switch.':
-		'{paytable}, {info} ve {audio} anahtarını açın.',
+	'Open {info} (the {paytable} and the rules) and the {audio} switch.':
+		'{info} ({paytable} ve kurallar) ile {audio} anahtarını açın.',
 	'Turn every sound of the game on or off.': 'Oyunun tüm seslerini açar veya kapatır.',
 	'BIG WIN': 'BIG WIN',
 	'MEGA WIN': 'MEGA WIN',

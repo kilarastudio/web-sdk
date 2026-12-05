@@ -78,6 +78,7 @@ export const i18nDerived = {
 	autoSpin: () => stateI18nDerived.translate('AUTO SPIN'),
 	payTable: () => (stateUrlDerived.social() ? 'WIN TABLE' : stateI18nDerived.translate('PAYTABLE')),
 	info: () => stateI18nDerived.translate('INFO'),
+	gameRules: () => stateI18nDerived.translate('GAME RULES'),
 	soundOn: () => stateI18nDerived.translate('SOUND ON'),
 	soundOff: () => stateI18nDerived.translate('SOUND OFF'),
 	menuExit: () => stateI18nDerived.translate('EXIT'),

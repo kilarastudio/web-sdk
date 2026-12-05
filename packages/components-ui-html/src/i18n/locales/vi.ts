@@ -54,6 +54,7 @@ export default {
 	'AUTO SPIN': 'QUAY TỰ ĐỘNG',
 	PAYTABLE: 'BẢNG THƯỞNG',
 	INFO: 'THÔNG TIN',
+	'GAME RULES': 'LUẬT CHƠI',
 	'SOUND ON': 'BẬT ÂM THANH',
 	'SOUND OFF': 'TẮT ÂM THANH',
 	EXIT: 'THOÁT',

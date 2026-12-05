@@ -54,6 +54,7 @@ export default {
 	'AUTO SPIN': 'АВТОИГРА',
 	PAYTABLE: 'ТАБЛИЦА ВЫПЛАТ',
 	INFO: 'ИНФО',
+	'GAME RULES': 'ПРАВИЛА ИГРЫ',
 	'SOUND ON': 'ЗВУК ВКЛ.',
 	'SOUND OFF': 'ЗВУК ВЫКЛ.',
 	EXIT: 'ВЫХОД',

@@ -51,8 +51,8 @@ export default {
 		'ANTE 또는 BOOST가 켜져 있는 동안 {button} 버튼 자리에 표시됩니다. 누르면 모드가 꺼집니다.',
 	'On a phone held upright during free spins, shows or hides the controls.':
 		'프리 스핀 중 휴대폰을 세로로 들고 있을 때 컨트롤을 표시하거나 숨깁니다.',
-	'{paytable}, these rules, settings and the audio switch.':
-		'{paytable}, 이 규칙, 설정 및 오디오 스위치.',
+	'{info} (the {paytable} and these rules), settings and the audio switch.':
+		'{info}({paytable} 및 이 규칙), 설정 및 오디오 스위치.',
 	'Mutes or unmutes all sound. Volumes are in the settings.':
 		'모든 소리를 음소거하거나 음소거 해제합니다. 볼륨은 설정에 있습니다.',
 	'The most a round can win is {multiplier} the base {amount}. Reaching it ends the round.':

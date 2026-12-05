@@ -51,8 +51,8 @@ export default {
 		'Menggantikan tombol {button} saat ANTE atau BOOST aktif. Tekan untuk menonaktifkan mode.',
 	'On a phone held upright during free spins, shows or hides the controls.':
 		'Di ponsel yang dipegang tegak selama putaran gratis, menampilkan atau menyembunyikan kontrol.',
-	'{paytable}, these rules, settings and the audio switch.':
-		'{paytable}, aturan ini, pengaturan, dan sakelar audio.',
+	'{info} (the {paytable} and these rules), settings and the audio switch.':
+		'{info} ({paytable} dan aturan ini), pengaturan, dan sakelar audio.',
 	'Mutes or unmutes all sound. Volumes are in the settings.':
 		'Membisukan atau menyalakan kembali semua suara. Volume ada di pengaturan.',
 	'The most a round can win is {multiplier} the base {amount}. Reaching it ends the round.':

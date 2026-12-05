@@ -63,8 +63,8 @@ export default {
 	'Hits in a row raise the multiplier, up to {top}.': '連続ヒットで倍率アップ、最大{top}。',
 	'PRESS TO START': '押してスタート',
 	'Press the amount to choose it from a list.': '金額を押すと、リストから選べます。',
-	'Open {paytable}, {info} and the {audio} switch.':
-		'{paytable}、{info}、{audio}スイッチを開きます。',
+	'Open {info} (the {paytable} and the rules) and the {audio} switch.':
+		'{info}（{paytable}とルール）と{audio}スイッチを開きます。',
 	'Turn every sound of the game on or off.': 'ゲームのすべての音をオンまたはオフにします。',
 	'BIG WIN': 'BIG WIN',
 	'MEGA WIN': 'MEGA WIN',

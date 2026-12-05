@@ -51,8 +51,8 @@ export default {
 		'ANTE या BOOST चालू होने पर यह {button} बटन की जगह ले लेता है। मोड बंद करने के लिए इसे दबाएँ।',
 	'On a phone held upright during free spins, shows or hides the controls.':
 		'फ्री स्पिन के दौरान फ़ोन को सीधा पकड़ने पर, कंट्रोल दिखाता या छिपाता है।',
-	'{paytable}, these rules, settings and the audio switch.':
-		'{paytable}, ये नियम, सेटिंग्स और ऑडियो स्विच।',
+	'{info} (the {paytable} and these rules), settings and the audio switch.':
+		'{info} ({paytable} और ये नियम), सेटिंग्स और ऑडियो स्विच।',
 	'Mutes or unmutes all sound. Volumes are in the settings.':
 		'सारी आवाज़ म्यूट या अनम्यूट करता है। वॉल्यूम सेटिंग्स में हैं।',
 	'The most a round can win is {multiplier} the base {amount}. Reaching it ends the round.':

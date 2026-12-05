@@ -53,8 +53,8 @@ export default {
 		'Ersetzt die Schaltfläche {button}, solange ANTE oder BOOST aktiv ist. Ein Druck darauf schaltet den Modus aus.',
 	'On a phone held upright during free spins, shows or hides the controls.':
 		'Blendet auf einem hochkant gehaltenen Smartphone während der Freispiele die Steuerung ein oder aus.',
-	'{paytable}, these rules, settings and the audio switch.':
-		'{paytable}, diese Regeln, Einstellungen und der Tonschalter.',
+	'{info} (the {paytable} and these rules), settings and the audio switch.':
+		'{info} ({paytable} und diese Regeln), Einstellungen und der Tonschalter.',
 	'Mutes or unmutes all sound. Volumes are in the settings.':
 		'Schaltet den gesamten Ton stumm oder wieder ein. Die Lautstärken finden sich in den Einstellungen.',
 	'The most a round can win is {multiplier} the base {amount}. Reaching it ends the round.':

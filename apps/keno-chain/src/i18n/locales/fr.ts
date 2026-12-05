@@ -64,8 +64,8 @@ export default {
 	'PRESS TO START': 'APPUYEZ POUR COMMENCER',
 	'Press the amount to choose it from a list.':
 		'Appuyez sur la mise pour la choisir dans une liste.',
-	'Open {paytable}, {info} and the {audio} switch.':
-		'Ouvrez {paytable}, {info} et l’interrupteur {audio}.',
+	'Open {info} (the {paytable} and the rules) and the {audio} switch.':
+		'Ouvrez {info} ({paytable} et les règles) et l’interrupteur {audio}.',
 	'Turn every sound of the game on or off.': 'Active ou désactive tous les sons du jeu.',
 	'BIG WIN': 'BIG WIN',
 	'MEGA WIN': 'MEGA WIN',

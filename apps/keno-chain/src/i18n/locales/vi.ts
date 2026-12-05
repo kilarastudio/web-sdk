@@ -64,7 +64,8 @@ export default {
 		'Trúng liên tiếp sẽ tăng hệ số, tối đa {top}.',
 	'PRESS TO START': 'NHẤN ĐỂ BẮT ĐẦU',
 	'Press the amount to choose it from a list.': 'Nhấn vào mức cược để chọn từ danh sách.',
-	'Open {paytable}, {info} and the {audio} switch.': 'Mở {paytable}, {info} và công tắc {audio}.',
+	'Open {info} (the {paytable} and the rules) and the {audio} switch.':
+		'Mở {info} ({paytable} và luật chơi) và công tắc {audio}.',
 	'Turn every sound of the game on or off.': 'Bật hoặc tắt mọi âm thanh của trò chơi.',
 	'BIG WIN': 'BIG WIN',
 	'MEGA WIN': 'MEGA WIN',

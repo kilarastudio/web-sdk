@@ -54,6 +54,7 @@ export default {
 	'AUTO SPIN': 'ऑटो स्पिन',
 	PAYTABLE: 'पेटेबल',
 	INFO: 'जानकारी',
+	'GAME RULES': 'खेल के नियम',
 	'SOUND ON': 'साउंड चालू',
 	'SOUND OFF': 'साउंड बंद',
 	EXIT: 'बाहर निकलें',

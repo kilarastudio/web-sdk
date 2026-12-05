@@ -36,7 +36,7 @@ studio style differ, the market wins (user, 2026-11-26).
   multiplier, the starting chain, lucky numbers per draw; the confirmation adds the other size's
   RTP and top win, the cost and how to leave). With the full rules on them the amount stepper
   under the cards was cut off on a phone and the confirmation's REAL COST row lay under the fold
-  at 320×568 and 400×225. The full rules are on the info page and the paytable.
+  at 320×568 and 400×225. The full rules and the paytable are on the info page.
 - Wording: no translation says "purchase" or "pays" for a bonus round or a win, and "win table"
   is a win table in every language (pt, tr, pl, zh said pay table). Japanese says 獲得額 for a
   win and 当たり表 for the win table, not 配当 (payout); the shared UI's Japanese still says 配当,
@@ -299,8 +299,8 @@ the fish is cut into parts.
 - The last results are written as multiples of the base bet, the unit of the win table (user,
   2026-11-27); a chip's colour still follows the win against what the round cost, so green means
   the round paid its cost or more.
-- The menu holds Paytable, Info and the Audio switch. No Settings row (user, 2026-11-27): the game
-  has no tune, only a bed of water (2026-11-30) that the switch silences with the effects, so
+- The menu holds Info and the Audio switch (Paytable merged into Info, 2026-12-05). No Settings
+  row (user, 2026-11-27): the game has no tune, only a bed of water (2026-11-30) that the switch silences with the effects, so
   its only setting would be the sound the switch already covers. On wide screens
   the menu card is as wide as the controls and flush with them, over the row of its button.
 - No stop button (user, 2026-11-27): while a round runs the play bar stays "Play", a little
@@ -446,7 +446,8 @@ studio's order for every game:
 ## Paytable and info
 
 Redesigned 2026-11-27 at the user's request ("lebih mudah dibaca dan dilihat"); the builder's
-design, not yet confirmed by the user. Both stay in the shell's sheet.
+design, not yet confirmed by the user. Since 2026-12-05 both are one sheet, Info: the paytable
+first, then the rules, then the version (the shell's `ModalInfo`).
 
 - **Paytable** (`PayTable.svelte`): the win as three blocks (hits value × multiplier = win), then
   one level at a time behind tabs (Calm, Bold, Wild, and the two bonus modes with their cost),
@@ -461,9 +462,9 @@ design, not yet confirmed by the user. Both stay in the shell's sheet.
   with three lines, lucky numbers in two, a few lines per bonus mode, the buttons, and the return
   and top prize of every mode as two small grids (numbers down, risks across). The math's mode
   names are tied to the game's in one line under the grids.
-- On wide screens both sheets are larger than the shell's (user, 2026-11-27): 1080 px wide, up to
-  920 px tall (`--ui-sheet-large`, `--ui-sheet-max-height` in `Game.svelte`; the info asks for
-  the large sheet through `Modals`' `gameRulesSize`). Other games keep the shell's sizes.
+- On wide screens the sheet is larger than the shell's (user, 2026-11-27): 1080 px wide, up to
+  920 px tall (`--ui-sheet-large`, `--ui-sheet-max-height` in `Game.svelte`). Other games keep
+  the shell's sizes.
 
 ## Names
 

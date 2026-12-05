@@ -53,6 +53,7 @@ export default {
 	'AUTO SPIN': '自动旋转',
 	PAYTABLE: '赔付表',
 	INFO: '信息',
+	'GAME RULES': '游戏规则',
 	'SOUND ON': '开启声音',
 	'SOUND OFF': '关闭声音',
 	EXIT: '退出',

@@ -64,8 +64,8 @@ export default {
 		'Los aciertos seguidos suben el multiplicador, hasta {top}.',
 	'PRESS TO START': 'PULSA PARA EMPEZAR',
 	'Press the amount to choose it from a list.': 'Pulsa la cantidad para elegirla de una lista.',
-	'Open {paytable}, {info} and the {audio} switch.':
-		'Abre {paytable}, {info} y el interruptor {audio}.',
+	'Open {info} (the {paytable} and the rules) and the {audio} switch.':
+		'Abre {info} ({paytable} y las reglas) y el interruptor {audio}.',
 	'Turn every sound of the game on or off.': 'Activa o desactiva todos los sonidos del juego.',
 	'BIG WIN': 'BIG WIN',
 	'MEGA WIN': 'MEGA WIN',

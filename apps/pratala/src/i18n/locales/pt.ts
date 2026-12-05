@@ -52,8 +52,8 @@ export default {
 		'Substitui o botão {button} enquanto ANTE ou BOOST está ativo. Pressione-o para desativar o modo.',
 	'On a phone held upright during free spins, shows or hides the controls.':
 		'Em um celular na vertical durante as rodadas grátis, mostra ou oculta os controles.',
-	'{paytable}, these rules, settings and the audio switch.':
-		'{paytable}, estas regras, as configurações e o botão de áudio.',
+	'{info} (the {paytable} and these rules), settings and the audio switch.':
+		'{info} ({paytable} e estas regras), as configurações e o botão de áudio.',
 	'Mutes or unmutes all sound. Volumes are in the settings.':
 		'Silencia ou ativa todo o som. Os volumes ficam nas configurações.',
 	'The most a round can win is {multiplier} the base {amount}. Reaching it ends the round.':

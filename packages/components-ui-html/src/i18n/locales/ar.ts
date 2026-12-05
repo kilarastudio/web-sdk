@@ -53,6 +53,7 @@ export default {
 	'AUTO SPIN': 'لعب تلقائي',
 	PAYTABLE: 'جدول الدفع',
 	INFO: 'معلومات',
+	'GAME RULES': 'قواعد اللعبة',
 	'SOUND ON': 'تشغيل الصوت',
 	'SOUND OFF': 'كتم الصوت',
 	EXIT: 'خروج',

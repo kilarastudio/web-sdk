@@ -27,12 +27,9 @@ type ModalAutoSpinMessage = {
 		'insufficientFunds' | 'lossLimitReached' | 'singleWinLimitReached' | 'profitLimitReached';
 };
 
-type ModalPayTable = {
-	name: 'payTable';
-};
-
-type ModalGameRules = {
-	name: 'gameRules';
+// the paytable, the rules and the version, in one sheet
+type ModalInfo = {
+	name: 'info';
 };
 
 type ModalSettings = {
@@ -51,8 +48,7 @@ type Modal =
 	| ModalBuyBonusConfirm
 	| ModalAutoSpin
 	| ModalAutoSpinMessage
-	| ModalPayTable
-	| ModalGameRules
+	| ModalInfo
 	| ModalSettings
 	| ModalReplay;
 

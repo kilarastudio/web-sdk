@@ -54,6 +54,7 @@ export default {
 	'AUTO SPIN': 'AUTOGRA',
 	PAYTABLE: 'TABELA WYPŁAT',
 	INFO: 'INFO',
+	'GAME RULES': 'ZASADY GRY',
 	'SOUND ON': 'DŹWIĘK WŁ.',
 	'SOUND OFF': 'DŹWIĘK WYŁ.',
 	EXIT: 'WYJDŹ',

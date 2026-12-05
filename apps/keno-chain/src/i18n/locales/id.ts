@@ -64,7 +64,8 @@ export default {
 		'Kena beruntun menaikkan pengali, hingga {top}.',
 	'PRESS TO START': 'TEKAN UNTUK MULAI',
 	'Press the amount to choose it from a list.': 'Tekan jumlah untuk memilihnya dari daftar.',
-	'Open {paytable}, {info} and the {audio} switch.': 'Buka {paytable}, {info} dan sakelar {audio}.',
+	'Open {info} (the {paytable} and the rules) and the {audio} switch.':
+		'Buka {info} ({paytable} dan aturan) dan sakelar {audio}.',
 	'Turn every sound of the game on or off.': 'Nyalakan atau matikan semua suara game.',
 	'BIG WIN': 'BIG WIN',
 	'MEGA WIN': 'MEGA WIN',

@@ -8,17 +8,15 @@
 	import ModalAutoSpin from './ModalAutoSpin.svelte';
 	import type { AutoplayOptions } from '../types';
 	import ModalAutoSpinMessage from './ModalAutoSpinMessage.svelte';
-	import ModalPayTable from './ModalPayTable.svelte';
-	import ModalGameRules from './ModalGameRules.svelte';
+	import ModalInfo from './ModalInfo.svelte';
 	import ModalSettings from './ModalSettings.svelte';
 	import ModalReplay from './ModalReplay.svelte';
 
 	type Props = {
 		version: Snippet;
-		// what the game's paytable and rules modals show, above the version
+		// what the game's info sheet shows: its paytable, then its rules, then the version
 		payTable?: Snippet;
 		gameRules?: Snippet;
-		gameRulesSize?: 'medium' | 'large';
 		// what the game adds to the autoplay sheet (ModalAutoSpin); nothing keeps it as it was
 		autoplay?: AutoplayOptions;
 		// what the game adds to the replay's summary, above its general note (ModalReplay)
@@ -34,13 +32,6 @@
 <ModalBuyBonusConfirm keepLimits={props.autoplay?.limitsInModes} />
 <ModalAutoSpin options={props.autoplay} />
 <ModalAutoSpinMessage />
-<ModalPayTable>
-	{@render props.payTable?.()}
-	{@render props.version()}
-</ModalPayTable>
-<ModalGameRules size={props.gameRulesSize}>
-	{@render props.gameRules?.()}
-	{@render props.version()}
-</ModalGameRules>
+<ModalInfo payTable={props.payTable} gameRules={props.gameRules} version={props.version} />
 <ModalSettings />
 <ModalReplay note={props.replayNote} />

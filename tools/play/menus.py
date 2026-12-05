@@ -17,7 +17,7 @@ p = argparse.ArgumentParser(); p.add_argument('out'); p.add_argument('--base', r
 a = p.parse_args()
 SIZES = {'phone': (412, 915, 'mobile'), 'small': (360, 640, 'mobile'), 'land': (844, 390, 'mobile'), 'mini': (400, 225, 'desktop'),
          'desktop': (1200, 675, 'desktop'), 'tablet': (820, 1180, 'mobile')}
-MENUS = {'paytable': ['MENU', 'PAYTABLE'], 'info': ['MENU', 'INFO'], 'settings': ['MENU', 'SETTINGS'],
+MENUS = {'info': ['MENU', 'INFO'], 'settings': ['MENU', 'SETTINGS'],
          'auto': ['AUTO SPIN'], 'bonus': ['BUY BONUS'], 'confirm': ['BUY BONUS', '@BUY']}
 with sync_playwright() as pw:
     b = launch(pw)

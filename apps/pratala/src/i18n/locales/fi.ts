@@ -52,8 +52,8 @@ export default {
 		'Korvaa painikkeen {button}, kun ANTE tai BOOST on päällä. Sitä painamalla tila kytkeytyy pois.',
 	'On a phone held upright during free spins, shows or hides the controls.':
 		'Näyttää tai piilottaa säätimet ilmaiskierrosten aikana, kun puhelinta pidetään pystyasennossa.',
-	'{paytable}, these rules, settings and the audio switch.':
-		'{paytable}, nämä säännöt, asetukset ja äänikytkin.',
+	'{info} (the {paytable} and these rules), settings and the audio switch.':
+		'{info} ({paytable} ja nämä säännöt), asetukset ja äänikytkin.',
 	'Mutes or unmutes all sound. Volumes are in the settings.':
 		'Mykistää kaikki äänet tai palauttaa ne. Äänenvoimakkuudet löytyvät asetuksista.',
 	'The most a round can win is {multiplier} the base {amount}. Reaching it ends the round.':

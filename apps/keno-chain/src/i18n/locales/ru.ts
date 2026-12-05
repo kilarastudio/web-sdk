@@ -64,8 +64,8 @@ export default {
 		'Попадания подряд повышают множитель — до {top}.',
 	'PRESS TO START': 'НАЖМИТЕ, ЧТОБЫ НАЧАТЬ',
 	'Press the amount to choose it from a list.': 'Нажмите на сумму, чтобы выбрать её из списка.',
-	'Open {paytable}, {info} and the {audio} switch.':
-		'Откройте {paytable}, {info} и переключатель {audio}.',
+	'Open {info} (the {paytable} and the rules) and the {audio} switch.':
+		'Откройте {info} ({paytable} и правила) и переключатель {audio}.',
 	'Turn every sound of the game on or off.': 'Включает или выключает все звуки игры.',
 	'BIG WIN': 'BIG WIN',
 	'MEGA WIN': 'MEGA WIN',

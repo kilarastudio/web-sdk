@@ -63,8 +63,8 @@ export default {
 		'Trafienia z rzędu podnoszą mnożnik, aż do {top}.',
 	'PRESS TO START': 'NACIŚNIJ, ABY ROZPOCZĄĆ',
 	'Press the amount to choose it from a list.': 'Naciśnij kwotę, aby wybrać ją z listy.',
-	'Open {paytable}, {info} and the {audio} switch.':
-		'Otwórz {paytable}, {info} i przełącznik {audio}.',
+	'Open {info} (the {paytable} and the rules) and the {audio} switch.':
+		'Otwórz {info} ({paytable} i zasady) oraz przełącznik {audio}.',
 	'Turn every sound of the game on or off.': 'Włącza lub wyłącza wszystkie dźwięki gry.',
 	'BIG WIN': 'BIG WIN',
 	'MEGA WIN': 'MEGA WIN',

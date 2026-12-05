@@ -53,6 +53,7 @@ export default {
 	'AUTO SPIN': '자동 스핀',
 	PAYTABLE: '배당표',
 	INFO: '정보',
+	'GAME RULES': '게임 규칙',
 	'SOUND ON': '사운드 켜기',
 	'SOUND OFF': '사운드 끄기',
 	EXIT: '나가기',

@@ -135,7 +135,8 @@
 		],
 		[
 			i18nDerived.menu(),
-			t('{paytable}, these rules, settings and the audio switch.', {
+			t('{info} (the {paytable} and these rules), settings and the audio switch.', {
+				info: i18nDerived.info(),
 				paytable: i18nDerived.payTable(),
 			}),
 		],

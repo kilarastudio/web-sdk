@@ -19,8 +19,7 @@
 	import ButtonIncrease from 'components-ui-html/src/components/ButtonIncrease.svelte';
 	import ButtonMenu from 'components-ui-html/src/components/ButtonMenu.svelte';
 	import ButtonMenuClose from 'components-ui-html/src/components/ButtonMenuClose.svelte';
-	import ButtonPayTable from 'components-ui-html/src/components/ButtonPayTable.svelte';
-	import ButtonGameRules from 'components-ui-html/src/components/ButtonGameRules.svelte';
+	import ButtonInfo from 'components-ui-html/src/components/ButtonInfo.svelte';
 	import ButtonSoundSwitch from 'components-ui-html/src/components/ButtonSoundSwitch.svelte';
 	import ButtonAutoSpin from 'components-ui-html/src/components/ButtonAutoSpin.svelte';
 	import ButtonTurbo from 'components-ui-html/src/components/ButtonTurbo.svelte';
@@ -289,8 +288,9 @@
 	});
 
 	// The menu opens beside its button: under it at the top of a tall screen, over it at the foot
-	// of the wide panel. Paytable, info and the sound switch: no settings sheet, since the game has
-	// no music and its only setting would be the sound the switch already covers (user, 2026-11-27).
+	// of the wide panel. Info (paytable and rules) and the sound switch: no settings sheet, since
+	// the game has no music and its only setting would be the sound the switch already covers
+	// (user, 2026-11-27).
 	let menuEl = $state<HTMLElement>();
 	let hudEl = $state<HTMLElement>();
 	const menuPlace = $derived.by(() => {
@@ -553,8 +553,7 @@
 					onclick={() => (stateUi.menuOpen = false)}
 				></div>
 				<nav class="menu-card" style={menuPlace}>
-					<ButtonPayTable />
-					<ButtonGameRules />
+					<ButtonInfo />
 					<ButtonSoundSwitch />
 				</nav>
 			{/if}

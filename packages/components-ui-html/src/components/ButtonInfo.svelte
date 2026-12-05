@@ -7,9 +7,10 @@
 
 	const context = getContext();
 
+	// the info sheet holds the paytable, the rules and the version
 	const onpress = () => {
 		context.eventEmitter.broadcast({ type: 'soundPressGeneral' });
-		stateModal.modal = { name: 'gameRules' };
+		stateModal.modal = { name: 'info' };
 	};
 </script>
 

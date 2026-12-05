@@ -63,7 +63,8 @@ export default {
 		'Peräkkäiset osumat nostavat kerrointa, enintään {top}.',
 	'PRESS TO START': 'ALOITA PAINAMALLA',
 	'Press the amount to choose it from a list.': 'Paina panosta valitaksesi sen listalta.',
-	'Open {paytable}, {info} and the {audio} switch.': 'Avaa {paytable}, {info} ja kytkin {audio}.',
+	'Open {info} (the {paytable} and the rules) and the {audio} switch.':
+		'Avaa {info} ({paytable} ja säännöt) ja kytkin {audio}.',
 	'Turn every sound of the game on or off.': 'Kytke kaikki pelin äänet päälle tai pois.',
 	'BIG WIN': 'BIG WIN',
 	'MEGA WIN': 'MEGA WIN',
