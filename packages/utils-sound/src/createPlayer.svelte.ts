@@ -34,10 +34,18 @@ function createPlayer<
 			soundVolume: 1,
 		}) as Sound;
 
+	// Howler's volume() stops a fade that is running by jumping to the fade's end, and keeps that
+	// end as the sound's stored volume, the one it plays again on resume: muted in mid-fade, a sound
+	// would come back. The second call stores the volume given.
+	const setVolume = (value: number, soundId: number) => {
+		playerOptions.howl.volume(value, soundId);
+		playerOptions.howl.volume(value, soundId);
+	};
+
 	const initSoundVolume = (soundName: TSoundName) => {
 		const existingSound = soundMap[soundName];
 		if (existingSound) {
-			playerOptions.howl.volume(
+			setVolume(
 				playerVolume * existingSound.soundVolume * existingSound.soundConfig.volume,
 				existingSound.soundId,
 			);
@@ -64,13 +72,15 @@ function createPlayer<
 		if (existingSound) {
 			existingSound.soundVolume = fadeOptions.to;
 
-			//Adjust the whole player volume	howl
-			playerOptions.howl.fade(
-				fadeOptions.from * playerVolume * existingSound.soundConfig.volume,
-				fadeOptions.to * playerVolume * existingSound.soundConfig.volume,
-				fadeOptions.duration,
-				existingSound.soundId,
-			);
+			const from = fadeOptions.from * playerVolume * existingSound.soundConfig.volume;
+			const to = fadeOptions.to * playerVolume * existingSound.soundConfig.volume;
+			// Howler never ends a fade whose ends are equal (0 to 0 while the sound is off), and that
+			// fade would later overwrite the volume set when the sound comes back on
+			if (from === to) {
+				setVolume(to, existingSound.soundId);
+			} else {
+				playerOptions.howl.fade(from, to, fadeOptions.duration, existingSound.soundId);
+			}
 		}
 	};
 
@@ -89,10 +99,7 @@ function createPlayer<
 
 		//adjust volume per sound
 		(Object.values(soundMap) as Sound[]).forEach((sound) => {
-			playerOptions.howl.volume(
-				playerVolume * sound.soundVolume * sound.soundConfig.volume,
-				sound.soundId,
-			);
+			setVolume(playerVolume * sound.soundVolume * sound.soundConfig.volume, sound.soundId);
 		});
 	};
 

@@ -17,11 +17,14 @@ function createSound<TSoundName extends string>() {
 	let loadedAudio: LoadedAudio<TSoundName>;
 	let audioContextState = $state<AudioContext['state']>('running');
 	let visibilityState = $state<DocumentVisibilityState>('visible');
-	let players: {
+	type Players = {
 		music: Player<TSoundName, PlayMusic>;
 		loop: Player<TSoundName, PlayLoop>;
 		once: Player<TSoundName, PlayOnce>;
 	};
+	// Reactive so the volume effects run again when the audio arrives: a game that loads its
+	// audio after mount would otherwise never apply the volume or the mute.
+	let players = $state.raw<Players | undefined>() as Players;
 
 	// a game with no audio asset gets players that accept every call and play nothing
 	const createSilentPlayer = () =>
@@ -39,9 +42,9 @@ function createSound<TSoundName extends string>() {
 		if (!loadedAudioValue?.src) {
 			console.warn('Sound: no audio asset is loaded, every sound is silent');
 			players = {
-				music: createSilentPlayer() as typeof players.music,
-				loop: createSilentPlayer() as typeof players.loop,
-				once: createSilentPlayer() as typeof players.once,
+				music: createSilentPlayer() as Players['music'],
+				loop: createSilentPlayer() as Players['loop'],
+				once: createSilentPlayer() as Players['once'],
 			};
 			return { destroy: () => {} };
 		}
@@ -131,7 +134,6 @@ function createSound<TSoundName extends string>() {
 			}
 		});
 	};
-
 
 	const volumeMusicEffect = () => {
 		if (players) {
