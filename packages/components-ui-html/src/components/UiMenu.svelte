@@ -25,7 +25,9 @@
 <!--
 	App-style popover: a card of labelled rows above the menu button, with the close button taking
 	the menu button's place. The layout sets --menu-x (centre of the menu button), --menu-bottom
-	(its bottom edge) and --menu-gap, in stage pixels. It opens by rising a little out of the menu
+	(its bottom edge) and --menu-gap, in stage pixels; a layout with something above the menu
+	button sets --menu-direction: row-reverse and --menu-align: flex-end, so the card opens beside
+	the close button instead, its foot level with the button's. It opens by rising a little out of the menu
 	button as it fades in, its rows following one after another, and closes with a short fade.
 -->
 {#if stateUi.menuOpen}
@@ -64,8 +66,8 @@
 		left: calc(var(--menu-x) - var(--ui-button-size) / 2);
 		bottom: var(--menu-bottom);
 		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
+		flex-direction: var(--menu-direction, column);
+		align-items: var(--menu-align, flex-start);
 		gap: var(--menu-gap);
 	}
 
