@@ -100,6 +100,22 @@ asleep for the rest of the feature.
   stands on a dark scrim.
 - **No sparkles and no gems as decoration**, as in every Kilara game.
 
+### Crest (2026-12-05)
+
+With no character beside the board the screen felt empty (user, 2026-12-05), so the open sky
+holds one thing that changes every spin: the game's title with a row of three pillows under it.
+
+- Each pillow that lands on the board fills one of the three; three start Flop Time, and the line
+  under the row ("FLOP TIME") turns gold. A fourth and fifth pillow join the row. In Flop Time
+  the row counts towards more spins and the line counts the free spins.
+- The pillows lie loose, with no frame (user: boxes were "terlalu kaku dan static"). An empty
+  place is the pillow's outline sewn into the sky with a running stitch; a landed one is the
+  pillow's rig, which thumps down and breathes. The row is a loose fan and bobs a little.
+- It stands above the board on phones and left of it, under the sun and above the hammock, on
+  wide screens; it goes away and comes back with the board.
+- Code: `components/Crest.svelte`.
+- Not judged yet: on a phone; the title over the cloud and, in Flop Time, close to the moon.
+
 ### Rabbit numbers (2026-12-02)
 
 - The number stands over the rabbit as letters only, no plate (user: "tanpa frame kotak"): cream

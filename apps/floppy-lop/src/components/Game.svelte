@@ -21,6 +21,7 @@
 	import Background from './Background.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import Board from './Board.svelte';
+	import Crest from './Crest.svelte';
 	import Win from './Win.svelte';
 	import FreeSpinIntro from './FreeSpinIntro.svelte';
 	import FreeSpinOutro from './FreeSpinOutro.svelte';
@@ -81,6 +82,7 @@
 		-->
 		<Sound />
 
+		<Crest />
 		<Board />
 
 		<Win />
