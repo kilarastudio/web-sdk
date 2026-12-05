@@ -1,5 +1,5 @@
 <!--
-	A level from 0 to 100: a mute button, a flat track with a Kertas fill and a square violet knob, and
+	A level from 0 to 100: a mute button, a flat track with a violet fill and a square violet knob, and
 	the value. The mute button puts the level to 0 and back to where it was.
 -->
 <script lang="ts">
@@ -130,14 +130,14 @@
 		}
 	}
 
-	/* the track: Kertas up to the level, a field beyond it */
+	/* the track: Kilau violet up to the level, a field beyond it */
 	@mixin track {
 		height: 4px;
 		border: none;
 		border-radius: min(var(--ui-radius, 0px), 2px);
 		background: linear-gradient(
 			to right,
-			var(--ui-text) var(--level),
+			var(--ui-accent) var(--level),
 			rgba(243, 244, 246, 0.18) var(--level)
 		);
 	}
