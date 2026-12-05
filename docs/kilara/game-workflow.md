@@ -34,7 +34,7 @@ A new game copies the workflow, keeps the studio style, and writes its own game 
    the font come from an image model; all sound from a sound model. Code-drawn art is exact,
    cheap to change and animates freely; generated art carries detail code cannot.
 4. **Build the game end to end, thin.** Loading, welcome screen (features), base game, every
-   mode, bonus, big wins, replay. Platform rules come first (`.claude/skills/stake-engine-frontend`).
+   mode, bonus, big wins, replay. Platform rules come first (`.agents/skills/stake-engine-frontend`).
 5. **Make it feel good, one layer at a time**, in this order, each shown to the user before the
    next: reel motion, win feedback (hit, count-up, coins, sound), escalation over a run of wins,
    each symbol's own win act, idle life, anticipation, the character's reactions, ambient life

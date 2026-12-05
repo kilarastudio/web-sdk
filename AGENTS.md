@@ -1,26 +1,35 @@
-# Preview Storybook melalui Tailscale
+# Konteks workspace
 
-Saat pekerjaan mengubah tampilan atau animasi yang dapat diperiksa di Storybook, siapkan preview agar pengguna dapat mengujinya dari perangkat lain melalui Tailscale. Buat atau perbarui story yang relevan jika diperlukan, lalu sertakan tautan langsung ke story dalam jawaban. Jika story memiliki tombol **Action**, jelaskan cara memakainya.
+Repo ini bagian dari workspace `stake-engine` (folder induk). Instruksi umum studio, catatan bersama, dan skill workspace ada di sana:
 
-- Periksa alamat saat ini dengan `tailscale ip -4`; jangan mengandalkan alamat IP lama.
-- Gunakan server Storybook yang sudah berjalan jika story yang tepat dapat diakses melalui alamat Tailscale. Jika server hanya mendengarkan `localhost`, jalankan server lain pada port yang tersedia tanpa menghentikan proses yang tidak terkait.
-- Untuk Pratala, jalankan dari `apps/pratala`:
+- `../AGENTS.md`: susunan repo, aturan kerja, cara membaca dan menulis catatan, istilah khusus Claude.
+- `../.agents/memory/MEMORY.md`: indeks catatan bersama. Baca di awal sesi, lalu buka catatan yang relevan.
+- `../.agents/skills/`: skill workspace (math, review, tile, animasi).
 
-  ```sh
-  PUBLIC_CHROMATIC=true pnpm exec storybook dev --host 0.0.0.0 -p 6108 --ci --no-open --disable-telemetry
-  ```
+Jika sesi dibuka langsung di `web-sdk`, baca `../AGENTS.md` lebih dulu. Skill khusus repo ini ada di `.agents/skills/` (`stake-engine-frontend`). `.claude/skills/` hanya berisi link ke sana; edit di `.agents/skills/`.
 
-  Jika port 6108 dipakai oleh layanan lain, pilih port kosong dan gunakan port itu dalam tautan. Server yang mendengarkan `0.0.0.0` juga dapat diakses melalui jaringan lokal, bukan hanya Tailscale.
-- Pastikan server siap dan uji story melalui alamat Tailscale, termasuk **Action** jika ada. Berikan tautan berbentuk `http://<tailscale-ip>:<port>/?path=/story/<story-id>`, bukan tautan `localhost`.
-- Biarkan server berjalan untuk preview, dan jelaskan bahwa preview tersedia selama proses Storybook dan koneksi Tailscale aktif. Jika Tailscale atau server tidak tersedia, sebutkan hambatannya dan hasil pemeriksaan yang berhasil.
+Commit langsung ke `main`, tanpa branch fitur atau pull request, dan hanya bila pengguna meminta.
 
-# Sudut UI: tanpa border radius
+# Preview: Kilara Studio melalui Tailscale
 
-UI Kilara memakai sudut siku. Jangan memakai `border-radius` (CSS), `roundRect`, atau radius lain pada panel, dock, tombol ikon, field, menu, modal, kartu, scrollbar, maupun persegi Pixi.
+Kilara Studio (`apps/studio`) menggantikan Storybook sebagai tempat melihat simbol, animasi, scene, referensi, dan status pipeline tiap game. Tunjukkan pekerjaan tampilan dan animasi di sana, bukan di halaman preview sekali pakai. Saat game baru masuk tahap art atau animasi, tambahkan game itu ke studio (`apps/studio/games/<id>.js` dan `src/dev/StudioStage.svelte` di app game).
 
-Pengecualian per game: **Keno Chain** (`apps/keno-chain`) memakai sudut membulat sejak 30 November 2026, atas permintaan pengguna ("buat menjadi smooth supaya cocok dengan tema laut"). Shell bersama mendapat radius lewat variabel `--ui-radius` yang bawaannya 0, sehingga game lain tetap siku.
+- Jalankan dari root workspace dengan `./dev-studio.sh` (port 3090). Studio menyalakan server stage tiap game sendiri saat Scene atau galeri live dibuka.
+- Periksa alamat saat ini dengan `tailscale ip -4`; jangan mengandalkan alamat IP lama. Berikan tautan `http://<tailscale-ip>:3090`, bukan `localhost`. HTTP biasa cukup.
+- Untuk mencoba game utuh di ponsel, pakai `./dev-<game>.sh` di root workspace (game server lokal dan dev server dalam satu alamat HTTPS).
+- Pastikan server siap sebelum memberi tautan. Biarkan server berjalan, dan jelaskan bahwa preview tersedia selama proses dan koneksi Tailscale aktif. Jika Tailscale atau server tidak tersedia, sebutkan hambatannya dan hasil pemeriksaan yang berhasil.
 
-Di luar itu, satu-satunya pengecualian adalah bentuk lingkaran utuh, yaitu `border-radius: 50%` pada tombol bulat (hanya spin/stop; buy bonus kotak), titik Kilau, dan kenop switch, serta potongan atau gambar lingkaran seperti notch dock dan `Circle`. Bentuk pil (`999px`) tidak termasuk pengecualian.
+# Sudut UI
+
+Sejak 2 Desember 2026, HUD slot bersama memakai sudut **2px** di layar, untuk semua slot termasuk Pratala. Pengguna sempat mencoba 4px lalu kembali ke 2px.
+
+- `--ui-corner: 2px` di `UiRoot` (piksel layar; `UiStage` membaginya dengan skala stage menjadi `--ui-radius`).
+- `--ui-radius` dan `--ui-radius-large: 2px` di `packages/components-ui-html/src/components/tokens.css` untuk sheet dan modal.
+- Komponen memakai `border-radius: var(--ui-radius, 0)`. Jangan menulis radius tetap sendiri, `roundRect`, atau bentuk pil (`999px`).
+
+Pengecualian per game: **Keno Chain** (`apps/keno-chain`) memakai sudut membulat sejak 30 November 2026 ("buat menjadi smooth supaya cocok dengan tema laut"). Untuk game baru, tanyakan ke pengguna apakah sudutnya 2px atau membulat; jangan berasumsi.
+
+Bentuk lingkaran utuh tetap boleh: `border-radius: 50%` pada tombol bulat (hanya spin/stop; buy bonus kotak), titik Kilau, kenop switch, notch dock, dan `Circle` di Pixi.
 
 # Logo Kilara: dikunci
 

@@ -1,6 +1,6 @@
 # Review checklist
 
-What Engine reviewers check, with the guideline IDs they use in feedback, and how to check each one in this codebase. Distilled from the Studio approval guidelines and Engine's published AI-review prompt (https://studio.engine.io/docs/ai-review; newest copy, 2026-11-12: `.claude/skills/stake-reviewer/references/approval-checklist.md` in the workspace root — the `stake-reviewer` skill runs it as the full formal audit).
+What Engine reviewers check, with the guideline IDs they use in feedback, and how to check each one in this codebase. Distilled from the Studio approval guidelines and Engine's published AI-review prompt (https://studio.engine.io/docs/ai-review; newest copy, 2026-11-12: `.agents/skills/stake-reviewer/references/approval-checklist.md` in the workspace root — the `stake-reviewer` skill runs it as the full formal audit).
 
 ## Contents
 1. How to audit
