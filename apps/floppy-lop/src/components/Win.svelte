@@ -7,7 +7,7 @@
 		| {
 				type: 'winUpdate';
 				amount: number;
-				// the base bet, in book amounts: what the levels are measured against
+				// the bet the levels are measured against, in book amounts
 				bet: number;
 				winLevelData: WinLevelData;
 				// a single free spin's win shows quicker: the feature goes on

@@ -1,7 +1,7 @@
 import _ from 'lodash';
 
 import { recordBookEvent, checkIsMultipleRevealEvents, type BookEventHandlerMap } from 'utils-book';
-import { stateBet, stateUi } from 'state-shared';
+import { stateBet, stateBetDerived, stateUi } from 'state-shared';
 import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 
 import config from './config';
@@ -39,10 +39,24 @@ import type { Cell, Position } from './types';
 // Book positions count the padding row above the board; the board's cells do not.
 const toCell = (position: Position): Cell => ({ reel: position.reel, row: position.row - 1 });
 
-// A win's level is measured against the base bet in every mode (winLevelMap.ts).
+// A win's level is measured against what the round cost (winLevelMap.ts). A mode that is paid on
+// every spin (Pillow Hunt, Flop Spin) raises the bet the levels count from: 10× the base bet on a
+// 3.7× spin is not a big win. A bought feature keeps the base bet's levels, but its total gets
+// the big screen only when it is more than the price: a round that lost is not celebrated.
 const BET = BOOK_AMOUNT_MULTIPLIER;
 const MAX_WIN = config.betModes.base.max_win * BOOK_AMOUNT_MULTIPLIER;
-const levelOf = (amount: number) => winLevelFor({ amount, bet: BET, maxWin: MAX_WIN });
+const stake = () => {
+	const mode = stateBetDerived.activeBetMode();
+	return mode?.type === 'activate' ? BET * mode.costMultiplier : BET;
+};
+const price = () => {
+	const mode = stateBetDerived.activeBetMode();
+	return mode?.type === 'buy' ? BET * mode.costMultiplier : 0;
+};
+const levelOf = (amount: number) => {
+	const level = winLevelFor({ amount, bet: stake(), maxWin: MAX_WIN });
+	return level.type === 'big' && amount <= price() ? SMALL_TOP : level;
+};
 
 // Things that play on while the round moves on (user, 2026-12-02: no moment may hold the player
 // without giving anything): rabbits that fall together, a win's motion under its count-up.
@@ -170,7 +184,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await eventEmitter.broadcastAsync({
 			type: 'winUpdate',
 			amount: bookEvent.amount,
-			bet: BET,
+			bet: stake(),
 			winLevelData: level,
 			// a single free spin's win shows quicker: the feature goes on
 			quick: feature,
@@ -248,7 +262,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await eventEmitter.broadcastAsync({
 			type: 'freeSpinOutroCountUp',
 			amount: bookEvent.amount,
-			bet: BET,
+			bet: stake(),
 			winLevelData: levelOf(bookEvent.amount),
 		});
 		eventEmitter.broadcast({ type: 'freeSpinOutroHide' });

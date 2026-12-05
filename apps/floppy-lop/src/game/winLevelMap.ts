@@ -1,10 +1,11 @@
 import { SECOND } from 'constants-shared/time';
 import { i18nKey } from 'utils-shared/i18n';
 
-// A win's level is measured against the base bet in every mode, as in Pratala: a free spin that
-// pays 80× the bet is a MEGA WIN whether Flop Time came from the reels or was bought. `above` is
-// how many times the base bet a win must pass to reach the level. MAX is not a multiple of the
-// bet: it is the game's max win, reached in any mode.
+// A win's level is measured against the bet the round was played at: the base bet, times the
+// mode's cost when the mode is paid on every spin (Pillow Hunt, Flop Spin). A bought feature
+// counts from the base bet, and its total is a big win only above its price
+// (bookEventHandlerMap.ts). `above` is how many times that bet a win must pass to reach the
+// level. MAX is not a multiple of the bet: it is the game's max win, reached in any mode.
 export const winLevelMap = {
 	1: { level: 1, alias: 'zero', type: 'small', above: 0, text: null, presentDuration: 0 },
 	2: {
@@ -77,7 +78,7 @@ const LEVELS = Object.values(winLevelMap) as WinLevelData[];
 const BIG_LEVELS = LEVELS.filter((data): data is BigWinLevelData => data.type === 'big');
 const MAX = winLevelMap[10];
 
-// amounts in book amounts; `bet` is the base bet and `maxWin` the game's max win, both in book
+// amounts in book amounts; `bet` is the bet the levels count from and `maxWin` the game's max win, both in book
 // amounts too
 export const winLevelFor = ({
 	amount,
