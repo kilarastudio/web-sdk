@@ -58,13 +58,14 @@
 </div>
 
 <style lang="scss">
+	/* solid like the spin button, so the game's art never shows through it (bet menu, buy bonus) */
 	.ui-stepper {
 		display: flex;
 		align-items: stretch;
 		min-width: 0;
 		height: calc(var(--sheet-control, 48px) * 1.15);
 		border-radius: var(--ui-radius, 0);
-		background-color: var(--ui-field);
+		background-color: var(--ui-spin-bg, var(--ui-surface-raised));
 	}
 
 	.readout {
@@ -116,7 +117,7 @@
 
 		@media (hover: hover) {
 			&:hover:not(:disabled) {
-				background-color: var(--ui-field-hover);
+				background-color: var(--ui-spin-hover-bg, var(--ui-field-hover));
 			}
 		}
 

@@ -416,18 +416,9 @@
 		}
 	}
 
-	/* the bet stepper is solid like the spin button, so the game's art never shows through it */
 	.bet {
-		--ui-field-hover: var(--ui-spin-hover-bg, var(--ui-surface-raised));
-
 		position: relative;
 		width: min(100%, calc(var(--u) * 20));
-		border-radius: var(--ui-radius, 0);
-		background-color: var(--ui-spin-bg, var(--ui-surface-raised));
-
-		:global(.ui-stepper) {
-			background-color: transparent;
-		}
 	}
 
 	@keyframes drop-in {
