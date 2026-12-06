@@ -1,6 +1,6 @@
 # web-sdk architecture and workflows
 
-Distilled from Engine Studio front-end docs (file structure, flowchart, adding new events, task breakdown, context, Storybook, UI) plus this repo's code, 2026-10. Archive copies, if present: `../docs/sources/studio/front-end/*.md`.
+Distilled from Engine Studio front-end docs (file structure, flowchart, adding new events, task breakdown, context, Storybook, UI) plus this repo's code, 2026-10; Kilara parts re-checked against the code 2026-12-06. Archive copies, if present: `../docs/sources/studio/front-end/*.md`.
 
 ## Contents
 1. Package map
@@ -9,7 +9,7 @@ Distilled from Engine Studio front-end docs (file structure, flowchart, adding n
 4. Resume and progress recording
 5. Task breakdown
 6. Context
-7. Storybook
+7. Kilara Studio and Storybook
 8. UI packages
 9. Commands and build output
 
@@ -19,9 +19,12 @@ Distilled from Engine Studio front-end docs (file structure, flowchart, adding n
 | --- | --- |
 | `apps/<game>/src/game/` | `config.ts`, `constants.ts`, `stateGame.svelte.ts`, `typesBookEvent.ts`, `typesEmitterEvent.ts`, `bookEventHandlerMap.ts`, `eventEmitter.ts`, `context.ts`, `utils.ts` (`playBookEvent(s)`, resume conversion), `assets.ts`, `sound.ts` |
 | `apps/<game>/src/components/` | Svelte components: visuals, animation, one concern per component (`Game.svelte` composes them) |
-| `apps/<game>/src/stories/` | Storybook stories; `data/{base,bonus}_{books,events}.ts` fixtures copied from math output |
-| `apps/<game>/src/routes/+layout.svelte` | Entry: context, `Authenticate`, `LoadI18n`, loader, `Game` (`+page.svelte` is empty) |
-| `apps/<game>/static/` | Runtime assets (sprites, frame strips, backgrounds, bitmap fonts, the audio sprite) referenced with `asset('…')`; the studio intro is `StudioIntro`, not a loader gif |
+| `apps/<game>/src/stories/` | Storybook stories, where the app still has them; `data/{base,bonus}_{books,events}.ts` fixtures copied from math output |
+| `apps/<game>/src/dev/StudioStage.svelte` | Kilara Studio's stage: the game at `?studio` (dev only), playing books the studio sends, no RGS (section 7) |
+| `apps/<game>/src/routes/+layout.svelte` | Entry: context, `Authenticate`, language loading, `Game`, the `?studio` branch (`+page.svelte` is empty) |
+| `apps/<game>/src/hooks.server.ts`, `src/game/loader.ts` | The opening: studio intro and game loader written into the page's HTML (see "A new game's opening" in section 8) |
+| `apps/<game>/static/` | Runtime assets (sprites, frame strips, backgrounds, bitmap fonts, the audio sprite) referenced with `asset('…')` |
+| `apps/studio`, `packages/studio-bridge` | Kilara Studio: per-game config in `apps/studio/games/<id>.js`; the bridge puts the stage on the studio's clock and answers RGS calls |
 | `packages/state-shared` | `stateBet`, `stateConfig`, `stateUi`, `stateModal`, `stateMeta`, `stateReplay`, `stateI18n`, `stateUrlDerived` |
 | `packages/rgs-fetcher`, `rgs-requests` | Transport + typed request wrappers |
 | `packages/utils-book` | `createPlayBookUtils` (sequential playback), `recordBookEvent` |
@@ -55,7 +58,7 @@ RGS round.state  /  fixture book.events
 
 ## 3. Adding a book event
 
-Example: math adds `updateGlobalMult { globalMult }` to the BONUS mode of `apps/lines`. Do the steps in this order so you can test as soon as the handler exists.
+Example: math adds `updateGlobalMult { globalMult }` to the BONUS mode of `apps/lines`. Do the steps in this order so you can test as soon as the handler exists. Steps 1, 2 and 10 are for an app with Storybook; a Kilara game without one (Floppy Lop) plays the event in the Kilara Studio scene instead: a real book from the math, cut down or edited there (section 7). Studio has Floppy Lop and Pratala so far; add a game before relying on it.
 
 1. **Fixtures.** Add the event to `src/stories/data/bonus_events.ts` (keyed by type) and to at least one book in `bonus_books.ts`, copying real values from the math output. Do the same for `base_*` if base mode can emit it.
 2. **Story.** In `src/stories/ModeBonusBookEvent.stories.svelte` add
@@ -111,9 +114,11 @@ Contexts must exist before game components render (`setContext()` in `+layout.sv
 
 See `apps/<game>/src/game/context.ts`.
 
-## 7. Storybook
+## 7. Kilara Studio and Storybook
 
-From `apps/<game>`: `PUBLIC_CHROMATIC=true pnpm exec storybook dev -p <free port>`. The app's own `storybook` script is currently broken (see known-gaps.md); keep `PUBLIC_CHROMATIC` so stories don't post `/bet/event`.
+**Kilara Studio** (`apps/studio`, `./dev-studio.sh` from the workspace root, port 3090; `apps/studio/README.md`) replaces Storybook for Kilara games: symbols with their readability checks, every rig and sheet, and a Scene that plays the game itself at phone, sideways, tablet and desktop size. The scene opens the game's dev server at `?studio` (`src/dev/StudioStage.svelte`): `studio-bridge` puts the page on a clock the studio pauses and steps, answers the RGS calls, and plays books the studio sends through the game's own `playBookEvent`. A new game is added with `apps/studio/games/<id>.js`, a `StudioStage.svelte`, the `?studio` branch in `+layout.svelte` and `studio-bridge` in its `package.json`. Real rounds, replay and phone tests run on `./dev-<game>.sh` (local game server and dev server on one HTTPS address).
+
+**Storybook**, in the apps that still have it (not Floppy Lop or Keno Chain). From `apps/<game>`: `PUBLIC_CHROMATIC=true pnpm exec storybook dev -p <free port>`. The app's own `storybook` script is currently broken (see known-gaps.md); keep `PUBLIC_CHROMATIC` so stories don't post `/bet/event`.
 
 | Story | Tests |
 | --- | --- |
@@ -134,11 +139,12 @@ From `apps/<game>`: `PUBLIC_CHROMATIC=true pnpm exec storybook dev -p <free port
 Both come from `components-ui-html`; the game itself stays in the Pixi canvas.
 
 - `<UI>` is the HUD: plain HTML in a fixed overlay above the canvas (`zIndex.ui`, below the modals), mounted in `Game.svelte` *outside* `<App>` once the loading screen is gone. It renders `UIDefault` (one `Layout*` per `layoutType()`) or `UIReplay` when `stateUi.config.mode === 'replay'` (set by `Authenticate`). `gameName` / `logo` are HTML snippets.
-- Kilara HUD design (clean, app-like): desktop and tablet share `HudBar`, a floating square-cornered dock (`UiBar`) with money on the left (menu, balance, win), the round spin button in the middle of the screen sitting in a round notch cut out of the dock (`UiBar notch`: a mask on the fill, radius = spin radius + 12px; the drop shadow follows the cut), and play controls on the right (`BetStepper` − BET +, autoplay, turbo); free spins replace the stepper; Buy Bonus is its own square button left of the dock. Phones (portrait and landscape, which includes the Stake mini players) have no dock: the controls float over the game on a stage that covers the canvas (`UiStage fill`) so they sit against the screen edges and the game's art can stand behind them. Portrait: a footer (menu, balance, bet or the free spins counter; autoplay and turbo at the right), above it − SPIN + with Buy Bonus at the left edge and the drawer button at the right, above that the win line; everything above the footer folds away with the drawer. Landscape: + SPIN − in a column halfway down the right edge, Buy Bonus opposite on the left, and a footer (menu, balance, bet; the win in the middle under the board; autoplay and turbo at the right); its columns are published as `stateUi.hudInset.side`. During free spins − and + hide and the counter takes the bet's place. Replay uses the dock too. The menu is a popover card of labelled rows (paytable, info, settings, an audio switch) above the menu button. Rules (the full list is in `docs/kilara/style-kilara.md`): flat surfaces without borders and one shadow level (`--ui-shadow`), square corners everywhere, and only true circles round (the spin/stop button, the Kilau dot, switch knobs, the dock's notch). The spin button stays neutral; Kilau gold is kept for the Kilau dot, wins and buying, Langit for something switched on or armed. The tokens live on the `.ui` root in `UI.svelte`, not in `global.scss`, so Storybook gets them too. Palette: Kilau `#ffc53d` accent, Malam `#0e1014` (surfaces are see-through Malam, `--ui-surface: rgba(14, 16, 20, 0.84)`), Kertas `#f3f4f6` text, Kabut `#8a92a0` muted text, Langit `#7ab8ff` for an armed activate mode; the remaining tokens are derived from these.
+- Kilara HUD design (clean, app-like): desktop and tablet share `HudBar`, a floating dock (`UiBar`) of frosted glass (`--ui-surface-glass` with `--ui-glass-filter`). Left to right: menu, balance, win (hidden at zero), then the play group: bet, the round spin button sticking out of the dock in a round notch (`UiBar notch`, placed by `notchX`; the drop shadow follows the cut), autoplay and turbo. Desktop stacks the bet's ▲ ▼ beside the amount and autoplay over turbo; tablet keeps − amount + and the two in a row. Free spins replace the bet. Buy Bonus is its own square badge left of the dock. Phones (portrait and landscape, which includes the Stake mini players) have no dock: the controls float over the game on a stage that covers the canvas (`UiStage fill`) so they sit against the screen edges and the game's art can stand behind them. Portrait: a footer (menu, balance, bet or the free spins counter; autoplay and turbo at the right), above it − SPIN + with Buy Bonus at the left edge and the drawer button at the right, above that the win line; everything above the footer folds away with the drawer. Landscape: + SPIN − in a column halfway down the right edge, Buy Bonus opposite on the left, and a footer (menu, balance, bet; the win in the middle under the board; autoplay and turbo at the right); its columns are published as `stateUi.hudInset.side`. During free spins − and + hide and the counter takes the bet's place. Replay uses the dock too. The menu is a popover card of labelled rows (Info, Settings, an Audio switch) above the menu button. Rules (the full list is in `docs/kilara/style-kilara.md`): flat surfaces without borders and one shadow level (`--ui-shadow`), 2px corners (`--ui-corner`; Keno Chain is rounded, a new game asks), and only true circles round (the spin/stop button, the Kilau dot, switch knobs, the dock's notch). The spin button stays neutral, a solid dark grey (`--ui-spin-bg` `#23262c`). Buy Bonus is filled violet (`#7458ff`, ring `#3a1fc4`, white label). The tokens live on the `.ui` root in `UiRoot.svelte`, not in `global.scss`. Palette: Kilau `#9b87ff` (violet, `--ui-accent`) for the Kilau dot, Buy Bonus and active toggles; Emas `#ffc53d` (`--ui-win`) for wins only; Malam `#0e1014` (surfaces are see-through Malam, `--ui-surface: rgba(14, 16, 20, 0.84)`); Kertas `#f3f4f6` text; Kabut `#8a92a0` muted text; Langit `#7ab8ff` for an armed activate mode; the remaining tokens are derived from these.
 - `UiStage` is the HTML twin of `<MainContainer standard alignVertical="bottom">`: children are positioned in the standard design size (1920×1080, 1920×1920 or 1080×1920) and the stage is scaled to the canvas, so the HUD lines up with the board at every size, Popout S included. Layouts set `--ui-font-size`, `--ui-button-size`, `--ui-button-size-large`, the `--bar-*`, `--stepper-height` and `--ui-feature-*` sizes and the menu anchor (`--menu-x`, `--menu-bottom`). `UiButton kind` is `icon` (square, background from `--ui-button-bg`, flat inside the dock), `spin` (a neutral circle: dark body, ring and icon in the text colour, the only gold is the Kilau dot in the icon) or `stop` (the same circle while a round runs, only the icon changes; `ButtonBet` switches between them and the change animates), `feature` (square Buy Bonus button) or `row` (icon and visible label in the menu); `toggle` makes it report `aria-pressed="false"` when off.
 - The overlay ignores pointer events except on controls, so taps elsewhere still reach the canvas ("press anywhere to continue"). `uiShow` / `uiHide` fade it (and make it non-interactive while hidden); `drawer*` events drive the portrait drawer.
 - HUD buttons are icon buttons: `UiButton icon="…"` renders `UiIcon` (Kilara's own icon set, bundled as SVG paths in `kilaraIcons.ts`; the spin icon's Kilau dot is drawn in `--ui-icon-dot`, the accent by default) and uses the translated `label` as `aria-label` and tooltip. `kilaraIcons.ts` is generated by `brand/icons/source/kilara_icons.py` in the stake-engine workspace, so change the drawings there. Buy Bonus and the replay button keep visible text. Game rules must explain every control, so list each icon there.
-- `<Modals>` renders buy bonus, rules, paytable, settings, autoplay. Every menu uses the shared `UiSheet` frame (with `UiSheetSection`, `UiInfoSection`, `UiPayGrid`, `UiPayCard`); a game supplies only the content, for example its own `PayTable.svelte` and `GameRules.svelte` as the `payTable` and `gameRules` snippets of `Modals`.
+- `<Modals>` renders buy bonus, info, settings, autoplay. Every menu uses the shared `UiSheet` frame (with `UiSheetSection`, `UiInfoSection`, `UiPayGrid`, `UiPayCard`); a game supplies only the content, its own `PayTable.svelte` and `GameRules.svelte` as the `payTable` and `gameRules` snippets of `Modals`. Since 2026-12-05 one `ModalInfo` (modal name `info`) shows the paytable, then the game rules, then the version; rules text that describes the menu must say so. Buy bonus is not a sheet but a scene over the darkened game (`ModalBuyBonus`).
+- **A new game's opening** (as Floppy Lop): `<StudioIntro />` in `+layout.svelte`, the two placeholders in `app.html`, a `src/game/loader.ts` with the game's loading look, `hooks.server.ts` writing both into the page (`injectStudioIntro(html, { autoEnd: true })` and `injectGameLoader`, skipped for `?studio`), and `<GameLoader>` in the loading screen. Keep heavy assets (audio) out of the preload; the intro must not wait for them.
 
 This is the one Kilara HUD shared by every game: do not restyle it per game. Change it in `components-ui-html` for all games, and keep its behaviours (confirmations, social text, sound toggle, bet menu from server levels, space bar through `OnHotkey`). Social text lives in `components-ui-html/src/i18n/i18nDerived.ts`.
 
@@ -147,6 +153,8 @@ This is the one Kilara HUD shared by every game: do not restyle it per game. Cha
 ```sh
 pnpm install
 pnpm run dev --filter=lines          # needs RGS launch params for normal play; use Storybook otherwise
+./dev-<game>.sh                      # from the workspace root: a Kilara game with its local game server
+./dev-studio.sh                      # from the workspace root: Kilara Studio, port 3090
 (cd apps/lines && PUBLIC_CHROMATIC=true pnpm exec storybook dev -p 6001)
 pnpm run build --filter=lines        # static site in apps/lines/build (adapter-static, inline bundle)
 pnpm run build --filter=pixi-svelte  # after editing packages/pixi-svelte

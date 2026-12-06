@@ -1,6 +1,6 @@
 ---
 name: stake-engine-frontend
-description: Platform rules, RGS contract and approval requirements for building Stake Engine game frontends with this web-sdk (Svelte 5 + PixiJS + SvelteKit monorepo). Use this whenever you work in apps/* or packages/* of this repo — adding or changing book events, emitter events or Storybook stories, building UI controls (bet, autoplay, bonus buy, turbo, sound), touching authenticate/play/end-round/replay calls, bet levels, currency or win formatting, i18n or social-mode text, loaders, fonts, assets, app.html, or preparing/auditing a game for Stake Engine review — even when the user never says "Stake Engine" or "RGS". Skipping it is how games get rejected in review.
+description: Platform rules, RGS contract and approval requirements for building Stake Engine game frontends with this web-sdk (Svelte 5 + PixiJS + SvelteKit monorepo). Use this whenever you work in apps/* or packages/* of this repo — adding or changing book events, emitter events, Kilara Studio stages or Storybook stories, building UI controls (bet, autoplay, bonus buy, turbo, sound), touching authenticate/play/end-round/replay calls, bet levels, currency or win formatting, i18n or social-mode text, loaders, fonts, assets, app.html, or preparing/auditing a game for Stake Engine review — even when the user never says "Stake Engine" or "RGS". Skipping it is how games get rejected in review.
 ---
 
 # Stake Engine frontend
@@ -15,7 +15,7 @@ Most frontend mistakes here are not TypeScript errors — they compile, render, 
 | --- | --- |
 | Endpoints, number units, resume, end-round, replay contract | [references/rgs-contract.md](references/rgs-contract.md) |
 | Currency formats, sub-cent wins, languages, social-mode wording | [references/currency-and-i18n.md](references/currency-and-i18n.md) |
-| Package map, book/emitter event flow, adding a book event, Storybook, commands | [references/sdk-architecture.md](references/sdk-architecture.md) |
+| Package map, book/emitter event flow, adding a book event, testing (Kilara Studio, local game server, Storybook), a new game's opening, commands | [references/sdk-architecture.md](references/sdk-architecture.md) |
 | Every reviewer guideline (with IDs) and how to check it in code | [references/review-checklist.md](references/review-checklist.md) |
 | Sample-template defaults in *this* repo that fail review today | [references/known-gaps.md](references/known-gaps.md) |
 
@@ -48,18 +48,23 @@ Each of these maps to a reviewer guideline. The "why" matters: when a situation 
 **Player-facing text**
 - Every string goes through i18n with English fallback for unknown `lang` codes — no raw keys, `undefined`, `NaN` or placeholders on screen.
 - With `social=true`, no restricted word may appear anywhere a player can see it, including the replay, rules, errors, confirmations and mode names. "Bet", "Buy", "Total Bet" and "Paytable" are the classic misses. The full table is in the currency/i18n reference.
-- Currency display follows Engine's table (symbol, decimals, placement). Social `XGC`/`XSC`/`XEC` render as `10.00 GC` / `10.00 SC` with no `$`. Wins must show sub-cent amounts exactly; balance may stay at the currency's normal decimals.
+- Currency display follows Engine's table (symbol, decimals, placement). Social `XGC`/`XSC`/`XEC` render as `10.00 GC` / `10.00 SC` with no `$`. Wins must show sub-cent amounts exactly, every win total included (the replay's TOTAL WIN used the bet formatter until 0f70d3e); balance may stay at the currency's normal decimals.
 
 **Display, HTML and assets**
 - The build must be static and self-contained: no external fonts, CDNs, analytics or remote images at runtime (Engine's CSP blocks them and the console fills with errors). Ship assets in `static/` and reference them via `asset()` from `$app/paths`.
 - No Stake Engine loader, logo or splash at any point (launch, reload, replay). Sample SDK art, symbols, animations and audio must be replaced before publishing.
 - No page scroll at any size; disable double-tap zoom (`maximum-scale=1, user-scalable=no` in the viewport meta and/or `touch-action`). `width=device-width` alone fails.
 - Space bar triggers the bet button (listener on `window`, `preventDefault`), does nothing while a modal or menu is open or mid-animation, and goes through the same balance check as the button.
-- A visible control mutes **all** audio. Multi-win rounds count the win up to the final payout. Fast/turbo play must keep wins and symbols legible.
+- A visible control mutes **all** audio, including audio that loads after mount and sounds caught mid-fade (the shared `utils-sound` player missed both until aee6e2c; test AUDIO off once the game's audio has loaded and during a cross-fade). Multi-win rounds count the win up to the final payout. Fast/turbo play must keep wins and symbols legible.
+- Text that is `nowrap` or in a fixed box auto-fits with `fitText` (`components-ui-html/src/components/fitText.ts`) in all 17 languages, at the largest bet and a large balance; reviewers rejected prices running out of their cards (2026-11-23).
+
+**Kilara round and Pixi rules**
+- **Spin only after the round ends.** No queued spin: once the reels of a one-spin round are still the game sends `stopButtonDone` (`ButtonBetProvider` keeps the button muted and ignores presses until the round ends; a game that never sends it keeps the old behaviour), and the round's last handler waits for the win notice to fade before the round ends. Keeping a tail press to start the next round was called a bug by the user (2026-12-05). See `apps/floppy-lop/src/game/bookEventHandlerMap.ts`.
+- **Pixi layers.** pixi-svelte's `addToParent` (`packages/pixi-svelte/src/lib/context.svelte.ts`) tears down with a shallow `node.destroy()`, before the component's own clean-up, so children (rigs, texts, graphics) leak and a Rigby rig keeps updating on `PIXI.Ticker.shared`. Mount hand-built nodes with `addLayer` and free them with `destroyTree` (`apps/floppy-lop/src/game/layer.ts`; copy it to a new game). Pixi v8 `destroy({ children: true })` does not free a Graphics' own context; a bare `destroy()` does. Check for leaks by counting `PIXI.Ticker.shared` listeners across spins.
 
 ## How to work on common tasks
 
-**Adding or changing a math book event** — follow the step list in [sdk-architecture.md](references/sdk-architecture.md#adding-a-book-event): fixture data and a Storybook story first, then the `BookEvent` type, the handler in `bookEventHandlerMap.ts`, small typed emitter events in the owning component, and finally render the component in `Game.svelte`. Book events play strictly in sequence; never `Promise.all` across events. Await (`broadcastAsync`) anything the next step depends on. Update both base and bonus fixtures if the event appears in both. If the event carries state that must survive a reconnect, register it for the resume snapshot. Every event type math can emit needs a handler — when you touch fixtures, check for types the handler map is missing.
+**Adding or changing a math book event** — follow the step list in [sdk-architecture.md](references/sdk-architecture.md#adding-a-book-event): a way to play it first (a real book in the Kilara Studio scene, or fixtures and a story where the app still has Storybook), then the `BookEvent` type, the handler in `bookEventHandlerMap.ts`, small typed emitter events in the owning component, and finally render the component in `Game.svelte`. Book events play strictly in sequence; never `Promise.all` across events. Await (`broadcastAsync`) anything the next step depends on. Update both base and bonus fixtures if the event appears in both. If the event carries state that must survive a reconnect, register it for the resume snapshot. Every event type math can emit needs a handler — when you touch fixtures, check for types the handler map is missing.
 
 **Building or changing a UI control or bet mode** — check the bet, confirmation, balance, jurisdiction and social-wording rules above for every path the control can take (button, space bar, autoplay, bonus buy, mobile layout, replay UI). If the user asks for something a rule forbids (e.g. a one-click 100× buy), don't silently comply or silently refuse: build the closest compliant version and tell them which guideline forces the change.
 
@@ -71,7 +76,7 @@ Each of these maps to a reviewer guideline. The "why" matters: when a situation 
 
 ## Repo conventions
 
-- Node 24 (`.nvmrc`), pnpm workspaces (`workspace:*`), Turborepo tasks. Filter to one game: `pnpm run dev --filter=lines`, `pnpm run build --filter=lines`. Storybook: the apps' `storybook` script currently fails ("too many arguments"); from `apps/<game>` run `PUBLIC_CHROMATIC=true pnpm exec storybook dev -p <free port>` (keep `PUBLIC_CHROMATIC` so stories don't post `/bet/event`).
+- Node 24 (`.nvmrc`), pnpm workspaces (`workspace:*`), Turborepo tasks. Filter to one game: `pnpm run dev --filter=lines`, `pnpm run build --filter=lines`. A Kilara game runs with its local game server from the workspace root: `./dev-<game>.sh` (one HTTPS address, also for phones over Tailscale). Kilara Studio (`apps/studio`, `./dev-studio.sh`, port 3090) replaces Storybook for Kilara games: symbols, animations, and a Scene that plays real books through the game's `?studio` stage with no RGS (Floppy Lop and Pratala so far; add a new game in `apps/studio/games/<id>.js`). Floppy Lop and Keno Chain have no Storybook. Storybook, where an app still has it: its `storybook` script currently fails ("too many arguments"); from `apps/<game>` run `PUBLIC_CHROMATIC=true pnpm exec storybook dev -p <free port>` (keep `PUBLIC_CHROMATIC` so stories don't post `/bet/event`).
 - SvelteKit 3 / Svelte 5: runes (`$state`, `$derived`, `$props`, `$effect`), `asset()` from `$app/paths` for static files, `dev` from `$app/env`. Shared state lives in `packages/state-shared` (`stateBet`, `stateConfig`, `stateUi`, `stateReplay`, `stateUrlDerived`, …).
 - Components only receive emitter events while mounted (`subscribeOnMount`). Context (`eventEmitter`, layout, xstate, app) must be set before game components render — Storybook templates do this for you.
 - After changing `packages/pixi-svelte`, rebuild it (`pnpm run build --filter=pixi-svelte`); apps consume its build output.
@@ -80,6 +85,6 @@ Each of these maps to a reviewer guideline. The "why" matters: when a situation 
 ## Before you say it's done
 
 1. `pnpm run lint` and `pnpm run build --filter=<game>` pass (run lint/build for any package you touched).
-2. For visual or event work: the relevant Storybook story's Action resolves (an unresolved action means a promise/animation never finished), in the default 1200×675 viewport and the `stake mini player` 400×225 preset.
+2. For visual or event work: the event plays to its end in the Kilara Studio scene (phone, sideways, tablet and desktop side by side), and real rounds on `./dev-<game>.sh` (normal play and `replay=true`) show no console errors; headless checks with `tools/play` (set `KILARA_CHROME` to the installed Chrome while Playwright's own browser is missing). In an app with Storybook, the story's Action resolves (an unresolved action means a promise/animation never finished) at 1200×675 and the 400×225 `stake mini player`.
 3. Re-read your diff against the rules above for every path you touched: normal and replay, social and non-social, base and bonus mode, desktop and mobile.
 4. Say plainly what you could not verify (e.g. no live RGS session, no device test) instead of implying it works.

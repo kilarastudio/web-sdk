@@ -3,16 +3,19 @@
 Decisions that hold for every Kilara game, whatever its theme. A game's own look (palette, art
 style, characters) is in `apps/<game>/docs/style.md`. How the work is done is in
 [`game-workflow.md`](game-workflow.md). Rules that tools enforce are in the repo's `AGENTS.md`
-(square corners, the locked logo).
+(UI corners, the locked logo).
 
 ## The HUD
 
 - One HUD for every slot game (burst games: see The burst HUD), in HTML over the canvas (`packages/components-ui-html`). Clean and
   app-like: flat surfaces, no borders, no glow, one shadow level.
-- Colours: Kilau `#ffc53d` (gold), Malam `#0e1014` (near black), Kertas `#f3f4f6` (text),
-  Kabut `#8a92a0` (muted), Langit `#7ab8ff` (switched on). Kilau is kept for the Kilau dot, wins
-  and buying; Langit for something switched on or armed. The spin button stays neutral.
-- Square corners everywhere; only true circles are round (spin, dots, knobs, the dock's notch).
+- Colours: Kilau `#9b87ff` (violet, the brand accent since 2026-11-15), Emas `#ffc53d` (gold,
+  wins only), Malam `#0e1014` (near black), Kertas `#f3f4f6` (text), Kabut `#8a92a0` (muted),
+  Langit `#7ab8ff` (switched on). Kilau is kept for the Kilau dot, Buy Bonus and active toggles;
+  Langit for something switched on or armed. The spin button stays neutral: solid dark grey
+  (`--ui-spin-bg` `#23262c`). Tokens: `UiRoot.svelte` in `components-ui-html`.
+- Corners are 2px on screen (`--ui-corner`, since 2026-12-02); only true circles are round
+  (spin, dots, knobs, the dock's notch).
 - Buttons do not scale when pressed: the press shows in the content (the label or icon dips).
 - Phones have no dock: the controls float over the game. Text that stands on the game's art sits
   on a scrim (a fade to Malam from the screen's edge) and is lighter than Kabut, so it reads on

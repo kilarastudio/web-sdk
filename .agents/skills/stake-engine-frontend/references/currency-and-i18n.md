@@ -99,11 +99,19 @@ Both read `stateBet.currency`. Never format money with `toFixed(2)`, template st
 
 ## 5. Languages
 
-English is required; every other language is optional. Unsupported or missing `lang` → English, and a partial translation must fall back to English per key. No raw keys, `undefined`, `NaN`, `{placeholder}` or missing glyphs on screen — including rules and every modal. Localised images/sprites need the same fallback.
+For Engine, English is required and every other language is optional (Kilara translates all of them, below). Unsupported or missing `lang` → English, and a partial translation must fall back to English per key. No raw keys, `undefined`, `NaN`, `{placeholder}` or missing glyphs on screen — including rules and every modal. Localised images/sprites need the same fallback.
 
 Codes Engine may send: `ar, de, en, es, fi, fr, hi, id, ja, ko, pl, pt, ru, tr, zh, vi, da` (the SDK maps `br` → `pt`).
 
 SDK i18n: Lingui (`packages/config-lingui` for the supported `locales`), messages per package under `src/i18n/messagesMap`, accessed through each package's `i18nDerived.ts` (`stateI18nDerived.translate('KEY')`). Apps load messages via `LoadI18n` in `+layout.svelte`.
+
+**Kilara games** are translated into all 17 languages (studio decision, 2026-11-16), not English only.
+- Catalogs are TypeScript, one per language: the shared UI's in `packages/components-ui-html/src/i18n/locales/<lang>.ts`, a game's in `apps/<game>/src/i18n/locales/<lang>.ts`. The game's catalog is laid over the UI's, so it wins on a shared key.
+- The key is the English text: `translate('Free spins left: {count}', { count })`; mark text translated elsewhere with `i18nKey()` (`utils-shared/i18n`). Social play is always English.
+- How a game loads them differs. Pratala imports every catalog through `messagesMap` and `LoadI18n` (grey boxes such as Safe Job do the same with English only). Floppy Lop and Keno Chain keep only English in the page: `vite.config.js` writes `static/locales/<lang>.json` (UI catalog with the game's on top) at each build and dev start, that folder is git-ignored, and `src/i18n/language.ts` fetches the player's one file (English if it fails). Edit the `.ts` catalogs, never the `.json`.
+- `node tools/i18n/check.mjs` lists missing, unused and broken entries; run it before a commit. It skips an app with no `src/i18n/locales` folder, so check such a game by hand.
+- A game keeps a term list in `apps/<game>/docs/i18n.md` (Floppy Lop, Keno Chain): what stays English (mode and feature names) and the one word used for each game term.
+- Test currencies on the local game server: `POST /api/devtool/sessions/prepare` with `{sessionId, gameSlug, balance, currency}` (fiat and social codes only; bet levels stay USD-sized).
 
 ## 6. Social mode
 
