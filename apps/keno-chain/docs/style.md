@@ -114,7 +114,7 @@ can be taken back:
   off the tile of the hit that raised it, in the win colour, and fades (0.95 s).
 - The win show stands on the scene's own sea floor (kelp at the sides, coral low), darkened.
 - **After a blind second review the same night** (a separate reviewer who had not seen the first
-  review: frontend 5, "poor animations" from two reviewers; `reports/review/keno-chain-2026-12-01/blind`):
+  review: frontend 5, "poor animations" from two reviewers; `reports/review/keno-chain-2026-12-01/blind6`):
   - The result is a slim plate on the board's top edge, over the draw row, so it never covers a
     number. A win of 10 times the cost or more is counted in the middle of the board first, then
     docks there too.
