@@ -13,8 +13,13 @@ tools/rigby/setup.sh
 ```
 
 Fetches the Rigby2D editor to `<workspace>/tools/rigby2d` (next to `web-sdk`, about 1 GB with its
-packages; `RIGBY_HOME` points elsewhere) and fills the viewer's `lib/`. `tools/rigby/rigby` then
-runs the editor's command-line tool from anywhere: `tools/rigby/rigby inspect X.rigby`.
+packages; `RIGBY_HOME` points elsewhere), puts it on the pinned commit (`COMMIT` in `setup.sh`),
+builds its Pixi runtime and fills the viewer's `lib/`. `tools/rigby/rigby` then runs the editor's
+command-line tool from anywhere: `tools/rigby/rigby inspect X.rigby`.
+
+Do not `git pull` the editor: builds are only byte-identical on one commit. To update it, change
+`COMMIT` (and `VERSION` if `package.json` changed) in `setup.sh`, run it again, rebuild
+`output/floppy-lop/rig/rabbit-parts` and compare with the old build before using it.
 
 ## A character folder
 
