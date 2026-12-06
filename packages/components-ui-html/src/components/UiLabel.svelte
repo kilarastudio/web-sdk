@@ -31,25 +31,45 @@
 	const ROLL_STAGGER_MS = 22;
 
 	// the last digit moves first and the change runs leftward, like a counter settling
-	const rollIn = (node: HTMLElement, shown: { char: string; place: number }) => ({
-		update(next: { char: string; place: number }) {
-			if (next.char === shown.char) return;
-			shown = next;
-			if (!props.roll || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-			node.animate(
-				[
-					{ transform: `translateY(${props.roll * 0.45}em)`, opacity: 0 },
-					{ transform: 'none', opacity: 1 },
-				],
-				{
-					duration: ROLL_MS,
-					delay: Math.min(next.place - 1, 8) * ROLL_STAGGER_MS,
-					easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
-					fill: 'backwards',
-				},
-			);
-		},
-	});
+	// A roll must never cost the amount a digit. A roll the browser did not finish drawing once
+	// left the first digit unseen (a balance of 661,00 read as 61,00), so: the digit is only
+	// dimmed while it waits and rolls, never hidden; a timer takes every roll off the digit once
+	// its time is up, finished or not, which leaves the plain digit; and a new roll replaces the
+	// one before it.
+	const ROLL_FROM_OPACITY = 0.25;
+
+	const rollIn = (node: HTMLElement, shown: { char: string; place: number }) => {
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const clear = () => {
+			clearTimeout(timer);
+			timer = undefined;
+			node.getAnimations().forEach((animation) => animation.cancel());
+		};
+
+		return {
+			update(next: { char: string; place: number }) {
+				if (next.char === shown.char) return;
+				shown = next;
+				clear();
+				if (!props.roll || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+				const delay = Math.min(next.place - 1, 8) * ROLL_STAGGER_MS;
+				node.animate(
+					[
+						{ transform: `translateY(${props.roll * 0.45}em)`, opacity: ROLL_FROM_OPACITY },
+						{ transform: 'none', opacity: 1 },
+					],
+					{
+						duration: ROLL_MS,
+						delay,
+						easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+						fill: 'backwards',
+					},
+				);
+				timer = setTimeout(clear, delay + ROLL_MS + 120);
+			},
+			destroy: clear,
+		};
+	};
 </script>
 
 <!-- the layout aligns stacked labels with --ui-label-align (start, center or end) -->
