@@ -5,7 +5,7 @@
 	import config from '../game/config';
 	import { MODES, modeWords } from '../game/betModeMeta';
 
-	// The rules, as the math implements them (math-sdk/games/vault_job/readme.txt). Costs, the
+	// The rules, as the math implements them (math-sdk/games/safe_job/readme.txt). Costs, the
 	// top prize and the return come from the game's config, and what each mode does from the mode
 	// table, not from this text.
 	const t = stateI18nDerived.translate;
@@ -26,7 +26,7 @@
 			title: t('HOW TO WIN'),
 			lines: [
 				t(
-					'5 reels, 4 rows, 20 fixed lines. A line pays for 3, 4 or 5 like symbols from the leftmost reel. Only the highest win per line is paid; wins on different lines are added.',
+					'5 reels, 5 rows, 15 fixed lines. A line pays for 3, 4 or 5 like symbols from the leftmost reel. Only the highest win per line is paid; wins on different lines are added.',
 				),
 				t('Lines (row per reel, 1 = top): {lines}.', { lines: lineList }),
 			],
@@ -44,7 +44,7 @@
 					"A line made only of crew pays as H1. When a line starts with crew followed by a paying symbol, it pays whichever is higher: the paying symbol's line or the crew-only line.",
 				),
 				t('DRIVER (D) carries ×2.'),
-				t('SAFECRACKER (S) carries ×2 in the base game.'),
+				t('SAFECRACKER (S) lands in the base game showing ×2, ×3 or ×5.'),
 				t(
 					'MUSCLE (M) carries ×1 and fills its whole reel with Muscle wilds when it lands. Cells holding a scatter or another crew member keep them.',
 				),
@@ -59,16 +59,24 @@
 		{
 			title: t('THE JOB'),
 			lines: [
-				t('3, 4 or 5 scatters in the base game award 10, 12 or 15 free spins.'),
-				t('THE JOB always starts with a Safecracker at ×1 on a random cell of reel 2.'),
+				t(
+					'3, 4 or 5 scatters in the base game start THE JOB with 10 free spins. The number of scatters is its tier.',
+				),
+				t('3 scatters, THE JOB: a Safecracker at ×1 on reel 2.'),
+				t('4 scatters, INSIDE JOB: that Safecracker and a second one at ×2 on reel 2.'),
+				t('5 scatters, THE HEIST: that Safecracker and two more at ×5 on reel 2.'),
+				t('The starting Safecrackers take random cells among the three middle rows of reel 2.'),
 				t(
 					'Drivers and Safecrackers that land in THE JOB are sticky for the rest of the feature. Muscles and Hackers act only on the spin they land, as in the base game.',
 				),
 				t(
-					'In THE JOB a Safecracker carries ×1 when it lands, and every time it is on a winning line it climbs one step of its ladder after the spin is paid: 1, 2, 3, 5, 8, 12, 20, 30, 50, 80, 120, 200, 300, 500, 1,000 (top).',
+					'In THE JOB a Safecracker carries ×1 when it lands, and every time it is on a winning line it climbs one step of its ladder after the spin is paid: 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 100, 150, 250, 500, 1,000 (top).',
 				),
 				t(
 					'Before every free spin each sticky Driver drives one reel to the left, keeping its row and its ×2. It passes over cells other sticky crew hold. A Driver on reel 1 drives off the board.',
+				),
+				t(
+					'THE GETAWAY: every Driver that drives off lifts every Safecracker on the board two steps up the ladder, before the reels spin.',
 				),
 				t('Sticky crew cover whatever the reels show in their cells.'),
 				t('Every scatter that lands during THE JOB adds one free spin.'),
@@ -79,10 +87,10 @@
 			lines: [
 				social
 					? t(
-							"A feature round's opening board shows exactly 3 scatters; its own line wins are paid.",
+							"A feature round's opening board shows its tier's scatters (3, 4 or 5); its own line wins are paid.",
 						)
 					: t(
-							"A bought round's opening board shows exactly 3 scatters; its own line wins are paid.",
+							"A bought round's opening board shows its tier's scatters (3, 4 or 5); its own line wins are paid.",
 						),
 			],
 		},

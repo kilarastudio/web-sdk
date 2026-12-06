@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { dev } from '$app/environment';
 
 	import { EnablePixiExtension } from 'components-pixi';
 	import { EnableHotkey } from 'components-shared';
@@ -31,12 +32,16 @@
 	import Transition from './Transition.svelte';
 	import PayTable from './PayTable.svelte';
 	import GameRules from './GameRules.svelte';
+	import MotionBench from './MotionBench.svelte';
 
 	// Grey box: the whole game with squares and words in place of art. Every screen and every
 	// mode plays from the math's books; nothing here is meant to be kept as a look.
 	const context = getContext();
 
 	stateMeta.betModeMeta = betModeMeta(stateUrlDerived.social());
+
+	// the crew's motion test: dev server only, with ?bench in the link
+	const bench = dev && new URLSearchParams(window.location.search).has('bench');
 
 	onMount(() => (context.stateLayout.showLoadingScreen = true));
 
@@ -92,7 +97,7 @@
 {#if !context.stateLayout.showLoadingScreen}
 	<UI>
 		{#snippet gameName()}
-			<UiGameName name="THE VAULT JOB" />
+			<UiGameName name="SAFE JOB" />
 		{/snippet}
 	</UI>
 {/if}
@@ -108,3 +113,7 @@
 		<GameVersion version={gameVersion} />
 	{/snippet}
 </Modals>
+
+{#if bench && !context.stateLayout.showLoadingScreen}
+	<MotionBench />
+{/if}

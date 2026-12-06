@@ -25,6 +25,7 @@ const BOOK_EVENT_TYPES_TO_RESERVE_FOR_SNAPSHOT = [
 	'setTotalWin',
 	'crewStart',
 	'crewMove',
+	'crewGetaway',
 	'crewBoard',
 	'crewUpgrade',
 ];

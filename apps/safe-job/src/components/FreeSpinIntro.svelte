@@ -2,7 +2,7 @@
 	export type EmitterEventFreeSpinIntro =
 		| { type: 'freeSpinIntroShow' }
 		| { type: 'freeSpinIntroHide' }
-		| { type: 'freeSpinIntroUpdate'; totalFreeSpins: number; crew: string };
+		| { type: 'freeSpinIntroUpdate'; totalFreeSpins: number; crew: string; scatters: number };
 </script>
 
 <script lang="ts">
@@ -24,6 +24,9 @@
 	let show = $state(false);
 	let freeSpins = $state(0);
 	let crew = $state('');
+	// the tier, by the scatters that started it
+	let title = $state('THE JOB');
+	const TITLES: Record<number, string> = { 3: 'THE JOB', 4: 'INSIDE JOB', 5: 'THE HEIST' };
 	let oncomplete = $state(() => {});
 
 	context.eventEmitter.subscribeOnMount({
@@ -32,6 +35,7 @@
 		freeSpinIntroUpdate: async (emitterEvent) => {
 			freeSpins = emitterEvent.totalFreeSpins;
 			crew = emitterEvent.crew;
+			title = TITLES[emitterEvent.scatters] ?? 'THE JOB';
 			await waitForResolve((resolve) => (oncomplete = resolve));
 		},
 	});
@@ -48,7 +52,7 @@
 			<Text
 				anchor={0.5}
 				y={-110}
-				text="THE JOB"
+				text={title}
 				style={{ fontFamily: FONT, fontSize: 110, fontWeight: '800', fill: GREY.text }}
 			/>
 			<Text

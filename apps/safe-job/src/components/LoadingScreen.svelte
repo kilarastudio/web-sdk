@@ -24,7 +24,7 @@
 		anchor={0.5}
 		x={center.x}
 		y={center.y - 40}
-		text="THE VAULT JOB"
+		text="SAFE JOB"
 		style={{ fontFamily: FONT, fontSize: 84, fontWeight: '800', fill: GREY.text }}
 	/>
 	<Text

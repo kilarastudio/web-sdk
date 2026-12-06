@@ -85,7 +85,7 @@ type BookEventWincap = {
 	amount: number;
 };
 
-// the crew (math-sdk/games/vault_job/readme.txt, "Events")
+// the crew (math-sdk/games/safe_job/readme.txt, "Events")
 export type CrewMember = {
 	cell: Position;
 	crew: CrewName;
@@ -103,6 +103,13 @@ type BookEventCrewMove = {
 	index: number;
 	type: 'crewMove';
 	moves: { from: Position; to: Position | null; multiplier: number }[];
+};
+
+type BookEventCrewGetaway = {
+	index: number;
+	type: 'crewGetaway';
+	drivers: number;
+	upgrades: { cell: Position; multiplier: number }[];
 };
 
 type BookEventCrewExpand = {
@@ -150,6 +157,7 @@ export type BookEvent =
 	| BookEventWincap
 	| BookEventCrewStart
 	| BookEventCrewMove
+	| BookEventCrewGetaway
 	| BookEventCrewExpand
 	| BookEventCrewHack
 	| BookEventCrewBoard

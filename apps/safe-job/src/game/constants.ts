@@ -11,7 +11,7 @@ const PAYING: SymbolName[] = ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4'];
 // The board shown before the first spin (a padding symbol above and below every reel). Reel 1
 // only holds even steps of the list and reel 2 only odd ones, so no line can win.
 export const INITIAL_BOARD: RawSymbol[][] = _.range(5).map((reel) =>
-	_.range(6).map((row) => ({ name: PAYING[(reel * 3 + row * 2) % PAYING.length] })),
+	_.range(7).map((row) => ({ name: PAYING[(reel * 3 + row * 2) % PAYING.length] })),
 );
 
 export const BOARD_DIMENSIONS = { x: INITIAL_BOARD.length, y: INITIAL_BOARD[0].length - 2 };
@@ -70,13 +70,17 @@ export type CrewName = (typeof CREW)[number];
 export const isCrew = (name: string): name is CrewName =>
 	(CREW as readonly string[]).includes(name);
 
-// The crew's letters on the board and their names in the menus (math-sdk/games/vault_job/readme.txt).
+// The crew's letters on the board and their names in the menus (math-sdk/games/safe_job/readme.txt).
 export const CREW_LOOK: Record<CrewName, { letter: string; name: string }> = {
 	WD: { letter: 'D', name: 'DRIVER' },
 	WC: { letter: 'S', name: 'SAFECRACKER' },
 	WM: { letter: 'M', name: 'MUSCLE' },
 	WH: { letter: 'H', name: 'HACKER' },
 };
+
+// The Safecracker's ladder in The Job (math-sdk/games/safe_job/game_config.py); the board shows a
+// climb one step at a time.
+export const LADDER = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 100, 150, 250, 500, 1000];
 
 export const SYMBOL_LOOK: Record<
 	SymbolName,

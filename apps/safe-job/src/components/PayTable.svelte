@@ -19,8 +19,8 @@
 			.toReversed();
 
 	const CREW = [
-		{ symbol: 'WD', text: 'Carries ×2. In THE JOB it is sticky and drives one reel to the left before every free spin.' }, // prettier-ignore
-		{ symbol: 'WC', text: 'Carries ×2. In THE JOB it lands at ×1, is sticky and climbs its ladder every time it is on a winning line.' }, // prettier-ignore
+		{ symbol: 'WD', text: 'Carries ×2. In THE JOB it is sticky and drives one reel to the left before every free spin. When it drives off, every Safecracker climbs two steps.' }, // prettier-ignore
+		{ symbol: 'WC', text: 'Lands showing ×2, ×3 or ×5. In THE JOB it lands at ×1, is sticky and climbs its ladder every time it is on a winning line.' }, // prettier-ignore
 		{ symbol: 'WM', text: 'Carries ×1 and fills its whole reel with Muscle wilds when it lands.' }, // prettier-ignore
 		{ symbol: 'WH', text: 'Copies the highest multiplier any other crew member on the board carries, ×2 at least.' }, // prettier-ignore
 	] as const;
@@ -29,7 +29,7 @@
 <UiInfoSection>
 	<p>
 		{translate(
-			'20 lines. A line pays for 3, 4 or 5 like symbols from the leftmost reel. Only the highest win per line is paid.',
+			'15 lines. A line pays for 3, 4 or 5 like symbols from the leftmost reel. Only the highest win per line is paid.',
 		)}
 		{translate(
 			social
@@ -51,7 +51,7 @@
 	<UiPayCard image={greyPicture('S')}>
 		<p>
 			<strong>{translate('SCATTER')}</strong>: {translate(
-				'3, 4 or 5 anywhere start THE JOB with 10, 12 or 15 free spins.',
+				'3, 4 or 5 anywhere start THE JOB, INSIDE JOB or THE HEIST with 10 free spins.',
 			)}
 		</p>
 		<p>{translate('Every scatter during THE JOB adds one free spin.')}</p>

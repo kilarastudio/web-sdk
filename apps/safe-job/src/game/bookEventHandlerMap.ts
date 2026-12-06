@@ -58,6 +58,7 @@ const startJob = async (bookEvent: BookEventOfType<'freeSpinTrigger'>, bookEvent
 		type: 'freeSpinIntroUpdate',
 		totalFreeSpins: bookEvent.totalFs,
 		crew: crewStart ? describeCrew(crewStart.crew) : '',
+		scatters: bookEvent.positions.length,
 	});
 	stateGame.gameType = 'freegame';
 	eventEmitter.broadcast({ type: 'freeSpinIntroHide' });
@@ -87,6 +88,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			paddingBoard: config.paddingReels[bookEvent.gameType] as RawSymbol[][],
 		});
 		eventEmitter.broadcast({ type: 'soundScatterCounterClear' });
+		// crew that landed with the reels join the crew layer
+		eventEmitter.broadcast({ type: 'crewLand' });
 	},
 	crewStart: async (bookEvent: BookEventOfType<'crewStart'>) => {
 		await eventEmitter.broadcastAsync({
@@ -97,6 +100,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	crewMove: async (bookEvent: BookEventOfType<'crewMove'>) => {
 		eventEmitter.broadcast({ type: 'bannerShow', text: t('DRIVERS DRIVE') });
 		await eventEmitter.broadcastAsync({ type: 'crewDrive', moves: bookEvent.moves });
+	},
+	crewGetaway: async (bookEvent: BookEventOfType<'crewGetaway'>) => {
+		// a Driver drove off: every Safecracker climbs two steps before the reels spin
+		eventEmitter.broadcast({ type: 'bannerShow', text: t('GETAWAY: SAFECRACKERS CLIMB') });
+		await eventEmitter.broadcastAsync({ type: 'crewGetaway', changes: bookEvent.upgrades });
 	},
 	crewExpand: async (bookEvent: BookEventOfType<'crewExpand'>) => {
 		eventEmitter.broadcast({ type: 'bannerShow', text: t('MUSCLE FILLS THE REEL') });
@@ -110,7 +118,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			type: 'bannerShow',
 			text: t('HACKER COPIES ×{multiplier}', { multiplier: bookEvent.hacks[0]?.multiplier ?? 2 }),
 		});
-		await eventEmitter.broadcastAsync({ type: 'crewMultiply', changes: bookEvent.hacks });
+		await eventEmitter.broadcastAsync({ type: 'crewHack', changes: bookEvent.hacks });
 	},
 	crewBoard: async (bookEvent: BookEventOfType<'crewBoard'>) => {
 		// what the math pays the lines with: the crew layer shows exactly this
@@ -118,7 +126,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	crewUpgrade: async (bookEvent: BookEventOfType<'crewUpgrade'>) => {
 		eventEmitter.broadcast({ type: 'bannerShow', text: t('SAFECRACKERS CLIMB') });
-		await eventEmitter.broadcastAsync({ type: 'crewMultiply', changes: bookEvent.upgrades });
+		await eventEmitter.broadcastAsync({ type: 'crewClimb', changes: bookEvent.upgrades });
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
@@ -222,7 +230,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				crew = event.crew.map((member) => ({ ...member, sticky: true }));
 			} else if (event.type === 'crewBoard') {
 				crew = event.crew.filter((member) => member.sticky).map((member) => ({ ...member }));
-			} else if (event.type === 'crewUpgrade') {
+			} else if (event.type === 'crewUpgrade' || event.type === 'crewGetaway') {
 				for (const upgrade of event.upgrades) {
 					const member = crew.find((m) => at(m.cell) === at(upgrade.cell));
 					if (member) member.multiplier = upgrade.multiplier;

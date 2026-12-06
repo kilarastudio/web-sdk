@@ -11,7 +11,7 @@
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE, BOARD_SIZES, BOARD_DIMENSIONS, GREY } from '../game/constants';
 
-	// Grey box: the board is a dark panel with its 20 cells marked. In The Job its edge is white.
+	// Grey box: the board is a dark panel with its cells marked. In The Job its edge is white.
 	const context = getContext();
 	const EDGE = 6;
 	let feature = $state(false);
