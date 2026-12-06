@@ -1,12 +1,14 @@
 # How a Kilara game gets built
 
-The workflow used for the first release game (Pratala, `apps/pratala`), written so the
-next game can follow it whatever its theme or art style. It says how the work is done. What a game
-should look and feel like is kept apart from it:
+The workflow used for the first release games (Pratala, `apps/pratala`; Floppy Lop,
+`apps/floppy-lop`), written so the next game can follow it whatever its theme or art style. It
+says how the work is done. What a game should look and feel like is kept apart from it:
 
 - [`style-kilara.md`](style-kilara.md): what every Kilara game shares (HUD, menus, motion and
   sound principles).
 - `apps/<game>/docs/style.md`: one game's own theme, palette and art decisions.
+- The art path the game uses: [`art-cartoon.md`](art-cartoon.md), [`art-pixel.md`](art-pixel.md)
+  or [`art-3d.md`](art-3d.md): how its art is made.
 
 A new game copies the workflow, keeps the studio style, and writes its own game style.
 
@@ -25,14 +27,13 @@ A new game copies the workflow, keeps the studio style, and writes its own game 
 
 1. **Research and theme.** Research first when the question is open (a report with sources).
    Offer three themes and judge them as a player would, not as a developer. The user picks.
-2. **Lock the look before making anything.** One palette, one pixel density (or the style's
-   equivalent), light direction, outline, and the symbol table (each symbol's hue, value and
-   silhouette; see "Reel symbols" in `style-kilara.md`). Write it into the game's `style.md`.
-   Everything made later is checked against it.
-3. **Decide what is drawn by code and what is generated.** In Pratala: symbols, board,
-   panels, particles and effects are drawn and animated by code; backgrounds, the character and
-   the font come from an image model; all sound from a sound model. Code-drawn art is exact,
-   cheap to change and animates freely; generated art carries detail code cannot.
+2. **Choose the art path** with the user (see "Art paths" below) and write it into the game's
+   `style.md`. The path decides how symbols, character, background and their animation are made.
+   Sound comes from a sound model on every path.
+3. **Lock the look before making anything.** One palette, light direction, the path's own locks
+   (pixel density and outline; outline and shadow rule; the Blender studio), and the symbol table
+   (each symbol's hue, value and silhouette; see "Reel symbols" in `style-kilara.md`). Write it
+   into the game's `style.md`. Everything made later is checked against it.
 4. **Build the game end to end, thin.** Loading, welcome screen (features), base game, every
    mode, bonus, big wins, replay. Platform rules come first (`.agents/skills/stake-engine-frontend`).
 5. **Make it feel good, one layer at a time**, in this order, each shown to the user before the
@@ -42,21 +43,31 @@ A new game copies the workflow, keeps the studio style, and writes its own game 
 6. **Menus and the rest of the UI** through the shared parts (`packages/components-ui-html`).
 7. **Commit in parts** when the user asks, straight to `main`.
 
+## Art paths
+
+Each game picks one path for its art, decided with the user in stage 3. A path says how symbols,
+character, background, font and their animation are made, and what each costs. A game may borrow
+one piece from another path (a pixel game's backgrounds are generated, then locked to its grid),
+but the reels and the board follow one path so the set looks like one hand made it.
+
+| Path                                          | Look                                            | Built first for | Status                                    |
+| --------------------------------------------- | ----------------------------------------------- | --------------- | ----------------------------------------- |
+| [Cartoon from an image model](art-cartoon.md) | Flat cartoon, one even outline, one shadow tone | Floppy Lop      | In use                                    |
+| [Pixel art](art-pixel.md)                     | Fixed palette and grid, mostly drawn by code    | Pratala         | Not the default since 4 December 2026     |
+| [Modelled in 3D (Blender)](art-3d.md)         | Stylized 3D render, no outline                  | (H3 test only)  | Agreed 4 December 2026; kit not built yet |
+
 ## Making assets
 
-- **Code-drawn art** lives in `apps/<game>/src/pixel` (palette, canvas, shapes, drawings,
-  textures). It has no DOM or Pixi dependency, so `node scripts/pixel-preview.ts` renders review
-  sheets without a browser. Draw, render the sheet, look at it, repeat.
+What holds on every path:
+
 - **Prompts for generated images** forbid the shine cliché in so many words ("no sparkles, no
   twinkle stars, no plus-shaped glints, no lens flare, no floating light specks, no glow") and
   avoid words that call it up (glowing, shiny, glint, sparkling); gems are described by their
   facets. Check every result for it before showing it.
 - **Generated images**: generate a key image first and get it approved; make everything else from
-  it, with region-locked edits so only the part that should change can change. Then lock the
-  result to the palette and grid (`tools/play/pixelize.py`). Check each frame against the key:
-  parts that should not move must be pixel-identical; open the frames enlarged and look.
-  Raw generations, logs and review sheets stay outside the repo; only the shipped files go in
-  `apps/<game>/static/assets`.
+  it as edits of an approved drawing, so only the part that should change can change.
+- **Raw material stays outside the repo**: generations, renders, logs and review sheets go in the
+  workspace's `output/<game>`; only the shipped files go in `apps/<game>/static/assets`.
 - **Sound**: generate two or three takes per sound, pick by measurement (onset, length, spectrum,
   loudness) and say that nobody has listened. One audio sprite per game. Derive families by
   pitch (a rising scale for steps) instead of generating each. Keep the lossless processed clips
@@ -106,13 +117,16 @@ The user's reactions are short and about feel ("stiff", "like jelly", "looks lik
 
 ## What goes where
 
-| Thing                                                  | Place                                              |
-| ------------------------------------------------------ | -------------------------------------------------- |
-| Game code, code-drawn art, shipped assets              | `apps/<game>`                                      |
-| The game's palette                                     | `apps/<game>/art/palette.txt`                      |
-| The game's style decisions                             | `apps/<game>/docs/style.md`                        |
-| Shared HUD, menus and their parts                      | `packages/components-ui-html`                      |
-| Studio style                                           | `docs/kilara/style-kilara.md`                      |
-| Play tools                                             | `tools/play`                                       |
-| Skeleton animation (Rigby2D): build, viewer, checks    | `tools/rigby`                                      |
-| Raw generations, takes, review sheets, asset pipelines | outside the repo (the workspace's `output/<game>`) |
+| Thing                                                  | Place                                                     |
+| ------------------------------------------------------ | --------------------------------------------------------- |
+| Game code, code-drawn art, shipped assets              | `apps/<game>`                                             |
+| The game's palette                                     | `apps/<game>/art/palette.txt`                             |
+| The game's style decisions                             | `apps/<game>/docs/style.md`                               |
+| Shared HUD, menus and their parts                      | `packages/components-ui-html`                             |
+| Studio style                                           | `docs/kilara/style-kilara.md`                             |
+| Play tools                                             | `tools/play`                                              |
+| Skeleton animation (Rigby2D): build, viewer, checks    | `tools/rigby`                                             |
+| How art is made, per path                              | `docs/kilara/art-cartoon.md`, `art-pixel.md`, `art-3d.md` |
+| Blender kit for modelled art (planned)                 | `tools/blender`                                           |
+| A game's Blender studio and symbol scripts             | the workspace's `output/<game>/blender`                   |
+| Raw generations, takes, review sheets, asset pipelines | outside the repo (the workspace's `output/<game>`)        |

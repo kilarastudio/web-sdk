@@ -97,8 +97,10 @@ reads as low effort, which costs the studio's name, not just the game.
 
 - Motion is continuous and time-based. No held poses "on twos" for things that move through
   space; stepping is only for frame-sequence art.
-- Reel symbols are solid objects. They never squash, stretch or wobble. They move, turn and grow
-  uniformly.
+- Whether reel symbols give is decided per game, by what they are made of (user, 2026-12-04).
+  In Pratala they are solid objects: they never squash, stretch or wobble; they move, turn and
+  grow uniformly. In Floppy Lop they are soft and may squash and stretch, with one soft swing.
+  Ask for a new game.
 - A symbol's way into place is one curve with no jump in speed: from rest, gathering speed,
   slowing in. No hard stop followed by a bounce.
 - Columns land one at a time, 200 ms apart; an anticipated column lands about 1 s after the one

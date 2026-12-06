@@ -4,7 +4,7 @@ This game's own look and feel. What it shares with every Kilara game is in
 `docs/kilara/style-kilara.md`; how it is built is in `docs/kilara/game-workflow.md`.
 
 Status 2026-11-25: the math is finished (`math-sdk/games/going_once`) and the game exists as a
-**grey box** (`apps/going-once`, built from the Vault Job grey box, itself from the SDK's lines
+**grey box** (`apps/going-once`, built from the Safe Job grey box, itself from the SDK's lines
 sample): every screen and every mode plays from the math's books with squares and words in place
 of art. Nothing in the grey box is a decision about the look; theme, art style, palette and sound
 are all still open.
