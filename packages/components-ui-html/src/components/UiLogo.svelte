@@ -14,11 +14,8 @@
 <style lang="scss">
 	.ui-logo {
 		display: block;
-		/*
-			the height includes the dot, which rises above the letters; 1.75em keeps the x-height
-			where the previous wordmark had it, and below 17px the dot stops reading as a light
-		*/
-		height: max(17px, 1.75em);
+		/* scales down cleanly on compact popout viewports (400×225) so the board stays large */
+		height: max(10px, 1.45em);
 		width: auto;
 	}
 

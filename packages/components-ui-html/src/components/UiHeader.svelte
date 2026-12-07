@@ -42,13 +42,13 @@
 		justify-content: space-between;
 		/* the logo sits on the game name's baseline */
 		align-items: baseline;
-		gap: 1rem;
-		padding: 0.5em 0.9em;
+		gap: 0.8rem;
+		padding: 0.3em 0.7em;
 		color: var(--ui-text-on-art);
-		font-size: clamp(10px, 1.8vmin, 15px);
+		font-size: clamp(7px, 1.45vmin, 13px);
 		font-weight: 600;
-		letter-spacing: 0.06em;
-		line-height: 1.4;
+		letter-spacing: 0.05em;
+		line-height: 1.15;
 		text-transform: uppercase;
 		white-space: nowrap;
 		pointer-events: none;
@@ -60,9 +60,9 @@
 		top: 0;
 		left: 0;
 		right: 0;
-		/* about three header heights: dark enough behind the text, gone well before the board */
-		height: 7em;
-		font-size: clamp(10px, 1.8vmin, 15px);
+		/* slim top band behind the header text, fading out well before the board */
+		height: 4.2em;
+		font-size: clamp(7px, 1.45vmin, 13px);
 		/* eased stops, so the band has no edge the eye can find */
 		background: linear-gradient(
 			to bottom,
