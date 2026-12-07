@@ -1,7 +1,0 @@
-bg_tall_flop.webp
-size: 2048, 4096
-filter: Linear, Linear
-hammock
-bounds: 809, 2, 952, 468
-tree
-bounds: 2, 2, 805, 2753

@@ -10,7 +10,7 @@ import { playBookEvent } from './utils';
 import { wait } from './motion';
 import { winLevelFor, winLevelMap } from './winLevelMap';
 import { stateGame } from './stateGame.svelte';
-import { landSpin, reelView, settleReels } from './reels.svelte';
+import { clearBoard, landSpin, reelView, settleReels } from './reels.svelte';
 import {
 	flopRabbit,
 	placeSleepers,
@@ -53,8 +53,9 @@ const price = () => {
 	const mode = stateBetDerived.activeBetMode();
 	return mode?.type === 'buy' ? BET * mode.costMultiplier : 0;
 };
+const reachedBy = (amount: number) => winLevelFor({ amount, bet: stake(), maxWin: MAX_WIN });
 const levelOf = (amount: number) => {
-	const level = winLevelFor({ amount, bet: stake(), maxWin: MAX_WIN });
+	const level = reachedBy(amount);
 	return level.type === 'big' && amount <= price() ? SMALL_TOP : level;
 };
 
@@ -75,10 +76,23 @@ const COUNT_AFTER_MS = 200;
 // and BigWinScene are gone sooner): a base round ends only when it has gone, so the next spin
 // cannot start under it (user, 2026-12-05)
 const WIN_LEAVE_MS = 400;
-// In Flop Time every spin's win shows as a small win, however big (user, 2026-12-03: a big screen
-// after nearly every free spin was too many; Pragmatic's way): the big screen is the outro's,
-// for the feature's total. SMALL_TOP is the largest small win.
+// In Flop Time the feature goes on (user, 2026-12-03: a big screen after nearly every free spin
+// was too many; Pragmatic's way), but a big spin is not passed over either (2026-12-07: the
+// reviewers saw big wins in Flop Time as a floating number). Two tiers, set from the books
+// weighted by the lookup tables (2026-12-07; winning free spins a session in Flop Time /
+// Snuggle / Fluffle: 10x and more 1.9 / 3.7 / 6.0, 75x and more 0.23 / 0.78 / 2.9, 250x and
+// more 0.06 / 0.18 / 0.92):
+// - BIG, SUPER and MEGA are celebrated on the board: the level's name drops in over the amount
+//   with a burst of stuffing, nothing dims and nothing waits (shown as SMALL_TOP, the largest
+//   small win, with the level it reached as `named`);
+// - EPIC and MAX get the big win scene, climbing quickly: under one a session in every mode. (A
+//   cut at MEGA would put about three scenes into every Fluffle session.)
+// A free spin's level counts from the base bet also in a bought feature: a 48x spin is a big
+// spin whatever the feature cost, and bought features are what a reviewer plays. Only the scene
+// keeps the price's rule: a spin that pays less than the feature cost is named, not staged.
+// The feature's total gets the scene at any big level (the outro).
 const SMALL_TOP = winLevelMap[5];
+const SCENE_FROM = winLevelMap[9].level;
 
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
@@ -101,6 +115,13 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			if (event.cells[0].reel < reel && board[reel]?.[row])
 				board[reel][row] = { ...board[reel][row], left: true };
 		}
+		// a sleeper lies where the book's board has its rabbit: only the sleeper is drawn
+		board.forEach((reel, reelIndex) =>
+			reel.forEach((symbol, index) => {
+				if (symbol.name === 'W' && (stateGame.covers[`${reelIndex}:${index - 1}`] ?? 0) > 0)
+					reel[index] = { ...symbol, under: true };
+			}),
+		);
 		beginSpin();
 		await landSpin({
 			board,
@@ -170,12 +191,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		sfx(bookEvent.wins.some((win) => win.symbol.startsWith('H')) ? 'sfx_win_high' : 'sfx_win_low');
 		void winRabbits(crossed, cells);
 		// the win's motion plays on under its amount (setWin, next)
-		ringing = ringWin(cells, { big });
+		// each winning line, from its left end: a thread is sewn along it as the win lights
+		const lines = bookEvent.wins.map((win) => _.sortBy(win.positions.map(toCell), 'reel'));
+		ringing = ringWin(cells, { big, lines });
 	},
 	setWin: async (bookEvent: BookEventOfType<'setWin'>) => {
 		const feature = stateGame.gameType === 'freegame';
-		const won = levelOf(bookEvent.amount);
-		const level = feature && won.type === 'big' ? SMALL_TOP : won;
+		const won = feature ? reachedBy(bookEvent.amount) : levelOf(bookEvent.amount);
+		const staged = !feature || (won.level >= SCENE_FROM && bookEvent.amount > price());
+		const onBoard = won.type === 'big' && !staged;
+		const level = onBoard ? SMALL_TOP : won;
 		// the amount is the reward: it starts to count as soon as the win has lit, not after the
 		// symbols have finished
 		if (level.type === 'big') await ringing;
@@ -188,6 +213,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			winLevelData: level,
 			// a single free spin's win shows quicker: the feature goes on
 			quick: feature,
+			named: onBoard ? won : undefined,
 		});
 		eventEmitter.broadcast({ type: 'winHide' });
 		await Promise.all([ringing, feature ? undefined : wait(WIN_LEAVE_MS, { timeScaled: false })]);
@@ -214,6 +240,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const rabbits = enter?.rabbits.length ?? RABBITS_BY_PILLOWS(bookEvent.positions.length);
 
 		await eventEmitter.broadcastAsync({ type: 'uiHide' });
+		// The way into Flop Time is watched on the bare meadow (the user's idea, 2026-12-03): the
+		// base game's rabbits go home and the board goes away (the HUD is away already), the sun
+		// comes down and the light turns to late afternoon, then the board and the HUD come back.
+		// The board leaves as the announcement comes in, so the announcement stands on the meadow
+		// and not on a board full of symbols (2026-12-07).
+		// The board comes back as the bare quilt: the sleepers drop onto it and the first free spin
+		// fills it. (It came back with the trigger's board and a hole where the rabbit had lain.)
+		const away = Promise.all([clearWin(), rabbitsLeave({ vacate: true }), hideBoard()]).then(
+			clearBoard,
+		);
 		eventEmitter.broadcast({ type: 'freeSpinIntroShow' });
 		// the base game's music makes way for Flop Time's tune
 		eventEmitter.broadcast({ type: 'soundStop', name: 'bgm_main' });
@@ -225,10 +261,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		});
 		eventEmitter.broadcast({ type: 'freeSpinIntroHide' });
 		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_freespin' });
-		// The way into Flop Time is watched on the bare meadow (the user's idea, 2026-12-03): the
-		// base game's rabbits go home and the board goes away (the HUD is away already), the sun
-		// comes down and the light turns to late afternoon, then the board and the HUD come back.
-		await Promise.all([clearWin(), rabbitsLeave({ vacate: true }), hideBoard()]);
+		await away;
 		stateGame.gameType = 'freegame';
 		sfx('sfx_sunset');
 		await toFlopTime(SUNSET_MS);
@@ -246,7 +279,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await ringWin(bookEvent.positions.map(toCell), { pop: true, more: true });
 		stateUi.freeSpinCounterTotal = bookEvent.totalFs;
 		// "five more minutes": the sun climbs back a little
-		await Promise.all([showMessage(`+${added} FREE SPINS`), sunBack()]);
+		// the game's letters have no plus sign: the words say it
+		await Promise.all([showMessage(`${added} MORE FREE SPINS`), sunBack()]);
 	},
 	updateFreeSpin: async (bookEvent: BookEventOfType<'updateFreeSpin'>) => {
 		stateUi.freeSpinCounterShow = true;
@@ -258,6 +292,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	freeSpinEnd: async (bookEvent: BookEventOfType<'freeSpinEnd'>) => {
 		await settled();
 		await eventEmitter.broadcastAsync({ type: 'uiHide' });
+		// The way back is watched on the bare meadow too (user, 2026-12-03: "begitu juga animasi
+		// balik dari FS ke normal"): the board goes away with its sleepers (the HUD is away
+		// already), the sun climbs back and the light turns to midday, then the board and the HUD
+		// come back. The board leaves as the total comes in, so the total stands on the meadow
+		// (2026-12-07). The sleepers have woken where they lie; they leave with the next spin.
+		const away = Promise.all([clearWin(), hideBoard()]);
 		eventEmitter.broadcast({ type: 'freeSpinOutroShow' });
 		await eventEmitter.broadcastAsync({
 			type: 'freeSpinOutroCountUp',
@@ -267,11 +307,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		});
 		eventEmitter.broadcast({ type: 'freeSpinOutroHide' });
 		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_main' });
-		// The way back is watched on the bare meadow too (user, 2026-12-03: "begitu juga animasi
-		// balik dari FS ke normal"): the board goes away with its sleepers (the HUD is away
-		// already), the sun climbs back and the light turns to midday, then the board and the HUD
-		// come back. The sleepers have woken where they lie; they leave with the next spin.
-		await Promise.all([clearWin(), hideBoard()]);
+		await away;
 		wakeRabbits();
 		stateGame.gameType = 'basegame';
 		stateUi.freeSpinCounterShow = false;

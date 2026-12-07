@@ -22,18 +22,19 @@ export const SUNSET_MS = 2000;
 export const SUNRISE_MS = 2000;
 const STEP = 700;
 
+type Dial = keyof typeof world;
 const tween = async (
-	values: Partial<Record<keyof typeof world, number>>,
+	values: Partial<Record<Dial, number>>,
 	duration: number,
 	easing = sineInOut,
 ) => {
 	const from = Object.fromEntries(
-		Object.keys(values).map((key) => [key, world[key as keyof typeof world]]),
+		Object.keys(values).map((key) => [key, world[key as Dial]]),
 	) as Record<string, number>;
 	await animate(duration, (progress) => {
 		const eased = easing(progress);
 		for (const [key, to] of Object.entries(values)) {
-			world[key as keyof typeof world] = lerp(from[key], to as number, eased);
+			world[key as Dial] = lerp(from[key], to as number, eased);
 		}
 	});
 };

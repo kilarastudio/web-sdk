@@ -74,8 +74,11 @@ asleep for the rest of the feature.
   dandelion and garden tools, which read as an Easter garden and showed no tier. Scatter: a
   pillow with a crescent moon. Wild: the rabbit, in three poses: landed (1 cell), Flop (2 cells),
   Big Flop (3 cells). No eggs, carrots or anything Easter.
-- **Board: a hand-sewn quilt** (user, 2026-12-02: "A", chosen over a wooden frame lashed with
-  rope and a flat sticker sheet). Drawn by code, so it is sharp at any size:
+- **Board:** since 2026-12-07 the rabbit's bed, a painted wooden frame round a tufted quilt; see
+  [The board is a bed](#the-board-is-a-bed). What follows is the board until then, kept for its
+  reasons (the win mark lies behind the symbol, the pillow's patch is larger than its cell).
+- **Board until 2026-12-07: a hand-sewn quilt** (user, 2026-12-02: "A", chosen over a wooden
+  frame lashed with rope and a flat sticker sheet). Drawn by code, so it is sharp at any size:
   - Square cloth patches in two alternating tones, seams with a cream running stitch between
     them, a folded border with the same stitch and the world's outline. Flop Time has its own
     tones (Palette). A cell under a rabbit is the wild cell; in Flop Time it is pale blue, like
@@ -225,8 +228,8 @@ and **C for the scatter label** ("scatter C, angka kemenangan B").
   bounce once (40 ms apart, 220 ms each), two feathers puff out of each winning cell (up to
   eight cells, wins of the bet or more), and the amount flies to the WIN field at the end. The
   display is no longer than before.
-- **Flop Time intro:** FLOP TIME is set in Floppy Cream; the free spins and sleepers lines stay
-  translated in the UI font; PRESS TO CONTINUE stands on the panel as on the total screen.
+- **Flop Time intro:** a scene since 2026-12-07, see "Rework after Engine's rejection". (Until
+  then: FLOP TIME in Floppy Cream on a dimmed board, the other lines in the UI font.)
 - **No backdrop behind the win** (user, 2026-12-04). A night-blue blanket pulled up over the
   board was built first; the user asked "bagaimana kalau background birunya dihilangkan saja" and
   chose the version without it ("iya, pakai ini"): the board stays in view, only dimmed.
@@ -297,6 +300,11 @@ the composition and the time-of-day change. They are not the final art.
 - Not included: the mailbox of bills from the burrow option. The user did not take it as an extra.
 
 #### Background, final art (2026-12-02)
+
+**Superseded on 2026-12-07** by the painted background (see "Background v7, painted" under
+"Rework after Engine's rejection"). The place, the two times of day, the way into and out of
+Flop Time and the "never in the background" list still hold; the pictures, the layers, the rigs
+and the sky described below are no longer in the game.
 
 **Size of the objects (2026-12-03).** The user: "object di background terlalu besar, sehingga
 terasa background nya terlalu padat, tidak ada ruang". An open layout with medium objects (tree
@@ -500,7 +508,7 @@ keep their weight. The symbols were not softened.
 | Rabbit, sitting (1 cell)       | Rig `rabbit_sit`: `idle`, `land`, `doze`, `sleep`, `win`, `win_sleep`, `stir`, `start`                                                   | `static/assets/rig`                                                       |
 | Rabbit, lying                  | Rig `rabbit_lie`: `settle`, `idle`, `doze`, `sleep`, `win`, `win_sleep`, `stir`, `start`. Shown 1.18× over two cells and 1.7× over three | `static/assets/rig`                                                       |
 | Sitting → lying                | Sprite sheet, 43 frames at 30 frames a second                                                                                            | `static/assets/sheet/flop.webp`, `flop.json`                              |
-| Background                     | Generated with GPT Image 2.6 in the symbols' bold-line style, split into layers; tree and hammock are rigs (see Background, final art)   | `static/assets/svg/bg`, `static/assets/rig/bg_*`                          |
+| Background                     | Painted pictures (GPT Image 2.6), no outline: a soft plate and sharp tree house, hammock, grass and clouds, bent by code (Background v7) | `static/assets/bg`                                                        |
 
 Sitting rabbit, 2026-12-04 (the user: the strokes round the chin looked wrong, the chest read as a beard and did not join
 the body): the head layer is cut along the approved drawing's jaw (`output/floppy-lop/final/rabbit/parts/head_jaw.py`), and
@@ -628,6 +636,346 @@ tension (a column awaited for a pillow, 1 s) or celebrates (the trigger, 1.4 s).
 Measured, reels start to round end: win only 4.16 → 3.45 s; one rabbit 3.56 → 2.54 s; one rabbit
 and a win 5.86 → 4.13 s; two rabbits and a win 7.53 → 3.78 s (turbo 4.10 → 2.20 s). Not yet
 judged by the user on a phone.
+
+## Rework after Engine's rejection (2026-12-07)
+
+Engine rejected the game on 2026-12-07 with **Poor animations ×2, Poor bet UI bar ×2, Low quality
+assets ×1**. The user: the HUD is worked on separately ("kita kesamping HUD untuk saat ini");
+"aku merasa paling jelek art nya adalah background nya, buat ulang background kalau perlu, pakai
+formula/referensi background dari game-game slot yang sudah berhasil rilis"; the open choices
+were left to the lead ("kamu putuskan sendiri"). Targets agreed: idle motion of 1.8 or more on
+every screen a reviewer waits on, no UI-font words on the canvas, a fresh blind review at 7 or
+more for animation and assets. Everything in this section is the lead's work under that
+mandate; none of it has been judged by the user yet.
+
+### Background v7, painted
+
+The user's references were Phoenix 2000, Mayan Gate (Uppercut Gaming) and Snowballin. What they
+share, and what the background now follows:
+
+- the world is **painted and soft**, without the symbols' outline, and a little out of focus;
+- one or two things stand **painted sharp at the board's distance** (here the tree house and the
+  hammock) and frame the board;
+- blurred **foreground** growth in the lower corners gives depth;
+- the **board is the sharpest and most saturated thing** on screen; outlined art is kept for
+  what the game plays with (symbols, rabbit, crest, lettering).
+
+The place is the same (the lazy rabbit's home: tree house right, hammock left, path, hills), in
+the same two times of day. The slipper and the stones are gone.
+
+- **Pictures** (`static/assets/bg`, 1.4 MB, laid by `scene.json`): per time of day a blurred
+  plate (1600×900), a land strip with alpha that is drawn again over sun, moon and clouds, the
+  tree house and the hammock; shared: three front clumps of grass and flowers, three clouds.
+  The sun, the moon and the cloud shadows are drawn by code as soft discs (no rings, no rays).
+- **Sources** (`output/floppy-lop/final/bg/v7`, stake-engine workspace): prompts in `prompts/`,
+  the chosen takes `plate-day-2`, `plate-flop-1`, `tree-1`, `tree-flop-1`, `hammock-1`,
+  `hammock-flop-1`, `front-1`, `clouds-1`; `export.py` cuts, blurs, places and writes the game's
+  files for the wide and the tall layout. Generated with `gen.py` (GPT Image 2.6).
+- **Any shape of window:** the plate covers the canvas; what stands left of the middle keeps its
+  distance to the left edge and what stands right of it to the right edge (`backgroundCover().pin`
+  in `game/background.ts`), so the hammock and the tree house are in view on 16:9, 16:10, tablet
+  and phone. (The old picture's sun and hammock were cut at 16:10.) On a phone the hammock hangs
+  under the board.
+- **Code:** `components/Background.svelte` (hand-built Pixi, one clock), `game/scene.svelte.ts`
+  (loading), `game/background.ts` (cover). The day picture lies under the afternoon one, whose
+  alpha is `world.mix`. `BackgroundRig.svelte` and the `bg_*` rigs are gone.
+
+| Part           | Motion                                                                                               |
+| -------------- | ---------------------------------------------------------------------------------------------------- |
+| Whole view     | drifts slowly, far things less than near ones (parallax 6 / 11 / 22 px), so nothing is ever still    |
+| Clouds         | drift across, 13 px a second; two soft cloud shadows cross the meadow                                |
+| Tree crown     | bends with the wind (mesh), leans on a gust; eight leaves ride the wind off it                       |
+| Hammock        | swings (3.8 s), harder on a gust                                                                     |
+| Front grass    | bends with the wind, more than the far things                                                        |
+| Sun, moon, sky | as before (`world.svelte.ts`): the sun breathes a little; in Flop Time it goes down, the moon climbs |
+
+Reduced motion keeps the pictures and drops the drift, the bending and the leaves.
+
+### The hammock hangs empty
+
+The hammock is empty, as in the concept the user locked on 2026-12-01 (Hammock Kosong: the
+rabbit has left its hammock to flop on the player's reels). It is the painted hammock alone
+(`hammock-1.png`, `hammock-flop-1.png`), swinging between its posts.
+
+Decided by the user on 2026-12-07: "kembalikan, kita pakai hammock kosong tanpa kelinci saja
+seperti awal". **Do not put a rabbit in or on the hammock again** unless the user asks for it.
+
+What was tried that day and taken out again, so it is not tried a second time:
+
+1. The rabbit sleeping in the hammock, leaving when a rabbit landed on the reels and coming
+   back after the round. The user gave two options, "antara kelinci selalu ada di hammock atau
+   hilangkan kelinci di hammock sama sekali".
+2. The lying rig laid into the empty hammock's picture, always there: behind the cloth ("aku
+   merasa kelinci tidak tidur di atas hammock, tapi seperti di belakang hammock"), on top of
+   it, and between the cloth and a near side cut from it ("masih tidak pas, ukuran kelinci
+   tidak pas hammock, dan hammock yang ditiduri kelinci jadi aneh juga").
+3. Hammock and rabbit generated as one painting (the user's suggestion), with swing, breathing
+   and a hanging ear by code.
+4. That painting cut into layers (head, eye half open and open, a yawning mouth, front paw,
+   ear) with answers to the board: ear flick, peek, waking on a big win, waiting with an
+   awaited column, a sigh, a yawn at the Flop Time sunset (the user's "kerjakan C"). A blind
+   review of the first pass gave art 5 and reactions 4 (the rabbit reads as placed on the
+   hammock, flat outlined against a painted prop; the answers too small to read, on a phone
+   the face is about 15 px). While they were being enlarged the user ended it with the
+   sentence above.
+
+The sources of 3 and 4 stay in `output/floppy-lop/final/bg/v7` (`hammock-rabbit-*.png`,
+`nest-*.png`, their prompts, `hammock_rabbit.py`, which is marked as unused and no longer
+runs). Nothing of them is in the game.
+
+What the tries taught, for any later character on a painted prop: do not lay a rig into a
+picture that was painted empty; a flat outlined character inside a painted prop reads as two
+styles; answers to the board must change the character's outline, since a face of a few pixels
+does not read on a phone.
+
+Idle motion at rest with the empty hammock (2026-12-07, mean pixel change between frames 1.5 s
+apart, four samples): desktop 2.5 to 4.5, phone 1.8 to 8.8. The target is 1.8.
+
+### The rabbit on the reels rolls right round when it wins
+
+Asked for by the user on 2026-12-07, in place of the hammock's rabbit: "sebagai gantinya,
+tambahkan animasi untuk kelinci menang di reel yang lebih terlihat, misal animasi kelincinya
+berguling guling". The first build rolled the rabbit onto its back, held it there and rolled it
+back; the user corrected it the same day: **"maksud saya kelinci saat menang itu bukan
+telentang, tapi kelincinya berguling 360 derajat, jadi dari posisi tengkurap ke berguling
+sampai tengkurap"**. So the roll is one full turn in one direction, with no stop on the back.
+
+- **What plays.** A lying rabbit (over two cells, or three as the Big Flop) that a winning
+  line runs through rolls once right round its long axis: belly, near side, back with the
+  paws passing over the top, far side (seen from behind: only its back shows), belly again,
+  and it settles with a small plop. It starts and ends on the lying rabbit, so the rig hands
+  over to the sheet and back on a frame boundary. The eyes stay closed all the way, so the
+  same roll serves Flop Time's sleepers. It plays on the turn of the rabbit's first column,
+  like the win reaction it replaced, and nothing waits for it: the round is as long as
+  before.
+- **Kind: a sequence** (a second sheet, `static/assets/sheet/roll.webp` + `.json`): the
+  belly, the paws and the back view are drawings the lying rabbit does not have. The studio's
+  guideline is one sheet a game; this is the second, by the user's request.
+- **Numbers.** 38 frames of 480×256, atlas 3840×1280, 568 KB, played at the sheet's own 30 a
+  second: 1.27 s (`game/rabbits.svelte.ts`, `roll`). `land` in the JSON (frame 24) is the
+  belly down again; the frames after it are the settle. By code
+  (`components/RabbitView.svelte`, `ROLL`): it leaves the bed by 26 units half way round, is
+  10% larger while it turns, gives 8% as the settle's flop lands (five frames after `land`,
+  with a soft knock on the bed, `hit(0.2)`), and a soft navy shadow lies under it, since the
+  cream rabbit lies on cream cells. Its number lifts 62 units while it turns, clear of the
+  paws.
+- **Kept as it was.** A sitting rabbit (one cell) and reduced motion keep the rig's win
+  reaction. The roll has no sound of its own; the win's sounds are unchanged.
+- **The win amount stands clear of it.** The amount stood on the board's middle and hid a
+  rabbit lying there, and its number (that morning's blind review had named it). It now
+  stands on the row where it covers least of the rabbits the win runs through, the nearest
+  to the middle, the lower one first (`homeRow`, `components/SmallWin.svelte`). Without such
+  a rabbit it stands on the middle as before.
+- **How the sheet was made** (`output/floppy-lop/seq/roll` and `seq/roll-settle` in the
+  workspace; Wan 3.0 on OpenRouter):
+  1. With the lying drawing as both the first and the last frame the model never turns right
+     round: it goes onto the back and returns the way it came (takes 1 to 4, two prompts).
+  2. With **only the first frame** (`seq video --first-only`, `prompt-360-free.txt`: "rolls
+     over and over like a rolling log, three complete turns", each phase named, the far side
+     described as seen from behind) take 5 turns right round once: clip frames 0 to 47.
+     Wan 3.0 Prime, same prompt (take 6), went to the far side and came back.
+  3. Take 5 ends lying on its belly but not on our drawing, so a 2 s take from its frame 47
+     to the lying drawing gives the settle (`roll-settle/take-1`, clip frames 10 to 34).
+  4. Both clips hold every second frame; the held frames are dropped (a step under 12% of
+     the 75th percentile step), 38 of 73 kept, which is why the sheet plays at a true 30
+     drawings a second. `take-360.txt` lists the clip frames kept.
+     `seq check`: 0 FAIL, 2 LOOK ("loose specks" that are the whiskers; the ground line at the
+     joins of the hop); both joins pass. Spend on the roll: seven takes, $1.31 ($0.36 for the
+     first build, $0.95 for the full turn). `final/export_game.py` copies the sheet into the
+     game. Kilara Studio's Animations view lists it as `roll`.
+- **The first build** (onto the back, a rock there, back by the same frames reversed) scored
+  4/4, 5/4, 4/4 in three blind reviews (drawn motion / in the game, out of 9) and is gone.
+- **Blind review of the full turn:** drawn motion 5, in the game 4 (fresh reviewer, stills
+  every 66 ms on desktop, phone and a Big Flop, plus the sheet's frames). It reads as one
+  turn in one direction and both ends join without a pop. What it names: the cream rabbit on
+  its cream cells is one pale shape from behind ("a white pillow" on a phone); the first and
+  last frames are near holds, so the turn itself takes about 0.7 s and feels rushed; the
+  settle shows the paws again (frames 27 to 30), which reads as a rock back, and jumps to
+  the flat pose at 30 to 31; the paws pass under the number. Its two fixes, not done: a
+  darker tone under the rabbit while it rolls, and a slower middle.
+- **Known limits.** The in-betweens are the model's drawing: on its back and from behind the
+  line is a little thinner and the fur smoother than the lying drawing, and the settle swings
+  an ear out for two frames.
+
+### Flop Time is announced as a scene
+
+`components/FlopTimeIntroScene.svelte`, shown by `FreeSpinIntro.svelte`; every bonus, bought
+ones too, passes through it. The board leaves as the announcement comes in, so it stands on the
+meadow and not on a board full of symbols.
+
+| When (ms) | What                                                                                                                                                         |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0         | the board fades away, the meadow dims by half                                                                                                                |
+| 120–500   | FLOP TIME drops in and thumps; 18 tufts of stuffing burst from under it; a gust goes through the tree                                                        |
+| 560       | the number of free spins pops up in gold (Floppy Gold)                                                                                                       |
+| 660       | FREE SPINS slides in beside it (Floppy Cream)                                                                                                                |
+| 980 +     | the rabbits the pillows bring drop in one after another (240 ms apart), each with a thump, and fall asleep in a row: the count is shown, not written         |
+| then      | PRESS TO CONTINUE fades in; the rabbits breathe and snore (drawn Z's), the title breathes with them, ten tufts keep drifting down, the meadow goes on moving |
+
+Autoplay goes on by itself after 2.8 s. Reduced motion leaves out the falls, the thumps and the
+stuffing.
+
+### The total stays alive
+
+`BigWinScene.svelte` as before, with FLOP TIME WON as its headline; the board leaves as it comes
+in. After the count: the rabbit drops in and sleeps on the title (with no title, on the amount)
+and snores, the amount breathes with it, nine tufts keep drifting. Before this the screen stood
+still once the count had ended.
+
+### Big wins inside Flop Time: two tiers
+
+Decided 2026-12-03 (user): every Flop Time win shows as a small win and the big screen comes
+only at the end, because a big screen after nearly every free spin was too much. The audit of
+2026-12-07 found big wins there reading as "only a floating number". Both are kept: a big win is
+named where it happens, and the full scene is kept for wins rare enough not to slow the feature.
+Winning free spins per session, from the books weighted by the lookup tables:
+
+| Mode      | 10× and more | 25× and more | 75× and more | 250× and more |
+| --------- | ------------ | ------------ | ------------ | ------------- |
+| Flop Time | 1.9          | 0.8          | 0.23         | 0.06          |
+| Snuggle   | 3.7          | 2.1          | 0.78         | 0.18          |
+| Fluffle   | 6.0          | 5.0          | 2.9          | 0.92          |
+
+- **BIG, SUPER and MEGA** (10× to under 250×) stay on the board and keep the tempo, but are
+  **named**: the title drops over the amount in Floppy Cream, both jump, 14 tufts burst from the
+  middle, and the level's sound plays (`SmallWin.svelte` with `title`; 1.5 s).
+- **EPIC and MAX** (250× and more: under one a session even in Fluffle) get the full scene.
+  (A first cut at MEGA would have put about three scenes into every Fluffle session.)
+- **In a bought feature** a free spin's level still counts from the base bet: a 48× spin in a
+  110× Flop Time is named SUPER WIN. (Before, the rule "a bought feature's win is big only above
+  its price" also silenced every spin inside it, and bought features are what a reviewer
+  plays.) Only the scene keeps the price's rule: a spin that pays less than the feature cost is
+  named, not staged. The feature's total is unchanged: it is a big win only above the price.
+
+Code: `SCENE_FROM` in `bookEventHandlerMap.ts`.
+
+### The board is a bed
+
+The user, 2026-12-07, after the first pass of this rework: "ubah design board, semua yang
+berhubungan dengan board, mulai dari frame, box, efek menang, line menang, anticipate.
+tambahkan efek gerakan saat menang, yang memberikan effect saat key moment. misal berguncang,
+atau background juga berguncang, pikirkan hal yang bagus." The blind review of the first pass
+had called the board pale, its frame thin and a win "only dim and stitches".
+
+The idea: the board is the rabbit's bed. It stands in the meadow as a solid thing, and what
+lands on it is felt.
+
+| Part                         | What it is                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Frame                        | A painted wooden bed frame in the background's own style: four honey-wood rails and a turned post at each corner (`static/assets/bg/frame.webp`, loaded with the meadow). It throws a soft shadow on the grass and shades the quilt under its top rail. In Flop Time it takes the late light by tint.                                                                          |
+| Cells                        | The pads of a tufted quilt: stuffed, with rounded corners, the cell's own colour in the middle (the symbol stands there, so the symbol contrast is as before) and darker toward the seams. A darker sheet shows between them, with a cloth button where four pads meet. The two alternating tones and Flop Time's tones are unchanged.                                         |
+| Landed pillow                | A night-blue pad grows from the middle of the cell (260 ms, a little over its size and back) and reaches over the gaps round it.                                                                                                                                                                                                                                               |
+| Rabbit's cells               | The wild tone as one blanket with rounded corners, joined across the gap.                                                                                                                                                                                                                                                                                                      |
+| Winning cell                 | Its pad swells once (8%, 13% for the pillows that start Flop Time), turns warm gold-cream, has a warm light under the symbol and gold piping round it on a navy line. All behind the symbol (the 2026-12-02 rule), column by column from the left as before.                                                                                                                   |
+| Everything else during a win | Goes into a cool shade: pad, sheet and symbol are darkened toward night blue. (It was a grey tint on the symbols only, which turned the warm cloth muddy.) The rabbits keep their light.                                                                                                                                                                                       |
+| Win line                     | A gold ribbon on a navy line runs through the line's cells from the left in the first 0.6 of the win and stays. It lies on the quilt behind the symbols; its head, a short streak of light, runs **over** them, so the line is seen being drawn. All lines at once, no added time.                                                                                             |
+| Anticipation                 | The awaited column turns night blue from the top as before, now with gold down both its sides and a shaft of light falling in over the top rail (the sun's by day, the moon's in Flop Time) that breathes quickly. Every other column goes into the cool shade, except the pillows that have landed. The bed trembles for as long as the column is awaited. The feathers stay. |
+
+**Knocks** (`game/impact.svelte.ts`). One system moves the board and the meadow together. A
+knock has a power from 0 to 1: the bed dips and springs back (30 board units at power 1, dying
+away in about 0.5 s), hard knocks also shake it sideways, and the view comes up to 1.6% closer.
+The meadow behind takes 40% of the same movement and the same closeness; from 0.6 a gust goes
+through the tree and the hammock. A knock that has a place on the board sends a wave out over
+the mattress: pads swell and resting symbols hop as it passes, nearest first. The HUD never
+moves. Reduced motion: no knocks.
+
+| Moment                                                                    | Power                                                        |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| A line win; a line win with a symbol's larger act                         | 0.22; 0.4                                                    |
+| A rabbit lands on a reel                                                  | 0.2, wave from its cell                                      |
+| A pillow lands                                                            | 0.3, +0.14 for each pillow already lying, wave from its cell |
+| A rabbit dropped in lands; flops onto its belly; a Big Flop               | 0.3; 0.45; 0.65, wave from where it lies                     |
+| A sleeper drops in at the start of Flop Time                              | 0.35 sitting, 0.5 lying                                      |
+| A rabbit's number doubles                                                 | 0.45, wave from the rabbit                                   |
+| The name of a big win lands on its amount (BIG, SUPER, MEGA in Flop Time) | 0.75, wave from the middle                                   |
+| More free spins; the pillows start Flop Time                              | 0.6; 1, wave from the middle                                 |
+| Big win scene: a level is reached; the rabbit lands; MAX                  | 0.6; 0.8; 1                                                  |
+| Flop Time intro: the title lands; a sleeper lands                         | 0.9; 0.5                                                     |
+
+Column stops do not knock the bed: five small jolts every spin would be noise, and the user
+asked for key moments.
+
+Glitches fixed with it: the board that returns after the sunset is a bare bed (no symbols, no
+pillow pads left from the trigger), and a rabbit symbol in a cell a sleeper already lies on is
+not drawn while the reels drop (`under` in `types.ts`).
+
+After the user's first look on a phone (2026-12-07):
+
+- "line kemenangan tidak ada di kotak kelinci, harusnya tetap ada di kotak kelinci, di belakang
+  kelinci", then "line untuk kelinci, saat melewati frame box tidak sama dengan box biasa": the
+  ribbon runs over a rabbit's blanket and its gold piping, behind the rabbit, just as it runs
+  over a pad's piping (a second copy of the ribbon, masked to the covered cells grown by the
+  piping's width, drawn after the blanket and its piping and before the rabbits).
+- "ada kebocoran di board sebelah kiri, background hijau nya kurang penuh ke kiri", then "masih
+  tidak pas ini" (a pale strip between the left rail and the sheet): the sheet runs half a rail
+  width under the rails, the rails' shade starts 5 units under them (`SHADE_UNDER`), and the
+  frame picture is placed by its opening, not its middle (`FRAME_NUDGE`). Nothing of the bed may
+  begin exactly at a rail's edge; start it under the wood.
+
+Code: `components/Board.svelte` (the bed and everything on it), `game/bed.ts` (the pictures of
+light and shade, painted on small canvases and tinted), `game/impact.svelte.ts` (knocks, waves,
+the tremble), `components/Background.svelte` (the meadow's share), `FRAME` in `constants.ts`.
+Frame source and build: `output/floppy-lop/final/board/v2` in the stake-engine workspace
+(`prompts/frame.txt`, `frame-1.png`, `export.py`, which cuts the painted corners and rails,
+rebuilds them at the board's proportions and prints the numbers `FRAME` holds). `game/quilt.ts`
+(stitches) is now used only by the welcome cards.
+
+The board takes more room round its cells than the quilt's border did (52 units instead of 30),
+so on a phone the cells are 4% smaller.
+
+Not judged: how the knocks feel in the hand and whether any is too strong (they were checked as
+numbers and as stepped frames, not at full frame rate); frame rate (software rendering on the
+build machine: 4 frames a second on any screen, also the welcome screen without a board).
+
+### Words on the canvas are in the game's letters
+
+Floppy Cream now has every capital, the digits, `×` and `/` (38 glyphs,
+`output/floppy-lop/final/font/cream/caps.png` + `more-2.png`). `game/lettering.ts`
+(`gameLabel`) sets a line in it when the line has only those characters, and otherwise sets the
+whole line in the UI font with the same outline, so one line is never in two fonts. In English
+every word on the canvas is now drawn lettering: the intro, PRESS TO CONTINUE, WIN UP TO, the
+free spins counter under the crest, the rabbits' ×N, the "N MORE FREE SPINS" message. A
+translated line with an accent or another script falls back to the UI font. The welcome cards'
+headings and body copy stay in the UI font (translated sentences).
+
+### Measured (2026-12-07)
+
+Idle motion: mean absolute change per pixel between two frames 1.5 s apart, lowest of 6 to 14
+samples. Before: intro and total 0.6–1.0, base dipping to 0.8.
+
+| Screen          | Desktop | Phone |
+| --------------- | ------- | ----- |
+| Welcome         | 3.9     | 3.9   |
+| Base, at rest   | 2.1     | 2.2   |
+| Flop Time intro | 5.2     | 7.4   |
+| Flop Time total | 6.7     | 6.7   |
+
+A real `flop_time` book played through the replay path (intro, sunset, free spins with a named
+win, total, sunrise) ran without errors on desktop and phone. Frame rate could not be measured
+on the build machine (software rendering). Evidence:
+`reports/review/floppy-lop-2026-12-07-rework` (stake-engine workspace).
+
+### Blind reviews (2026-12-07)
+
+Both by a fresh reviewer on the strongest model, from the evidence folder only, on the
+studio's rubric. Neither meets the target of 7 with no predicted ×2 tag.
+
+| When                                   | Asset quality | Tidiness | Animation | Effects | Predicted tags                            | Overall |
+| -------------------------------------- | ------------- | -------- | --------- | ------- | ----------------------------------------- | ------- |
+| After the first pass (old quilt board) | 5             | 5        | 5         | 5       | Poor animations ×2, Low quality assets ×2 | 5.0–5.3 |
+| After the board became a bed           | 6             | 6        | 6         | 5       | Poor animations ×2, Low quality assets ×1 | 5.7     |
+
+What the second review still names: the frame reads light, not solid; the buttons read as
+stray dots; the shade is a cold slate blue; the ribbon is thin and pale on the gold pads;
+anticipation has no build; the knock cannot be seen in stills; the win amount lands on a
+rabbit's ×N; the total's amount meets PRESS TO CONTINUE at the sunrise; puffs cover headlines
+and are the only effect; a named win has no show of its own; painted world against outlined
+symbols.
+
+### Kept as they are
+
+- A K Q J as the lows, for this resubmission.
+- The HUD (worked on separately).
 
 ## Opening (2026-12-05)
 

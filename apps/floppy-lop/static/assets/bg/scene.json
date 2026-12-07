@@ -1,0 +1,200 @@
+{
+ "_note": "Background v7 (output/floppy-lop/final/bg/v7/export.py). Units: wide 1920x1080, tall 1080x1920. tree: [centre x, bottom y, _, height]; hammock: [centre x, bottom y, width]; front: [picture, centre x, bottom y, height, flip]; clouds: [picture, centre x, centre y, width]; sun and moon: [centre x, centre y, width]. land: the strip's top and bottom as shares of the plate's height.",
+ "land": {
+  "day": [
+   0.23333333333333334,
+   0.6541666666666667
+  ],
+  "flop": [
+   0.23472222222222222,
+   0.6541666666666667
+  ]
+ },
+ "fronts": 3,
+ "clouds": 3,
+ "dusk": {
+  "tint": "#6b2f4f",
+  "maxAlpha": 0.4
+ },
+ "wide": {
+  "size": [
+   1920,
+   1080
+  ],
+  "plate": [
+   0,
+   0,
+   1920,
+   1080
+  ],
+  "tree": [
+   1716,
+   1000,
+   0,
+   980
+  ],
+  "hammock": [
+   288,
+   880,
+   500
+  ],
+  "front": [
+   [
+    0,
+    20,
+    1180,
+    470,
+    0
+   ],
+   [
+    2,
+    1880,
+    1160,
+    540,
+    0
+   ],
+   [
+    1,
+    1500,
+    1125,
+    200,
+    0
+   ]
+  ],
+  "sun": {
+   "day": [
+    196,
+    150,
+    118
+   ],
+   "flop": [
+    455,
+    532,
+    132
+   ]
+  },
+  "moon": {
+   "start": [
+    330,
+    330,
+    84
+   ],
+   "end": [
+    330,
+    120,
+    84
+   ]
+  },
+  "clouds": [
+   [
+    0,
+    1180,
+    170,
+    420
+   ],
+   [
+    1,
+    250,
+    330,
+    300
+   ],
+   [
+    2,
+    1420,
+    400,
+    230
+   ],
+   [
+    2,
+    760,
+    110,
+    190
+   ]
+  ],
+  "sunRetriggerStep": 30
+ },
+ "tall": {
+  "size": [
+   1080,
+   1920
+  ],
+  "plate": [
+   -1090,
+   0,
+   3413.3,
+   1920
+  ],
+  "tree": [
+   950,
+   1640,
+   0,
+   1300
+  ],
+  "hammock": [
+   290,
+   1590,
+   520
+  ],
+  "front": [
+   [
+    0,
+    20,
+    2010,
+    470,
+    0
+   ],
+   [
+    2,
+    1070,
+    2000,
+    520,
+    0
+   ]
+  ],
+  "sun": {
+   "day": [
+    150,
+    215,
+    120
+   ],
+   "flop": [
+    300,
+    931,
+    134
+   ]
+  },
+  "moon": {
+   "start": [
+    150,
+    340,
+    70
+   ],
+   "end": [
+    150,
+    180,
+    70
+   ]
+  },
+  "clouds": [
+   [
+    0,
+    420,
+    250,
+    360
+   ],
+   [
+    1,
+    150,
+    400,
+    250
+   ],
+   [
+    2,
+    760,
+    120,
+    200
+   ]
+  ],
+  "sunRetriggerStep": 30
+ }
+}

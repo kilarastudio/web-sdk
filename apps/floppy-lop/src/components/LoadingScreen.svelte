@@ -5,17 +5,11 @@
 	import { GameLoader } from 'components-ui-html';
 
 	import { getContext } from '../game/context';
-	import {
-		art,
-		artLoad,
-		getBackgroundLayout,
-		loadBackgroundLayout,
-		renderResolution,
-	} from '../game/art.svelte';
+	import { art, artLoad, renderResolution } from '../game/art.svelte';
 	import { loadGameFont } from '../game/gameFont';
 	import { loaderHtml } from '../game/loader';
 	import { loadRigs } from '../game/rig.svelte';
-	import { backgroundKeys, backgroundRig } from './Background.svelte';
+	import { loadScene } from '../game/scene.svelte';
 	import WelcomeScreen from './WelcomeScreen.svelte';
 
 	// The game opens in three steps after the Kilara Studio intro: the loading screen, then the
@@ -24,8 +18,8 @@
 	// with nothing covering it. The loading screen is HTML (game/loader.ts), already in the page
 	// from the server, so it shows the moment the intro ends; GameLoader carries its bar on with the
 	// load and fades it out over the welcome screen when it is full.
-	// What loads: the background of the screen's format (both times of day, so Flop Time never
-	// waits for its sky), the symbols, the rabbit and their rigs, the title, and the audio.
+	// What loads: the meadow (both times of day, so Flop Time never waits for its sky), the symbols,
+	// the rabbit and their rigs, the title, and the audio.
 	type Props = {
 		onloaded: () => void;
 	};
@@ -44,15 +38,7 @@
 
 	onMount(() => {
 		(async () => {
-			const font = document.fonts?.load(`800 64px 'Geist Variable'`).catch(() => undefined);
-			await loadBackgroundLayout();
-			const format = context.stateLayoutDerived.layoutType() === 'portrait' ? 'tall' : 'wide';
-			const place = getBackgroundLayout()[format];
-			const [width, height] = place.size;
-			const cover = Math.max(canvas.width / width, canvas.height / height);
-			const full = Math.min(1.5, cover * renderResolution());
-			const sprite = (size: number) => (viewBox: { width: number }) =>
-				(size * cover * renderResolution()) / viewBox.width;
+			const font = document.fonts?.load(`800 64px 'Outfit Variable'`).catch(() => undefined);
 			const board = Math.min(
 				2.5,
 				Math.max(0.3, context.stateLayoutDerived.boardLayout().scale * renderResolution() * 1.05),
@@ -72,27 +58,16 @@
 						(Math.min(canvas.width, canvas.height) * 0.75 * renderResolution()) / viewBox.width,
 					),
 			});
-			for (const set of ['base', 'flop'] as const) {
-				const keys = backgroundKeys(set, format);
-				list.push({ key: keys.sky, resolution: full }, { key: keys.land, resolution: full });
-				const sun = place.sun[set];
-				if (sun) list.push({ key: keys.sun, resolution: sprite(sun[2]) });
-				const moon = place.moon[set];
-				if (moon) list.push({ key: keys.moon, resolution: sprite(moon.start[2]) });
-				for (const [name, , , size] of place.clouds)
-					list.push({ key: keys.cloud(name), resolution: sprite(size) });
-			}
-			// the pictures fill the first two thirds of the bar, the rigs the rest
+			// the meadow fills the first two fifths of the bar, the other pictures and the rigs the rest
+			let meadow = 0;
 			let pictures = 0;
 			let rigs = 0;
-			const show = () => (artLoad.share = pictures * 0.66 + rigs * 0.34);
+			const show = () => (artLoad.share = meadow * 0.4 + pictures * 0.3 + rigs * 0.3);
 			await Promise.all([
 				loadGameFont(),
+				loadScene((share) => ((meadow = share), show())),
 				art.requestAll(list, (share) => ((pictures = share), show())),
-				loadRigs(
-					(share) => ((rigs = share), show()),
-					[backgroundRig('base', format), backgroundRig('flop', format)],
-				),
+				loadRigs((share) => ((rigs = share), show())),
 			]);
 			await font;
 			artLoad.ready = true;

@@ -1,0 +1,10 @@
+{
+ "frames": 38,
+ "cols": 8,
+ "width": 480,
+ "height": 256,
+ "fps": 30,
+ "loop": true,
+ "strip_cells": 2.0,
+ "land": 24
+}

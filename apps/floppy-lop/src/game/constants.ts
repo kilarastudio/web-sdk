@@ -9,8 +9,13 @@ export const ROWS = 5;
 export const CELL = 200;
 export const GAP = 10;
 export const PITCH = CELL + GAP;
-// the quilt's folded border round the cells
-export const PANEL_PAD = 30;
+// The bed frame round the quilt (static/assets/bg/frame.webp, built by
+// output/floppy-lop/final/board/v2/export.py in the stake-engine workspace, which prints these
+// numbers): `inner` is the strip of sheet between the cells and the rails, `rail` the rails'
+// width, `side` the whole picture with its corner posts, which stand out past the rails.
+export const FRAME = { inner: 10, rail: 42, side: 1168.8 };
+// the room the board takes round its cells: to the rails' outer edge
+export const PANEL_PAD = FRAME.inner + FRAME.rail;
 export const BOARD_SIZES = {
 	width: REELS * CELL + (REELS - 1) * GAP,
 	height: ROWS * CELL + (ROWS - 1) * GAP,
@@ -23,6 +28,12 @@ export const PANEL_SIZES = {
 // the top-left corner of a cell, in board units
 export const cellX = (reel: number) => reel * PITCH;
 export const cellY = (row: number) => row * PITCH;
+// the middle of a cell and of the board
+export const cellMiddle = ({ reel, row }: { reel: number; row: number }) => ({
+	x: cellX(reel) + CELL / 2,
+	y: cellY(row) + CELL / 2,
+});
+export const BOARD_MIDDLE = { x: BOARD_SIZES.width / 2, y: BOARD_SIZES.height / 2 };
 
 // The style sheet's Palette (docs/style.md): B · Padang for the base game, A · Sore for Flop Time.
 // Symbols and the rabbit keep B's colours in both; only the world and the board change.
@@ -39,6 +50,8 @@ export const PALETTE = {
 		sky: 0x7cc8f4,
 		// the quilt: its folded border, the seams between the patches, the stitches, its outline
 		quilt: { border: 0x9ec98a, seam: 0x86b673, stitch: 0xfff8e3, outline: 0x1f2a44 },
+		// the bed: the sheet that shows between the pads and the buttons that tuft it
+		bed: { sheet: 0x4f8f63, button: 0xfff8e3 },
 	},
 	flop: {
 		cells: [0xf7e6bf, 0xf1dcaa],
@@ -46,6 +59,7 @@ export const PALETTE = {
 		wild: 0xcfe0ea,
 		sky: 0xf0a85a,
 		quilt: { border: 0xc79a55, seam: 0xad7f3f, stitch: 0xfff0cf, outline: 0x3a2418 },
+		bed: { sheet: 0x8a5740, button: 0xfff0cf },
 	},
 } as const;
 

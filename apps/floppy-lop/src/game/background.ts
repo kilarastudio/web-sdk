@@ -1,27 +1,30 @@
-import { getBackgroundLayout, type BackgroundFormat } from './art.svelte';
+import { sceneLayout, type SceneFormat } from './scene.svelte';
 import { stateLayoutDerived } from './stateLayout';
 
-// The background's format and where it lies on the screen: it covers the canvas with its bottom
-// in view. The wide picture keeps its right edge (the tree), so a narrower screen cuts its left
-// part first. The tall picture has the hammock's post on the left and the tree's door on the
-// right: a narrower phone cuts both sides, more on the left (RIGHT_SHARE of the cut goes right).
-export const backgroundFormat = (): BackgroundFormat =>
+// The background's format and where it lies on the screen. The plate covers the canvas, centred,
+// with its bottom in view. What stands in the meadow is not cut with it: on a screen narrower than
+// the format, things left of the middle keep their distance to the left edge and things right of
+// it their distance to the right edge (`pin`), so the hammock and the tree house stay in view at
+// any shape of window. On a screen wider than the format the top is cut, and what is in the sky
+// comes down by that much (`lift`).
+export const backgroundFormat = (): SceneFormat =>
 	stateLayoutDerived.layoutType() === 'portrait' ? 'tall' : 'wide';
 
-const RIGHT_SHARE = 0.3;
-// The tree is cut by the picture's right edge and its crown sways: the picture is drawn a little
-// larger than the screen and at least EDGE of its width lies past the right edge, so the cut
-// never swings into view.
-const OVERSIZE = 1.02;
-const EDGE = 0.012;
-
 export const backgroundCover = () => {
-	const tall = backgroundFormat() === 'tall';
-	const place = getBackgroundLayout()[backgroundFormat()];
+	const place = sceneLayout()[backgroundFormat()];
 	const canvas = stateLayoutDerived.canvasSizes();
 	const [width, height] = place.size;
-	const scale = Math.max(canvas.width / width, canvas.height / height) * OVERSIZE;
-	const over = width * scale - canvas.width;
-	const right = Math.max(tall ? over * RIGHT_SHARE : 0, Math.min(over, EDGE * width * scale));
-	return { place, scale, x: right - over, y: canvas.height - height * scale };
+	const scale = Math.max(canvas.width / width, canvas.height / height);
+	const cut = Math.max(0, width - canvas.width / scale);
+	const lift = Math.max(0, height - canvas.height / scale);
+	return {
+		place,
+		scale,
+		x: (-cut / 2) * scale,
+		y: -lift * scale,
+		// the part of the format in view, in its own units
+		view: { left: cut / 2, right: width - cut / 2, top: lift, width: width - cut },
+		pin: (x: number) => x + (x < width / 2 ? cut / 2 : -cut / 2),
+		lift,
+	};
 };

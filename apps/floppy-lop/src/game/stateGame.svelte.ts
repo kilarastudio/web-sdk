@@ -28,7 +28,14 @@ export type Rabbit = {
 	numberOld: number;
 	numberSwap: number;
 	act: RabbitAct;
+	// the frame of the flop sheet it shows, and of the roll sheet (-1: its rig shows)
 	frame: number;
+	roll: number;
+	// while it rolls: how far into the turn it is (0 lying, 1 turning), how high it is off the bed
+	// (0 to 1) and how far it gives as it lands (0 to 1)
+	rollOver: number;
+	rollHop: number;
+	rollGive: number;
 	grow: number;
 	flip: number;
 	dx: number;
@@ -66,6 +73,8 @@ export const stateGame = $state({
 	// are sewn from its own turn. `dim` runs 0 to 1 as the symbols that did not win darken.
 	win: {
 		cells: {} as Record<string, boolean>,
+		// the winning lines, each as its cells from the left: a thread is sewn along each
+		lines: [] as Cell[][],
 		alpha: 0,
 		pulse: 0,
 		pop: false,

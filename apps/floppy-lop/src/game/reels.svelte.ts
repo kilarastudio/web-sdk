@@ -8,6 +8,7 @@ import { flourish } from './motion';
 import type { RawSymbol } from './types';
 import { clearPillowMarks, pillowLanded, rabbitLanded, setLane } from './marks.svelte';
 import { sfx, sfxColumnLanded, sfxLoop, sfxSpinStart, sfxStop } from './sfx';
+import { hit } from './impact.svelte';
 import {
 	BOARD_SIZES,
 	CELL,
@@ -16,6 +17,7 @@ import {
 	REELS,
 	ROWS,
 	SPIN,
+	cellMiddle,
 	streamSymbol,
 } from './constants';
 
@@ -153,6 +155,16 @@ export const vacateRabbitCells = () => {
 	});
 };
 
+// Flop Time starts on the bare quilt: every cell of the stopped board is empty, and the pillows'
+// patches are gone, until the reels spin again.
+export const clearBoard = () => {
+	reelView.board.forEach((reel, reelIndex) => {
+		if (reels[reelIndex].run) return;
+		reel.forEach((_symbol, index) => (reelView.vacant[`${reelIndex}:${index - 1}`] = true));
+	});
+	clearPillowMarks();
+};
+
 // the symbols that may be drawn: a little past the board's top and bottom (the mask cuts them)
 const MARGIN = 24;
 const firstVisible = (scroll: number) => Math.floor((-CELL - MARGIN - scroll) / PITCH);
@@ -219,13 +231,34 @@ const loop = () => {
 // its rig stands in for its still picture.
 const THUMP_MS = 450;
 let thumpId = 0;
-const thump = (reelIndex: number, board: RawSymbol[]) => {
-	for (const row of _.range(ROWS)) if (board[row + 1]?.name === 'W') rabbitLanded(reelIndex, row);
+// `felt`: the column really travelled, so what it brings knocks the bed (game/impact.svelte.ts)
+const thump = (reelIndex: number, board: RawSymbol[], felt: boolean) => {
+	for (const row of _.range(ROWS)) {
+		if (board[row + 1]?.name !== 'W') continue;
+		rabbitLanded(reelIndex, row);
+		// a sleeper already lying there has not landed again
+		if (felt && !((stateGame.covers[`${reelIndex}:${row}`] ?? 0) > 0))
+			hit(0.2, cellMiddle({ reel: reelIndex, row }));
+	}
 	const acts = _.range(ROWS)
 		.filter((row) => board[row + 1]?.name === 'S')
 		.map((row) => ({ reel: reelIndex, row, name: 'S', id: ++thumpId }));
 	if (!acts.length) return;
 	for (const act of acts) pillowLanded(act.reel, act.row);
+	if (felt) {
+		// each pillow lands harder than the one before: the count is felt before it is read
+		const lying = reels.reduce(
+			(sum, reel, index) =>
+				sum +
+				(reel.run
+					? 0
+					: reelView.board[index].slice(1, ROWS + 1).filter((s) => s.name === 'S').length),
+			0,
+		);
+		acts.forEach((act, index) =>
+			hit(0.3 + 0.14 * Math.max(0, lying - acts.length + index), cellMiddle(act)),
+		);
+	}
 	const ids = new Set(acts.map((act) => act.id));
 	stateGame.thumps.acts = [...stateGame.thumps.acts, ...acts];
 	stateGame.thumps.n++;
@@ -304,7 +337,7 @@ const finish = (reelIndex: number) => {
 			board[row + 1]?.name === 'W' && !((stateGame.covers[`${reelIndex}:${row}`] ?? 0) > 0);
 		if (_.range(ROWS).some(fresh)) sfx('sfx_rabbit_land');
 	}
-	thump(reelIndex, board);
+	thump(reelIndex, board, run.plan.distance > 0);
 	onLanded(reelIndex);
 	updateWaits();
 	const settle = settles[reelIndex];

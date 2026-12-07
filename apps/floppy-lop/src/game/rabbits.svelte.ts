@@ -1,8 +1,9 @@
 import { stateGame, cellKey, newRabbitId, type Rabbit, type RabbitPose } from './stateGame.svelte';
 import { animate, clamp01, flourish, lerp, quadIn, sineInOut, wait } from './motion';
 import { WIN_MS, winOrder } from './board.svelte';
-import { PITCH, CELL } from './constants';
-import { flopSheet } from './rig.svelte';
+import { PITCH, CELL, cellMiddle } from './constants';
+import { hit } from './impact.svelte';
+import { flopSheet, rollSheet } from './rig.svelte';
 import { vacateRabbitCells } from './reels.svelte';
 import type { Cell } from './types';
 import { sfx } from './sfx';
@@ -17,6 +18,15 @@ import { sfx } from './sfx';
 
 const poseOf = (cells: Cell[]): RabbitPose =>
 	cells.length >= 3 ? 'bigflop' : cells.length === 2 ? 'flop' : 'land';
+
+// the middle of what a rabbit lies on, in board units
+const middleOf = (cells: Cell[]) => {
+	const middles = cells.map(cellMiddle);
+	return {
+		x: middles.reduce((sum, middle) => sum + middle.x, 0) / middles.length,
+		y: middles.reduce((sum, middle) => sum + middle.y, 0) / middles.length,
+	};
+};
 
 const dirOf = (cells: Cell[]): -1 | 0 | 1 =>
 	cells.length < 2 ? 0 : cells[1].reel > cells[0].reel ? 1 : -1;
@@ -48,6 +58,10 @@ const add = (
 		| 'id'
 		| 'act'
 		| 'frame'
+		| 'roll'
+		| 'rollOver'
+		| 'rollHop'
+		| 'rollGive'
 		| 'grow'
 		| 'flip'
 		| 'numberPop'
@@ -67,6 +81,10 @@ const add = (
 		id: newRabbitId(),
 		act: { name: rabbit.act, loop: true, n: 0 },
 		frame: -1,
+		roll: -1,
+		rollOver: 0,
+		rollHop: 0,
+		rollGive: 0,
 		grow: 1,
 		// the art faces right; a rabbit that falls (or fell) to the left is mirrored from the start
 		flip: rabbit.dir < 0 ? -1 : 1,
@@ -124,6 +142,7 @@ const swapNumber = async (rabbit: Rabbit, value: number) => {
 	rabbit.number = value;
 	if (rabbit.asleep) play(rabbit, 'start', 'sleep', REACT_MIX);
 	sfx('sfx_number_double');
+	hit(0.45, middleOf(rabbit.cells));
 	await animate(SWAP_MS, (progress) => (rabbit.numberSwap = progress));
 	rabbit.numberSwap = 0;
 	rabbit.numberOld = 0;
@@ -145,20 +164,80 @@ export const setNumbers = async (numbers: number[]) => {
 };
 
 // A win ran through these rabbits (by their place among the round's rabbits). Each reacts on
-// the turn of the first column it lies on: awake, the head comes up and the ears lift; asleep,
-// one ear lifts and it breathes in deep. Their numbers turn gold on the last turn, after every
-// column, and stay gold while the win is shown.
+// the turn of the first column it lies on. A lying rabbit rolls right round (user, 2026-12-07:
+// a win animation "yang lebih terlihat, misal animasi kelincinya berguling guling"; then "bukan
+// telentang, tapi kelincinya berguling 360 derajat, jadi dari posisi tengkurap ke berguling
+// sampai tengkurap"): from its belly over its near side, its back with the paws passing over
+// the top, its far side, where it is seen from behind, and onto its belly again, where it
+// settles with a small plop; asleep or not. It is the roll sheet, every drawn frame at the
+// sheet's own 30 a second. By code it leaves the bed a little while it turns and gives as it
+// plops down (`rollHop`, `rollGive`; RabbitView draws them), and the bed takes a soft knock.
+// Nothing waits for it. A sitting rabbit (one with no room to fall) keeps its rig's reaction:
+// the head comes up and the ears lift. So does every rabbit with reduced motion. Their numbers
+// turn gold on the last turn, after every column, and stay gold while the win is shown.
+// the roll in the sheet's frames: the turn starts at `from`, the sheet's `land` is the belly
+// down again, and `plop` frames later the settle's little flop lands
+const ROLL = { from: 6, plop: 5, give: 4 };
+const smooth = (t: number) => {
+	const x = clamp01(t);
+	return x * x * (3 - 2 * x);
+};
+const roll = async (rabbit: Rabbit) => {
+	const sheet = rollSheet();
+	// already rolling, or still falling: that motion goes on
+	if (!sheet || rabbit.roll >= 0 || rabbit.frame >= 0) return;
+	const count = sheet.textures.length;
+	const land = Math.min(sheet.land || count - 1, count - 1);
+	let down = false;
+	await animate((count / sheet.fps) * 1000, (progress) => {
+		if (!stateGame.rabbits.includes(rabbit)) return;
+		const at = progress * count;
+		rabbit.roll = Math.min(count - 1, Math.floor(at));
+		// how far into the turn it is: its size, its shadow and its number follow this
+		rabbit.rollOver = smooth((at - ROLL.from) / 5) * (1 - smooth((at - (land - 4)) / 5));
+		// off the bed while it turns, highest half way round
+		rabbit.rollHop = Math.sin(Math.PI * clamp01((at - ROLL.from) / (land - ROLL.from)));
+		// it gives once as the settle's flop lands
+		const since = (at - (land + ROLL.plop)) / ROLL.give;
+		rabbit.rollGive = since >= 0 && since < 1 ? Math.sin(Math.PI * since) : 0;
+		if (since >= 0 && !down) {
+			down = true;
+			hit(0.2, middleOf(rabbit.cells));
+		}
+	});
+	rabbit.roll = -1;
+	rabbit.rollOver = rabbit.rollHop = rabbit.rollGive = 0;
+};
 const GOLD_IN_MS = 120;
 const GOLD_OUT_MS = 200;
+// the rabbits the win now showing runs through, so its amount can stand clear of them
+// (components/SmallWin.svelte)
+let crossed: Rabbit[] = [];
+export const winningRabbits = () => crossed.filter((rabbit) => stateGame.rabbits.includes(rabbit));
+// what a rabbit covers, in board units: it stands on the bottom of its row and is a little
+// taller than a cell when it lies (the Big Flop taller still)
+const TALL = { land: 1, flop: 1.1, bigflop: 1.6 };
+export const rabbitBox = (rabbit: Rabbit) => {
+	const reels = rabbit.cells.map((cell) => cell.reel);
+	const bottom = rabbit.cells[0].row * PITCH + CELL;
+	return {
+		left: Math.min(...reels) * PITCH,
+		right: Math.max(...reels) * PITCH + CELL,
+		top: bottom - CELL * TALL[rabbit.pose],
+		bottom,
+	};
+};
 export const winRabbits = async (ids: number[], cells: Cell[]) => {
 	const rabbits = ids.map((id) => stateGame.rabbits[id]).filter(Boolean);
+	crossed = rabbits;
 	if (!rabbits.length) return;
 	const order = winOrder(cells);
 	const gold = (value: number) => rabbits.forEach((rabbit) => (rabbit.numberWin = value));
 	rabbits.forEach(async (rabbit) => {
 		await wait(order.delayOf(Math.min(...rabbit.cells.map((cell) => cell.reel))));
 		if (!stateGame.rabbits.includes(rabbit)) return;
-		play(rabbit, rabbit.asleep ? 'win_sleep' : 'win', restOf(rabbit), REACT_MIX);
+		if (rabbit.pose !== 'land' && flourish() && rollSheet()) void roll(rabbit);
+		else play(rabbit, rabbit.asleep ? 'win_sleep' : 'win', restOf(rabbit), REACT_MIX);
 	});
 	await wait(order.last);
 	// the numbers turning gold is the multiplier at work: a warm chord
@@ -237,6 +316,7 @@ export const flopRabbit = async ({
 		await drop(rabbit, at.row, 420);
 		stateGame.covers[cellKey(at)] = 1;
 		sfx('sfx_rabbit_land');
+		hit(0.3, cellMiddle(at));
 		play(rabbit, 'land', 'idle');
 		await wait(LAND_MS * flourish() + 60);
 	} else {
@@ -266,9 +346,15 @@ export const flopRabbit = async ({
 				stateGame.wipes[cellKey(cell)] = dir > 0 ? 1 : -1;
 				stateGame.covers[cellKey(cell)] = clamp01((progress - from) / (to - from));
 			};
+			let down = false;
 			await animate(FLOP_MS, (progress) => {
 				rabbit.frame = Math.min(count - 1, Math.floor(progress * count));
 				if (progress >= NUMBER_AT) shown ??= popNumber(rabbit, number);
+				// its belly touches down: the bed takes it, and what lies near hops
+				if (progress >= NUMBER_AT && !down) {
+					down = true;
+					hit(big ? 0.65 : 0.45, cellMiddle(cells[1]));
+				}
 				spread(cells[1], progress, 0.22, 0.62);
 				if (big) {
 					rabbit.grow = lerp(1, grown, sineInOut(clamp01((progress - 0.25) / 0.75)));
@@ -312,6 +398,7 @@ export const sleepersEnter = async (rabbits: { cells: Cell[]; number: number }[]
 			});
 			await drop(rabbit, Math.min(...cells.map((cell) => cell.row)), 420);
 			sfx('sfx_sleeper_drop');
+			hit(lying ? 0.5 : 0.35, middleOf(cells));
 			play(rabbit, lying ? 'settle' : 'land', 'idle');
 			await Promise.all([wait((lying ? SETTLE_MS : LAND_MS) * 0.7), cover(cells)]);
 			await popNumber(rabbit, number);

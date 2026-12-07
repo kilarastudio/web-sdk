@@ -12,9 +12,10 @@
 	import { art } from '../game/art.svelte';
 	import { FEATURE, FLUFFLE } from '../game/betModeMeta';
 	import { CELL, FONT, GAP, NUMBER_CAP, PALETTE } from '../game/constants';
-	import { GAME_FONT, supportsGameFont } from '../game/gameFont';
+	import { GAME_FONT, TITLE_FONT, supportsGameFont, supportsTitleFont } from '../game/gameFont';
 	import { TITLE } from '../game/loader';
 	import { clamp01, cubicOut, flourish, mixColor, quadIn } from '../game/motion';
+	import { PAD_RADIUS } from '../game/bed';
 	import { layStitches, stitchRect } from '../game/quilt';
 	import { RABBIT_GROW } from '../game/rabbits.svelte';
 	import { createRig, flopSheet, RIG_CELL } from '../game/rig.svelte';
@@ -63,17 +64,24 @@
 
 	const prize = new PIXI.Container();
 	root.addChild(prize);
-	const upTo = new PIXI.Text({
-		text: t('WIN UP TO'),
-		style: {
-			fontFamily: FONT,
-			fontSize: TYPE.upTo,
-			fontWeight: '800',
-			fill: CREAM,
-			letterSpacing: 2,
-			stroke: { color: NAVY, width: 8, join: 'round' },
-		},
-	});
+	// A short line over the meadow, in the game's own letters where they can set it (2026-12-07),
+	// else in the UI font with the same outline. The cards' copy stays in the UI font: it is read,
+	// not shouted, and it is translated.
+	const words = (text: string, size: number, outline: number, weight: '700' | '800') =>
+		supportsTitleFont(text)
+			? new PIXI.BitmapText({ text, style: { fontFamily: TITLE_FONT, fontSize: size * 1.3 } })
+			: new PIXI.Text({
+					text,
+					style: {
+						fontFamily: FONT,
+						fontSize: size,
+						fontWeight: weight,
+						fill: CREAM,
+						letterSpacing: 2,
+						stroke: { color: NAVY, width: outline, join: 'round' },
+					},
+				});
+	const upTo = words(t('WIN UP TO'), TYPE.upTo, 8, '800');
 	upTo.anchor.set(0.5, 0);
 	prize.addChild(upTo);
 	// the top prize in the game's gold digits, or the UI font where they lack a character
@@ -166,7 +174,8 @@
 	// a quilt cell, in board units: a patch with its running stitch
 	const cell = (graphics: PIXI.Graphics, x: number, fill: number, stitch: number) => {
 		graphics.clear();
-		graphics.rect(x, 0, CELL, CELL).fill(fill);
+		// a pad of the board's quilt under a rabbit: the same rounded corner
+		graphics.roundRect(x, 0, CELL, CELL, PAD_RADIUS).fill(fill);
 		layStitches(graphics, stitchRect(x + 12, 12, CELL - 24, CELL - 24, 16, 11)).stroke({
 			color: stitch,
 			width: 5,
@@ -364,24 +373,14 @@
 
 	// --- the prompt ------------------------------------------------------------------------
 
-	const prompt = new PIXI.Text({
-		text: stateI18nDerived.translate('PRESS TO CONTINUE'),
-		style: {
-			fontFamily: FONT,
-			fontSize: TYPE.prompt,
-			fontWeight: '700',
-			fill: CREAM,
-			letterSpacing: 2,
-			stroke: { color: NAVY, width: 6, join: 'round' },
-		},
-	});
+	const prompt = words(stateI18nDerived.translate('PRESS TO CONTINUE'), TYPE.prompt, 6, '700');
 	prompt.anchor.set(0.5);
 	root.addChild(prompt);
 
 	// --- layout ----------------------------------------------------------------------------
 
 	// a text's scale at which it fits the box
-	const fitText = (text: PIXI.Text, width: number, height = Infinity) => {
+	const fitText = (text: PIXI.Text | PIXI.BitmapText, width: number, height = Infinity) => {
 		text.scale.set(1);
 		const scale = Math.min(1, width / Math.max(1, text.width), height / Math.max(1, text.height));
 		text.scale.set(scale);

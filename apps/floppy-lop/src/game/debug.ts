@@ -10,6 +10,7 @@ import { art, artLoad, renderResolution } from './art.svelte';
 import { eventEmitter } from './eventEmitter';
 import type { BookEvent } from './typesBookEvent';
 import { marks } from './marks.svelte';
+import { hit, impact, joltAt } from './impact.svelte';
 import { winLevelMap } from './winLevelMap';
 import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 
@@ -84,6 +85,9 @@ export const exposeDebug = () => {
 		breeze: breeze.level,
 		lanes: [...marks.lane],
 		covers: Object.values(stateGame.covers).reduce((sum, value) => sum + value, 0),
+		// where the knocks have the bed right now (game/impact.svelte.ts), and how many there were
+		jolt: joltAt(performance.now()),
+		knocks: impact.n,
 		rabbits: stateGame.rabbits.map((r) => [
 			r.id,
 			r.dx,
@@ -94,11 +98,26 @@ export const exposeDebug = () => {
 			r.numberPop,
 			r.numberWin,
 			r.numberSwap,
+			r.roll,
 		]),
 	});
 	target.__floppyTurbo = (on: boolean) => (stateBet.isTurbo = on);
+	// a knock on the bed, for looking at what it moves (power 0 to 1, from a place in board units)
+	target.__floppyHit = (power: number, from?: { x: number; y: number }) => hit(power, from);
+	target.__floppyLevels = winLevelMap;
+	// the meadow's time of day, set at once (mix 1 is Flop Time, dusk 0 to 1 the spins played)
+	target.__floppyWorld = (values: Partial<typeof world>) => Object.assign(world, values);
+	// any event of the game's own, for looking at one screen without playing for it
+	target.__floppyEmit = (event: Parameters<typeof eventEmitter.broadcastAsync>[0]) =>
+		eventEmitter.broadcastAsync(event);
 	// shows a win of this book amount at this level, without a round (for looking at the win display)
-	target.__floppyWin = async (amount: number, level: keyof typeof winLevelMap, quick = false) => {
+	// `named`: the big level a free spin's win reached while it is shown on the board (6, 7 or 8)
+	target.__floppyWin = async (
+		amount: number,
+		level: keyof typeof winLevelMap,
+		quick = false,
+		named?: 6 | 7 | 8,
+	) => {
 		eventEmitter.broadcast({ type: 'winShow' });
 		await eventEmitter.broadcastAsync({
 			type: 'winUpdate',
@@ -106,6 +125,7 @@ export const exposeDebug = () => {
 			bet: BOOK_AMOUNT_MULTIPLIER,
 			winLevelData: winLevelMap[level],
 			quick,
+			named: named ? winLevelMap[named] : undefined,
 		});
 		eventEmitter.broadcast({ type: 'winHide' });
 	};

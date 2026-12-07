@@ -6,15 +6,17 @@
 
 	import { addLayer } from '../game/layer';
 	import { art } from '../game/art.svelte';
-	import { createRig, flopSheet, RIG_CELL, type Rig } from '../game/rig.svelte';
-	import { CELL, FONT, GAP, PALETTE, cellX, cellY } from '../game/constants';
+	import { createRig, flopSheet, rollSheet, RIG_CELL, type Rig } from '../game/rig.svelte';
+	import { CELL, GAP, PALETTE, cellX, cellY } from '../game/constants';
+	import { gameLabel } from '../game/lettering';
 	import { clamp01, cubicOut, flourish, mixColor, quadIn } from '../game/motion';
 	import { RABBIT_GROW } from '../game/rabbits.svelte';
 	import type { Rabbit, RabbitPose } from '../game/stateGame.svelte';
 
 	// One rabbit. Inside a pose it is a rig (sitting, or lying): breathing, blinking, ears, landing,
 	// settling, sleeping. The change from sitting to lying is the flop sheet: 30 drawn frames a
-	// second, shown in place of the rigs. A rabbit over three cells (Big Flop) is the lying rabbit
+	// second, shown in place of the rigs. So is the roll a lying rabbit makes when a win crosses
+	// it (the roll sheet): it starts and ends on the lying rabbit. A rabbit over three cells (Big Flop) is the lying rabbit
 	// enlarged (user, 2026-12-02). Everything is centred on the cells the rabbit covers, its feet
 	// on the bottom of its row. The art lies with the head on the right; a rabbit that fell to the
 	// left is mirrored. Over it stands its number: cream letters with a navy outline, gold while a
@@ -36,6 +38,10 @@
 	// The lying drawing is smaller on its canvas than the sitting one, and a wild should fill its
 	// cells: it is shown this much larger, about its feet (game/rabbits.svelte.ts reads these too).
 	const GROW = RABBIT_GROW;
+	// the rolling rabbit: how much larger it is while it turns, how far its number lifts to stay
+	// clear of the paws, its hop off the bed as it turns (board units), how far it gives as it
+	// lands, and the shadow it leaves on the bed meanwhile
+	const ROLL = { swell: 0.1, tag: 62, hop: 26, give: 0.08, shade: 0.2 };
 
 	const root = addLayer(new PIXI.Container());
 	// where the sheet's strip is held while it grows into a Big Flop, from the strip's middle
@@ -44,6 +50,11 @@
 		const wide = 3 * CELL + 2 * GAP;
 		return (wide / 2 - (strip / 2) * k) / (1 - k) - strip / 2;
 	};
+	// the shadow under a rolling rabbit: it parts the pale rabbit from its pale cells and thins
+	// as the rabbit leaves the bed
+	const shade = new PIXI.Graphics().ellipse(0, 0, 100, 13).fill(PALETTE.outline);
+	shade.visible = false;
+	root.addChild(shade);
 	const sheet = new PIXI.Sprite();
 	sheet.anchor.set(0.5, 1);
 	sheet.visible = false;
@@ -51,49 +62,41 @@
 
 	// the number: its own container, so a mirrored rabbit does not mirror its number. Letters only,
 	// no plate (user, 2026-12-02): cream with a navy outline, like the win amount.
-	const TAG = { top: 50, font: 84, outline: 16 };
+	// It is set in the game's own letters (Floppy Cream; 2026-12-07, it was the UI font).
+	const TAG = { top: 50, font: 82 };
 	const tag = addLayer(new PIXI.Container());
 	tag.visible = false;
-	const label = new PIXI.Text({
-		text: '',
-		style: {
-			fontFamily: FONT,
-			fontSize: TAG.font,
-			fontWeight: '800',
-			fill: PALETTE.base.quilt.stitch,
-			stroke: { color: PALETTE.outline, width: TAG.outline, join: 'round' },
-		},
-	});
-	label.anchor.set(0.5);
-	tag.addChild(label);
+	const label = gameLabel(TAG.font);
+	tag.addChild(label.view);
 	// the number it had, while it doubles: it lifts off as the new one drops into its place
-	const labelOld = new PIXI.Text({ text: '', style: label.style.clone() });
-	labelOld.anchor.set(0.5);
-	labelOld.visible = false;
-	tag.addChild(labelOld);
+	const labelOld = gameLabel(TAG.font);
+	labelOld.view.visible = false;
+	tag.addChild(labelOld.view);
 	const SWAP = { lift: 70, drop: 90 };
 
 	$effect(() => {
 		const { number, numberPop, numberWin, numberOld, numberSwap, pose, alpha, dy } = rabbit;
+		const { rollOver } = rabbit;
 		tag.visible = number > 0;
 		if (!number) return;
-		label.text = `×${number}`;
-		label.style.fill = mixColor(PALETTE.base.quilt.stitch, PALETTE.kilau, numberWin);
+		label.set(`×${number}`);
+		// cream, turning gold while a win runs through the rabbit
+		label.view.tint = mixColor(0xffffff, PALETTE.kilau, numberWin);
 		// doubling: the old number gathers speed upward and is gone by the middle; the new one
 		// comes down from above and slows into its place (with reduced motion they change in place)
 		const swapping = numberSwap > 0 && numberOld > 0;
-		labelOld.visible = swapping;
+		labelOld.view.visible = swapping;
 		if (swapping) {
 			const off = quadIn(clamp01(numberSwap / 0.45));
 			const on = cubicOut(clamp01((numberSwap - 0.45) / 0.55));
-			labelOld.text = `×${numberOld}`;
-			labelOld.y = -SWAP.lift * off * flourish();
-			labelOld.alpha = 1 - off;
-			label.y = -SWAP.drop * (1 - on) * flourish();
-			label.alpha = clamp01((numberSwap - 0.45) / 0.15);
+			labelOld.set(`×${numberOld}`);
+			labelOld.view.y = -SWAP.lift * off * flourish();
+			labelOld.view.alpha = 1 - off;
+			label.view.y = -SWAP.drop * (1 - on) * flourish();
+			label.view.alpha = clamp01((numberSwap - 0.45) / 0.15);
 		} else {
-			label.y = 0;
-			label.alpha = 1;
+			label.view.y = 0;
+			label.view.alpha = 1;
 		}
 		const reels = (rabbit.lieOn ?? rabbit.cells).map((cell) => cell.reel);
 		const left = Math.min(...reels);
@@ -101,9 +104,11 @@
 		// over the middle of a lying rabbit (or one falling to lie); in the top corner of a sitting one, clear of its head
 		const x =
 			pose === 'land' && !rabbit.lieOn
-				? cellX(left) + CELL - label.width / 2 - 4
+				? cellX(left) + CELL - label.width() / 2 - 4
 				: cellX(left) + span / 2;
-		tag.position.set(x, cellY(rabbit.cells[0].row) + TAG.top + dy);
+		// while the rabbit turns the number stands higher, over the paws
+		const lift = ROLL.tag * rollOver * (GROW[pose] / GROW.flop);
+		tag.position.set(x, cellY(rabbit.cells[0].row) + TAG.top + dy - lift);
 		tag.scale.set(1 + (0.35 * Math.sin(numberPop * Math.PI) + 0.12 * numberWin) * flourish());
 		tag.alpha = alpha;
 	});
@@ -135,13 +140,32 @@
 		root.alpha = rabbit.alpha;
 	});
 
-	// what shows: a frame of the flop sheet, or the rig of its pose
+	// what shows: a frame of the flop sheet or of the roll sheet, or the rig of its pose
 	$effect(() => {
-		const { frame, pose, grow } = rabbit;
+		const { frame, roll, rollOver, rollHop, rollGive, pose, grow } = rabbit;
 		const flop = flopSheet();
+		const rolling = rollSheet();
 		const rig = untrack(() => rigFor(pose));
-		const onSheet = frame >= 0 && Boolean(flop);
-		if (onSheet && flop) {
+		const onRoll = frame < 0 && roll >= 0 && Boolean(rolling);
+		const onSheet = onRoll || (frame >= 0 && Boolean(flop));
+		if (onRoll && rolling) {
+			// the roll's strip is two cells wide with the lying rabbit in its middle, as large as
+			// the lying rig is shown over two cells; over three cells both are enlarged alike
+			const strip = rolling.stripCells * CELL + (rolling.stripCells - 1) * GAP;
+			const texture = rolling.textures[Math.min(roll, rolling.textures.length - 1)];
+			sheet.texture = texture;
+			// it swells a little as it turns, about its feet, so the roll reads at cell size
+			const large = GROW[pose] / GROW.flop;
+			const size = (strip / texture.width) * large * (1 + ROLL.swell * rollOver);
+			// it gives as it lands: flatter and wider for a moment, about its feet
+			sheet.scale.set(size * (1 + 0.6 * ROLL.give * rollGive), size * (1 - ROLL.give * rollGive));
+			sheet.position.set(0, -ROLL.hop * rollHop * large);
+			shade.visible = true;
+			shade.scale.set(large * (1.7 - 0.25 * rollHop), large * (1 - 0.3 * rollHop));
+			shade.position.y = -8 * large;
+			shade.alpha = ROLL.shade * Math.min(1, rollOver * 4) * (1 - 0.35 * rollHop);
+			sheet.position.x = 0;
+		} else if (onSheet && flop) {
 			// the strip is its cells and the gaps between them wide; it grows about a point on the
 			// ground on the side the rabbit sat, placed so the lying rabbit ends centred on its cells
 			const strip = flop.stripCells * CELL + (flop.stripCells - 1) * GAP;
@@ -156,6 +180,10 @@
 				sheet.scale.set((CELL / texture.height) * GROW[pose]);
 				sheet.position.x = 0;
 			}
+		}
+		if (!onRoll) {
+			sheet.position.y = 0;
+			shade.visible = false;
 		}
 		sheet.visible = onSheet || (!rig && Boolean(art.texture(STILL_OF[pose])));
 		// a rig out of sight is not updated: it picks up where it was when it shows again

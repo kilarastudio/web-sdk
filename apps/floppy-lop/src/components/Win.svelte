@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { WinLevelData } from '../game/winLevelMap';
+	import type { BigWinLevelData, WinLevelData } from '../game/winLevelMap';
 
 	export type EmitterEventWin =
 		| { type: 'winShow' }
@@ -12,6 +12,9 @@
 				winLevelData: WinLevelData;
 				// a single free spin's win shows quicker: the feature goes on
 				quick?: boolean;
+				// the big level a win reached that is shown on the board as a small one (a free spin's
+				// BIG or SUPER win): its name drops in over the amount
+				named?: BigWinLevelData;
 		  };
 </script>
 
@@ -27,20 +30,24 @@
 	import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 	import { getContext } from '../game/context';
 	import { winClimb } from '../game/winLevelMap';
-	import { sfx, sfxLoop, sfxStop } from '../game/sfx';
+	import { sfx, sfxLoop, sfxStop, sfxWinLevel } from '../game/sfx';
 	import { stateGame } from '../game/stateGame.svelte';
 
 	// A spin's win counts up over the board, in the game's gold digits. Under the bet it is only
 	// acknowledged (small, quick); a big win is its own scene (BigWinScene) and climbs its levels,
-	// each named as the count reaches it. In Flop Time every win is a small one; the outro names the total's level. A press
-	// finishes the count.
+	// each named as the count reaches it. In Flop Time the feature goes on: a spin's BIG, SUPER
+	// or MEGA win is celebrated on the board (its name drops in over the amount, `named`), and
+	// only EPIC and MAX get the scene (bookEventHandlerMap.ts, setWin). A press finishes the count.
 	const context = getContext();
+	// how long a named win on the board counts for: long enough to read its name
+	const NAMED_MS = 1500;
 
 	let show = $state(false);
 	let amount = $state(0);
 	let bet = $state(BOOK_AMOUNT_MULTIPLIER);
 	let quick = $state(false);
 	let winLevelData = $state<WinLevelData>();
+	let named = $state<BigWinLevelData>();
 	let oncomplete = $state(() => {});
 	// counts the wins shown: each big win gets a scene of its own
 	let run = $state(0);
@@ -77,6 +84,7 @@
 			bet = emitterEvent.bet;
 			quick = emitterEvent.quick ?? false;
 			winLevelData = emitterEvent.winLevelData;
+			named = emitterEvent.named;
 			run++;
 			await waitForResolve((resolve) => (oncomplete = resolve));
 		},
@@ -88,7 +96,11 @@
 		{@const isBigWin = winLevelData.type === 'big'}
 		{@const climb = winClimb({ amount, bet, level: winLevelData, quick })}
 		{@const below = amount < bet}
-		{@const present = quick ? winLevelData.presentDuration * 0.6 : winLevelData.presentDuration}
+		{@const present = named
+			? NAMED_MS
+			: quick
+				? winLevelData.presentDuration * 0.6
+				: winLevelData.presentDuration}
 		<WinCountUpProvider
 			{amount}
 			duration={isBigWin ? climb.duration : present}
@@ -107,6 +119,8 @@
 					onmount={async () => {
 						const data = winLevelData!;
 						soundsStart(data, below, quick);
+						// the name lands with its level's hit
+						if (named) sfxWinLevel(named.level);
 						await startCountUp();
 						soundsEnd(data);
 						await waitForTimeout(isBigWin ? (quick ? 700 : 1200) : below ? 150 : 350);
@@ -128,9 +142,10 @@
 					{#key run}
 						<SmallWin
 							amount={countUpText}
-							size={below ? 90 : 130}
+							size={named ? 150 : below ? 90 : 130}
 							feathers={!below}
 							leaving={!show}
+							title={named?.text ?? ''}
 						/>
 					{/key}
 				{/if}

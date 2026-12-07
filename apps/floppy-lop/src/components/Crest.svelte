@@ -9,7 +9,8 @@
 	import { addLayer } from '../game/layer';
 	import { art, renderResolution } from '../game/art.svelte';
 	import { FEATURE } from '../game/betModeMeta';
-	import { FONT, PALETTE, REELS, ROWS } from '../game/constants';
+	import { PALETTE, REELS, ROWS } from '../game/constants';
+	import { gameLabel } from '../game/lettering';
 	import { TITLE } from '../game/loader';
 	import { clamp01, flourish, mixColor, quadIn } from '../game/motion';
 	import { createRig, hasAnimation, RIG_CELL } from '../game/rig.svelte';
@@ -134,20 +135,10 @@
 		return { view, shade, pillow, rig, still, filled: false, at: -1e6, shown: 0 };
 	});
 
-	const line = new PIXI.Text({
-		text: '',
-		style: {
-			fontFamily: FONT,
-			fontSize: LINE_SIZE,
-			fontWeight: '800',
-			fill: 0xffffff,
-			letterSpacing: 2,
-			stroke: { color: PALETTE.outline, width: 8, join: 'round' },
-		},
-	});
-	line.anchor.set(0.5, 0);
-	line.position.set(WIDTH / 2, LINE_Y);
-	root.addChild(line);
+	// in the game's own letters (2026-12-07; it was the UI font)
+	const line = gameLabel(LINE_SIZE * 1.12);
+	line.view.position.set(WIDTH / 2, LINE_Y + LINE_SIZE * 0.6);
+	root.addChild(line.view);
 
 	const lineText = $derived(
 		stateUi.freeSpinCounterShow
@@ -155,9 +146,8 @@
 			: FEATURE.toUpperCase(),
 	);
 	$effect(() => {
-		line.text = lineText;
-		line.scale.set(1);
-		line.scale.set(Math.min(1, WIDTH / Math.max(1, line.width)));
+		line.set(lineText);
+		line.view.scale.set(line.fit(WIDTH));
 	});
 
 	// where it stands: the larger of the room above the board and the room left of it
@@ -305,9 +295,9 @@
 				lineAt = now;
 			}
 			const turn = clamp01((now - lineAt) / 160);
-			line.tint = mixColor(0xfff8e3, PALETTE.kilau, lineGold ? turn : 1 - turn);
+			line.view.tint = mixColor(0xffffff, PALETTE.kilau, lineGold ? turn : 1 - turn);
 			const swell = lineGold ? Math.sin(clamp01((now - lineAt) / FILL.line) * Math.PI) : 0;
-			line.pivot.y = (-swell * 6 * motion) / Math.max(0.01, line.scale.y);
+			line.view.pivot.y = (-swell * 6 * motion) / Math.max(0.01, line.view.scale.y);
 		};
 		PIXI.Ticker.shared.add(tick);
 		return () => PIXI.Ticker.shared.remove(tick);

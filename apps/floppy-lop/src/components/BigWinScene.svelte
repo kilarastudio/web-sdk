@@ -12,6 +12,7 @@
 	import { clamp01, cubicOut, flourish, quadIn } from '../game/motion';
 	import { createRig, type Rig } from '../game/rig.svelte';
 	import { duskFor, gust, toFlopTime, toMidday, world } from '../game/world.svelte';
+	import { hit as knock } from '../game/impact.svelte';
 	import { winFieldOnce } from '../game/winField';
 	import { sfxWinLevel } from '../game/sfx';
 
@@ -34,7 +35,11 @@
 	// `leaving`: the win is over; the dim lifts and the day returns
 	// `headline`: a line that stands at the top of the board from the start (FLOP TIME WON, on the
 	// feature's total); the rest then sits a little lower. A `level` under BIG shows no title and
-	// plays none of the levels' events: the dim, the headline, the amount and one burst.
+	// plays none of the levels' events. The total waits for a press, so its screen stays alive
+	// for as long as it stands (2026-12-07: it froze once the count was done, and the reviewers
+	// wait on it): at any level the rabbit drops in and falls asleep (on the title, or on the
+	// amount when there is none), it snores, the amount breathes with it, and a few tufts of
+	// stuffing keep drifting down.
 	type Props = {
 		level: number;
 		title: string;
@@ -64,6 +69,8 @@
 	const FALL_MS = 340;
 	const BURST = 18;
 	const RAIN = 26;
+	// on a total: when the rabbit comes, how many tufts keep drifting down, and from when
+	const TOTAL = { rabbit: 650, tufts: 9, rain: 700 };
 
 	const context = getContext();
 	const root = new PIXI.Container();
@@ -195,7 +202,11 @@
 				hit = step;
 			}
 			// one thump for the moment, however many levels it passed
-			if (hit > BIG) thumps.push({ at: now, power: hit === MAX ? 0.34 : 0.1 });
+			if (hit > BIG) {
+				thumps.push({ at: now, power: hit === MAX ? 0.34 : 0.1 });
+				// the bed and the meadow behind the scene take it too
+				knock(hit === MAX ? 1 : 0.6);
+			}
 			// the level's hit strikes with its burst; levels passed in one moment (a count finished at
 			// once) are heard as the highest of them only (2026-12-05 audit: three hits stacked)
 			if (hit) setTimeout(() => sfxWinLevel(hit), Math.max(0, reached[hit] - now));
@@ -288,9 +299,11 @@
 
 		// the amount: it breathes with the snore from EPIC, grows at MAX, and flies to the HUD's WIN
 		// field when the win ends
+		// the snore starts at EPIC, or on a total once the rabbit is asleep
+		const snoring = reached[EPIC] ?? (banner.text && asleep ? landed + 500 : undefined);
 		const breath =
-			lively && reached[EPIC] !== undefined
-				? 0.03 * Math.sin((since(reached[EPIC]) / SNORE_MS) * Math.PI * 2)
+			lively && snoring !== undefined && now >= snoring
+				? 0.03 * Math.sin((since(snoring) / SNORE_MS) * Math.PI * 2)
 				: 0;
 		const grown =
 			reached[MAX] !== undefined ? 1 + 0.2 * cubicOut(clamp01(since(reached[MAX]) / 420)) : 1;
@@ -314,8 +327,9 @@
 		count.view.scale.set(place.scale);
 		count.view.alpha = clamp01((since(born) - RISE_MS * 0.5) / 160);
 
-		// SUPER: the rabbit drops onto the bed
-		if (reached[SUPER] !== undefined) {
+		// SUPER: the rabbit drops onto the bed (on a total it comes at any level)
+		const bedtime = reached[SUPER] ?? (banner.text ? born + TOTAL.rabbit : undefined);
+		if (bedtime !== undefined && now >= bedtime) {
 			if (!rabbit) {
 				rabbit = createRig('rabbit_lie');
 				if (rabbit) {
@@ -325,14 +339,17 @@
 				}
 			}
 			if (rabbit) {
-				const fall = lively ? clamp01(since(reached[SUPER]) / FALL_MS) : 1;
-				// it sleeps on the title's letters
-				const rest = PLACE.title + lower - SIZE.title * 0.5 * heading.fit() + 22;
+				const fall = lively ? clamp01(since(bedtime) / FALL_MS) : 1;
+				// it sleeps on the title's letters, or on the amount's digits when there is no title
+				const rest = heading.text
+					? PLACE.title + lower - SIZE.title * 0.5 * heading.fit() + 22
+					: PLACE.amount + lower - SIZE.amount * 0.5 * Math.min(count.fit() * grown, widest) + 2;
 				rabbit.position.set(0, rest - (1 - quadIn(fall)) * 1100);
 				if (fall >= 1 && !asleep) {
 					asleep = true;
 					landed = now;
 					thumps.push({ at: now, power: 0.22 });
+					knock(0.8);
 					rabbit.timeScale = speed();
 					if (rabbit.hasAnimation('settle')) {
 						rabbit.play('settle', false, 0);
@@ -360,13 +377,13 @@
 			void duskFor(1, 1);
 		}
 		snore.forEach((z, index) => {
-			const on = lively && asleep && rabbit && reached[EPIC] !== undefined && !left;
-			if (!on || !rabbit) {
+			const on = lively && asleep && rabbit && snoring !== undefined && now >= snoring && !left;
+			if (!on || !rabbit || snoring === undefined) {
 				z.visible = false;
 				return;
 			}
-			const share = (since(reached[EPIC]) / SNORE_MS + index / 3) % 1;
-			z.visible = since(reached[EPIC]) / SNORE_MS + index / 3 >= 1;
+			const share = (since(snoring) / SNORE_MS + index / 3) % 1;
+			z.visible = since(snoring) / SNORE_MS + index / 3 >= 1;
 			z.position.set(rabbit.position.x + 190 + share * 120, rabbit.position.y - 150 - share * 210);
 			z.scale.set(0.7 + share * 1.1);
 			z.rotation = -0.2 + 0.25 * Math.sin(share * 5);
@@ -399,11 +416,19 @@
 		}
 		const falling = lively && reached[MEGA] !== undefined ? since(reached[MEGA]) : -1;
 		const storming = lively && reached[MAX] !== undefined ? since(reached[MAX]) : -1;
-		for (const item of rain) {
-			const raining = item.storm ? storming : falling;
+		// a total's own slow fall of a few tufts, for as long as it stands
+		const drifting = lively && banner.text ? since(born) - TOTAL.rain : -1;
+		rain.forEach((item, index) => {
+			const raining = item.storm
+				? storming
+				: falling >= 0
+					? falling
+					: index < TOTAL.tufts
+						? drifting
+						: -1;
 			if (raining < 0) {
 				item.view.visible = false;
-				continue;
+				return;
 			}
 			const turns = raining / item.period + item.offset;
 			const fallShare = turns % 1;
@@ -421,7 +446,7 @@
 				turns - item.offset < 1 - item.offset && fallShare > item.offset
 					? 0
 					: clamp01(raining / 500);
-		}
+		});
 	};
 
 	onMount(() => {

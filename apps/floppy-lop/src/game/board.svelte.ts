@@ -2,7 +2,8 @@ import { stateGame, cellKey } from './stateGame.svelte';
 import { animate, lerp, wait } from './motion';
 import { rabbitsLeave } from './rabbits.svelte';
 import { isSpinning, reelView, startSpin } from './reels.svelte';
-import { gust } from './world.svelte';
+import { hit } from './impact.svelte';
+import { BOARD_MIDDLE } from './constants';
 import { clearIdles } from './idle.svelte';
 import { puff } from './breeze.svelte';
 import { stateBetDerived } from 'state-shared';
@@ -50,12 +51,18 @@ const dimTo = (to: number, duration: number) => {
 
 export const ringWin = async (
 	cells: Cell[],
-	{ pop = false, more = false, big = [] }: { pop?: boolean; more?: boolean; big?: Cell[] } = {},
+	{
+		pop = false,
+		more = false,
+		big = [],
+		lines = [],
+	}: { pop?: boolean; more?: boolean; big?: Cell[]; lines?: Cell[][] } = {},
 ) => {
 	const order = winOrder(cells, pop);
 	const bigKeys = new Set(big.map(cellKey));
 	const span = pop ? (more ? WIN_MORE_MS : WIN_POP_MS) : WIN_MS;
 	stateGame.win.cells = Object.fromEntries(cells.map((cell) => [cellKey(cell), true]));
+	stateGame.win.lines = lines;
 	stateGame.win.delays = Object.fromEntries(
 		cells.map((cell) => [cellKey(cell), order.delayOf(cell.reel)]),
 	);
@@ -81,7 +88,10 @@ export const ringWin = async (
 				.sort((a, b) => (a.delay ?? 0) - (b.delay ?? 0))
 				.map((act) => ({ name: act.name, delay: (act.delay ?? 0) / stateBetDerived.timeScale() })),
 		);
-	if (pop) gust();
+	// the bed feels the win: a nudge for a line, more for a symbol's larger act; the pillows that
+	// start Flop Time strike it as hard as anything does, and a wave runs out from its middle
+	if (pop) hit(more ? 0.6 : 1, BOARD_MIDDLE);
+	else hit(big.length ? 0.4 : 0.22);
 	void dimTo(1, DIM_IN_MS);
 	await animate(span, (progress) => (stateGame.win.pulse = progress));
 	if (run !== stateGame.win.act) return;
@@ -107,6 +117,7 @@ export const clearWin = async () => {
 	const from = stateGame.win.alpha;
 	await animate(120, (progress) => (stateGame.win.alpha = lerp(from, 0, progress)));
 	stateGame.win.cells = {};
+	stateGame.win.lines = [];
 };
 
 // The board steps back and is gone, and comes back: the way into Flop Time is watched on the bare

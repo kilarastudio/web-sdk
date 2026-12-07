@@ -3,7 +3,6 @@ const APP = 'web-sdk/apps/floppy-lop';
 const OUT = 'output/floppy-lop';
 const SYMBOLS = ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'S'];
 const RABBITS = ['rabbit_sit', 'rabbit_lie'];
-const BACKGROUNDS = ['bg_wide_day', 'bg_wide_flop', 'bg_tall_day', 'bg_tall_flop'];
 
 export default {
 	id: 'floppy-lop',
@@ -30,7 +29,6 @@ export default {
 	rigs: [
 		...SYMBOLS.map((name) => ({ name, group: 'Symbols' })),
 		...RABBITS.map((name) => ({ name, group: 'Rabbit' })),
-		...BACKGROUNDS.map((name) => ({ name, group: 'Background', fit: 1 })),
 	].map((rig) => ({
 		...rig,
 		skel: `${APP}/static/assets/rig/${rig.name}.skel`,
@@ -44,6 +42,13 @@ export default {
 			note: 'Sitting to lying, 30 fps (game/rig.svelte.ts)',
 			json: `${APP}/static/assets/sheet/flop.json`,
 			image: `${APP}/static/assets/sheet/flop.webp`,
+		},
+		{
+			name: 'roll',
+			group: 'Rabbit',
+			note: 'The lying rabbit rolls once right round (belly to belly) and settles when a win crosses it, 38 frames at 30 a second (game/rabbits.svelte.ts)',
+			json: `${APP}/static/assets/sheet/roll.json`,
+			image: `${APP}/static/assets/sheet/roll.webp`,
 		},
 	],
 
@@ -64,7 +69,7 @@ export default {
 		{ title: 'Symbol drafts', dir: `${OUT}/final/sym` },
 		{ title: 'Style tests', dir: `${OUT}/final/style` },
 		{ title: 'Animation brief', dir: `${OUT}/final/brief` },
-		{ title: 'Background', dir: `${OUT}/final/bg` },
+		{ title: 'Background', dir: `${OUT}/final/bg/v7` },
 		{ title: 'Board', dir: `${OUT}/final/board` },
 		{ title: 'Flop sheet', dir: `${OUT}/final/flop` },
 		{ title: 'Concept', dir: `${OUT}/concept` },
@@ -117,20 +122,27 @@ export default {
 					'In game': `${APP}/static/assets/sheet/flop.webp`,
 				},
 			},
-			...BACKGROUNDS.map((id) => {
-				const [, format, time] = id.split('_');
-				return {
-					name: id,
-					group: 'Background',
-					steps: {
-						Reference: `${OUT}/bg-concept/*`,
-						Drawing: `${OUT}/final/bg/a-${time}-${format}.png`,
-						Layers: `${OUT}/rig/${id}/layers/*`,
-						'Rig build': `${OUT}/rig/${id}/build/out/${id}.*`,
-						'In game': `${APP}/static/assets/rig/${id}.*`,
-					},
-				};
-			}),
+			{
+				name: 'roll sheet',
+				group: 'Rabbit',
+				steps: {
+					Reference: `${OUT}/seq/roll/first.png`,
+					Layers: `${OUT}/seq/roll/*.mp4`,
+					'Rig build': `${OUT}/seq/roll/roll.webp`,
+					'In game': `${APP}/static/assets/sheet/roll.webp`,
+				},
+			},
+			// the painted background (v7): one plate and its loose layers for each time of day
+			...['day', 'flop'].map((time) => ({
+				name: `background ${time}`,
+				group: 'Background',
+				steps: {
+					Reference: `${OUT}/bg-concept/*`,
+					Drawing: `${OUT}/final/bg/v7/plate-${time}-*.png`,
+					Layers: `${OUT}/final/bg/v7/tree-*.png`,
+					'In game': `${APP}/static/assets/bg/${time}/*`,
+				},
+			})),
 		],
 	},
 };

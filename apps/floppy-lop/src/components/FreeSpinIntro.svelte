@@ -6,30 +6,31 @@
 </script>
 
 <script lang="ts">
-	import { CanvasSizeRectangle } from 'components-layout';
 	import { FadeContainer } from 'components-pixi';
 	import { stateI18nDerived } from 'state-shared';
 	import { waitForResolve } from 'utils-shared/wait';
-	import { BitmapText, Container, Text } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
-	import { FONT, PALETTE } from '../game/constants';
 	import { FEATURE } from '../game/betModeMeta';
-	import { TITLE_FONT, supportsTitleFont } from '../game/gameFont';
+	import FlopTimeIntroScene from './FlopTimeIntroScene.svelte';
 	import PressToContinue from './PressToContinue.svelte';
 
-	// Flop Time is announced over the darkened meadow: its free spins and how many rabbits the
-	// pillows bring asleep. It waits for a press; during autoplay
-	// it goes on by itself.
+	// Flop Time is announced over the meadow (FlopTimeIntroScene): its name, its free spins, and
+	// the rabbits the pillows bring, asleep. It waits for a press; during autoplay it goes on by
+	// itself, after the last rabbit has landed.
 	const context = getContext();
 	const t = stateI18nDerived.translate;
-	const layout = $derived(context.stateLayoutDerived.boardLayout());
-	const AUTO_CONTINUE = 2500;
+	const AUTO_CONTINUE = 2800;
 
 	let show = $state(false);
 	let freeSpins = $state(0);
 	let rabbits = $state(1);
 	let oncomplete = $state(() => {});
+	// "press to continue" is shown once the rabbits have landed; a press before that is taken too
+	let asking = $state(false);
+	const ASK_AFTER = (count: number) => 1500 + 240 * Math.min(5, Math.max(1, count));
+	// counts the features announced: each gets a scene of its own
+	let run = $state(0);
 
 	context.eventEmitter.subscribeOnMount({
 		freeSpinIntroShow: () => (show = true),
@@ -37,48 +38,29 @@
 		freeSpinIntroUpdate: async (emitterEvent) => {
 			freeSpins = emitterEvent.totalFreeSpins;
 			rabbits = emitterEvent.rabbits;
+			run++;
+			asking = false;
+			const ask = setTimeout(() => (asking = true), ASK_AFTER(rabbits));
 			await waitForResolve((resolve) => {
 				oncomplete = resolve;
 				if (context.stateXstateDerived.isAutoBetting()) setTimeout(resolve, AUTO_CONTINUE);
 			});
+			clearTimeout(ask);
 		},
-	});
-
-	const sleepers = $derived(
-		rabbits === 1 ? t('ONE RABBIT ASLEEP') : t('{count} RABBITS ASLEEP', { count: rabbits }),
-	);
-	const style = (fontSize: number, fill: number, weight: '700' | '800' = '800') => ({
-		fontFamily: FONT,
-		fontSize,
-		fontWeight: weight,
-		fill,
-		align: 'center' as const,
-		stroke: { color: PALETTE.outline, width: fontSize * 0.1, join: 'round' as const },
 	});
 </script>
 
 <FadeContainer {show}>
-	<CanvasSizeRectangle backgroundColor={PALETTE.malam} backgroundAlpha={0.7} />
-
-	<Container x={layout.centre.x} y={layout.centre.y} scale={layout.scale}>
-		{#if supportsTitleFont(FEATURE.toUpperCase())}
-			<BitmapText
-				anchor={0.5}
-				y={-190}
-				text={FEATURE.toUpperCase()}
-				style={{ fontFamily: TITLE_FONT, fontSize: 150 }}
+	{#if run}
+		{#key run}
+			<FlopTimeIntroScene
+				title={FEATURE.toUpperCase()}
+				{freeSpins}
+				words={t('FREE SPINS')}
+				{rabbits}
 			/>
-		{:else}
-			<Text anchor={0.5} y={-190} text={FEATURE.toUpperCase()} style={style(150, PALETTE.kertas)} />
-		{/if}
-		<Text
-			anchor={0.5}
-			y={-20}
-			text={t('{count} FREE SPINS', { count: freeSpins })}
-			style={style(96, PALETTE.kertas)}
-		/>
-		<Text anchor={0.5} y={120} text={sleepers} style={style(64, PALETTE.kertas, '700')} />
-	</Container>
+		{/key}
+	{/if}
 
-	<PressToContinue inside onpress={() => oncomplete()} />
+	<PressToContinue inside label={asking} onpress={() => oncomplete()} />
 </FadeContainer>

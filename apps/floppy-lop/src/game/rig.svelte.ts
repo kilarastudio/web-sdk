@@ -7,7 +7,6 @@ import { assetUrl } from './art.svelte';
 // per reel symbol, with its win motion, and two for the rabbit (sitting, lying). The change from
 // sitting to lying is a sprite sheet played at 30 frames a second (the flop sheet), since no set
 // of parts can make that change (user, 2026-12-02).
-// The background's tree and hammock are a rig too (bg_<format>_<day|flop>, final/bg).
 // The files are in static/assets/rig and static/assets/sheet, built from output/floppy-lop
 // (stake-engine workspace): rig/<name> and final/flop.
 const { loadRigby, RigbySkeleton } = rigbyPixi(PIXI);
@@ -31,7 +30,8 @@ export const loadRigs = async (onprogress?: (share: number) => void, more: strin
 	let done = 0;
 	onprogress?.(0);
 	await Promise.all([
-		loadFlopSheet(),
+		loadSheet('flop'),
+		loadSheet('roll'),
 		...names.map(async (name) => {
 			await loadRig(name);
 			onprogress?.(++done / names.length);
@@ -40,8 +40,7 @@ export const loadRigs = async (onprogress?: (share: number) => void, more: strin
 	rigLoad.ready = true;
 };
 
-// One rig's files. The background's rigs for the other screen format are fetched when the screen
-// turns (Background.svelte); `rigLoad.count` tells a view that a rig has arrived.
+// One rig's files; `rigLoad.count` tells a view that a rig has arrived.
 const loading: Record<string, Promise<void>> = {};
 export const loadRig = (name: string) =>
 	(loading[name] ??= (async () => {
@@ -64,18 +63,29 @@ export const hasAnimation = (name: string, animation: string) =>
 export const createRig = (name: string): Rig | undefined =>
 	data[name] ? new RigbySkeleton(data[name]) : undefined;
 
-// The flop sheet: the rabbit going from sitting to lying, one frame every 1/30 s, packed in a
-// grid. A frame shows a strip of `stripCells` cells (and the gap between them) with the sitting
-// rabbit in its first cell and the lying rabbit centred on the strip; `headShare` of the frame's
-// height is room above the row. sheet.json says how the grid is laid out.
-type FlopSheet = { textures: PIXI.Texture[]; fps: number; stripCells: number; headShare: number };
-let flop: FlopSheet | undefined;
-export const flopSheet = () => flop;
+// The rabbit's two sheets, each one frame every 1/30 s, packed in a grid; the sheet's .json says
+// how the grid is laid out. A frame shows a strip of `stripCells` cells (and the gap between
+// them); `headShare` of the frame's height is room above the row.
+//   flop  the change of pose from sitting to lying: the sitting rabbit in the strip's first cell,
+//         the lying rabbit centred on the strip
+//   roll  the lying rabbit rolls right round, belly to belly (a win crosses it): it starts and
+//         ends on the lying rabbit, centred on the strip; at frame `land` its belly is down
+//         again, and the frames after that are its settling
+type Sheet = {
+	textures: PIXI.Texture[];
+	fps: number;
+	stripCells: number;
+	headShare: number;
+	land: number;
+};
+const sheets: Record<string, Sheet | undefined> = {};
+export const flopSheet = () => sheets.flop;
+export const rollSheet = () => sheets.roll;
 
-const loadFlopSheet = async () => {
+const loadSheet = async (name: string) => {
 	try {
-		const meta = await (await fetch(assetUrl('assets/sheet/flop.json'))).json();
-		const atlas: PIXI.Texture = await PIXI.Assets.load(assetUrl('assets/sheet/flop.webp'));
+		const meta = await (await fetch(assetUrl(`assets/sheet/${name}.json`))).json();
+		const atlas: PIXI.Texture = await PIXI.Assets.load(assetUrl(`assets/sheet/${name}.webp`));
 		const textures = Array.from(
 			{ length: meta.frames },
 			(_, index) =>
@@ -89,7 +99,13 @@ const loadFlopSheet = async () => {
 					),
 				}),
 		);
-		flop = { textures, fps: meta.fps, stripCells: meta.strip_cells, headShare: meta.head_share };
+		sheets[name] = {
+			textures,
+			fps: meta.fps,
+			stripCells: meta.strip_cells,
+			headShare: meta.head_share ?? 0,
+			land: meta.land ?? 0,
+		};
 	} catch (error) {
 		console.error(error);
 	}

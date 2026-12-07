@@ -8,11 +8,13 @@ import { assetUrl } from './art.svelte';
 // (a currency written in letters, another script's digits) is drawn in the UI font instead, whole,
 // so one amount is never set in two fonts. Built by output/floppy-lop/final/font/build_font.py.
 export const GAME_FONT = 'Floppy Gold';
-// Floppy Cream is the same lettering in cream, for the win titles: only the 18 capitals that
-// BIG, SUPER, MEGA, EPIC and MAX WIN and FLOP TIME need. The titles are English in every language
-// (lead's choice, 2026-12-04, so they can be drawn in the game's own letters).
+// Floppy Cream is the same lettering in cream, for the game's words: the capitals A to Z, the
+// digits, the multiplication sign and the slash (2026-12-07; it began as the 18 capitals of the
+// win titles). The win titles are English in every language (lead's choice, 2026-12-04); any
+// other line is set in it when its translation has only these characters, else in the UI font
+// (game/lettering.ts).
 export const TITLE_FONT = 'Floppy Cream';
-const TITLE_CHARACTERS = new Set([...'ABCEFGILMNOPRSTUWX \u00a0']);
+const TITLE_CHARACTERS = new Set([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789×/ \u00a0']);
 // the font size of a text is the height of its digits or capitals
 const CHARACTERS = new Set([...'0123456789.,$€£¥x+    ']);
 
