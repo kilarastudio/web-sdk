@@ -182,6 +182,7 @@
 				border: var(--ui-button-border, none);
 				border-radius: inherit;
 				background-color: var(--ui-button-bg);
+				background-clip: padding-box;
 				box-shadow: var(--ui-button-shadow, none);
 				transition:
 					background-color 0.15s,
@@ -217,7 +218,7 @@
 		}
 
 		@media (hover: hover) {
-			&:not(.icon):not(:disabled):hover,
+			&:not(.icon):not(.spin):not(.stop):not(:disabled):hover,
 			&.icon:not(:disabled):hover::before {
 				background-color: var(--ui-button-hover-bg, var(--ui-button-bg));
 			}
@@ -226,7 +227,9 @@
 
 	/*
 		The primary action: a high-contrast white circle with a crisp dark outline and violet icon
-		(matching the Paperclip reference with Kilara's brand violet).
+		(matching the Paperclip reference with Kilara's brand violet). The outer button paints the
+		solid dark ring and ::before paints the inset white disc, so white never bleeds through the
+		anti-aliased outer edge under scale transforms.
 	*/
 	.spin,
 	.stop {
@@ -234,25 +237,43 @@
 		--ui-icon-scale: 0.62;
 		--ui-button-hover-bg: var(--ui-spin-hover-bg, #f3f1ff);
 		--ring: var(--ui-outline, #0e1014);
+		--ring-width: calc(var(--size) * 0.048);
 		--ui-icon-dot: var(--ui-accent-deep, #6b4eff);
 
+		isolation: isolate;
 		border-radius: 50%;
-		background-color: var(--ui-spin-bg, #ffffff);
+		background-color: var(--ring);
 		color: var(--ui-accent-deep, #6b4eff);
-		box-shadow:
-			inset 0 0 0 calc(var(--size) * 0.048) var(--ring),
-			var(--ui-shadow);
+		box-shadow: var(--ui-shadow);
 		transition:
 			color 0.2s,
-			background-color 0.2s,
 			box-shadow 0.2s;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: var(--ring-width);
+			z-index: -1;
+			border-radius: 50%;
+			background-color: var(--ui-spin-bg, #ffffff);
+			transition: background-color 0.2s;
+		}
+
+		@media (hover: hover) {
+			&:not(:disabled):hover::before {
+				background-color: var(--ui-button-hover-bg);
+			}
+		}
 
 		&.muted,
 		&:disabled {
 			--ui-icon-dot: currentColor;
 
-			background-color: #e4e6eb;
 			color: rgba(107, 78, 255, 0.35);
+
+			&::before {
+				background-color: #e4e6eb;
+			}
 		}
 	}
 

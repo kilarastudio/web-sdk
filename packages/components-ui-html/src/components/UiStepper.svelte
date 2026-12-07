@@ -108,6 +108,7 @@
 		border: 3px solid var(--ui-outline, #0e1014);
 		border-radius: 50%;
 		background-color: #ffffff;
+		background-clip: padding-box;
 		color: #0e1014;
 		cursor: pointer;
 		touch-action: manipulation;
