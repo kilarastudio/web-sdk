@@ -57,7 +57,6 @@
 	style:left="{(canvasSizes.width - stageSizes.width * mainLayout.scale) * 0.5}px"
 	style:top="{canvasSizes.height - stageSizes.height * mainLayout.scale}px"
 	style:transform="scale({mainLayout.scale})"
-	style:--ui-radius="calc(var(--ui-corner, 0px) / {mainLayout.scale})"
 >
 	{@render props.children()}
 

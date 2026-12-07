@@ -43,10 +43,10 @@
 
 	.label {
 		margin: 0;
-		color: var(--ui-text-muted);
-		font-size: 0.75em;
-		font-weight: 600;
-		letter-spacing: 0.1em;
+		color: var(--ui-accent, var(--ui-text-muted));
+		font-size: 0.78em;
+		font-weight: 700;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
 

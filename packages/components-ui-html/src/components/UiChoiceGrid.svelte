@@ -49,13 +49,13 @@
 		min-width: 0;
 		height: calc(var(--sheet-control, 48px) * 0.88);
 		padding: 0 6px;
-		border: none;
-		border-radius: var(--ui-radius, 0);
+		border: 2px solid rgba(255, 255, 255, 0.08);
+		border-radius: var(--ui-radius, 10px);
 		background-color: var(--ui-field);
 		color: var(--ui-text);
 		font-family: inherit;
 		font-size: 1em;
-		font-weight: 600;
+		font-weight: 700;
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 		cursor: pointer;
@@ -84,8 +84,8 @@
 		}
 
 		&.chosen {
-			/* a game with a colour of its own for the chosen option sets --ui-chosen (and -ink) */
-			background-color: var(--ui-chosen, var(--ui-text));
+			border-color: var(--ui-outline, #0e1014);
+			background-color: var(--ui-chosen, #ffffff);
 			color: var(--ui-chosen-ink, #0e1014);
 			font-weight: 800;
 		}

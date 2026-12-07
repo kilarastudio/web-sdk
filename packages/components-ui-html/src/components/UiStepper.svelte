@@ -58,14 +58,17 @@
 </div>
 
 <style lang="scss">
-	/* solid like the spin button, so the game's art never shows through it (bet menu, buy bonus) */
 	.ui-stepper {
 		display: flex;
-		align-items: stretch;
+		align-items: center;
+		gap: 8px;
 		min-width: 0;
 		height: calc(var(--sheet-control, 48px) * 1.15);
-		border-radius: var(--ui-radius, 0);
-		background-color: var(--ui-spin-bg, var(--ui-surface-raised));
+		padding: 6px;
+		box-sizing: border-box;
+		border: 2px solid rgba(255, 255, 255, 0.1);
+		border-radius: var(--ui-radius, 10px);
+		background-color: var(--ui-bet-field, rgba(10, 12, 16, 0.92));
 	}
 
 	.readout {
@@ -79,16 +82,18 @@
 	}
 
 	.label {
-		color: var(--ui-text-muted);
-		font-size: 0.68em;
-		font-weight: 600;
-		letter-spacing: 0.1em;
+		color: var(--ui-accent, var(--ui-text-muted));
+		font-size: 0.7em;
+		font-weight: 700;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
 
 	.value {
-		font-size: 1.2em;
+		color: #ffffff;
+		font-size: 1.24em;
 		font-weight: 700;
+		letter-spacing: 0.02em;
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
@@ -100,24 +105,26 @@
 		aspect-ratio: 1;
 		height: 100%;
 		padding: 0;
-		border: none;
-		border-radius: var(--ui-radius, 0);
-		background: none;
-		color: var(--ui-text);
+		border: 3px solid var(--ui-outline, #0e1014);
+		border-radius: 50%;
+		background-color: #ffffff;
+		color: #0e1014;
 		cursor: pointer;
 		touch-action: manipulation;
-		transition: background-color 0.15s;
+		transition:
+			background-color 0.15s,
+			opacity 0.15s;
 
 		svg {
-			width: 36%;
-			height: 36%;
+			width: 44%;
+			height: 44%;
 			fill: currentColor;
 			transition: transform 0.08s ease-out;
 		}
 
 		@media (hover: hover) {
 			&:hover:not(:disabled) {
-				background-color: var(--ui-spin-hover-bg, var(--ui-field-hover));
+				background-color: #f3f1ff;
 			}
 		}
 
@@ -126,13 +133,13 @@
 		}
 
 		&:disabled {
-			color: var(--ui-text-disabled);
+			opacity: 0.35;
 			cursor: not-allowed;
 		}
 
 		&:focus-visible {
 			outline: 2px solid var(--ui-text);
-			outline-offset: -3px;
+			outline-offset: 2px;
 		}
 	}
 </style>

@@ -23,35 +23,18 @@
 	};
 
 	const props: Props = $props();
-
-	// the spin's distance from the dock's right edge: inset, the autoplay and turbo controls (each
-	// keeping an inset on its left for the curve), notch radius
-	const notchX = $derived(
-		props.stackedControls
-			? 'calc(100% - var(--bar-padding) * 2 - var(--stack-width) - var(--notch-radius))'
-			: 'calc(100% - var(--bar-padding) * 2 - var(--ui-button-size) * 2 - var(--play-gap) - var(--notch-radius))',
-	);
 </script>
 
 <!--
 	The dock, left to right: menu, balance, win (hidden while it is zero), then the play group on
-	the right: bet, the spin button sticking out of the dock, autoplay and turbo. The bet sits right
-	next to the spin so setting a bet and spinning is one short move. During free spins the counter
-	takes the bet's place. Buy bonus is its own square badge left of the dock. The layout sets the
-	--bar-*, --stepper-height and --ui-feature-size sizes. Amounts too long for their place shrink
-	to fit it (fitText). The HUD reaches up to the top of the spin button, the highest thing
-	sticking out of the dock.
+	the right: bet (with outer chevrons and a bet-level bar), the white spin button overlapping the
+	dock, and circular autoplay + turbo buttons. During free spins the counter takes the bet's
+	place. Buy bonus sits as a rounded violet badge left of the dock.
 -->
 <UiStage
 	insetBottom="calc(var(--bar-bottom) + (var(--bar-height) + var(--ui-button-size-large)) / 2)"
 >
-	<!-- the play group's sizes, which the notch's centre is worked out from -->
-	<UiBar
-		--play-gap="12px"
-		--stack-width="calc(var(--ui-button-size) * 0.75)"
-		notch
-		{notchX}
-	>
+	<UiBar>
 		<!-- left of the dock -->
 		<div class="buy-bonus">
 			<ButtonBuyBonus />
@@ -73,7 +56,7 @@
 							<LabelFreeSpinCounter stacked />
 						</div>
 					{:else}
-						<BetStepper stacked={props.stackedControls} besideNotch />
+						<BetStepper stacked={props.stackedControls} />
 					{/if}
 				</div>
 				<div class="spin">
@@ -112,8 +95,11 @@
 
 	/* takes the room the play group leaves; long amounts shrink to fit it (fitText) */
 	.money {
+		--ui-button-size: 84px;
+		--ui-icon-scale: 0.84;
+
 		flex: 1;
-		gap: 12px;
+		gap: 10px;
 	}
 
 	.labels {
@@ -122,90 +108,68 @@
 		flex: 1;
 		display: flex;
 		align-items: center;
-		gap: 28px;
+		gap: 32px;
 		min-width: 0;
-		margin-left: 12px;
+		margin-left: 8px;
 	}
 
-	/*
-		The spin's neighbours reach right up to the notch, and their backgrounds stop on a curve
-		round it, the dock's inset further out, so the gap to the notch is the inset all along it,
-		as on every other side.
-	*/
 	.play {
-		--curve: calc(var(--notch-radius) + var(--bar-padding));
-
 		flex-shrink: 0;
+		gap: 12px;
 	}
 
 	.bet {
 		display: flex;
+		align-items: center;
 	}
 
 	.free-spins {
-		padding-right: var(--bar-padding);
+		padding-right: 8px;
 	}
 
-	/* as wide as the notch, and as tall as the dock so the spin sticks out evenly above and below */
+	/* sits directly over the dock, overlapping evenly above and below */
 	.spin {
+		position: relative;
+		z-index: 2;
 		display: flex;
 		justify-content: center;
 		align-items: center;
 		align-self: stretch;
-		width: calc(var(--notch-radius) * 2);
 	}
 
+	/* circular white buttons matching the spin button's high-contrast style */
 	.controls {
+		--ui-button-bg: var(--ui-circle-bg, #ffffff);
+		--ui-button-hover-bg: var(--ui-circle-hover-bg, #f3f1ff);
+		--ui-button-color: var(--ui-circle-icon, #0e1014);
+		--ui-button-radius: 50%;
+		--ui-button-border: calc(var(--ui-button-size) * 0.065) solid var(--ui-outline, #0e1014);
+		--ui-button-shadow: var(--ui-shadow-contact);
+		--ui-button-active-bg: var(--ui-accent-deep, #7458ff);
+		--ui-button-active-color: #ffffff;
+		--ui-icon-scale: 0.6;
+
 		display: flex;
 		align-items: center;
+		gap: 10px;
 	}
 
-	/*
-		A button beside the notch is the inset wider; that room on its left is where its background
-		curves. --curve-y puts the notch's centre level with the dock's middle.
-	*/
-	.autoplay,
-	.stacked .turbo {
-		--ui-button-width: calc(var(--ui-button-size) + var(--bar-padding));
-		--ui-button-inset-start: var(--bar-padding);
-		--ui-button-mask: radial-gradient(
-			circle at calc(var(--notch-radius) * -1) var(--curve-y, 50%),
-			transparent var(--curve),
-			#000 calc(var(--curve) + 1px)
-		);
-
-		display: flex;
-	}
-
-	.autoplay {
-		margin-right: var(--play-gap);
-	}
-
-	/* autoplay over turbo, two half-height buttons together as tall as a dock button */
+	/* autoplay over turbo: two crisp circles stacked right of the spin button */
 	.stacked {
 		.controls {
-			--ui-button-size: var(--stack-width);
-			--ui-button-height: calc(var(--bar-height) / 2 - var(--bar-padding));
-			--ui-icon-scale: 0.5;
+			--ui-button-size: 52px;
+			--ui-button-border: 3.5px solid var(--ui-outline, #0e1014);
+			--ui-icon-scale: 0.66;
 
 			flex-direction: column;
-		}
-
-		.autoplay {
-			--curve-y: 100%;
-
-			margin-right: 0;
-		}
-
-		.turbo {
-			--curve-y: 0%;
+			gap: 4px;
 		}
 	}
 
 	.buy-bonus {
 		position: absolute;
 		top: 50%;
-		right: calc(100% + 20px);
+		right: calc(100% + 18px);
 		translate: 0 -50%;
 	}
 </style>

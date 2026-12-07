@@ -36,30 +36,41 @@
 		align-items: center;
 		gap: 0.45em;
 		min-width: 260px;
-		height: 84px;
-		padding: 0 1.1em;
-		border: none;
-		background-color: var(--ui-accent);
-		color: var(--ui-accent-contrast);
+		height: 82px;
+		padding: 0 1.2em;
+		border: 4px solid var(--ui-outline, #0e1014);
+		border-radius: calc(var(--ui-radius, 16px) * 0.8);
+		background-color: var(--ui-accent-deep, #6b4eff);
+		box-shadow: 0 0 0 2px #ffffff, var(--ui-shadow-contact);
+		color: #ffffff;
 		font-family: inherit;
 		font-size: 28px;
-		font-weight: 700;
+		font-weight: 800;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
 		cursor: pointer;
 		pointer-events: auto;
 		touch-action: manipulation;
-		transition: background-color 0.1s ease-out;
+		transition:
+			background-color 0.15s ease-out,
+			color 0.15s ease-out;
+
+		@media (hover: hover) {
+			&:not(:disabled):hover {
+				background-color: #7c63ff;
+			}
+		}
 
 		&:disabled {
+			border-color: var(--ui-outline, #0e1014);
 			background-color: var(--ui-disabled-bg);
+			box-shadow: none;
 			color: var(--ui-text-disabled);
 			cursor: not-allowed;
 		}
 
-		/* no scale on press: the pill darkens a touch instead */
 		&:not(:disabled):active {
-			background-color: color-mix(in srgb, var(--ui-accent) 85%, black);
+			background-color: #583be8;
 		}
 	}
 </style>

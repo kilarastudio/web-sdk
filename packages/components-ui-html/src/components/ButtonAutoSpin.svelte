@@ -42,21 +42,18 @@
 
 <style lang="scss">
 	.counter {
-		/* a square in the button's own size, right of any room the button keeps on its left */
 		position: absolute;
-		inset: calc(var(--ui-button-size) * 0.05);
-		left: calc(var(--ui-button-inset-start, 0px) + var(--ui-button-size) * 0.05);
+		inset: calc(var(--ui-button-size) * 0.08);
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		border-radius: inherit;
-		background-color: var(--ui-accent);
-		color: var(--ui-accent-contrast);
-		/* by the shorter side, so it also fits a flat button */
+		border-radius: 50%;
+		background-color: var(--ui-accent-deep, #7458ff);
+		color: #ffffff;
 		font-size: calc(
 			min(var(--ui-button-size), var(--ui-button-height, var(--ui-button-size))) * 0.2 *
 				var(--counter-font-size)
 		);
-		font-weight: bold;
+		font-weight: 800;
 	}
 </style>

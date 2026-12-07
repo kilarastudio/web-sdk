@@ -45,7 +45,7 @@
 		width: 2.1em;
 		height: 1.2em;
 		margin-left: auto;
-		border-radius: var(--ui-radius, 0);
+		border-radius: 999px;
 		background-color: var(--ui-disabled-bg);
 		transition: background-color 0.2s;
 
@@ -57,12 +57,12 @@
 			width: 0.9em;
 			height: 0.9em;
 			border-radius: 50%;
-			background-color: var(--ui-text);
+			background-color: #ffffff;
 			transition: transform 0.2s;
 		}
 
 		&.on {
-			background-color: var(--ui-accent);
+			background-color: var(--ui-accent-deep, #6b4eff);
 
 			&::after {
 				transform: translateX(0.9em);

@@ -91,8 +91,7 @@
 		align-items: baseline;
 		gap: 0.4em;
 		color: var(--ui-text);
-		/* --ui-fit: a fitText parent shrinks the label to fit its slot */
-		font-size: calc(var(--ui-font-size) * var(--ui-fit, 1));
+		font-size: var(--ui-font-size);
 		line-height: 1.15;
 		white-space: nowrap;
 		text-shadow: var(--ui-label-shadow, none);
@@ -106,18 +105,18 @@
 
 	.name {
 		color: var(--ui-label-name-color, var(--ui-text-muted));
-		/* small, light and widely spaced: a caption, clearly below the number in rank */
-		font-size: 0.46em;
-		font-weight: 500;
-		letter-spacing: 0.14em;
+		font-size: 0.56em;
+		font-weight: 700;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
 
+	/* --ui-fit shrinks only the number so BALANCE / WIN / BET captions stay full-size and readable */
 	.value {
 		color: var(--ui-label-value-color, var(--ui-text));
-		font-size: 1.06em;
-		font-weight: 600;
-		letter-spacing: -0.01em;
+		font-size: calc(1.16em * var(--ui-fit, 1));
+		font-weight: 700;
+		letter-spacing: 0.02em;
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -128,14 +127,14 @@
 	}
 
 	.sign {
-		font-size: 0.7em;
-		font-weight: 500;
+		font-size: 0.92em;
+		font-weight: 700;
 		letter-spacing: 0;
-		opacity: 0.8;
+		opacity: 0.95;
 	}
 
 	/* a sign before the digits keeps a hair of room; one after them brings its own space */
 	.sign.before {
-		margin-right: 0.08em;
+		margin-right: 0.06em;
 	}
 </style>

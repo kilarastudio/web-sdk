@@ -82,7 +82,8 @@
 		gap: 2px;
 		min-width: calc(var(--ui-font-size) * 9.5);
 		padding: 10px;
-		border-radius: var(--ui-radius, 0);
+		border: 2px solid rgba(255, 255, 255, 0.1);
+		border-radius: var(--ui-radius, 12px);
 		background-color: var(--ui-surface-raised);
 		box-shadow: var(--ui-shadow);
 		animation: menu-in 200ms cubic-bezier(0.2, 0.9, 0.3, 1) both;

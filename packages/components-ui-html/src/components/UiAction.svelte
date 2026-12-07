@@ -68,19 +68,19 @@
 	}
 
 	.primary {
-		/* a game with a colour of its own for the main action sets --ui-primary (and -hover, -active,
-		   -ink); white by default */
-		background-color: var(--ui-primary, var(--ui-text));
-		color: var(--ui-primary-ink, #0e1014);
+		border: 3px solid var(--ui-outline, #0e1014);
+		background-color: var(--ui-primary, var(--ui-accent-deep, #6b4eff));
+		box-shadow: 0 0 0 2px #ffffff;
+		color: var(--ui-primary-ink, #ffffff);
 
 		@media (hover: hover) {
 			&:hover:not(:disabled) {
-				background-color: var(--ui-primary-hover, #ffffff);
+				background-color: var(--ui-primary-hover, #7c63ff);
 			}
 		}
 
 		&:active:not(:disabled) {
-			background-color: var(--ui-primary-active, #d9dbe0);
+			background-color: var(--ui-primary-active, #583be8);
 		}
 	}
 

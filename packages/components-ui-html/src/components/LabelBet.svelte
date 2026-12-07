@@ -41,6 +41,8 @@
 
 <style lang="scss">
 	.label-bet {
+		--ui-label-name-color: var(--ui-accent);
+
 		display: block;
 		padding: 0;
 		border: none;

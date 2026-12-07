@@ -157,12 +157,15 @@
 	}
 
 	.step {
-		--ui-button-bg: var(--ui-spin-bg);
-		--ui-button-hover-bg: var(--ui-spin-hover-bg);
+		--ui-button-bg: var(--ui-circle-bg, #ffffff);
+		--ui-button-hover-bg: var(--ui-circle-hover-bg, #f3f1ff);
+		--ui-button-color: var(--ui-circle-icon, #0e1014);
+		--ui-button-radius: 50%;
+		--ui-button-border: 6px solid var(--ui-outline, #0e1014);
 		--ui-button-shadow: var(--ui-shadow);
 		--ui-icon-shadow: none;
-		--ui-text-disabled: rgba(138, 146, 160, 0.5);
-		--ui-icon-scale: 0.56;
+		--ui-text-disabled: rgba(14, 16, 20, 0.35);
+		--ui-icon-scale: 0.54;
 	}
 
 	.step.hidden {

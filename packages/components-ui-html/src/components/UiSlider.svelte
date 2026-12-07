@@ -130,26 +130,26 @@
 		}
 	}
 
-	/* the track: Kilau violet up to the level, a field beyond it */
+	/* pill track: vibrant violet fill up to the level */
 	@mixin track {
-		height: 4px;
+		height: 6px;
 		border: none;
-		border-radius: min(var(--ui-radius, 0px), 2px);
+		border-radius: 999px;
 		background: linear-gradient(
 			to right,
-			var(--ui-accent) var(--level),
-			rgba(243, 244, 246, 0.18) var(--level)
+			var(--ui-accent-deep, #6b4eff) var(--level),
+			rgba(255, 255, 255, 0.16) var(--level)
 		);
 	}
 
-	/* the knob: a square, like everything else in the menus, in Kilau violet */
+	/* circular white knob with crisp dark outline, matching the HUD's circular controls */
 	@mixin knob {
 		box-sizing: border-box;
 		width: var(--knob);
 		height: var(--knob);
-		border: none;
-		border-radius: min(var(--ui-radius, 0px), calc(var(--knob) / 4));
-		background: var(--ui-accent);
+		border: 3px solid var(--ui-outline, #0e1014);
+		border-radius: 50%;
+		background: #ffffff;
 	}
 
 	input::-webkit-slider-runnable-track {
@@ -163,7 +163,7 @@
 	input::-webkit-slider-thumb {
 		@include knob;
 
-		margin-top: calc((4px - var(--knob)) / 2);
+		margin-top: calc((6px - var(--knob)) / 2);
 		-webkit-appearance: none;
 		appearance: none;
 	}

@@ -124,11 +124,9 @@
 		width: 100%;
 		/* a game may give its sheets more room where the screen has it (--ui-sheet-max-height, --ui-sheet-large) */
 		max-height: min(100%, var(--ui-sheet-max-height, 760px));
-		/* the same see-through Malam as the HUD's dock, the game blurred behind it */
-		border-radius: var(--ui-radius-large, 0);
-		background-color: var(--ui-surface);
-		backdrop-filter: blur(14px);
-		-webkit-backdrop-filter: blur(14px);
+		border: 2px solid rgba(255, 255, 255, 0.1);
+		border-radius: var(--ui-radius-large, 14px);
+		background-color: var(--ui-surface-raised, rgba(18, 20, 26, 0.96));
 		box-shadow: var(--ui-shadow);
 		outline: none;
 		animation: panel-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1) both;

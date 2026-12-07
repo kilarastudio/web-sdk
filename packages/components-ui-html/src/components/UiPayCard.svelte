@@ -39,7 +39,9 @@
 		align-items: center;
 		gap: 0.8em;
 		min-width: 0;
-		padding: 0.6em 0.8em;
+		padding: 0.65em 0.85em;
+		border: 2px solid rgba(255, 255, 255, 0.08);
+		border-radius: var(--ui-radius, 10px);
 		background-color: var(--ui-field);
 
 		/* a card with text takes the whole row of the grid */

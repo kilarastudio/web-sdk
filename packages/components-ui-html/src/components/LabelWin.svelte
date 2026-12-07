@@ -43,6 +43,8 @@
 <style lang="scss">
 	/* a new win rises into its place as it fades in; it leaves by fading only */
 	.label-win {
+		--ui-label-name-color: var(--ui-text);
+
 		transition:
 			opacity 0.2s,
 			transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);

@@ -26,4 +26,12 @@
 	});
 </script>
 
-<UiLabel {label} {value} {roll} stacked={props.stacked} />
+<div class="label-balance">
+	<UiLabel {label} {value} {roll} stacked={props.stacked} />
+</div>
+
+<style lang="scss">
+	.label-balance {
+		--ui-label-name-color: var(--ui-accent);
+	}
+</style>

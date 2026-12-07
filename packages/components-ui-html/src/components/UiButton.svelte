@@ -136,9 +136,9 @@
 		height: var(--size);
 		padding: 0;
 		border: none;
-		border-radius: var(--ui-radius, 0);
+		border-radius: var(--ui-button-radius, var(--ui-radius, 0));
 		background-color: var(--ui-button-bg);
-		color: var(--ui-text);
+		color: var(--ui-button-color, var(--ui-text));
 		font-family: inherit;
 		font-size: calc(var(--ui-font-size) * 0.9);
 		font-weight: 600;
@@ -153,7 +153,7 @@
 			background-color 0.15s;
 
 		&.active {
-			color: var(--ui-accent);
+			color: var(--ui-button-active-color, var(--ui-accent));
 		}
 
 		&.muted,
@@ -165,12 +165,6 @@
 			cursor: not-allowed;
 		}
 
-		/*
-			An icon button may be wider or flatter than square (the bet's stacked ▲ ▼), keep room on its
-			left or right that only its background covers (--ui-button-inset-start, -end), and have
-			that background cut by a mask (--ui-button-mask), as beside the dock's notch. The
-			background sits on a pseudo-element so the mask never cuts the icon or the focus ring.
-		*/
 		&.icon {
 			isolation: isolate;
 			width: var(--ui-button-width, var(--size));
@@ -184,12 +178,25 @@
 				position: absolute;
 				inset: 0;
 				z-index: -1;
+				box-sizing: border-box;
+				border: var(--ui-button-border, none);
 				border-radius: inherit;
 				background-color: var(--ui-button-bg);
 				box-shadow: var(--ui-button-shadow, none);
-				transition: background-color 0.15s;
+				transition:
+					background-color 0.15s,
+					opacity 0.15s;
 				-webkit-mask: var(--ui-button-mask, none);
 				mask: var(--ui-button-mask, none);
+			}
+
+			&.active::before {
+				background-color: var(--ui-button-active-bg, var(--ui-button-bg));
+			}
+
+			&.muted::before,
+			&:disabled::before {
+				opacity: 0.45;
 			}
 		}
 
@@ -218,22 +225,22 @@
 	}
 
 	/*
-		The primary action, a large circle kept neutral so it sits on any game art: a dark body with
-		a ring and icon in the text colour. The only gold is the Kilau dot inside the Kilara spin
-		icon. While a round runs (stop) only the icon changes.
+		The primary action: a high-contrast white circle with a crisp dark outline and violet icon
+		(matching the Paperclip reference with Kilara's brand violet).
 	*/
 	.spin,
 	.stop {
 		--size: var(--ui-button-size-large);
-		/* the stop square, sized to sit optically level with the spin arrow's ring */
-		--ui-icon-scale: 0.6;
-		--ui-button-hover-bg: var(--ui-spin-hover-bg, var(--ui-surface-raised));
-		--ring: var(--ui-text);
+		--ui-icon-scale: 0.62;
+		--ui-button-hover-bg: var(--ui-spin-hover-bg, #f3f1ff);
+		--ring: var(--ui-outline, #0e1014);
+		--ui-icon-dot: var(--ui-accent-deep, #6b4eff);
 
 		border-radius: 50%;
-		background-color: var(--ui-spin-bg, var(--ui-surface));
+		background-color: var(--ui-spin-bg, #ffffff);
+		color: var(--ui-accent-deep, #6b4eff);
 		box-shadow:
-			inset 0 0 0 calc(var(--size) * 0.035) var(--ring),
+			inset 0 0 0 calc(var(--size) * 0.048) var(--ring),
 			var(--ui-shadow);
 		transition:
 			color 0.2s,
@@ -242,11 +249,10 @@
 
 		&.muted,
 		&:disabled {
-			--ring: var(--ui-text-disabled);
-			/* the Kilau dot greys out with the rest of the icon */
 			--ui-icon-dot: currentColor;
 
-			color: var(--ui-text-disabled);
+			background-color: #e4e6eb;
+			color: rgba(107, 78, 255, 0.35);
 		}
 	}
 
@@ -255,8 +261,8 @@
 		full turn on release (playPress). The Kilau dot sits at the centre, so it never moves.
 	*/
 	.spin {
-		/* the arrow's ring spans about half the button; above 0.64 its head crowds the ring */
-		--ui-icon-scale: 0.64;
+		/* large, bold spin arrow filling the white circle cleanly inside the dark outline */
+		--ui-icon-scale: 0.78;
 
 		.ui-button-icon {
 			transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -295,20 +301,23 @@
 			A deeper violet than the brand accent, so a white label reads firmly on it (4.6:1); the
 			pale accent with a dark label looked like a placeholder. Hover lifts it one step.
 		*/
-		--fill: var(--ui-feature-bg, #7458ff);
-		--ui-button-hover-bg: var(--ui-feature-hover-bg, #8068ff);
+		--fill: var(--ui-feature-bg, #6b4eff);
+		--ui-button-hover-bg: var(--ui-feature-hover-bg, #7c63ff);
 		--kilau: var(--ui-feature-text, #ffffff);
 		/* the dusk state: the same violet sunk toward Malam, text a step lighter than the fill */
 		--ui-feature-dim-bg: color-mix(in srgb, var(--fill) 32%, #0e1014);
 		--ui-feature-dim-text: color-mix(in srgb, var(--ui-accent) 62%, #0e1014);
-		--ring: var(--ui-feature-ring, #3a1fc4);
+		--ring: var(--ui-outline, #0e1014);
+		--outer-ring: #ffffff;
 
 		/* the label's size as a share of the badge */
 		--label-size: 0.19;
 
+		border-radius: calc(var(--ui-radius, 12px) * 1.15);
 		background-color: var(--fill);
 		box-shadow:
 			inset 0 0 0 calc(var(--size) * 0.055) var(--ring),
+			0 0 0 calc(var(--size) * 0.022) var(--outer-ring),
 			var(--ui-shadow);
 		color: var(--ui-feature-text, #ffffff);
 		transition:
@@ -334,7 +343,7 @@
 			box-sizing: border-box;
 			display: block;
 			width: calc(var(--size) * 0.8);
-			max-height: calc(var(--size) * var(--label-size) * 1.05 * 2);
+			max-height: calc(var(--size) * var(--label-size) * 1.25 * 2);
 			margin-top: calc(var(--size) * 0.06);
 			font-size: calc(var(--size) * var(--label-size) * var(--ui-fit, 1));
 			overflow-wrap: normal;
@@ -363,7 +372,8 @@
 		&.muted,
 		&:disabled {
 			--kilau: var(--ui-feature-dim-text);
-			--ring: color-mix(in srgb, #3a1fc4 45%, #0e1014);
+			--ring: var(--ui-outline, #0e1014);
+			--outer-ring: rgba(255, 255, 255, 0.35);
 
 			background-color: var(--ui-feature-dim-bg);
 			color: var(--ui-feature-dim-text);

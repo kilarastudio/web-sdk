@@ -4,23 +4,24 @@
 	Kabut #8a92a0, Langit #7ab8ff.
 */
 :root {
-	--ui-accent: #9b87ff;
-	--ui-accent-hover: #a898ff;
-	--ui-win: #ffc53d;
-	--ui-accent-contrast: #0e1014;
+	--ui-accent: #b5a4ff;
+	--ui-accent-deep: #6b4eff;
+	--ui-accent-hover: #c3b5ff;
+	--ui-win: #b5a4ff;
+	--ui-accent-contrast: #ffffff;
 	--ui-activate: #7ab8ff;
-	--ui-text: #f3f4f6;
-	--ui-text-muted: #8a92a0;
-	--ui-text-disabled: rgba(138, 146, 160, 0.5);
-	--ui-surface: rgba(14, 16, 20, 0.84);
-	--ui-surface-raised: rgba(30, 32, 37, 0.97);
-	--ui-field: rgba(243, 244, 246, 0.07);
-	--ui-field-hover: rgba(243, 244, 246, 0.12);
-	/* the spin button's solid body, also under the bet steppers */
-	--ui-spin-bg: #23262c;
-	--ui-spin-hover-bg: #2d3037;
-	--ui-scrim: rgba(14, 16, 20, 0.5);
-	--ui-radius: 2px;
-	--ui-radius-large: 2px;
-	--ui-shadow: 0 12px 32px rgba(14, 16, 20, 0.4);
+	--ui-text: #ffffff;
+	--ui-text-muted: #c2c8d4;
+	--ui-text-disabled: rgba(194, 200, 212, 0.45);
+	--ui-surface: rgba(14, 16, 20, 0.86);
+	--ui-surface-raised: rgba(24, 26, 32, 0.96);
+	--ui-field: rgba(255, 255, 255, 0.08);
+	--ui-field-hover: rgba(255, 255, 255, 0.14);
+	/* the spin button's solid body */
+	--ui-spin-bg: #ffffff;
+	--ui-spin-hover-bg: #f3f1ff;
+	--ui-scrim: rgba(14, 16, 20, 0.55);
+	--ui-radius: 10px;
+	--ui-radius-large: 14px;
+	--ui-shadow: 0 12px 32px rgba(14, 16, 20, 0.45);
 }

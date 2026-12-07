@@ -204,13 +204,14 @@
 		top: 50%;
 		display: grid;
 		place-items: center;
-		width: 3em;
-		height: 3em;
+		width: 2.8em;
+		height: 2.8em;
 		padding: 0;
-		border: none;
-		border-radius: var(--ui-radius, 0);
-		background-color: rgba(14, 16, 20, 0.62);
-		color: var(--ui-text);
+		border: 3px solid var(--ui-outline, #0e1014);
+		border-radius: 50%;
+		background-color: #ffffff;
+		box-shadow: var(--ui-shadow-contact);
+		color: #0e1014;
 		cursor: pointer;
 		pointer-events: auto;
 		transform: translateY(-50%);
@@ -249,9 +250,10 @@
 		gap: 0.5em;
 		min-width: 0;
 		padding: 1.1em 0.9em 0.9em;
-		border: none;
-		border-radius: var(--ui-radius-large, 0);
-		background-color: var(--ui-surface);
+		border: 2px solid rgba(255, 255, 255, 0.12);
+		border-radius: var(--ui-radius-large, 14px);
+		background-color: var(--ui-surface-raised, rgba(20, 22, 28, 0.95));
+		box-shadow: var(--ui-shadow);
 		color: inherit;
 		font-family: inherit;
 		font-size: 1em;
@@ -368,15 +370,17 @@
 	}
 
 	.action {
+		box-sizing: border-box;
 		display: grid;
 		place-items: center;
 		align-self: stretch;
 		height: 2.8em;
-		border-radius: var(--ui-radius, 0);
+		border: 3px solid var(--ui-outline, #0e1014);
+		border-radius: var(--ui-radius, 10px);
 		background-color: var(--ui-primary, var(--ui-text));
 		color: var(--ui-primary-ink, #0e1014);
 		font-weight: 800;
-		letter-spacing: 0.1em;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		transition: background-color 0.15s;
 
@@ -385,19 +389,18 @@
 		}
 	}
 
-	/*
-		The two kinds of mode read apart at a glance. Buying pays now and plays the feature: Kilau,
-		the HUD's violet, also on hover. Activating arms the mode for the rounds that follow: Langit, the HUD's
-		colour for something switched on. Each kind's cost wears its colour too.
-	*/
 	.card.buy {
 		--kind: var(--ui-accent);
-		--kind-hover: var(--ui-accent-hover);
+		--kind-btn: var(--ui-accent-deep, #6b4eff);
+		--kind-hover: #7c63ff;
+		--kind-ink: #ffffff;
 	}
 
 	.card.activate {
 		--kind: var(--ui-activate);
+		--kind-btn: var(--ui-activate);
 		--kind-hover: var(--ui-activate-hover, #9ccbff);
+		--kind-ink: #0e1014;
 	}
 
 	.card:not(.unaffordable) {
@@ -406,7 +409,8 @@
 		}
 
 		.action {
-			background-color: var(--kind);
+			background-color: var(--kind-btn);
+			color: var(--kind-ink);
 		}
 
 		@media (hover: hover) {

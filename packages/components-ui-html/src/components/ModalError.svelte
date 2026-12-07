@@ -86,12 +86,16 @@
 <style lang="scss">
 	.error-modal {
 		/* the HUD tokens from UiRoot.svelte, so the panel matches it before the HUD mounts */
-		--ui-accent: #9b87ff;
-		--ui-text: #f3f4f6;
-		--ui-text-muted: #8a92a0;
-		--ui-surface: rgba(14, 16, 20, 0.84);
-		--ui-scrim: rgba(14, 16, 20, 0.5);
-		--ui-shadow: 0 12px 32px rgba(14, 16, 20, 0.4);
+		--ui-accent: #b5a4ff;
+		--ui-accent-deep: #6b4eff;
+		--ui-outline: #0e1014;
+		--ui-text: #ffffff;
+		--ui-text-muted: #c2c8d4;
+		--ui-surface: rgba(18, 20, 26, 0.96);
+		--ui-scrim: rgba(14, 16, 20, 0.55);
+		--ui-radius: 10px;
+		--ui-radius-large: 14px;
+		--ui-shadow: 0 12px 32px rgba(14, 16, 20, 0.45);
 
 		position: fixed;
 		inset: 0;
@@ -119,8 +123,8 @@
 		max-height: 100%;
 		padding: 32px 24px 20px;
 		overflow-y: auto;
-		border-radius: var(--ui-radius-large, 0);
-		/* the same fill as the action dock (UiBar) */
+		border: 2px solid rgba(255, 255, 255, 0.12);
+		border-radius: var(--ui-radius-large, 14px);
 		background-color: var(--ui-surface);
 		box-shadow: var(--ui-shadow);
 	}
@@ -241,14 +245,15 @@
 		width: 100%;
 		height: 56px;
 		padding: 0;
-		border: none;
-		border-radius: var(--ui-radius, 0);
-		background-color: var(--ui-primary, var(--ui-text));
-		color: var(--ui-primary-ink, #0e1014);
+		border: 3px solid var(--ui-outline, #0e1014);
+		border-radius: var(--ui-radius, 10px);
+		background-color: var(--ui-primary, var(--ui-accent-deep, #6b4eff));
+		box-shadow: 0 0 0 2px #ffffff;
+		color: var(--ui-primary-ink, #ffffff);
 		font-family: inherit;
 		font-size: 18px;
 		font-weight: 800;
-		letter-spacing: 0.1em;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		cursor: pointer;
 		touch-action: manipulation;
@@ -261,12 +266,12 @@
 
 		@media (hover: hover) {
 			&:hover {
-				background-color: var(--ui-primary-hover, #ffffff);
+				background-color: var(--ui-primary-hover, #7c63ff);
 			}
 		}
 
 		&:active {
-			background-color: var(--ui-primary-active, #d9dbe0);
+			background-color: var(--ui-primary-active, #583be8);
 
 			span {
 				transform: translateY(2px);
