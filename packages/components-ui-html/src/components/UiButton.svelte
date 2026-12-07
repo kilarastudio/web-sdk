@@ -86,7 +86,7 @@
 	class:muted
 	class:active
 	aria-label={iconOnly ? label : undefined}
-	title={iconOnly ? label : undefined}
+	title={iconOnly && kind !== 'spin' && kind !== 'stop' ? label : undefined}
 	aria-pressed={toggle ? active : active || undefined}
 	{disabled}
 	{onclick}
@@ -219,8 +219,15 @@
 
 		@media (hover: hover) {
 			&:not(.icon):not(.spin):not(.stop):not(:disabled):hover,
-			&.icon:not(:disabled):hover::before {
+			&.icon:not(.active):not(:disabled):hover::before {
 				background-color: var(--ui-button-hover-bg, var(--ui-button-bg));
+			}
+
+			&.icon.active:not(:disabled):hover::before {
+				background-color: var(
+					--ui-button-active-hover-bg,
+					var(--ui-button-active-bg, var(--ui-button-hover-bg, var(--ui-button-bg)))
+				);
 			}
 		}
 	}

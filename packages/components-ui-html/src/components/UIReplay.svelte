@@ -129,6 +129,7 @@
 		--ui-button-border: 4px solid var(--ui-outline, #0e1014);
 		--ui-button-shadow: var(--ui-shadow-contact);
 		--ui-button-active-bg: var(--ui-accent-deep, #6b4eff);
+		--ui-button-active-hover-bg: var(--ui-feature-hover-bg, #7c63ff);
 		--ui-button-active-color: #ffffff;
 		--ui-icon-scale: 0.64;
 
