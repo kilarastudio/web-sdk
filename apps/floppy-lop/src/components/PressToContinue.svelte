@@ -8,7 +8,8 @@
 	import { getContext } from '../game/context';
 	import { addLayer } from '../game/layer';
 	import { gameLabel } from '../game/lettering';
-	import { flourish } from '../game/motion';
+	import { clamp01, flourish } from '../game/motion';
+	import { pressSlot } from '../game/pressSlot';
 
 	type Props = {
 		onpress: () => void;
@@ -29,33 +30,37 @@
 	const words = gameLabel(SIZE);
 	words.view.visible = false;
 	addLayer(words.view);
-	// when the words came on: they fade in
+	// when the words came on (they fade in) and when they were taken off (they fade out quickly,
+	// so they are gone before what the press sets moving reaches them: 2026-12-07, the total's
+	// amount fell through them on its way out)
 	let since = 0;
+	let off = 0;
+	const OUT_MS = 140;
 	$effect(() => {
 		words.set(stateI18nDerived.translate('PRESS TO CONTINUE'));
 		const visible = props.label ?? true;
-		if (visible && !words.view.visible) since = performance.now();
-		words.view.visible = visible;
+		if (visible && (!words.view.visible || off)) {
+			since = performance.now();
+			off = 0;
+			words.view.visible = true;
+		} else if (!visible && words.view.visible && !off) off = performance.now();
 	});
 
 	const frame = (now: number) => {
 		if (!words.view.visible) return;
+		const fading = off ? 1 - clamp01((now - off) / OUT_MS) : 1;
+		if (fading <= 0) {
+			words.view.visible = false;
+			return;
+		}
 		const canvas = context.stateLayoutDerived.canvasSizes();
 		const layout = context.stateLayoutDerived.boardLayout();
-		// never larger against the board than on a desktop (the smallest pop-out window)
-		const height = Math.min(
-			Math.max(17, Math.min(30, canvas.width * 0.022)),
-			layout.panel.height * 0.075,
-		);
-		// under the board, never past the screen's bottom edge
-		const y = props.inside
-			? layout.panel.y + layout.panel.height - height * 1.9
-			: Math.min(layout.panel.y + layout.panel.height + height * 1.6, canvas.height - height * 1.8);
+		const slot = pressSlot(canvas, layout.panel, props.inside ?? false);
 		const beat = flourish() * (0.5 - 0.5 * Math.cos((now / PULSE_MS) * Math.PI * 2));
-		const scale = Math.min(height / SIZE, (canvas.width * 0.9) / words.width());
-		words.view.position.set(canvas.width / 2, y);
+		const scale = Math.min(slot.height / SIZE, (canvas.width * 0.9) / words.width());
+		words.view.position.set(canvas.width / 2, slot.y);
 		words.view.scale.set(scale * (1 + 0.05 * beat));
-		words.view.alpha = (0.72 + 0.28 * beat) * Math.min(1, (now - since) / 320);
+		words.view.alpha = (0.72 + 0.28 * beat) * Math.min(1, (now - since) / 320) * fading;
 	};
 
 	onMount(() => {

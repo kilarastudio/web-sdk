@@ -2,12 +2,12 @@ H2.webp
 size: 512, 512
 filter: Linear, Linear
 lid_l
-bounds: 2, 322, 140, 133
+bounds: 144, 313, 138, 132
 lid_r
-bounds: 144, 322, 142, 133
+bounds: 2, 313, 140, 133
 mask
-bounds: 2, 2, 481, 318
+bounds: 2, 2, 475, 309
 pupil_l
-bounds: 288, 322, 67, 68
+bounds: 352, 313, 67, 68
 pupil_r
-bounds: 357, 322, 66, 68
+bounds: 284, 313, 66, 69

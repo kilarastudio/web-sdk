@@ -38,10 +38,12 @@
 	// The lying drawing is smaller on its canvas than the sitting one, and a wild should fill its
 	// cells: it is shown this much larger, about its feet (game/rabbits.svelte.ts reads these too).
 	const GROW = RABBIT_GROW;
-	// the rolling rabbit: how much larger it is while it turns, how far its number lifts to stay
-	// clear of the paws, its hop off the bed as it turns (board units), how far it gives as it
-	// lands, and the shadow it leaves on the bed meanwhile
-	const ROLL = { swell: 0.1, tag: 62, hop: 26, give: 0.08, shade: 0.2 };
+	// the rolling rabbit: how much larger it is while it turns, its hop off the bed as it turns
+	// (board units), how far it gives as it lands, the shadow it leaves on the bed meanwhile, and
+	// the warm dusk under it (`pool`, its strength and colour). The pool came after a blind review
+	// (2026-12-07): the cream rabbit on its cream cells read as one pale lump from behind, "a white
+	// pillow" on a phone; on a darker ground its navy outline carries the shape.
+	const ROLL = { swell: 0.1, hop: 26, give: 0.08, shade: 0.32, pool: 0.85, poolColor: 0x4a2c1a };
 
 	const root = addLayer(new PIXI.Container());
 	// where the sheet's strip is held while it grows into a Big Flop, from the strip's middle
@@ -50,8 +52,19 @@
 		const wide = 3 * CELL + 2 * GAP;
 		return (wide / 2 - (strip / 2) * k) / (1 - k) - strip / 2;
 	};
-	// the shadow under a rolling rabbit: it parts the pale rabbit from its pale cells and thins
-	// as the rabbit leaves the bed
+	// under a rolling rabbit: a soft warm dusk over its cells, and a shadow on the bed that thins
+	// as the rabbit leaves it; both part the pale rabbit from its pale cells
+	// the dusk: darkest under the rabbit, fading out softly to its edge (24 faint rings, one inside
+	// another); as wide as a two-cell strip and a little taller than a cell
+	const pool = new PIXI.Graphics();
+	for (let ring = 0; ring < 24; ring++) {
+		const k = 1 - ring * 0.03;
+		pool
+			.ellipse(0, 0, (CELL + GAP / 2) * 1.02 * k, CELL * 0.53 * k)
+			.fill({ color: ROLL.poolColor, alpha: 0.08 });
+	}
+	pool.visible = false;
+	root.addChild(pool);
 	const shade = new PIXI.Graphics().ellipse(0, 0, 100, 13).fill(PALETTE.outline);
 	shade.visible = false;
 	root.addChild(shade);
@@ -77,6 +90,7 @@
 	$effect(() => {
 		const { number, numberPop, numberWin, numberOld, numberSwap, pose, alpha, dy } = rabbit;
 		const { rollOver } = rabbit;
+		void rabbit.roll;
 		tag.visible = number > 0;
 		if (!number) return;
 		label.set(`×${number}`);
@@ -106,12 +120,27 @@
 			pose === 'land' && !rabbit.lieOn
 				? cellX(left) + CELL - label.width() / 2 - 4
 				: cellX(left) + span / 2;
-		// while the rabbit turns the number stands higher, over the paws
-		const lift = ROLL.tag * rollOver * (GROW[pose] / GROW.flop);
+		// while the rabbit turns its number rides on top of it: it stands as far above the drawing's
+		// highest point as it does over the lying rabbit, so the paws never pass under it
+		const lift = rollLift(rabbit.roll, rollOver, rabbit.rollHop, pose);
 		tag.position.set(x, cellY(rabbit.cells[0].row) + TAG.top + dy - lift);
 		tag.scale.set(1 + (0.35 * Math.sin(numberPop * Math.PI) + 0.12 * numberWin) * flourish());
 		tag.alpha = alpha;
 	});
+
+	// how much higher than over the lying rabbit the drawing of roll frame `frame` reaches, in board
+	// units, with the code's swell and hop (the sheet's `top`, smoothed when it was cut)
+	const rollLift = (frame: number, over: number, hop: number, pose: RabbitPose) => {
+		const rolling = rollSheet();
+		if (!rolling || frame < 0 || !rolling.top.length) return 0;
+		const large = GROW[pose] / GROW.flop;
+		const strip = rolling.stripCells * CELL + (rolling.stripCells - 1) * GAP;
+		const texture = rolling.textures[0];
+		const high = (strip / texture.width) * texture.height * large;
+		const top = rolling.top[Math.min(frame, rolling.top.length - 1)];
+		const reach = high * top * (1 + ROLL.swell * over) + ROLL.hop * hop * large;
+		return Math.max(0, reach - high * rolling.top[0]);
+	};
 
 	const rigs: Partial<Record<RabbitPose, Rig | null>> = {};
 	const rigFor = (pose: RabbitPose) => {
@@ -164,6 +193,11 @@
 			shade.scale.set(large * (1.7 - 0.25 * rollHop), large * (1 - 0.3 * rollHop));
 			shade.position.y = -8 * large;
 			shade.alpha = ROLL.shade * Math.min(1, rollOver * 4) * (1 - 0.35 * rollHop);
+			// the dusk covers the strip the rabbit turns on, a little past its cells' height
+			pool.visible = true;
+			pool.scale.set(large * (strip / (2 * CELL + GAP)));
+			pool.position.y = -CELL * 0.42 * large;
+			pool.alpha = ROLL.pool * Math.min(1, rollOver * 2.5);
 			sheet.position.x = 0;
 		} else if (onSheet && flop) {
 			// the strip is its cells and the gaps between them wide; it grows about a point on the
@@ -183,7 +217,7 @@
 		}
 		if (!onRoll) {
 			sheet.position.y = 0;
-			shade.visible = false;
+			shade.visible = pool.visible = false;
 		}
 		sheet.visible = onSheet || (!rig && Boolean(art.texture(STILL_OF[pose])));
 		// a rig out of sight is not updated: it picks up where it was when it shows again

@@ -1,6 +1,5 @@
 import { stateGame, cellKey } from './stateGame.svelte';
 import { animate, lerp, wait } from './motion';
-import { rabbitsLeave } from './rabbits.svelte';
 import { isSpinning, reelView, startSpin } from './reels.svelte';
 import { hit } from './impact.svelte';
 import { BOARD_MIDDLE } from './constants';
@@ -9,6 +8,7 @@ import { puff } from './breeze.svelte';
 import { stateBetDerived } from 'state-shared';
 import { sfxSymbolWins } from './sfx';
 import type { Cell } from './types';
+import { winClock } from './winPop';
 
 // What happens on the board between the reels' spins: the win rings and the message over the
 // board.
@@ -26,7 +26,9 @@ export const WIN_MS = 900;
 export const WIN_POP_MS = 1400;
 // more free spins in Flop Time: the pillows are fluffed twice (their rigs' `win`)
 export const WIN_MORE_MS = 1100;
-export const WIN_STEP_MS = 70;
+// 90 since 2026-12-07 (was 70): each symbol jumps (game/winPop.ts) as the ribbon reaches its
+// column, which the ribbon does about 95 ms apart
+export const WIN_STEP_MS = 90;
 const DIM_IN_MS = 120;
 const DIM_OUT_MS = 200;
 
@@ -79,6 +81,8 @@ export const ringWin = async (
 			big: bigKeys.has(cellKey(cell)),
 		}))
 		.filter((act) => act.name && act.name !== 'W');
+	winClock.start = performance.now();
+	winClock.timeScale = stateBetDerived.timeScale();
 	const run = ++stateGame.win.act;
 	// each winning symbol is heard with its act, on its column's turn (the pillows' own sounds are
 	// the trigger's and the retrigger's)
@@ -143,12 +147,11 @@ export const showMessage = async (text: string) => {
 	stateGame.message.alpha = 0;
 };
 
-// A spin begins: the last win's rings go, the base game's rabbits leave (Flop Time's sleepers
-// stay), and the reels start if they are not running yet.
+// A spin begins: the last win's rings go and the reels start if they are not running yet. The
+// base game's rabbits lie on until the bed is cleared, and fall out with it (reels.svelte.ts).
 export const beginSpin = () => {
 	clearIdles();
 	puff();
 	clearWin();
-	if (stateGame.gameType === 'basegame') rabbitsLeave();
 	if (!isSpinning()) startSpin();
 };

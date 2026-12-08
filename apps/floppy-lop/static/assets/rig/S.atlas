@@ -2,14 +2,14 @@ S.webp
 size: 512, 1024
 filter: Linear, Linear
 feather_a
-bounds: 201, 483, 108, 95
+bounds: 202, 481, 110, 96
 feather_b
-bounds: 2, 483, 91, 128
+bounds: 2, 481, 92, 127
 feather_c
-bounds: 311, 483, 97, 81
+bounds: 314, 481, 98, 81
 feather_d
-bounds: 410, 483, 51, 47
+bounds: 414, 481, 51, 48
 feather_e
-bounds: 95, 483, 104, 119
+bounds: 96, 481, 104, 119
 pillow
-bounds: 2, 2, 502, 479
+bounds: 2, 2, 497, 477

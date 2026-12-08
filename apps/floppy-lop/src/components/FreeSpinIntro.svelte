@@ -62,5 +62,5 @@
 		{/key}
 	{/if}
 
-	<PressToContinue inside label={asking} onpress={() => oncomplete()} />
+	<PressToContinue inside label={asking && show} onpress={() => oncomplete()} />
 </FadeContainer>

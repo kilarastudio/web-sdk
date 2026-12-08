@@ -3,10 +3,10 @@ import { animate, clamp01, flourish, lerp, quadIn, sineInOut, wait } from './mot
 import { WIN_MS, winOrder } from './board.svelte';
 import { PITCH, CELL, cellMiddle } from './constants';
 import { hit } from './impact.svelte';
-import { flopSheet, rollSheet } from './rig.svelte';
+import { flopSheet, rollSheet, sheetAt, sheetFrame } from './rig.svelte';
 import { vacateRabbitCells } from './reels.svelte';
 import type { Cell } from './types';
-import { sfx } from './sfx';
+import { sfx, sfxCapped, sfxPaced } from './sfx';
 
 // The rabbit (style.md, Motion): it lands in one cell, sitting, then flops over sideways onto the
 // next one or two cells and lies still. The cells under it turn to the wild tone. In Flop Time it
@@ -39,11 +39,36 @@ const dirOf = (cells: Cell[]): -1 | 0 | 1 =>
 // took 1.33 s), nothing stands still before or after it, the number shows as the belly touches
 // down, several rabbits fall together (game/bookEventHandlerMap.ts), and falling asleep does not
 // hold the round.
-const FLOP_MS = 750;
+// Smoother (user, 2026-12-07: "mulusjan animasi kelinci rebah, mungkin durasinya"): measured in a
+// stepped replay, the 43 frames ran in 0.75 s straight off the clock, one frame every 17 ms, while
+// the clip holds every second frame at its start and end (7 of 42 steps did not move) and draws
+// the rest in uneven steps; the motion began at full speed the moment the hop ended. Now the sheet
+// has no held frames (re-cut, output/floppy-lop/seq/retime), the rabbit moves through it by how far
+// the drawing has gone, not by frame number, on one curve that gathers speed as it tips over and
+// slows into its belly (FLOP_EASE; at its fastest 1.6 times its mean pace, so no drawing is
+// skipped at 60 frames a second), and it lasts 0.95 s (turbo 0.48 s). The number still shows as
+// the belly touches down, 0.6 s in, as before.
+const FLOP_MS = 950;
 // a rabbit on the reels hops as its column stops (game/marks.svelte.ts); the flop waits it out
 const HOP_WAIT_MS = 180;
-// how far into the flop the belly is down and the number shows
-const NUMBER_AT = 0.8;
+// cubic-bezier easing (as in CSS), for a curve with its own start and end
+const bezier = (x1: number, y1: number, x2: number, y2: number) => {
+	const at = (a: number, b: number, t: number) =>
+		3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+	return (x: number) => {
+		if (x <= 0 || x >= 1) return clamp01(x);
+		let low = 0;
+		let high = 1;
+		for (let i = 0; i < 24; i++) {
+			const t = (low + high) / 2;
+			if (at(x1, x2, t) < x) low = t;
+			else high = t;
+		}
+		return at(y1, y2, (low + high) / 2);
+	};
+};
+// the flop: from rest (the hop has landed), gathering speed as it tips, slowing into its belly
+const FLOP_EASE = bezier(0.25, 0.05, 0.5, 1);
 const LAND_MS = 460;
 const SETTLE_MS = 690;
 const DOZE_MS = { land: 600, flop: 500, bigflop: 500 };
@@ -169,15 +194,24 @@ export const setNumbers = async (numbers: number[]) => {
 // telentang, tapi kelincinya berguling 360 derajat, jadi dari posisi tengkurap ke berguling
 // sampai tengkurap"): from its belly over its near side, its back with the paws passing over
 // the top, its far side, where it is seen from behind, and onto its belly again, where it
-// settles with a small plop; asleep or not. It is the roll sheet, every drawn frame at the
-// sheet's own 30 a second. By code it leaves the bed a little while it turns and gives as it
-// plops down (`rollHop`, `rollGive`; RabbitView draws them), and the bed takes a soft knock.
+// settles with a small plop; asleep or not. It is the roll sheet. By code it leaves the bed a
+// little while it turns and gives as it plops down (`rollHop`, `rollGive`; RabbitView draws them),
+// and the bed takes a soft knock.
+// Retimed 2026-12-07 after a blind review (the first and last frames nearly held, so the turn
+// itself took about 0.7 s and felt rushed; the settle rocked back onto its paws and then jumped
+// flat): the sheet was re-cut (output/floppy-lop/seq/retime: held frames out, in-betweens in the
+// fast middle, the rock cut and the bunched belly-down pose plopped flat through three
+// in-betweens), and the rabbit moves through it by how far the drawing has gone, on a gentle
+// ease (ROLL_EASE), 1.35 s in all (turbo 0.68 s): the turn now takes about 0.93 s, one new drawing
+// about every 33 ms.
 // Nothing waits for it. A sitting rabbit (one with no room to fall) keeps its rig's reaction:
 // the head comes up and the ears lift. So does every rabbit with reduced motion. Their numbers
 // turn gold on the last turn, after every column, and stay gold while the win is shown.
 // the roll in the sheet's frames: the turn starts at `from`, the sheet's `land` is the belly
-// down again, and `plop` frames later the settle's little flop lands
-const ROLL = { from: 6, plop: 5, give: 4 };
+// down again, and `plop` frames later it lies flat (its plop), giving over `give` frames
+const ROLL = { from: 5, plop: 1, give: 4 };
+const ROLL_MS = 1350;
+const ROLL_EASE = bezier(0.35, 0.08, 0.6, 1);
 const smooth = (t: number) => {
 	const x = clamp01(t);
 	return x * x * (3 - 2 * x);
@@ -189,10 +223,14 @@ const roll = async (rabbit: Rabbit) => {
 	const count = sheet.textures.length;
 	const land = Math.min(sheet.land || count - 1, count - 1);
 	let down = false;
-	await animate((count / sheet.fps) * 1000, (progress) => {
+	// heard as wool and bedding rustling up through the turn, then the plop as it lands (one or
+	// two rabbits at a time: several rolling together are not piled up)
+	sfxCapped('sfx_roll_turn', { span: 900 });
+	await animate(ROLL_MS, (time) => {
 		if (!stateGame.rabbits.includes(rabbit)) return;
-		const at = progress * count;
-		rabbit.roll = Math.min(count - 1, Math.floor(at));
+		// where it is in the sheet's frames (fractional), evenly in the drawn motion
+		const at = sheetAt(sheet, ROLL_EASE(time));
+		rabbit.roll = Math.min(count - 1, Math.round(at));
 		// how far into the turn it is: its size, its shadow and its number follow this
 		rabbit.rollOver = smooth((at - ROLL.from) / 5) * (1 - smooth((at - (land - 4)) / 5));
 		// off the bed while it turns, highest half way round
@@ -203,6 +241,7 @@ const roll = async (rabbit: Rabbit) => {
 		if (since >= 0 && !down) {
 			down = true;
 			hit(0.2, middleOf(rabbit.cells));
+			sfxCapped('sfx_roll_plop', { gap: 60, span: 300 });
 		}
 	});
 	rabbit.roll = -1;
@@ -340,18 +379,22 @@ export const flopRabbit = async ({
 		if (sheet) {
 			const count = sheet.textures.length;
 			const grown = RABBIT_GROW.bigflop / RABBIT_GROW.flop;
-			sfx(big ? 'sfx_bigflop' : 'sfx_rabbit_flop');
+			sfxPaced(big ? 'sfx_bigflop' : 'sfx_rabbit_flop');
 			const spread = (cell: Cell, progress: number, from: number, to: number) => {
 				if (progress < from) return;
 				stateGame.wipes[cellKey(cell)] = dir > 0 ? 1 : -1;
 				stateGame.covers[cellKey(cell)] = clamp01((progress - from) / (to - from));
 			};
 			let down = false;
-			await animate(FLOP_MS, (progress) => {
-				rabbit.frame = Math.min(count - 1, Math.floor(progress * count));
-				if (progress >= NUMBER_AT) shown ??= popNumber(rabbit, number);
+			// how far the drawing has gone when its belly touches down
+			const touch = sheet.progress[Math.min(count - 1, sheet.land || Math.round(count * 0.85))];
+			await animate(FLOP_MS, (time) => {
+				// everything follows the drawn motion: the frame, the tone spreading, the growth
+				const progress = FLOP_EASE(time);
+				rabbit.frame = sheetFrame(sheet, progress);
+				if (progress >= touch) shown ??= popNumber(rabbit, number);
 				// its belly touches down: the bed takes it, and what lies near hops
-				if (progress >= NUMBER_AT && !down) {
+				if (progress >= touch && !down) {
 					down = true;
 					hit(big ? 0.65 : 0.45, cellMiddle(cells[1]));
 				}

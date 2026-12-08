@@ -1,9 +1,9 @@
 H1.webp
-size: 1024, 1024
+size: 1024, 512
 filter: Linear, Linear
 cloth
-bounds: 2, 476, 347, 332
+bounds: 427, 2, 356, 331
 frames
-bounds: 2, 2, 429, 472
+bounds: 2, 2, 423, 469
 frames_front
-bounds: 433, 2, 427, 472
+bounds: 785, 2, 177, 328

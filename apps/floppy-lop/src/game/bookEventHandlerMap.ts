@@ -115,10 +115,15 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			if (event.cells[0].reel < reel && board[reel]?.[row])
 				board[reel][row] = { ...board[reel][row], left: true };
 		}
-		// a sleeper lies where the book's board has its rabbit: only the sleeper is drawn
+		// a sleeper lies where the book's board has its rabbit: only the sleeper is drawn (the base
+		// game's rabbits of the last round are on their way out, not sleepers)
 		board.forEach((reel, reelIndex) =>
 			reel.forEach((symbol, index) => {
-				if (symbol.name === 'W' && (stateGame.covers[`${reelIndex}:${index - 1}`] ?? 0) > 0)
+				if (
+					stateGame.gameType !== 'basegame' &&
+					symbol.name === 'W' &&
+					(stateGame.covers[`${reelIndex}:${index - 1}`] ?? 0) > 0
+				)
 					reel[index] = { ...symbol, under: true };
 			}),
 		);
@@ -245,8 +250,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// comes down and the light turns to late afternoon, then the board and the HUD come back.
 		// The board leaves as the announcement comes in, so the announcement stands on the meadow
 		// and not on a board full of symbols (2026-12-07).
-		// The board comes back as the bare quilt: the sleepers drop onto it and the first free spin
-		// fills it. (It came back with the trigger's board and a hole where the rabbit had lain.)
+		// The board comes back full (clearBoard: the trigger's symbols, a plain symbol where a rabbit
+		// lay or a pillow stood): the sleepers drop onto it and the first free spin drops through it.
+		// (It came back with a hole where the rabbit had lain, then until 2026-12-07 as the bare quilt.)
 		const away = Promise.all([clearWin(), rabbitsLeave({ vacate: true }), hideBoard()]).then(
 			clearBoard,
 		);

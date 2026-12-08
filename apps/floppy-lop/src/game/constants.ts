@@ -12,8 +12,11 @@ export const PITCH = CELL + GAP;
 // The bed frame round the quilt (static/assets/bg/frame.webp, built by
 // output/floppy-lop/final/board/v2/export.py in the stake-engine workspace, which prints these
 // numbers): `inner` is the strip of sheet between the cells and the rails, `rail` the rails'
-// width, `side` the whole picture with its corner posts, which stand out past the rails.
-export const FRAME = { inner: 10, rail: 42, side: 1168.8 };
+// width, `side` the square of the rails' tops with the corner posts, which stand out past the
+// rails, `depth` the front face that shows below them, `px` the picture's pixels per board unit,
+// `open` where the opening's middle lies in the picture (from its top-left corner, both ways).
+// Rails 42 thick until 2026-12-07; the blind review: "a craft photo frame, not a solid main object".
+export const FRAME = { inner: 10, rail: 58, side: 1210.4, depth: 16, px: 1.25, open: 606.4 };
 // the room the board takes round its cells: to the rails' outer edge
 export const PANEL_PAD = FRAME.inner + FRAME.rail;
 export const BOARD_SIZES = {
@@ -50,8 +53,9 @@ export const PALETTE = {
 		sky: 0x7cc8f4,
 		// the quilt: its folded border, the seams between the patches, the stitches, its outline
 		quilt: { border: 0x9ec98a, seam: 0x86b673, stitch: 0xfff8e3, outline: 0x1f2a44 },
-		// the bed: the sheet that shows between the pads and the buttons that tuft it
-		bed: { sheet: 0x4f8f63, button: 0xfff8e3 },
+		// the bed: the sheet that shows between the pads, close to the pads' own tones so the
+		// board does not read as a grid (2026-12-08)
+		bed: { sheet: 0xa9cfa6 },
 	},
 	flop: {
 		cells: [0xf7e6bf, 0xf1dcaa],
@@ -59,7 +63,7 @@ export const PALETTE = {
 		wild: 0xcfe0ea,
 		sky: 0xf0a85a,
 		quilt: { border: 0xc79a55, seam: 0xad7f3f, stitch: 0xfff0cf, outline: 0x3a2418 },
-		bed: { sheet: 0x8a5740, button: 0xfff0cf },
+		bed: { sheet: 0xcf9f6c },
 	},
 } as const;
 
@@ -98,6 +102,78 @@ export const SPIN = {
 	// the stop button: every column that is not waiting on a pillow lands as soon as it can
 	slam: { stop: 0.9 * PITCH },
 	anticipation: 1000,
+} as const;
+
+// The drop onto the bed (user, 2026-12-07: the spinning strip felt "junky"; they chose "B",
+// docs/style.md, Reel motion). On the press every symbol breathes in (rises `liftBy` over `lift`
+// ms) and, while the round is on its way, bobs gently. When the result is in the bed is cleared
+// (`out`): every old symbol falls out through the bottom rail, the columns `col` ms apart, each
+// symbol `row` ms after the one below it. Then the new symbols rain in: the first column's bottom
+// symbol lands `first` ms plus one fall after the clearing begins, each next column's `stagger`
+// ms after the one before, and in a column each symbol lands `row` ms after the one below it; a
+// column that may bring the last pillow `wait` ms later still, its symbols floating down slowly.
+// Everything falls under gravity with air drag: speed builds at `g` (units/ms²) towards a soft
+// top speed `vt` (units/ms) and never passes it. (2026-12-08: until then each column fell as one
+// tight stack of old and new symbols, 10 ms apart, so the bed never showed a hole; the user:
+// "masih tidak satisfying".)
+export const DROP = {
+	normal: {
+		lift: 120,
+		liftBy: 12,
+		out: { col: 30, row: 20, fall: { g: 0.03, vt: 5 } },
+		first: 120,
+		stagger: 150,
+		row: 38,
+		fall: { g: 0.028, vt: 4.6 },
+	},
+	turbo: {
+		lift: 50,
+		liftBy: 8,
+		out: { col: 10, row: 8, fall: { g: 0.07, vt: 6 } },
+		first: 40,
+		stagger: 50,
+		row: 16,
+		fall: { g: 0.06, vt: 5.2 },
+	},
+	// the stop button: every column that has not let go and is not awaited pours in at once
+	slam: {
+		out: { col: 8, row: 6, fall: { g: 0.1, vt: 6 } },
+		stagger: 25,
+		row: 12,
+		fall: { g: 0.1, vt: 5.6 },
+	},
+	// `clear`: an awaited column's old symbols let go this long before its new ones come
+	anticipation: { wait: 1000, row: 40, clear: 80, fall: { g: 0.008, vt: 1.6 } },
+	// how far a new symbol falls: one board height
+	distance: BOARD_SIZES.height + GAP,
+	// while the round is on its way the lifted symbols bob this far, once every `period` ms
+	// (a cell starts its bob `col` of a period after the column on its left, `row` after the cell
+	// above it: a wave runs over the waiting board)
+	bob: { by: 5, period: 900, wave: { col: 0.14, row: 0.09 } },
+	// No two symbols fall alike (user, 2026-12-08: "terlalu static, tidak kesan random atau
+	// dinamis nya"). Shares of a row gap an old symbol lets go early or late (`out`) and a new one
+	// lands early or late (`land`); of the column gap a column's beat moves (`beat`); of its top
+	// speed a symbol is faster or slower (`speed`). An old symbol turns up to `tumble` (radians) and
+	// drifts up to `drift` units sideways as it falls out; a new one comes in turned up to `tilt`
+	// and `side` units off its line, straight and in line as it touches its pad, then rocks back
+	// `rock` of its tilt as it sinks; it sinks `give` deeper or shallower than its kind.
+	loose: {
+		out: 0.9,
+		land: 0.32,
+		beat: 0.14,
+		speed: 0.07,
+		tumble: 0.3,
+		drift: 16,
+		tilt: 0.16,
+		side: 12,
+		rock: 0.45,
+		give: 0.3,
+	},
+	// a falling soft symbol is this much longer at top speed; a lifted one `lifted`
+	stretch: 0.06,
+	lifted: 0.04,
+	// the sink into the pad after a symbol lands: deepest at `deepest` of `length` ms
+	sink: { length: 320, deepest: 0.18 },
 } as const;
 
 // The 15 lines: the row each one takes on reels 1 to 5, 0 the top row (readme.txt of the math).

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as PIXI from 'pixi.js';
-	import { untrack } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 
 	import { stateBetDerived } from 'state-shared';
 
@@ -8,6 +8,7 @@
 	import { addLayer } from '../game/layer';
 	import { createRig, hasAnimation, RIG_CELL, type Rig } from '../game/rig.svelte';
 	import { CELL, SYMBOL_SCALE, cellX, cellY } from '../game/constants';
+	import { POP_MS, TOP_ROW_REACH, popAt, winPop } from '../game/winPop';
 
 	// The symbols' own motions, each its rig standing exactly where its still picture stood (the
 	// still picture is away meanwhile, Board.svelte). A win: the symbol's win motion, played once
@@ -21,6 +22,7 @@
 		act: { reel: number; row: number; name: string; delay?: number },
 		animation: string,
 		ms?: number,
+		holder?: PIXI.Container,
 	) => {
 		const rig = createRig(act.name);
 		if (!rig || !rig.hasAnimation(animation)) {
@@ -34,10 +36,19 @@
 			cellX(act.reel) + CELL / 2,
 			cellY(act.row) + CELL / 2 + (RIG_CELL / 2) * scale,
 		);
+		// in a holder that the win's jump moves about the symbol's foot (game/winPop.ts)
+		if (holder) {
+			holder.position.set(cellX(act.reel) + CELL / 2, cellY(act.row) + CELL * FOOT);
+			rig.position.x -= holder.position.x;
+			rig.position.y -= holder.position.y;
+		}
 		const seconds = rig.animationDuration(animation) ?? 1;
 		const speed = (ms ? (seconds * 1000) / ms : 1) * stateBetDerived.timeScale();
 		rig.play(animation, false, 0);
-		layer.addChild(rig);
+		if (holder) {
+			holder.addChild(rig);
+			layer.addChild(holder);
+		} else layer.addChild(rig);
 		// its column's turn in the win's sweep: until then it stands on its first frame
 		if (act.delay) {
 			rig.timeScale = 0;
@@ -63,12 +74,50 @@
 		requestAnimationFrame(step);
 	};
 
-	let wins: Rig[] = [];
-	const clearWins = (fade = false) => {
-		if (fade) retire(wins);
-		else for (const rig of wins) rig.destroy();
-		wins = [];
+	// where the jump turns the symbol about: a little above the bottom of its cell, where its
+	// drawing stands on the pad
+	const FOOT = 0.9;
+	type Win = {
+		rig: Rig;
+		holder: PIXI.Container;
+		name: string;
+		delay: number;
+		big: boolean;
+		reach: number;
+		x: number;
+		y: number;
 	};
+	let wins: Win[] = [];
+	const clearWins = (fade = false) => {
+		const gone = wins;
+		wins = [];
+		if (fade) {
+			retire(gone.map((win) => win.rig));
+			// the holders go once their rigs have faded
+			setTimeout(() => gone.forEach((win) => destroyHolder(win.holder)), RETIRE_MS + 40);
+		} else gone.forEach((win) => destroyHolder(win.holder));
+	};
+	const destroyHolder = (holder: PIXI.Container) => {
+		if (holder.destroyed) return;
+		for (const child of [...holder.children]) if (!child.destroyed) child.destroy();
+		holder.destroy();
+	};
+	// The jumps: one loop for all of a win's symbols, setting only their holders' transforms.
+	let frame = 0;
+	const pose = (now: number) => {
+		let live = false;
+		for (const win of wins) {
+			if (win.holder.destroyed) continue;
+			const at = popAt(now, win.delay);
+			if (at < POP_MS) live = true;
+			const p = winPop(at, win.name, win.big);
+			win.holder.position.set(win.x, win.y - p.lift * win.reach);
+			win.holder.scale.set(p.sx, p.sy);
+			win.holder.rotation = p.rot;
+		}
+		frame = live ? requestAnimationFrame(pose) : 0;
+	};
+	onDestroy(() => cancelAnimationFrame(frame));
 	$effect(() => {
 		// every win, also the same cells winning again
 		void context.stateGame.win.act;
@@ -80,9 +129,26 @@
 				// multiplied ten times or more plays the symbol's larger act
 				const wanted = pop ? popAct : act.big ? 'win_big' : 'win';
 				const animation = hasAnimation(act.name, wanted) ? wanted : 'win';
-				const rig = place(act, animation, span);
-				if (rig) wins.push(rig);
+				const holder = new PIXI.Container();
+				const rig = place(act, animation, span, holder);
+				if (!rig) {
+					holder.destroy();
+					continue;
+				}
+				wins.push({
+					rig,
+					holder,
+					name: act.name,
+					delay: act.delay ?? 0,
+					big: !pop && !!act.big,
+					// the top row jumps less, so it does not leap over the top rail
+					reach: act.row === 0 ? TOP_ROW_REACH : 1,
+					x: holder.position.x,
+					y: holder.position.y,
+				});
 			}
+			cancelAnimationFrame(frame);
+			if (wins.length) frame = requestAnimationFrame(pose);
 		});
 	});
 	$effect(() => {

@@ -6,7 +6,7 @@ bounds: 2, 2, 459, 424
 ear_back
 bounds: 2, 687, 108, 231
 ear_front
-bounds: 325, 428, 132, 242
+bounds: 325, 428, 135, 245
 eye_closed
 bounds: 321, 687, 100, 68
 eye_half

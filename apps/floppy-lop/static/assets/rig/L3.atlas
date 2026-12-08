@@ -2,6 +2,6 @@ L3.webp
 size: 512, 512
 filter: Linear, Linear
 button
-bounds: 273, 2, 69, 65
+bounds: 268, 2, 65, 65
 letter
-bounds: 2, 2, 269, 305
+bounds: 2, 2, 264, 305

@@ -90,8 +90,10 @@
 					/>
 				{/key}
 
+				<!-- the words go as the total leaves, before its amount moves -->
 				<PressToContinue
 					inside
+					label={show}
 					onpress={() => (countUpCompleted ? oncomplete() : finishCountUp())}
 				/>
 			{/snippet}

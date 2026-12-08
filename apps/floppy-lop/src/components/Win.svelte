@@ -30,7 +30,7 @@
 	import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 	import { getContext } from '../game/context';
 	import { winClimb } from '../game/winLevelMap';
-	import { sfx, sfxLoop, sfxStop, sfxWinLevel } from '../game/sfx';
+	import { sfx, sfxLoop, sfxStop } from '../game/sfx';
 	import { stateGame } from '../game/stateGame.svelte';
 
 	// A spin's win counts up over the board, in the game's gold digits. Under the bet it is only
@@ -119,8 +119,7 @@
 					onmount={async () => {
 						const data = winLevelData!;
 						soundsStart(data, below, quick);
-						// the name lands with its level's hit
-						if (named) sfxWinLevel(named.level);
+						// a named win's hit is heard as its name lands on the amount, on SmallWin's frames
 						await startCountUp();
 						soundsEnd(data);
 						await waitForTimeout(isBigWin ? (quick ? 700 : 1200) : below ? 150 : 350);
@@ -142,10 +141,11 @@
 					{#key run}
 						<SmallWin
 							amount={countUpText}
-							size={named ? 150 : below ? 90 : 130}
+							size={named ? 140 + 12 * (named.level - 6) : below ? 90 : 130}
 							feathers={!below}
 							leaving={!show}
 							title={named?.text ?? ''}
+							level={named?.level ?? 6}
 						/>
 					{/key}
 				{/if}

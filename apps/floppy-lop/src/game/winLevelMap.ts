@@ -103,9 +103,12 @@ export const winLevelFor = ({
 // How a big win's count climbs (Pratala's climb): a burst to where BIG starts, then one stage for
 // each big level it passes, each counting up to where the next level starts, faster as it nears
 // it; the last stage eases into the amount. A single free spin's big win climbs quicker (`quick`):
-// the feature goes on.
-const CLIMB = { burst: 0.6 * SECOND, stage: 3 * SECOND };
-const QUICK_CLIMB = { burst: 0.3 * SECOND, stage: 1.2 * SECOND };
+// the feature goes on. However many levels it passes, a count lasts at most `longest`: the
+// stages share it (2026-12-07 blind review: a 400× count took about 13 s, and it seemed to stop at
+// each level, since each stage started from rest). The stages between levels now run at an even
+// pace; only the last one eases in.
+const CLIMB = { burst: 0.6 * SECOND, stage: 2.2 * SECOND, longest: 6 * SECOND };
+const QUICK_CLIMB = { burst: 0.3 * SECOND, stage: 1.2 * SECOND, longest: 4.5 * SECOND };
 
 export const winClimb = ({
 	amount,
@@ -118,10 +121,14 @@ export const winClimb = ({
 	level: WinLevelData;
 	quick?: boolean;
 }) => {
-	const { burst, stage } = quick ? QUICK_CLIMB : CLIMB;
+	const { burst, longest } = quick ? QUICK_CLIMB : CLIMB;
 	const starts = BIG_LEVELS.filter((data) => data.level < MAX.level && data.level <= level.level)
 		.map((data) => ({ data, from: data.above * bet }))
 		.filter(({ from }) => from < amount);
+	const stage = Math.min(
+		(quick ? QUICK_CLIMB : CLIMB).stage,
+		(longest - burst) / Math.max(1, starts.length),
+	);
 	const opening = Math.min(amount, BIG_LEVELS[0].above * bet);
 	const segments = [
 		{ from: 0, to: opening, duration: burst, ease: (t: number) => 1 - (1 - t) ** 2 },
@@ -131,7 +138,7 @@ export const winClimb = ({
 				from,
 				to: last ? amount : starts[index + 1].from,
 				duration: stage,
-				ease: last ? (t: number) => 1 - (1 - t) ** 3 : (t: number) => t * t,
+				ease: last ? (t: number) => 1 - (1 - t) ** 3 : (t: number) => t,
 			};
 		}),
 	];

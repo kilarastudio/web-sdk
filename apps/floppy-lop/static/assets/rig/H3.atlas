@@ -2,10 +2,10 @@ H3.webp
 size: 512, 1024
 filter: Linear, Linear
 clock
-bounds: 2, 2, 398, 472
+bounds: 2, 2, 395, 471
 hammer
-bounds: 2, 476, 78, 63
+bounds: 2, 475, 67, 61
 ring_l
-bounds: 402, 2, 50, 153
+bounds: 399, 2, 50, 153
 ring_r
-bounds: 454, 2, 50, 153
+bounds: 451, 2, 50, 153

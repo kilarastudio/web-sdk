@@ -1,10 +1,43 @@
 import { eventEmitter } from './eventEmitter';
 import type { SoundEffectName } from './sound';
+import { stateBetDerived } from 'state-shared';
 
 // Short calls for the game's modules: each effect starts with its animation (docs/sound.md).
 // `forcePlay` lets the same effect overlap itself (two rabbits flopping 0.12 s apart).
 export const sfx = (name: SoundEffectName) =>
 	eventEmitter.broadcast({ type: 'soundOnce', name, forcePlay: true });
+// A sound laid out on its animation's beats has a twin on turbo's half times (`_fast`,
+// docs/sound.md): the one that fits the speed now is played.
+const PACED = new Set<SoundEffectName>([
+	'sfx_rabbit_flop',
+	'sfx_bigflop',
+	'sfx_roll_turn',
+	'sfx_named_big',
+	'sfx_named_super',
+	'sfx_named_mega',
+	'sfx_intro_title',
+]);
+const paced = (name: SoundEffectName) =>
+	PACED.has(name) && stateBetDerived.timeScale() > 1 ? (`${name}_fast` as SoundEffectName) : name;
+export const sfxPaced = (name: SoundEffectName) => sfx(paced(name));
+// A sound that many rabbits or cells set off at once is heard at most `max` times within `span`
+// ms, and never closer than `gap` ms: a short stagger, not a pile.
+const started = new Map<SoundEffectName, number[]>();
+export const sfxCapped = (
+	name: SoundEffectName,
+	{ max = 2, gap = 90, span = 600 }: { max?: number; gap?: number; span?: number } = {},
+) => {
+	const sound = paced(name);
+	const now = performance.now();
+	const recent = (started.get(sound) ?? []).filter((at) => now - at < span);
+	started.set(sound, recent);
+	if (recent.length >= max || now - (recent.at(-1) ?? -Infinity) < gap) return;
+	recent.push(now);
+	sfx(sound);
+};
+// small wins come often: their seeds' puff alternates between two takes and is never doubled
+let seeds = 0;
+export const sfxSeeds = () => sfxCapped(seeds++ % 2 ? 'sfx_seeds_2' : 'sfx_seeds_1', { max: 1 });
 export const sfxLoop = (name: SoundEffectName) =>
 	eventEmitter.broadcast({ type: 'soundLoop', name });
 // a loop or a held sound ends with a short fade, never a cut

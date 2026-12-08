@@ -12,132 +12,110 @@ import { hit } from './impact.svelte';
 import {
 	BOARD_SIZES,
 	CELL,
+	DROP,
+	FRAME,
 	INITIAL_BOARD,
-	PITCH,
-	REELS,
 	ROWS,
-	SPIN,
+	REELS,
 	cellMiddle,
+	cellY,
 	streamSymbol,
 } from './constants';
 
-// The reels: five columns that spin down and stop left to right. A column's scroll is one
-// function of time: from rest it gathers speed (quadratic), runs steady, and once the result is
-// known it slows into place on a cubic ease-out that starts at the running speed, so the speed
-// never jumps and nothing bounces (docs/kilara/style-kilara.md, Motion). The stop is planned so
-// the slowing ends exactly on the result: its length is picked so the scroll lands on a whole
-// symbol, and the result is written into the strip above the window before it comes into view.
+// The reels: the drop onto the bed (docs/style.md, Reel motion; the user chose it on 2026-12-07,
+// when the spinning strip felt "junky": its crisp symbols slid a third of a cell a frame, half a
+// cell in turbo, which strobes, and its stop sound came after the eye had seen it stop).
 //
-// A strip index k sits at y = k × PITCH + scroll (board units, the cell's top edge). At rest the
-// scroll is 0 and k = -1 … 4 hold the reveal's six symbols: the padding row above, the four
-// visible rows, the padding row below. A spinning column counts down from there: new symbols
-// come in from above at k = -2, -3, …
+// On the press every symbol breathes in: it rises a little, and while the round is on its way it
+// bobs gently, so the board is never empty while the result is awaited. Once the result is known
+// the bed is cleared: every old symbol falls out through the bottom rail, bottom row first, the
+// columns a moment apart, and a rabbit lying there from the last round falls out as it lies, on
+// its blanket. Then the new symbols rain in, column by column, each column bottom first with its
+// symbols a beat apart, so they are seen and heard landing one on another. (Until 2026-12-08 a
+// column fell as one tight stack of old and new symbols; the user: "masih tidak satisfying".)
+// Everything falls under gravity with air drag: speed builds towards a soft top speed and never
+// passes it. A new symbol lands on its pad and sinks into it with one soft swing (soft things
+// give more than hard ones; the pillow and the rabbit have landings of their own, a thump and a
+// hop). What a landing sets off - the column's sound, the knock, the hop, the pillow's thump, the
+// next lane lighting - happens on the frame the symbol touches the pad, timed on the clock.
+//
+// What the board draws (`reelItems`): per column, items { k, y, symbol }, y the top edge of the
+// symbol's cell in board units. k is the row (0 to 4) for a symbol at rest, lifted or falling in,
+// and row − 10 for an old symbol falling out, so the two never share a key.
 
-export type ReelItem = { k: number; y: number; symbol: RawSymbol };
+// `dx`, `rot`: how far it is off its column's middle and how far it is turned as it falls
+export type ReelItem = { k: number; y: number; symbol: RawSymbol; dx: number; rot: number };
 
-type Plan = { at: number; from: number; distance: number; duration: number; final: number };
-type Run = {
-	t0: number;
-	speed: number;
-	gather: number;
-	plan?: Plan;
+type Law = { g: number; vt: number };
+
+// how far a symbol has fallen `t` ms after it let go, and how fast it goes then
+const fallen = ({ g, vt }: Law, t: number) =>
+	t <= 0 ? 0 : ((vt * vt) / g) * Math.log(Math.cosh(Math.min(40, (g * t) / vt)));
+const speedOf = ({ g, vt }: Law, t: number) => (t <= 0 ? 0 : vt * Math.tanh((g * t) / vt));
+// how long a fall of `distance` takes
+const fallTime = ({ g, vt }: Law, distance: number) =>
+	(vt / g) * Math.acosh(Math.exp((distance * g) / (vt * vt)));
+
+// a symbol on its way: `start` is when it lets go; an arriving one lands at `contact`. `from`: for
+// an old symbol the height it lets go at, for a new one 0
+type Fall = {
+	symbol: RawSymbol;
+	row: number;
+	start: number;
+	law: Law;
+	contact: number;
+	from: number;
+	// no two symbols fall alike (DROP.loose): how far it is turned and off its column's middle on
+	// the way, and how deep it sinks into its pad, as a share of its kind's
+	tilt: number;
+	dx: number;
+	give: number;
+};
+
+type Column = {
+	// the column's seven symbols at rest (the padding rows above and below the board included)
+	board: RawSymbol[];
+	// the board it is going to: set when the result is known
+	next?: RawSymbol[];
+	// since the press: lifted and bobbing until its old symbols let go
+	lifted?: { start: number; length: number; by: number };
+	// the cells whose old symbols are not drawn (a rabbit has left them, or Flop Time cleared them)
+	gone: boolean[];
+	leaving: (Fall | undefined)[];
+	arriving: (Fall | undefined)[];
+	// the column's symbols are in their cells (its last symbol has touched its pad)
+	landed?: number;
+	// and have come back into shape
+	done?: number;
+	touched: boolean[];
+	heard: boolean;
+	felt: boolean;
 	resolve?: () => void;
 };
 
-type Reel = {
-	strip: Map<number, RawSymbol>;
-	scroll: number;
-	// how far the column has moved in all, across its stops (the dev checks read the curve)
-	travelled: number;
-	run?: Run;
-};
+const fresh = (board: RawSymbol[]): Column => ({
+	board,
+	gone: _.range(ROWS).map(() => false),
+	leaving: [],
+	arriving: [],
+	touched: _.range(ROWS).map(() => false),
+	heard: false,
+	felt: true,
+});
 
-const reels: Reel[] = _.range(REELS).map((reelIndex) => ({
-	strip: stripOf(INITIAL_BOARD[reelIndex]),
-	scroll: 0,
-	travelled: 0,
-}));
+const columns: Column[] = INITIAL_BOARD.map((reel) => fresh([...reel]));
 
-function stripOf(symbols: RawSymbol[]) {
-	return new Map(symbols.map((symbol, index) => [index - 1, symbol]));
-}
-
-// what the board draws: the symbols in view, replaced as a whole every frame the reels move
-let items = $state.raw<ReelItem[][]>([]);
-export const reelItems = () => items;
-
-// Soft landing (user, 2026-12-04: Floppy Lop's symbols may give like soft things; the solid-symbol
-// rule is Pratala's). A symbol is a little longer while its column runs, and as the column comes
-// to rest it sinks into the quilt: flatter and wider about its foot, then back with one soft
-// swing. It is deepest at `deepestAt` of the slowing-in, when the column has a few pixels left to
-// go and looks as if it has just arrived (the last quarter of a cubic ease-out is all but still:
-// sinking only then read as a stop and then a squash). The bottom row goes
-// first, each row above `row` ms later. Soft things give more than hard ones; the pillow and the
-// rabbit have landings of their own (a thump, a hop). The column counts as landed when its
-// symbols are back in shape.
-const SETTLE = { deepestAt: 0.76, length: 340, row: 22, deepest: 0.35 };
-const STRETCH = 0.08;
-const GIVE: Record<string, number> = {
-	H1: 0.1,
-	H2: 0.15,
-	H3: 0.09,
-	H4: 0.12,
-	L1: 0.19,
-	L2: 0.19,
-	L3: 0.19,
-	L4: 0.19,
-};
-type Settle = { start: number; length: number; row: number };
-const settles: (Settle | undefined)[] = _.range(REELS).map(() => undefined);
-const settleEnd = (settle: Settle) => settle.start + settle.length + settle.row * (ROWS - 1);
-// the time the reels were last drawn at: what reads it is drawn again every frame they move
-let clock = $state(0);
-
-// how deep a symbol has sunk, over its landing (0 to 1): 0 at rest, 1 at its deepest, a little
-// below 0 as it swings back past its shape
-const sink = (t: number) => {
-	if (t <= 0 || t >= 1) return 0;
-	if (t < SETTLE.deepest) return Math.sin(((t / SETTLE.deepest) * Math.PI) / 2) ** 2;
-	const e = (t - SETTLE.deepest) / (1 - SETTLE.deepest);
-	return Math.cos(1.5 * Math.PI * e) * (1 - e * e * (3 - 2 * e));
-};
-
-const REST = { sx: 1, sy: 1 };
-// The shape of the symbol at strip index `k` of a column now: its width and height as shares of
-// its own.
-export const landPose = (reelIndex: number, k: number, name: string) => {
-	const now = clock;
-	const { run } = reels[reelIndex];
-	const settle = settles[reelIndex];
-	if (!run && !settle) return REST;
-	let sx = 1;
-	let sy = 1;
-	if (run) {
-		const { plan } = run;
-		const time = now - run.t0;
-		const share =
-			plan && now >= plan.at
-				? (1 - Math.min(1, (now - plan.at) / plan.duration)) ** 2
-				: Math.min(1, Math.max(0, time / run.gather));
-		sy += STRETCH * share * flourish();
-		sx -= STRETCH * 0.4 * share * flourish();
-	}
-	const give = GIVE[name];
-	if (settle && give) {
-		// the row it lands on: a column still coming down counts its strip from further up
-		const row = k + (run?.plan ? Math.round(run.plan.final / PITCH) : 0);
-		if (row >= 0 && row < ROWS) {
-			const depth = sink((now - settle.start - (ROWS - 1 - row) * settle.row) / settle.length);
-			sy *= 1 - give * depth * flourish();
-			sx *= 1 + give * 0.5 * depth * flourish();
-		}
-	}
-	return { sx, sy };
-};
+const flowOf = () => (stateBet.isTurbo ? DROP.turbo : DROP.normal);
 
 export const reelView = $state({
+	// a column is spinning from the press until its symbols are all in their cells
 	spinning: _.range(REELS).map(() => false),
+	// a column's symbols are moving through the cells (drawn inside the board's edges) from when its
+	// old symbols let go until the new ones are all in their cells and the old ones out of sight
+	dropping: _.range(REELS).map(() => false),
 	anticipating: _.range(REELS).map(() => false),
+	// the last round's rabbits are falling out with the old symbols: they are cut at the rails
+	clearing: false,
 	// the board the reels last stopped on, padding rows included
 	board: INITIAL_BOARD.map((reel) => [...reel]),
 	// cells of that board left empty until the next spin, by "reel:row" (a rabbit has left them)
@@ -148,125 +126,211 @@ export const reelView = $state({
 // until the reels spin again, rather than showing a rabbit that is no longer there.
 export const vacateRabbitCells = () => {
 	reelView.board.forEach((reel, reelIndex) => {
-		if (reels[reelIndex].run) return;
+		if (reelView.spinning[reelIndex]) return;
 		reel.forEach((symbol, index) => {
 			if (symbol.name === 'W') reelView.vacant[`${reelIndex}:${index - 1}`] = true;
 		});
 	});
 };
 
-// Flop Time starts on the bare quilt: every cell of the stopped board is empty, and the pillows'
-// patches are gone, until the reels spin again.
+// Flop Time's board, while it is away: the trigger's symbols stay, but where a rabbit lay or a
+// pillow stood a plain symbol takes its place, and the pillows' patches are gone. It comes back
+// full, the sleepers drop onto it and the first free spin drops through it (a strict blind
+// review, 2026-12-07: the bare quilt it came back as stood empty for about 1.4 s).
 export const clearBoard = () => {
-	reelView.board.forEach((reel, reelIndex) => {
-		if (reels[reelIndex].run) return;
-		reel.forEach((_symbol, index) => (reelView.vacant[`${reelIndex}:${index - 1}`] = true));
+	reelView.vacant = {};
+	columns.forEach((column, reelIndex) => {
+		if (reelView.spinning[reelIndex] || column.next) return;
+		column.board = column.board.map((symbol) =>
+			symbol.name === 'W' || symbol.name === 'S' ? streamSymbol() : { name: symbol.name },
+		);
+		reelView.board[reelIndex] = column.board;
+		moving[reelIndex] = true;
 	});
 	clearPillowMarks();
+	publish(performance.now());
 };
 
-// the symbols that may be drawn: a little past the board's top and bottom (the mask cuts them)
-const MARGIN = 24;
-const firstVisible = (scroll: number) => Math.floor((-CELL - MARGIN - scroll) / PITCH);
-const lastVisible = (scroll: number) => Math.ceil((BOARD_SIZES.height + MARGIN - scroll) / PITCH);
+// the time the reels were last drawn at: what reads it is drawn again every frame they move
+let clock = $state(0);
 
-const symbolAt = (reel: Reel, k: number) => {
-	let symbol = reel.strip.get(k);
-	if (!symbol) {
-		symbol = streamSymbol();
-		reel.strip.set(k, symbol);
+// what the board draws, a list per column; a column that has not moved keeps its list
+let items = $state.raw<ReelItem[][]>([]);
+export const reelItems = () => items;
+
+// a symbol is drawn while any of it may be inside the board (the board's mask cuts it)
+const SHOWN = { top: -CELL * 1.2, bottom: BOARD_SIZES.height + FRAME.inner };
+
+// how high a lifted symbol stands now: it rises from rest with its column, then bobs, each cell
+// starting a little after its neighbour, so a wave runs over the waiting board
+const liftOf = (column: Column, now: number, row = 0) => {
+	const lifted = column.lifted;
+	if (!lifted || !flourish()) return 0;
+	const t = now - lifted.start;
+	if (t <= 0) return 0;
+	if (t < lifted.length) return lifted.by * (0.5 - 0.5 * Math.cos((Math.PI * t) / lifted.length));
+	const late = columns.indexOf(column) * DROP.bob.wave.col + row * DROP.bob.wave.row;
+	const bob = Math.max(0, (t - lifted.length) / DROP.bob.period - late);
+	return lifted.by + DROP.bob.by * (0.5 - 0.5 * Math.cos(Math.PI * 2 * bob));
+};
+
+// a number between -1 and 1
+const either = () => Math.random() * 2 - 1;
+// how far along its way a falling symbol is, 0 to 1
+const wayOf = (fall: Fall, now: number) =>
+	Math.min(1, fallen(fall.law, now - fall.start) / DROP.distance);
+// An old symbol turns and drifts more the further it has fallen; a new one comes in turned and
+// off its line and is straight and in line as it touches its pad, then rocks once as it sinks.
+const looseOf = (fall: Fall, now: number, arriving: boolean) => {
+	const much = flourish();
+	if (!much) return { dx: 0, rot: 0 };
+	if (!arriving) {
+		const way = wayOf(fall, now);
+		return { dx: fall.dx * way * much, rot: fall.tilt * way * much };
 	}
-	return symbol;
+	if (now >= fall.contact) {
+		const rock = sink((now - fall.contact) / sinkLength());
+		return { dx: 0, rot: -fall.tilt * DROP.loose.rock * rock * much };
+	}
+	const left = 1 - wayOf(fall, now);
+	return { dx: fall.dx * left * left * much, rot: fall.tilt * left * much };
 };
 
-const itemsOf = (reel: Reel) => {
+const leavingY = (fall: Fall, now: number) => fall.from + fallen(fall.law, now - fall.start);
+const arrivingY = (fall: Fall, now: number) =>
+	now >= fall.contact
+		? cellY(fall.row)
+		: cellY(fall.row) - DROP.distance - fall.from + fallen(fall.law, now - fall.start);
+
+const itemsOf = (column: Column, now: number): ReelItem[] => {
 	const list: ReelItem[] = [];
-	for (let k = firstVisible(reel.scroll); k <= lastVisible(reel.scroll); k++) {
-		list.push({ k, y: k * PITCH + reel.scroll, symbol: symbolAt(reel, k) });
+	for (let row = 0; row < ROWS; row++) {
+		const leaving = column.leaving[row];
+		const arriving = column.arriving[row];
+		if (leaving && now >= leaving.start) {
+			const y = leavingY(leaving, now);
+			if (y < SHOWN.bottom)
+				list.push({ k: row - 10, y, symbol: leaving.symbol, ...looseOf(leaving, now, false) });
+		} else if (!column.gone[row] && (leaving || !(arriving && now >= arriving.start))) {
+			// an old symbol still in its cell, lifted
+			list.push({
+				k: row,
+				y: cellY(row) - liftOf(column, now, row),
+				symbol: column.board[row + 1],
+				dx: 0,
+				rot: 0,
+			});
+		}
+		if (arriving && now >= arriving.start) {
+			const y = arrivingY(arriving, now);
+			if (y > SHOWN.top)
+				list.push({ k: row, y, symbol: arriving.symbol, ...looseOf(arriving, now, true) });
+		}
 	}
 	return list;
 };
 
-const publish = () => {
-	items = reels.map(itemsOf);
-};
-publish();
+const restItems = (column: Column): ReelItem[] =>
+	_.range(ROWS).map((row) => ({
+		k: row,
+		y: cellY(row),
+		symbol: column.board[row + 1],
+		dx: 0,
+		rot: 0,
+	}));
 
-const scrollAt = (run: Run, now: number) => {
-	const { plan } = run;
-	if (plan && now >= plan.at) {
-		const u = Math.min(1, (now - plan.at) / plan.duration);
-		return plan.from + plan.distance * (1 - (1 - u) ** 3);
+// which columns are drawn again this frame
+const moving = _.range(REELS).map(() => true);
+const publish = (now: number) => {
+	const next = columns.map((column, index) =>
+		moving[index] || !items[index]
+			? column.lifted || column.leaving.length || column.arriving.length
+				? itemsOf(column, now)
+				: restItems(column)
+			: items[index],
+	);
+	items = next;
+};
+publish(0);
+
+// The sink into the pad (user, 2026-12-04: Floppy Lop's symbols may give like soft things; the
+// solid-symbol rule is Pratala's): flatter and wider about its foot, deepest soon after it lands,
+// then back with one soft swing. 0 at rest, 1 at its deepest, a little below 0 as it swings back.
+const sink = (t: number) => {
+	if (t <= 0 || t >= 1) return 0;
+	const { deepest } = DROP.sink;
+	if (t < deepest) return Math.sin(((t / deepest) * Math.PI) / 2) ** 2;
+	const e = (t - deepest) / (1 - deepest);
+	return Math.cos(1.5 * Math.PI * e) * (1 - e * e * (3 - 2 * e));
+};
+const sinkLength = () => DROP.sink.length / stateBetDerived.timeScale();
+// the stretch of a fall goes out of a symbol this fast once it has landed
+const UNSTRETCH_MS = 60;
+const GIVE: Record<string, number> = {
+	H1: 0.1,
+	H2: 0.15,
+	H3: 0.09,
+	H4: 0.12,
+	L1: 0.19,
+	L2: 0.19,
+	L3: 0.19,
+	L4: 0.19,
+};
+
+const REST = { sx: 1, sy: 1 };
+// The shape of the symbol drawn with key `k` in a column now: its width and height as shares of
+// its own. Only soft symbols stretch and sink; the pillow and the rabbit keep their shape.
+export const landPose = (reelIndex: number, k: number, name: string) => {
+	const now = clock;
+	const kind = GIVE[name];
+	if (!kind || !flourish()) return REST;
+	const column = columns[reelIndex];
+	const give = kind * ((k >= 0 && column.arriving[k]?.give) || 1);
+	let stretch: number;
+	let depth = 0;
+	if (k < 0) {
+		const fall = column.leaving[k + 10];
+		if (!fall) return REST;
+		stretch =
+			DROP.lifted +
+			(DROP.stretch - DROP.lifted) * (speedOf(fall.law, now - fall.start) / fall.law.vt);
+	} else {
+		const fall = column.arriving[k];
+		if (fall && now >= fall.start) {
+			if (now < fall.contact)
+				stretch = DROP.stretch * (speedOf(fall.law, now - fall.start) / fall.law.vt);
+			else {
+				const since = now - fall.contact;
+				const atContact = speedOf(fall.law, fall.contact - fall.start) / fall.law.vt;
+				stretch = DROP.stretch * atContact * Math.max(0, 1 - since / UNSTRETCH_MS);
+				depth = sink(since / sinkLength());
+			}
+		} else if (column.lifted) {
+			const t = now - column.lifted.start;
+			stretch = DROP.lifted * Math.min(1, Math.max(0, t / column.lifted.length));
+		} else return REST;
 	}
-	const time = now - run.t0;
-	if (time <= 0) return 0;
-	if (time < run.gather) return (run.speed * time * time) / (2 * run.gather);
-	return run.speed * (time - run.gather / 2);
+	return {
+		sx: (1 - stretch * 0.4) * (1 + give * 0.5 * depth),
+		sy: (1 + stretch) * (1 - give * depth),
+	};
 };
 
-let frame = 0;
-const tick = () => {
-	frame = 0;
-	const now = performance.now();
-	let moving = false;
-	reels.forEach((reel, reelIndex) => {
-		const { run } = reel;
-		if (!run) return;
-		reel.scroll = scrollAt(run, now);
-		const { plan } = run;
-		if (plan && now >= plan.at + plan.duration) finish(reelIndex);
-		else moving = true;
-	});
-	// a column that has stopped is still drawn while its symbols come back into shape
-	if (settles.some((settle) => settle && now < settleEnd(settle))) moving = true;
-	clock = now;
-	publish();
-	if (moving) frame = requestAnimationFrame(tick);
-};
-const loop = () => {
-	if (!frame) frame = requestAnimationFrame(tick);
+// Things that end later (a pillow's thump, the pillows' breath easing out, a column coming back
+// into shape) are deadlines on the same clock, checked every frame, not timers of their own.
+type Deadline = { at: number; run: () => void };
+let deadlines: Deadline[] = [];
+const after = (ms: number, run: () => void) => {
+	deadlines.push({ at: performance.now() + ms, run });
+	loop();
 };
 
 // A pillow lands with a soft thump (its rig's `land`, components/WinRigs.svelte): for that long
 // its rig stands in for its still picture.
 const THUMP_MS = 450;
 let thumpId = 0;
-// `felt`: the column really travelled, so what it brings knocks the bed (game/impact.svelte.ts)
-const thump = (reelIndex: number, board: RawSymbol[], felt: boolean) => {
-	for (const row of _.range(ROWS)) {
-		if (board[row + 1]?.name !== 'W') continue;
-		rabbitLanded(reelIndex, row);
-		// a sleeper already lying there has not landed again
-		if (felt && !((stateGame.covers[`${reelIndex}:${row}`] ?? 0) > 0))
-			hit(0.2, cellMiddle({ reel: reelIndex, row }));
-	}
-	const acts = _.range(ROWS)
-		.filter((row) => board[row + 1]?.name === 'S')
-		.map((row) => ({ reel: reelIndex, row, name: 'S', id: ++thumpId }));
-	if (!acts.length) return;
-	for (const act of acts) pillowLanded(act.reel, act.row);
-	if (felt) {
-		// each pillow lands harder than the one before: the count is felt before it is read
-		const lying = reels.reduce(
-			(sum, reel, index) =>
-				sum +
-				(reel.run
-					? 0
-					: reelView.board[index].slice(1, ROWS + 1).filter((s) => s.name === 'S').length),
-			0,
-		);
-		acts.forEach((act, index) =>
-			hit(0.3 + 0.14 * Math.max(0, lying - acts.length + index), cellMiddle(act)),
-		);
-	}
-	const ids = new Set(acts.map((act) => act.id));
-	stateGame.thumps.acts = [...stateGame.thumps.acts, ...acts];
-	stateGame.thumps.n++;
-	setTimeout(() => {
-		stateGame.thumps.acts = stateGame.thumps.acts.filter((act) => !ids.has(act.id));
-		stateGame.thumps.n++;
-	}, THUMP_MS / stateBetDerived.timeScale());
-};
+// the pillows landed this spin, each knocking the bed harder than the one before
+let pillowsLanded = 0;
 
 // While a column that may bring the last pillow is awaited, the pillows that have landed breathe
 // (their rigs' `wait` loop, components/WinRigs.svelte). When the waiting is over they ease back
@@ -287,149 +351,345 @@ const updateWaits = () => {
 	if (reelView.anticipating.some(Boolean)) sfxLoop('sfx_anticipation');
 	else sfxStop('sfx_anticipation');
 	if (reelView.anticipating.some(Boolean)) {
-		const fresh = reels.flatMap((reel, reelIndex) =>
-			reel.run
+		const added = reelView.board.flatMap((board, reelIndex) =>
+			reelView.spinning[reelIndex]
 				? []
 				: _.range(ROWS)
 						.filter(
 							(row) =>
-								reelView.board[reelIndex][row + 1]?.name === 'S' &&
+								board[row + 1]?.name === 'S' &&
 								!waits.acts.some((act) => act.reel === reelIndex && act.row === row),
 						)
 						.map((row) => ({ reel: reelIndex, row, name: 'S', id: ++waitId })),
 		);
-		if (!fresh.length && !waits.ending) return;
+		if (!added.length && !waits.ending) return;
 		waitRun++;
-		waits.acts = [...waits.acts, ...fresh];
+		waits.acts = [...waits.acts, ...added];
 		waits.ending = false;
 		waits.n++;
 	} else if (waits.acts.length && !waits.ending) {
 		const run = ++waitRun;
 		waits.ending = true;
 		waits.n++;
-		setTimeout(() => {
+		after(WAIT_END_MS, () => {
 			if (run === waitRun) clearWaits();
-		}, WAIT_END_MS);
+		});
 	}
-};
-
-// A column has landed: its strip becomes the six symbols it shows, at scroll 0.
-const finish = (reelIndex: number) => {
-	const reel = reels[reelIndex];
-	const run = reel.run;
-	if (!run?.plan) return;
-	const shift = Math.round(run.plan.final / PITCH);
-	const board = _.range(-1, ROWS + 1).map((k) => symbolAt(reel, k - shift));
-	reel.strip = stripOf(board);
-	reel.travelled += run.plan.final;
-	reel.scroll = 0;
-	reel.run = undefined;
-	reelView.board[reelIndex] = board;
-	reelView.spinning[reelIndex] = false;
-	reelView.anticipating[reelIndex] = false;
-	setLane(reelIndex, false);
-	// a column that really travelled (not one cut short by the next spin) is heard landing
-	if (run.plan.distance > 0) {
-		const pillowsHere = _.range(ROWS).filter((row) => board[row + 1]?.name === 'S').length;
-		sfxColumnLanded(reelIndex, pillowsHere);
-		// only a rabbit that has just come: a sleeper already lying there is not heard again
-		const fresh = (row: number) =>
-			board[row + 1]?.name === 'W' && !((stateGame.covers[`${reelIndex}:${row}`] ?? 0) > 0);
-		if (_.range(ROWS).some(fresh)) sfx('sfx_rabbit_land');
-	}
-	thump(reelIndex, board, run.plan.distance > 0);
-	onLanded(reelIndex);
-	updateWaits();
-	const settle = settles[reelIndex];
-	const left = settle ? settleEnd(settle) - performance.now() : 0;
-	if (left > 0) setTimeout(() => run.resolve?.(), left);
-	else run.resolve?.();
 };
 
 let onLanded: (reelIndex: number) => void = () => {};
 let anticipated: number[] = [];
 
-// The press: every column starts to spin from rest. Returns at once; the result lands later
-// (landSpin). A column still landing from the last round finishes at once first.
+// A symbol has touched its pad. `felt`: the column really fell (not one finished at once by the
+// next spin), so what it brings is heard and knocks the bed (game/impact.svelte.ts).
+const touch = (reelIndex: number, column: Column, row: number) => {
+	column.touched[row] = true;
+	const symbol = column.next?.[row + 1];
+	if (!symbol) return;
+	const key = `${reelIndex}:${row}`;
+	// a sleeper already lying there has not landed again
+	const sleeper = (stateGame.covers[key] ?? 0) > 0;
+	if (symbol.name === 'W') {
+		rabbitLanded(reelIndex, row);
+		if (column.felt && !sleeper) {
+			hit(0.2, cellMiddle({ reel: reelIndex, row }));
+			sfx('sfx_rabbit_land');
+		}
+	}
+	if (symbol.name === 'S') {
+		pillowLanded(reelIndex, row);
+		const act = { reel: reelIndex, row, name: 'S', id: ++thumpId };
+		if (column.felt) hit(0.3 + 0.14 * pillowsLanded, cellMiddle(act));
+		pillowsLanded++;
+		stateGame.thumps.acts = [...stateGame.thumps.acts, act];
+		stateGame.thumps.n++;
+		after(THUMP_MS / stateBetDerived.timeScale(), () => {
+			stateGame.thumps.acts = stateGame.thumps.acts.filter((other) => other.id !== act.id);
+			stateGame.thumps.n++;
+		});
+	}
+	// the column is heard as its first symbol lands, or as its first pillow does
+	const pillows = _.range(ROWS).filter((index) => column.next?.[index + 1]?.name === 'S');
+	if (column.felt && !column.heard && (pillows.length ? symbol.name === 'S' : true)) {
+		column.heard = true;
+		sfxColumnLanded(reelIndex, pillows.length);
+	}
+};
+
+// Every symbol of a column is in its cell: it counts as stopped.
+const land = (reelIndex: number, now: number) => {
+	const column = columns[reelIndex];
+	if (!column.next) return;
+	column.landed = now;
+	column.done = now + sinkLength();
+	column.board = column.next;
+	column.lifted = undefined;
+	reelView.board[reelIndex] = column.board;
+	reelView.spinning[reelIndex] = false;
+	reelView.anticipating[reelIndex] = false;
+	setLane(reelIndex, false);
+	onLanded(reelIndex);
+	updateWaits();
+};
+
+// It has come back into shape: it is drawn at rest again, and its part of the spin is over.
+const settle = (reelIndex: number) => {
+	const column = columns[reelIndex];
+	column.leaving = [];
+	column.arriving = [];
+	column.next = undefined;
+	column.landed = undefined;
+	column.done = undefined;
+	reelView.dropping[reelIndex] = false;
+	moving[reelIndex] = true;
+	const resolve = column.resolve;
+	column.resolve = undefined;
+	resolve?.();
+};
+
+// The last round's rabbits (base game) fall out with the old symbols, as they lie: each lets go
+// with the cell it lies on, its blanket under it (stateGame.drops), and is gone once it is out of
+// sight. (Until 2026-12-08 they faded as the spin began and the sitting rabbit of the reel showed
+// under them; the user: "kelinci yang rebah, saat fase clean kembali duduk".)
+type Rider = { id: number; keys: string[]; row: number; start: number; law: Law; loose: boolean };
+let riders: Rider[] = [];
+const endRiders = () => {
+	if (!riders.length && !reelView.clearing) return;
+	const ids = new Set(riders.map((rider) => rider.id));
+	riders = [];
+	stateGame.rabbits = stateGame.rabbits.filter((rabbit) => !ids.has(rabbit.id));
+	stateGame.drops = {};
+	reelView.clearing = false;
+};
+const ride = (startOf: (reel: number, row: number) => number, law: Law) => {
+	endRiders();
+	riders = stateGame.rabbits.map((rabbit) => {
+		const row = rabbit.cells[0].row;
+		return {
+			id: rabbit.id,
+			keys: rabbit.cells.map((cell) => `${cell.reel}:${cell.row}`),
+			row,
+			start: Math.min(...rabbit.cells.map((cell) => startOf(cell.reel, cell.row))),
+			law,
+			loose: false,
+		};
+	});
+};
+const moveRiders = (now: number) => {
+	if (!riders.length) return;
+	riders = riders.filter((rider) => {
+		if (now < rider.start) return true;
+		const rabbit = stateGame.rabbits.find((other) => other.id === rider.id);
+		if (!rider.loose) {
+			rider.loose = true;
+			for (const key of rider.keys) {
+				delete stateGame.covers[key];
+				delete stateGame.wipes[key];
+			}
+		}
+		const dy = fallen(rider.law, now - rider.start);
+		// a lying rabbit stands up to a cell above its own
+		const out = !rabbit || cellY(rider.row) - CELL + dy >= SHOWN.bottom;
+		if (out) {
+			stateGame.rabbits = stateGame.rabbits.filter((other) => other.id !== rider.id);
+			for (const key of rider.keys) delete stateGame.drops[key];
+			return false;
+		}
+		rabbit.dy = dy;
+		for (const key of rider.keys) stateGame.drops[key] = dy;
+		return true;
+	});
+	reelView.clearing = riders.some((rider) => rider.loose);
+};
+
+let frame = 0;
+const tick = () => {
+	frame = 0;
+	const now = performance.now();
+	let busy = false;
+	columns.forEach((column, reelIndex) => {
+		const active = Boolean(column.lifted || column.leaving.length || column.arriving.length);
+		moving[reelIndex] = active || moving[reelIndex];
+		if (!active) return;
+		busy = true;
+		if (
+			column.landed === undefined &&
+			!reelView.dropping[reelIndex] &&
+			column.leaving.some((fall) => fall && now >= fall.start)
+		)
+			reelView.dropping[reelIndex] = true;
+		column.arriving.forEach((fall, row) => {
+			if (fall && !column.touched[row] && now >= fall.contact) touch(reelIndex, column, row);
+		});
+		if (
+			column.landed === undefined &&
+			column.next &&
+			column.arriving.length &&
+			column.touched.every(Boolean)
+		)
+			land(reelIndex, now);
+		// Once its symbols are all in their cells and the old ones are out of sight, the column is
+		// drawn outside the board's mask again: a rabbit's hop and the sink are not cut at the edge.
+		if (
+			column.landed !== undefined &&
+			reelView.dropping[reelIndex] &&
+			column.leaving.every((fall) => !fall || leavingY(fall, now) >= SHOWN.bottom)
+		)
+			reelView.dropping[reelIndex] = false;
+		if (column.done !== undefined && now >= column.done) settle(reelIndex);
+	});
+	const due = deadlines.filter((deadline) => now >= deadline.at);
+	if (due.length) {
+		deadlines = deadlines.filter((deadline) => now < deadline.at);
+		for (const deadline of due) deadline.run();
+	}
+	moveRiders(now);
+	clock = now;
+	publish(now);
+	columns.forEach((column, reelIndex) => {
+		moving[reelIndex] = Boolean(column.lifted || column.leaving.length || column.arriving.length);
+	});
+	if (busy || deadlines.length || riders.length) frame = requestAnimationFrame(tick);
+};
+const loop = () => {
+	if (!frame) frame = requestAnimationFrame(tick);
+};
+
+// A column still on its way from the last round ends at once, without a sound.
+const finishNow = (reelIndex: number) => {
+	const column = columns[reelIndex];
+	if (column.next) {
+		column.felt = false;
+		column.arriving.forEach((_fall, row) => {
+			if (!column.touched[row]) touch(reelIndex, column, row);
+		});
+		if (column.landed === undefined) land(reelIndex, performance.now());
+	}
+	column.lifted = undefined;
+	settle(reelIndex);
+};
+
+// The press: every column breathes in and waits for the result, bobbing. Returns at once; the
+// result lands later (landSpin). A column still landing from the last round finishes at once.
 export const startSpin = () => {
 	sfxSpinStart();
-	const flow = stateBet.isTurbo ? SPIN.turbo : SPIN.normal;
+	const flow = flowOf();
 	const now = performance.now();
 	// the pillows lying on the board as it was, before the columns leave it
-	const resting = reels.flatMap((reel, reelIndex) =>
-		reel.run || reelView.spinning[reelIndex]
+	const resting = columns.flatMap((column, reelIndex) =>
+		column.next || reelView.spinning[reelIndex]
 			? []
 			: _.range(ROWS)
-					.filter((row) => reelView.board[reelIndex][row + 1]?.name === 'S')
+					.filter((row) => column.board[row + 1]?.name === 'S')
 					.map((row) => `${reelIndex}:${row}`),
 	);
-	reels.forEach((reel, reelIndex) => {
-		if (reel.run) {
-			// unplanned, it lands back on the board it left
-			reel.run.plan ??= { at: now, from: reel.scroll, distance: 0, duration: 1, final: 0 };
-			settles[reelIndex] = undefined;
-			finish(reelIndex);
-		}
-		settles[reelIndex] = undefined;
-		reel.run = { t0: now, speed: flow.speed, gather: flow.gather };
+	columns.forEach((column, reelIndex) => {
+		if (column.next || column.lifted) finishNow(reelIndex);
+		// what is not drawn now stays undrawn as the column leaves: an emptied cell and the cells
+		// under a rabbit's blanket. Flop Time's sleepers stay where they lie; the base game's rabbits
+		// lie on until the bed is cleared and fall out with it (ride).
+		column.gone = _.range(ROWS).map((row) => {
+			const key = `${reelIndex}:${row}`;
+			return Boolean(
+				reelView.vacant[key] || (stateGame.covers[key] ?? 0) > 0 || column.board[row + 1]?.under,
+			);
+		});
+		column.lifted = { start: now, length: flow.lift, by: flow.liftBy };
+		column.touched = _.range(ROWS).map(() => false);
+		column.heard = false;
+		column.felt = true;
 		reelView.spinning[reelIndex] = true;
+		moving[reelIndex] = true;
 	});
 	reelView.vacant = {};
+	pillowsLanded = 0;
 	clearPillowMarks(resting);
 	clearWaits();
 	slammed = false;
 	loop();
 };
 
-export const isSpinning = () => reels.some((reel) => reel.run);
+export const isSpinning = () => reelView.spinning.some(Boolean);
 
-export const reelTravel = () => reels.map((reel) => reel.travelled + reel.scroll);
+// how far each column's newest symbols have fallen, in all (the dev checks read the curve)
+const fallenBefore = _.range(REELS).map(() => 0);
+export const reelTravel = () =>
+	columns.map((column, reelIndex) => {
+		const fall = column.arriving[ROWS - 1];
+		const now = performance.now();
+		if (!fall || now < fall.start) return fallenBefore[reelIndex];
+		return fallenBefore[reelIndex] + Math.min(DROP.distance, fallen(fall.law, now - fall.start));
+	});
 
 let slammed = false;
 
-// Plans where a column stops: `at` is when it should be still. The slowing must begin after the
-// column has gathered speed and not before now, and the result must go into the strip above
-// what is already on screen: the stop moves later when either asks for it.
-const planStop = (reelIndex: number, wanted: number, distance: number, board: RawSymbol[]) => {
-	const reel = reels[reelIndex];
-	const run = reel.run!;
-	const now = performance.now();
-	const { speed, gather, t0 } = run;
-	// the scroll at a time if the column never slowed (only once it has gathered speed)
-	const steady = (time: number) => speed * (time - t0 - gather / 2);
-	const longest = (3 * (distance + PITCH / 2)) / speed;
-	// the result's lowest symbol (k = 4 - n) must be above the first symbol now in view
-	const nMin = 5 - firstVisible(scrollAt(run, now));
-	const at = Math.max(
-		wanted,
-		now + longest,
-		t0 + gather + longest,
-		t0 + gather / 2 + (nMin * PITCH + 2 * distance) / speed,
-	);
-	const reach = steady(at);
-	const n = Math.max(nMin, Math.floor((reach - 2 * distance) / PITCH));
-	const slow = (reach - n * PITCH) / 2;
-	const duration = (3 * slow) / speed;
-	run.plan = {
-		at: at - duration,
-		from: steady(at - duration),
-		distance: slow,
-		duration,
-		final: n * PITCH,
-	};
-	board.forEach((symbol, index) => reel.strip.set(index - 1 - n, symbol));
-	const scale = stateBetDerived.timeScale();
-	settles[reelIndex] = {
-		start: run.plan.at + SETTLE.deepestAt * duration - (SETTLE.deepest * SETTLE.length) / scale,
-		length: SETTLE.length / scale,
-		row: SETTLE.row / scale,
-	};
-	return at;
+// A column's old symbols let go, bottom first, each `row` ms after the one below it.
+const planOut = (
+	reelIndex: number,
+	{ start, row, law }: { start: number; row: number; law: Law },
+) => {
+	const column = columns[reelIndex];
+	const loose = DROP.loose;
+	column.leaving = _.range(ROWS).map((index) => {
+		if (column.gone[index]) return undefined;
+		// not on the dot: each lets go a little early or late
+		const begin = start + (ROWS - 1 - index + either() * loose.out) * row;
+		// it lets go from where its lift has it then
+		return {
+			symbol: column.board[index + 1],
+			row: index,
+			start: Math.max(start, begin),
+			law: { g: law.g, vt: law.vt * (1 + either() * loose.speed) },
+			contact: Infinity,
+			from: cellY(index) - liftOf(column, begin, index),
+			tilt: either() * loose.tumble,
+			dx: either() * loose.drift,
+			give: 1,
+		};
+	});
+};
+// when the old symbol of a cell lets go
+const outStart = (reelIndex: number, row: number, start: number, gap: number) =>
+	start + (ROWS - 1 - row) * gap;
+
+// A column's new symbols fall in from one board height above their cells, bottom first: the
+// bottom one lands at `contact`, each next one `row` ms after the one below it. Returns `contact`:
+// the column's beat.
+const planIn = (
+	reelIndex: number,
+	board: RawSymbol[],
+	{ contact, row, law }: { contact: number; row: number; law: Law },
+) => {
+	const column = columns[reelIndex];
+	const loose = DROP.loose;
+	column.next = board;
+	column.arriving = _.range(ROWS).map((index) => {
+		// the bottom one keeps the beat; the others land a little early or late, each at its own
+		// speed, turned and off its line until it touches its pad
+		const above = ROWS - 1 - index;
+		const lands = contact + (above ? above + either() * loose.land : 0) * row;
+		const own = { g: law.g, vt: law.vt * (1 + either() * loose.speed) };
+		return {
+			symbol: board[index + 1],
+			row: index,
+			start: lands - fallTime(own, DROP.distance),
+			law: own,
+			contact: lands,
+			from: 0,
+			tilt: either() * loose.tilt,
+			dx: either() * loose.side,
+			give: 1 + either() * loose.give,
+		};
+	});
+	fallenBefore[reelIndex] += DROP.distance;
+	return contact;
 };
 
-// The result is in: each column lands in its turn, 200 ms apart, and a column the book
-// anticipates (it may bring the last pillow) about a second after the one before, its lane lit
-// while it waits. Resolves once every column is still.
+// The result is in: the bed is cleared (every column's old symbols fall out, a moment apart), and
+// the new symbols rain in column by column, each column's bottom symbol `stagger` ms after the
+// one before; a column the book anticipates (it may bring the last pillow) a second later than
+// that, its lane lit while its symbols float down. Until the result is in the old symbols stay,
+// lifted and bobbing. Resolves once every column is still.
 export const landSpin = ({
 	board,
 	anticipation,
@@ -440,64 +700,105 @@ export const landSpin = ({
 	onReelLanded?: (reelIndex: number) => void;
 }) => {
 	if (!isSpinning()) startSpin();
-	const flow = stateBet.isTurbo ? SPIN.turbo : SPIN.normal;
+	const flow = flowOf();
 	const fast = slammed;
 	anticipated = anticipation.map((value) => value || 0);
 	const firstAnticipated = anticipated.findIndex(Boolean);
+	const now = performance.now();
+	// the drop begins when the columns have breathed in, and not before the result is here
+	const begin = Math.max(
+		now,
+		...columns.map((column) => (column.lifted ? column.lifted.start + column.lifted.length : now)),
+	);
 
 	onLanded = (reelIndex) => {
 		const next = reelIndex + 1;
-		if (next < REELS && anticipated[next] > 0 && reels[next].run) {
+		if (next < REELS && anticipated[next] > 0 && reelView.spinning[next]) {
 			reelView.anticipating[next] = true;
 			setLane(next, true);
 		}
 		onReelLanded?.(reelIndex);
 	};
 
-	const promises = reels.map(
-		(reel) => new Promise<void>((resolve) => (reel.run!.resolve = resolve)),
+	const promises = columns.map(
+		(column) => new Promise<void>((resolve) => (column.resolve = resolve)),
 	);
 
-	let previous = 0;
-	reels.forEach((reel, reelIndex) => {
-		const run = reel.run!;
+	const out = fast ? DROP.slam.out : flow.out;
+	// the new symbols: when each column's bottom one lands
+	let beat = 0;
+	columns.forEach((_column, reelIndex) => {
 		const waits = firstAnticipated >= 0 && reelIndex >= firstAnticipated;
 		const quick = fast && !waits;
-		const distance = quick ? SPIN.slam.stop : flow.stop;
-		const first = run.t0 + (quick ? 0 : flow.firstStop);
-		const wanted =
-			reelIndex === 0
-				? first
-				: Math.max(
-						first,
-						previous +
-							(quick ? 0 : flow.stagger) +
-							(anticipated[reelIndex] > 0 ? SPIN.anticipation : 0),
-					);
-		previous = planStop(reelIndex, wanted, distance, board[reelIndex]);
+		const awaited = anticipated[reelIndex] > 0;
+		const law = quick ? DROP.slam.fall : awaited ? DROP.anticipation.fall : flow.fall;
+		const row = quick ? DROP.slam.row : awaited ? DROP.anticipation.row : flow.row;
+		// its symbols come in behind its old ones, never through them
+		const earliest = begin + reelIndex * out.col + out.row + fallTime(law, DROP.distance);
+		const wanted = quick
+			? reelIndex === 0
+				? earliest
+				: beat + DROP.slam.stagger
+			: reelIndex === 0
+				? begin + flow.first + fallTime(law, DROP.distance)
+				: beat +
+					flow.stagger * (1 + (awaited ? 0 : either() * DROP.loose.beat)) +
+					(awaited ? DROP.anticipation.wait : 0);
+		beat = planIn(reelIndex, board[reelIndex], { contact: Math.max(wanted, earliest), row, law });
 	});
+	// The bed is cleared: every column's old symbols fall out, a moment apart. A column from the
+	// first awaited one on keeps its old symbols, lifted, until just before its own new ones come
+	// (it would stand bare for seconds otherwise).
+	const outAt = columns.map((column, reelIndex) => {
+		const cleared = begin + reelIndex * out.col;
+		const waits = firstAnticipated >= 0 && reelIndex >= firstAnticipated;
+		const bottom = column.arriving[ROWS - 1];
+		return waits && bottom
+			? Math.max(cleared, bottom.start - ROWS * out.row - DROP.anticipation.clear)
+			: cleared;
+	});
+	columns.forEach((_column, reelIndex) =>
+		planOut(reelIndex, { start: outAt[reelIndex], row: out.row, law: out.fall }),
+	);
+	if (stateGame.gameType === 'basegame')
+		ride((reel, row) => outStart(reel, row, outAt[reel], out.row), out.fall);
 	loop();
 
 	return Promise.all(promises).then(() => undefined);
 };
 
-// The stop button: every column that is not waiting on a pillow lands as soon as it can. Before
-// the result is in, the landing is planned that way when it comes.
+// The stop button: every column whose new symbols have not let go and that is not waiting on a
+// pillow pours in at once, never landing before the column on its left; old symbols still in
+// their cells let go now. Before the result is in, the drop is planned that way when it comes.
 export const slamSpin = () => {
 	slammed = true;
 	const now = performance.now();
 	const firstAnticipated = anticipated.findIndex(Boolean);
-	reels.forEach((reel, reelIndex) => {
-		const run = reel.run;
-		if (!run?.plan || now >= run.plan.at) return;
-		if (firstAnticipated >= 0 && reelIndex >= firstAnticipated) return;
-		// the planned result is taken back out of the strip and written in again, nearer
-		const shift = Math.round(run.plan.final / PITCH);
-		const board = _.range(-1, ROWS + 1).map((k) => symbolAt(reel, k - shift));
-		_.range(-1, ROWS + 1).forEach((k) => reel.strip.delete(k - shift));
-		run.plan = undefined;
-		planStop(reelIndex, now, SPIN.slam.stop, board);
+	const { row, fall: law, stagger, out } = DROP.slam;
+	let before = -Infinity;
+	columns.forEach((column, reelIndex) => {
+		const bottom = column.arriving[ROWS - 1];
+		const waits = firstAnticipated >= 0 && reelIndex >= firstAnticipated;
+		const started = Boolean(bottom && now >= bottom.start);
+		if (!column.next || column.landed !== undefined || waits || !bottom || started) {
+			if (bottom) before = Math.max(before, bottom.contact);
+			return;
+		}
+		column.leaving.forEach((fall, index) => {
+			if (!fall || now >= fall.start) return;
+			const begin = Math.min(fall.start, now + (ROWS - 1 - index) * out.row);
+			fall.start = begin;
+			fall.from = cellY(index) - liftOf(column, begin, index);
+		});
+		fallenBefore[reelIndex] -= DROP.distance;
+		before = planIn(reelIndex, column.next, {
+			contact: Math.max(now + out.row * ROWS + fallTime(law, DROP.distance), before + stagger),
+			row,
+			law,
+		});
 	});
+	for (const rider of riders) if (!rider.loose) rider.start = Math.min(rider.start, now);
+	loop();
 };
 
 // A board set at once: a resumed round, or the request failed and the old board comes back.
@@ -505,25 +806,37 @@ export const settleReels = (board?: RawSymbol[][]) => {
 	sfxStop('sfx_anticipation');
 	if (frame) cancelAnimationFrame(frame);
 	frame = 0;
-	reels.forEach((reel, reelIndex) => {
+	// what was to end later ends now (a pillow's thump would otherwise stay)
+	const due = deadlines;
+	deadlines = [];
+	for (const deadline of due) deadline.run();
+	columns.forEach((column, reelIndex) => {
 		const symbols = board?.[reelIndex] ?? reelView.board[reelIndex];
-		reel.strip = stripOf(symbols);
-		reel.scroll = 0;
-		reel.run?.resolve?.();
-		reel.run = undefined;
-		settles[reelIndex] = undefined;
+		column.board = symbols;
+		column.lifted = undefined;
+		column.leaving = [];
+		column.arriving = [];
+		column.next = undefined;
+		column.landed = undefined;
+		column.done = undefined;
+		const resolve = column.resolve;
+		column.resolve = undefined;
+		resolve?.();
 		reelView.board[reelIndex] = symbols;
 		reelView.spinning[reelIndex] = false;
+		reelView.dropping[reelIndex] = false;
 		reelView.anticipating[reelIndex] = false;
 		setLane(reelIndex, false);
+		moving[reelIndex] = true;
 	});
 	reelView.vacant = {};
+	endRiders();
 	clearWaits();
 	clock = performance.now();
-	publish();
+	publish(clock);
 };
 
-// The request failed: the columns land back on the board they left.
+// The request failed: the old board drops back in.
 export const failSpin = () => {
 	if (!isSpinning()) return;
 	landSpin({ board: reelView.board.map((reel) => [...reel]), anticipation: [] });

@@ -71,12 +71,20 @@ export const createRig = (name: string): Rig | undefined =>
 //   roll  the lying rabbit rolls right round, belly to belly (a win crosses it): it starts and
 //         ends on the lying rabbit, centred on the strip; at frame `land` its belly is down
 //         again, and the frames after that are its settling
+// Both were re-cut on 2026-12-07 (output/floppy-lop/seq/retime): no held frames, in-betweens where
+// a step was much larger than the rest. Per frame the JSON says how far the drawn motion has gone
+// (`progress`, 0 to 1, by the size of each step), so the game moves through the frames on an
+// ease of its own, evenly in what the eye sees, whatever pace the video model drew them at; and how
+// high the drawing reaches (`top`, a share of the frame's height, smoothed), which the rabbit's
+// number rides on. `land` is the frame its belly is down (the flop's touchdown, the roll's end).
 type Sheet = {
 	textures: PIXI.Texture[];
 	fps: number;
 	stripCells: number;
 	headShare: number;
 	land: number;
+	progress: number[];
+	top: number[];
 };
 const sheets: Record<string, Sheet | undefined> = {};
 export const flopSheet = () => sheets.flop;
@@ -105,8 +113,33 @@ const loadSheet = async (name: string) => {
 			stripCells: meta.strip_cells,
 			headShare: meta.head_share ?? 0,
 			land: meta.land ?? 0,
+			// without a table (an older sheet) the frames are taken as evenly spaced
+			progress:
+				meta.progress ??
+				Array.from({ length: meta.frames }, (_, index) => index / Math.max(1, meta.frames - 1)),
+			top: meta.top ?? [],
 		};
 	} catch (error) {
 		console.error(error);
 	}
 };
+
+// Where a sheet is when its drawn motion has gone `share` of the way (0 to 1): a fractional frame
+// index, read off the sheet's `progress` table. The frame to show is its integer part, rounded.
+export const sheetAt = (sheet: Sheet, share: number) => {
+	const { progress } = sheet;
+	const last = progress.length - 1;
+	if (share <= 0) return 0;
+	if (share >= 1) return last;
+	let low = 0;
+	let high = last;
+	while (high - low > 1) {
+		const middle = (low + high) >> 1;
+		if (progress[middle] <= share) low = middle;
+		else high = middle;
+	}
+	const span = progress[high] - progress[low];
+	return low + (span > 0 ? (share - progress[low]) / span : 0);
+};
+export const sheetFrame = (sheet: Sheet, share: number) =>
+	Math.min(sheet.textures.length - 1, Math.round(sheetAt(sheet, share)));

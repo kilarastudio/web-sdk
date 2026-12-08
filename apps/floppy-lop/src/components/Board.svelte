@@ -9,14 +9,22 @@
 
 	import { getContext } from '../game/context';
 	import { art, renderResolution } from '../game/art.svelte';
-	import { landPose, reelItems, reelView, slamSpin } from '../game/reels.svelte';
+	import { landPose, reelItems, reelView, slamSpin, type ReelItem } from '../game/reels.svelte';
 	import { cellKey } from '../game/stateGame.svelte';
 	import { world } from '../game/world.svelte';
+	import { sfx } from '../game/sfx';
 	import { clamp01, flourish, mixColor } from '../game/motion';
 	import { fadingNight, marks } from '../game/marks.svelte';
 	import { sceneTexture } from '../game/scene.svelte';
-	import { PAD_RADIUS, SHADOW_GROW, destroyBedTextures, makeBedTextures } from '../game/bed';
+	import {
+		CONTACT_GROW,
+		PAD_RADIUS,
+		SHADOW_GROW,
+		destroyBedTextures,
+		makeBedTextures,
+	} from '../game/bed';
 	import { impact, joltAt, liftAt, trembleAt } from '../game/impact.svelte';
+	import { POP_MS, REST_POSE, TOP_ROW_REACH, popAt, winPop } from '../game/winPop';
 	import {
 		BOARD_SIZES,
 		CELL,
@@ -41,12 +49,11 @@
 
 	// The board (style.md, Board): the rabbit's bed. A painted wooden frame with a post at each
 	// corner stands in the meadow and throws a shadow on the grass; in it lies a tufted quilt whose
-	// pads are the cells, stuffed and in two alternating tones, with a cloth button where four of
-	// them meet. A cell a pillow has landed on is a night-blue pad; a cell under a rabbit has the
+	// pads are the cells, stuffed and in two alternating tones. A cell a pillow has landed on is a night-blue pad; a cell under a rabbit has the
 	// wild tone (a pale blue blanket in Flop Time). A winning pad swells, turns warm and is piped
 	// round with gold, a gold ribbon runs along a winning line, and what did not win goes into a
-	// cool shade. A column that may bring the last pillow stands in a shaft of light while the rest
-	// of the bed dims and trembles. What lands on the bed knocks it (game/impact.svelte.ts).
+	// warm dusk shade. A column that may bring the last pillow stands in a shaft of light while the
+	// rest of the bed dims and trembles, more the longer it is awaited. What lands on the bed knocks it (game/impact.svelte.ts).
 	// Everything is drawn in board units (a cell is 200) and the board is scaled to the room the
 	// HUD leaves (stateLayout.ts).
 	// (Until 2026-12-07 the board was a flat quilt with a folded border and sewn marks; the user:
@@ -77,7 +84,6 @@
 		),
 		wild: mixColor(PALETTE.base.wild, PALETTE.flop.wild, world.mix),
 		sheet: mixColor(PALETTE.base.bed.sheet, PALETTE.flop.bed.sheet, world.mix),
-		button: mixColor(PALETTE.base.bed.button, PALETTE.flop.bed.button, world.mix),
 		// the wood in the late light, and a little of the evening as Flop Time goes on
 		wood: mixColor(mixColor(0xffffff, 0xf9d2b4, world.mix), 0xb9a3c6, world.dusk * 0.4 * world.mix),
 		// the bed's shadow on the grass
@@ -91,21 +97,104 @@
 	let clock = $state(0);
 	const awaited = $derived(Math.max(...marks.lane));
 	const waiting = $derived(awaited > 0);
+
+	// Anticipation builds (2026-12-07; the blind review: "anticipation has no build"). The longer
+	// the awaited column spins, the higher the stage: 1 the lane lights and the light falls in,
+	// 2 the light grows and the bed starts to tremble, 3 the shaft is full, the rest of the bed goes
+	// darker and the tremble is strongest. Each step comes in with a flare of the light. A second
+	// awaited column in the same spin starts a stage higher. The column's timing is the reels' own
+	// (SPIN.anticipation); nothing here holds the round. Reduced motion keeps the light, drops
+	// the tremble. The pillows' breath (sfx_anticipation) loops under it all; stages 2 and 3 each
+	// step up with the flare, a note higher (2026-12-07 sound pass).
+	const BUILD = { steps: [0, 330, 660], ease: 110, flare: 240 };
+	const build = $state({ stage: 0, level: 0, flare: 0, phase: 0 });
+	const litAt = [-1, -1, -1, -1, -1];
+	let streak = 0;
+	let stepAt = 0;
+	let last = 0;
+	const follow = (now: number) => {
+		const dt = last ? Math.min(64, now - last) : 16;
+		last = now;
+		marks.lane.forEach((lane, reel) => {
+			if (lane > 0 && litAt[reel] < 0) {
+				litAt[reel] = now;
+				streak++;
+			}
+			if (lane <= 0) litAt[reel] = -1;
+		});
+		if (awaited <= 0) {
+			// the shade the waiting left is carried on until the win's dim takes over, or fades
+			if (streak > 0) {
+				carryFrom = [...passedLast];
+				passedLast.fill(0);
+				carryAt = now;
+			}
+			streak = 0;
+			Object.assign(build, { stage: 0, level: 0, flare: 0 });
+			const fade = carryAt ? 1 - clamp01((now - carryAt - CARRY.hold) / CARRY.fade) : 0;
+			carry.forEach((_value, reel) => (carry[reel] = carryFrom[reel] * fade));
+			if (fade <= 0) carryAt = 0;
+			return;
+		}
+		carryAt = 0;
+		const since = now - Math.max(...litAt);
+		const byTime = BUILD.steps.filter((step) => since >= step).length;
+		const stage = Math.min(3, byTime + Math.max(0, streak - 1));
+		if (stage !== build.stage) {
+			build.stage = stage;
+			stepAt = now;
+			if (stage >= 2) sfx(stage === 2 ? 'sfx_anticipation_2' : 'sfx_anticipation_3');
+		}
+		build.level += (stage / 3 - build.level) * Math.min(1, dt / BUILD.ease);
+		build.flare = Math.exp(-(now - stepAt) / BUILD.flare);
+		// the light breathes faster at each stage
+		build.phase += dt / (125 - 22 * stage);
+		// the deepest shade each column has had while waiting (the lanes fade out before the
+		// waiting ends, and the shade with them): it is held until the waiting ends
+		marks.lane.forEach((lane, reel) => {
+			passedLast[reel] =
+				lane <= 0 ? Math.max(passedLast[reel], awaited * (0.2 + 0.75 * build.level)) : 0;
+			carry[reel] = passedLast[reel];
+		});
+	};
+	// When the waiting ends the board did brighten for a moment before a win dimmed it again (the
+	// third blind review: "the board flashes bright once"): the columns that were in the shade
+	// keep it for `hold` ms, then brighten over `fade` ms; a win's dim, coming in meanwhile, takes
+	// over from it without a flash.
+	const CARRY = { hold: 520, fade: 380 };
+	const passedLast = [0, 0, 0, 0, 0];
+	let carryFrom = [0, 0, 0, 0, 0];
+	let carryAt = 0;
+	const carry = $state([0, 0, 0, 0, 0]);
+	const carrying = (now: number) => carryAt > 0 && now - carryAt < CARRY.hold + CARRY.fade + 50;
+	// a win's symbols are still jumping (game/winPop.ts); the latest column starts up to 4 turns late
+	const popping = (now: number) =>
+		context.stateGame.win.acts.length > 0 && popAt(now) < POP_MS + 500;
 	$effect(() => {
 		void impact.n;
-		if (!waiting && !joltAt(performance.now()).live) return;
+		void context.stateGame.win.act;
+		const active = (now: number) => waiting || joltAt(now).live || carrying(now) || popping(now);
+		if (!active(performance.now())) return;
 		let request = 0;
 		const tick = (now: number) => {
 			clock = now;
-			request = waiting || joltAt(now).live ? requestAnimationFrame(tick) : 0;
+			follow(now);
+			request = active(now) ? requestAnimationFrame(tick) : 0;
 		};
 		request = requestAnimationFrame(tick);
-		return () => cancelAnimationFrame(request);
+		return () => {
+			cancelAnimationFrame(request);
+			last = 0;
+			if (!waiting) follow(performance.now());
+		};
 	});
-	// where the knocks and the trembling have the whole bed, in board units
+	// how far what is not awaited goes into the shade, by stage
+	const awaitShade = $derived(0.2 + 0.75 * build.level);
+	// where the knocks and the trembling have the whole bed, in board units; the tremble starts at
+	// stage 2
 	const jolt = $derived.by(() => {
 		const knock = joltAt(clock);
-		const shiver = trembleAt(clock, awaited);
+		const shiver = trembleAt(clock, awaited * Math.max(0, build.level * 2.4 - 0.8));
 		return { x: knock.side + shiver.x, y: knock.dip + shiver.y, punch: knock.punch };
 	});
 	// how high a knock's wave lifts what rests on a cell
@@ -132,23 +221,13 @@
 		height: BOARD_SIZES.height + FRAME.inner * 2,
 	};
 	const MIDDLE = { x: BOARD_SIZES.width / 2, y: BOARD_SIZES.height / 2 };
-	// how far the rails' shade starts under the rails, and the painted frame's own offset from its
-	// picture's middle (its opening is 0.4 units left of and 0.8 above the middle; measured on
-	// static/assets/bg/frame.webp), both in board units
+	// how far the rails' shade starts under the rails, in board units
 	const SHADE_UNDER = 5;
-	const FRAME_NUDGE = { x: 0.4, y: 0.8 };
 
-	// The sheet the pads lie on shows between them, and a cloth button tufts the quilt where four
-	// pads meet. Drawn again only when the light turns.
-	const BUTTON = 8.5;
+	// The sheet the pads lie on shows between them. Drawn again only when the light turns.
 	const drawSheet = (graphics: PIXI.Graphics) => {
 		// the sheet goes into the shade with the pads on it
-		const veil = mixColor(
-			0xffffff,
-			SHADE,
-			Math.max(context.stateGame.win.dim, awaited * AWAIT_SHADE),
-		);
-		const sheet = multiply(tone.sheet, veil);
+		const sheet = multiply(tone.sheet, veilOf());
 		// it runs on under the rails to their middle: the painted rails' inner edges are not ruler
 		// straight, and the meadow showed through between rail and sheet (user, 2026-12-07: "ada
 		// kebocoran di board sebelah kiri, background hijau nya kurang penuh ke kiri")
@@ -171,25 +250,28 @@
 					BOARD_SIZES.height + PANEL_PAD,
 				)
 				.stroke({ color: 0xc98a3c, width: PANEL_PAD - FRAME.inner });
-		const rim = mixColor(sheet, 0x10241c, 0.45);
-		for (const reel of _.range(1, REELS))
-			for (const row of _.range(1, ROWS))
-				graphics
-					.circle(cellX(reel) - GAP / 2, cellY(row) - GAP / 2, BUTTON)
-					.fill(multiply(tone.button, veil))
-					.stroke({ color: rim, width: 3 });
 	};
-
-	// What did not win, and what is not awaited, stands in a cool shade: its pad and its symbol
-	// are darkened toward night blue (until 2026-12-07 toward grey, which turned the warm cloth
-	// muddy). The winners, the awaited columns, the pillows and the rabbits keep their light.
-	const SHADE = 0x95a2ca;
-	const AWAIT_SHADE = 0.8;
+	// the shade over the whole bed (the sheet) while a win or an awaited column dims it
+	const veilOf = () =>
+		mixColor(0xffffff, SHADE, Math.max(context.stateGame.win.dim, awaited * awaitShade, ...carry));
+	// What did not win, and what is not awaited, stands in a warm dusk shade: its pad and its
+	// symbol are darkened toward a brownish rose (first toward grey, which turned the warm cloth
+	// muddy, then toward the night blue 0x95a2ca, which the second blind review of 2026-12-07 named
+	// a cold slate against the warm art). The winners, the awaited columns, the pillows and the
+	// rabbits keep their light.
+	// Third blind review (2026-12-07): the brown read as mud on the symbols, and an orange A on a
+	// brown pad had little contrast. The cloth (pads, sheet) is dimmed by value with a
+	// slight warmth; the symbols on it are dimmed less and almost neutrally, so they keep their own
+	// colours and stand off their pads.
+	const SHADE = 0x93877f;
+	const SHADE_SYMBOL = 0xb9b2ab;
 	const shadeOf = (reel: number, row: number, name?: string) => {
 		const { win } = context.stateGame;
 		const lost = win.dim > 0 && !win.cells[cellKey({ reel, row })] ? win.dim : 0;
-		const passed = awaited > 0 && marks.lane[reel] <= 0 && name !== 'S' ? awaited * AWAIT_SHADE : 0;
-		return Math.max(lost, passed);
+		const passed = awaited > 0 && marks.lane[reel] <= 0 && name !== 'S' ? awaited * awaitShade : 0;
+		// a winner comes out of the carried shade as its win comes on
+		const held = name === 'S' || win.cells[cellKey({ reel, row })] ? 0 : carry[reel];
+		return Math.max(lost, passed, held);
 	};
 	const multiply = (colour: number, by: number) =>
 		[16, 8, 0].reduce(
@@ -197,14 +279,22 @@
 				all | (Math.round((((colour >> shift) & 0xff) * ((by >> shift) & 0xff)) / 255) << shift),
 			0,
 		);
-	const tintOf = (reel: number, row: number, name?: string) => {
+	const tintOf = (reel: number, row: number, name?: string, symbol = false) => {
 		const shade = shadeOf(reel, row, name);
-		return shade <= 0 ? 0xffffff : mixColor(0xffffff, SHADE, shade);
+		return shade <= 0 ? 0xffffff : mixColor(0xffffff, symbol ? SHADE_SYMBOL : SHADE, shade);
 	};
 
 	// A win comes on column by column: how far a cell's win has come on (0 to 1) from its turn in
 	// the sweep (`delays`, ms). Once the win's motion is over it simply stands.
 	const WIN = { rise: 0.3, swell: 0.08, pop: 0.13, pad: 0xffe7a0, inset: 6, under: 17, gold: 10 };
+	// The book (H4) is yellow and nearly vanished on the gold winning pad (third blind review): its
+	// pad turns a warm apricot instead, with a coral light under it, so the book keeps its edge.
+	const WIN_PAD: Record<string, { pad: number; glow: number }> = {
+		H4: { pad: 0xffcfae, glow: 0xff8f5c },
+	};
+	const nameAt = (reel: number, row: number) => reelView.board[reel]?.[row + 1]?.name ?? '';
+	const winPadOf = (reel: number, row: number) =>
+		WIN_PAD[nameAt(reel, row)] ?? { pad: WIN.pad, glow: 0xffd257 };
 	const turnOf = (delay: number) => {
 		const { win } = context.stateGame;
 		return win.pulse > 0 ? clamp01((win.pulse * win.span - delay) / (WIN.rise * win.span)) : 1;
@@ -223,7 +313,7 @@
 		const won = wonOf(reel, row);
 		const lift = liftOf(reel, row);
 		const base = tone.cells[(reel + row) % 2];
-		const colour = won ? mixColor(base, WIN.pad, won.light) : base;
+		const colour = won ? mixColor(base, winPadOf(reel, row).pad, won.light) : base;
 		return {
 			x: cellX(reel) + CELL / 2,
 			y: cellY(row) + CELL / 2 - lift * 0.3,
@@ -234,30 +324,43 @@
 	};
 
 	// An awaited column: night-blue cloth runs down it from the top, and gold runs down both its
-	// sides.
+	// sides, wider and brighter at each stage of the build.
 	const drawLanes = (graphics: PIXI.Graphics) => {
-		marks.lane.forEach((lane, reel) => {
-			if (lane <= 0) return;
-			const height = OPENING.height * lane;
-			graphics.rect(cellX(reel) - GAP / 2, OPENING.y, CELL + GAP, height).fill(PALETTE.night);
-			for (const x of [cellX(reel) - GAP / 2, cellX(reel) + CELL + GAP / 2])
-				graphics.moveTo(x, OPENING.y).lineTo(x, OPENING.y + height);
-		});
-		graphics.stroke({ color: PALETTE.kilau, width: 6, alpha: 0.9 });
+		const lit = marks.lane.map((lane, reel) => ({ lane, reel })).filter(({ lane }) => lane > 0);
+		for (const { lane, reel } of lit)
+			graphics
+				.rect(cellX(reel) - GAP / 2, OPENING.y, CELL + GAP, OPENING.height * lane)
+				.fill(PALETTE.night);
+		const sides = () => {
+			for (const { lane, reel } of lit)
+				for (const x of [cellX(reel) - GAP / 2, cellX(reel) + CELL + GAP / 2])
+					graphics.moveTo(x, OPENING.y).lineTo(x, OPENING.y + OPENING.height * lane);
+			return graphics;
+		};
+		const width = 6 + 12 * build.level + 6 * build.flare;
+		// on a navy line, so the gold reads on the shaded quilt beside it
+		sides().stroke({ color: PALETTE.outline, width: width + 6 });
+		sides().stroke({ color: PALETTE.kilau, width });
 	};
 	// the shaft of light on it comes in over the top rail and breathes, faster than anything else
-	// on the screen
-	const BEAM = { over: 96, side: 30, alpha: 0.42, breath: 0.12 };
+	// on the screen; it widens and brightens with the build, and flares as each stage comes in
+	const BEAM = { over: 96, side: 22, grow: 34, alpha: 0.14, rise: 0.3, flare: 0.3, breath: 0.08 };
 	const beamOf = (reel: number) => {
 		const lane = marks.lane[reel];
+		const side = BEAM.side + BEAM.grow * build.level;
 		return {
-			x: cellX(reel) - BEAM.side,
+			x: cellX(reel) - side,
 			y: -PANEL_PAD - BEAM.over,
 			scale: {
-				x: (CELL + BEAM.side * 2) / bed.beam.width,
+				x: (CELL + side * 2) / bed.beam.width,
 				y: ((PANEL_PAD + BEAM.over + OPENING.height * lane) * 1.04) / bed.beam.height,
 			},
-			alpha: lane * (BEAM.alpha + BEAM.breath * flourish() * Math.sin(clock / 105)),
+			alpha:
+				lane *
+				(BEAM.alpha +
+					BEAM.rise * build.level +
+					BEAM.flare * build.flare +
+					BEAM.breath * (0.5 + build.level) * flourish() * Math.sin(build.phase)),
 		};
 	};
 
@@ -268,18 +371,15 @@
 		for (const [key, alpha] of Object.entries(covers)) {
 			if (alpha <= 0) continue;
 			const [reel, row] = key.split(':').map(Number);
-			const joins = (r: number, y: number) => (covers[cellKey({ reel: r, row: y })] ?? 0) > 0;
+			// a neighbour still being spread over is joined by its own wipe, under its symbol
+			const joins = (r: number, y: number) => {
+				const next = cellKey({ reel: r, row: y });
+				const value = covers[next] ?? 0;
+				return value >= 1 || (value > 0 && !context.stateGame.wipes[next]);
+			};
 			const wipe = context.stateGame.wipes[key];
-			if (wipe && alpha < 1) {
-				// spreading with the rabbit: opaque, and only as far as it has got
-				const left = joins(reel - 1, row) ? GAP / 2 + 1 : 0;
-				const right = joins(reel + 1, row) ? GAP / 2 + 1 : 0;
-				const width = CELL + left + right;
-				const reached = width * alpha;
-				const x = wipe > 0 ? cellX(reel) - left : cellX(reel) - left + width - reached;
-				graphics.rect(x, cellY(row), reached, CELL).fill({ color: tone.wild });
-				continue;
-			}
+			// still spreading with the rabbit: drawn under the symbols (drawWipes)
+			if (wipe && alpha < 1) continue;
 			graphics
 				.roundRect(cellX(reel), cellY(row), CELL, CELL, PAD_RADIUS)
 				.fill({ color: tone.wild, alpha });
@@ -292,6 +392,43 @@
 				graphics
 					.rect(cellX(reel), cellY(row) + CELL - PAD_RADIUS, CELL, GAP + PAD_RADIUS * 2)
 					.fill({ color: tone.wild, alpha });
+		}
+	};
+
+	// the blankets of the last round's rabbits, falling out with the old symbols (reels.svelte.ts,
+	// ride): a rabbit's cells fall as one blanket
+	const drawDrops = (graphics: PIXI.Graphics) => {
+		const drops = context.stateGame.drops;
+		for (const [key, dy] of Object.entries(drops)) {
+			const [reel, row] = key.split(':').map(Number);
+			graphics.roundRect(cellX(reel), cellY(row) + dy, CELL, CELL, PAD_RADIUS).fill(tone.wild);
+			if (drops[cellKey({ reel: reel + 1, row })] === dy)
+				graphics
+					.rect(cellX(reel) + CELL - PAD_RADIUS, cellY(row) + dy, GAP + PAD_RADIUS * 2, CELL)
+					.fill(tone.wild);
+		}
+	};
+
+	// A blanket still spreading with a flopping rabbit: it runs across its cell from the side the
+	// rabbit comes from, under the symbol there (which is tucked away before the edge reaches it,
+	// tuckOf), with a rounded leading edge piped in a darker tone like a pad's seam, so it reads
+	// as the blanket's edge and not as a box (third blind review, 2026-12-07).
+	const drawWipes = (graphics: PIXI.Graphics) => {
+		const { covers, wipes } = context.stateGame;
+		const seam = mixColor(tone.wild, PALETTE.outline, 0.35);
+		for (const [key, wipe] of Object.entries(wipes)) {
+			const alpha = covers[key] ?? 0;
+			if (alpha <= 0 || alpha >= 1) continue;
+			const [reel, row] = key.split(':').map(Number);
+			// it reaches back over the gap into the cell it comes from, under that cell's blanket
+			const back = GAP + PAD_RADIUS;
+			const reached = (CELL + GAP / 2) * alpha;
+			const x = wipe > 0 ? cellX(reel) - back : cellX(reel) + CELL - reached;
+			const width = reached + back;
+			graphics
+				.roundRect(x, cellY(row), width, CELL, Math.min(PAD_RADIUS, width / 2))
+				.fill(tone.wild)
+				.stroke({ color: seam, width: 5, alpha: 0.8 });
 		}
 	};
 
@@ -381,10 +518,25 @@
 
 	// A winning line is shown as a line (2026-12-07: the reviewers saw every winning cell light at
 	// once and no line): a gold ribbon runs through the line's cells from the left, as fast as the
-	// win's sweep crosses the board, and stays until the win is cleared. The ribbon lies on the
-	// quilt, behind the symbols; its head, a short streak of light, runs over them, so the line is
-	// seen being drawn. It adds no time to the round.
-	const LINE = { reach: CELL * 0.42, drawn: 0.6, under: 25, gold: 16, light: 4, head: CELL * 1.1 };
+	// win's sweep crosses the board, and stays until the win is cleared. It lies on the quilt,
+	// behind the symbols and the rabbits, everywhere (the user's rule of 2026-12-02). Its head is
+	// the bright, wide tip of the ribbon itself while it is drawn, so the line is seen being drawn
+	// without anything passing over the symbols. It adds no time to the round.
+	// After the second blind review ("thin and pale, nearly vanishes on the gold pads"): wider, on
+	// a thick dark edge and a soft drop shadow, with a deeper amber body and a pale core, so it
+	// reads on the gold pads, the cream and green pads and the rabbits' blankets alike.
+	const LINE = {
+		reach: CELL * 0.42,
+		drawn: 0.6,
+		shadow: 44,
+		drop: 7,
+		under: 36,
+		gold: 24,
+		light: 7,
+		head: CELL * 0.9,
+		amber: 0xf2a516,
+		core: 0xfff3c4,
+	};
 	type Point = [x: number, y: number];
 	const pathOf = (line: Cell[]): Point[] => {
 		const points = line.map((cell): Point => [
@@ -426,11 +578,11 @@
 		}
 		return part;
 	};
-	const lay = (graphics: PIXI.Graphics, parts: Point[][]) => {
+	const lay = (graphics: PIXI.Graphics, parts: Point[][], dy = 0) => {
 		for (const part of parts) {
 			if (part.length < 2) continue;
-			graphics.moveTo(part[0][0], part[0][1]);
-			for (const [x, y] of part.slice(1)) graphics.lineTo(x, y);
+			graphics.moveTo(part[0][0], part[0][1] + dy);
+			for (const [x, y] of part.slice(1)) graphics.lineTo(x, y + dy);
 		}
 		return graphics;
 	};
@@ -439,44 +591,25 @@
 	const drawn = $derived(
 		context.stateGame.win.pulse > 0 ? clamp01(context.stateGame.win.pulse / LINE.drawn) : 1,
 	);
+	const stroke = (color: number, width: number, alpha = 1) =>
+		({ color, width, alpha, cap: 'round', join: 'round' }) as const;
 	const drawLines = (graphics: PIXI.Graphics) => {
 		if (!paths.length || drawn <= 0) return;
 		const parts = paths.map((path) => cut(path, 0, lengthOf(path) * drawn));
-		lay(graphics, parts).stroke({
-			color: PALETTE.outline,
-			width: LINE.under,
-			cap: 'round',
-			join: 'round',
-		});
-		lay(graphics, parts).stroke({
-			color: PALETTE.kilau,
-			width: LINE.gold,
-			cap: 'round',
-			join: 'round',
-		});
-		lay(graphics, parts).stroke({
-			color: 0xfff0b0,
-			width: LINE.light,
-			cap: 'round',
-			join: 'round',
-		});
-	};
-	const drawHeads = (graphics: PIXI.Graphics) => {
-		if (!paths.length || drawn <= 0 || drawn >= 1 || !flourish()) return;
-		// the streak is longest in the middle of its run and has shrunk to nothing as it arrives
+		lay(graphics, parts, LINE.drop).stroke(stroke(PALETTE.malam, LINE.shadow, 0.28));
+		lay(graphics, parts).stroke(stroke(PALETTE.outline, LINE.under));
+		lay(graphics, parts).stroke(stroke(LINE.amber, LINE.gold));
+		lay(graphics, parts, -3).stroke(stroke(LINE.core, LINE.light));
+		// the head while the line is drawn: the last stretch wider and pale, longest in the middle of
+		// its run and gone as it arrives
+		if (drawn >= 1 || !flourish()) return;
 		const length = LINE.head * Math.sin(drawn * Math.PI) ** 0.5;
-		const parts = paths.map((path) => {
+		const heads = paths.map((path) => {
 			const at = lengthOf(path) * drawn;
 			return cut(path, at - length, at);
 		});
-		lay(graphics, parts).stroke({
-			color: PALETTE.kilau,
-			width: LINE.under + 6,
-			cap: 'round',
-			join: 'round',
-			alpha: 0.55,
-		});
-		lay(graphics, parts).stroke({ color: 0xfff6d2, width: LINE.gold, cap: 'round', join: 'round' });
+		lay(graphics, heads).stroke(stroke(PALETTE.outline, LINE.under + 10));
+		lay(graphics, heads).stroke(stroke(LINE.core, LINE.gold + 8));
 	};
 
 	const textureOf = (symbol: RawSymbol) =>
@@ -487,10 +620,22 @@
 	const actOf = (reel: number, k: number) =>
 		!reelView.spinning[reel] &&
 		context.stateGame.win.acts.find((act) => act.reel === reel && act.row === k);
-	const growOf = (reel: number, k: number) => {
-		const { win } = context.stateGame;
-		if (!win.pulse || !actOf(reel, k)) return 1;
-		return 1 + (win.pop ? 0.14 : 0.07) * Math.sin(win.pulse * Math.PI);
+	// the win's jump (game/winPop.ts) of the symbol on this cell; the rigs take it in WinRigs.svelte
+	const popOf = (reel: number, k: number) => {
+		const act = actOf(reel, k);
+		if (!act) return REST_POSE;
+		return winPop(popAt(clock, act.delay ?? 0), act.name, !context.stateGame.win.pop && !!act.big);
+	};
+	// A symbol on a cell the rabbit's blanket is spreading over goes before the blanket's edge
+	// reaches it (third blind review: the spreading tone sliced the book next to a flopping rabbit
+	// in half): it is tucked away, smaller, pushed from the edge and down, gone by half way.
+	const tuckOf = (reel: number, k: number) => {
+		const key = cellKey({ reel, row: k });
+		const wipe = context.stateGame.wipes[key];
+		const cover = context.stateGame.covers[key] ?? 0;
+		if (!wipe || cover >= 1) return { t: 0, dir: 0 };
+		const t = clamp01(cover / 0.45);
+		return { t: t * t * (3 - 2 * t), dir: wipe };
 	};
 	const riggedOf = (reel: number, k: number) => {
 		const act = actOf(reel, k);
@@ -538,34 +683,39 @@
 	const step = $derived(layout.scale * (0.96 + 0.04 * shown) * jolt.punch);
 </script>
 
-{#snippet symbolSprite(
-	reel: number,
-	item: { k: number; y: number; symbol: RawSymbol },
-	resting: boolean,
-)}
+{#snippet symbolSprite(reel: number, item: ReelItem, resting: boolean)}
 	{@const texture = textureOf(item.symbol)}
 	{@const blown = breezeOf(reel, item.k, item.symbol.name)}
 	{@const land = landPose(reel, item.k, item.symbol.name)}
-	{@const size = CELL * (SYMBOL_SCALE[item.symbol.name] ?? 1) * growOf(reel, item.k) * blown.swell}
-	{@const lean = blown.lean}
+	{@const pop = resting ? popOf(reel, item.k) : REST_POSE}
+	{@const tuck = resting ? tuckOf(reel, item.k) : { t: 0, dir: 0 }}
+	{@const size = CELL * (SYMBOL_SCALE[item.symbol.name] ?? 1) * blown.swell * (1 - 0.3 * tuck.t)}
+	{@const lean = blown.lean + pop.rot}
 	{#if texture && !item.symbol.under && !(item.k >= 0 && reelView.vacant[`${reel}:${item.k}`]) && !riggedOf(reel, item.k)}
 		<!-- a rabbit that will fall to the left already faces left as it comes down the reel -->
 		<BaseSprite
 			{texture}
 			anchor={0.5}
-			x={cellX(reel) + CELL / 2 + (size / 2) * Math.sin(lean)}
+			x={cellX(reel) +
+				CELL / 2 +
+				item.dx +
+				(size / 2) * Math.sin(lean) +
+				tuck.dir * CELL * 0.2 * tuck.t}
 			y={item.y +
 				CELL / 2 +
 				(size / 2) * (1 - Math.cos(lean)) +
 				hopOf(reel, item.k) -
 				(resting ? liftOf(reel, item.k) : 0) +
-				(size * (1 - land.sy)) / 2}
+				(size * (1 - land.sy * pop.sy)) / 2 -
+				pop.lift * (item.k === 0 ? TOP_ROW_REACH : 1) +
+				CELL * 0.12 * tuck.t}
 			scale={{
-				x: ((size * land.sx) / texture.width) * (item.symbol.left ? -1 : 1),
-				y: (size * land.sy) / texture.height,
+				x: ((size * land.sx * pop.sx) / texture.width) * (item.symbol.left ? -1 : 1),
+				y: (size * land.sy * pop.sy) / texture.height,
 			}}
-			rotation={lean}
-			tint={tintOf(reel, item.k, item.symbol.name)}
+			rotation={lean + item.rot}
+			alpha={1 - tuck.t}
+			tint={tintOf(reel, item.k, item.symbol.name, true)}
 		/>
 	{/if}
 {/snippet}
@@ -577,15 +727,28 @@
 	visible={shown > 0}
 	filters={shown < 1 ? [fade] : []}
 >
-	<!-- the bed's shadow on the grass, a little under it -->
+	<!-- the bed's shadow on the grass: a soft one a little under it, and a dark one where it
+	     stands, so it rests on the meadow with its weight (2026-12-07: it floated) -->
 	<BaseSprite
 		texture={bed.shadow}
 		anchor={0.5}
-		x={MIDDLE.x}
-		y={MIDDLE.y + 30}
-		scale={((PANEL_SIZES.width + 24) * SHADOW_GROW) / bed.shadow.width}
+		x={MIDDLE.x + 8}
+		y={MIDDLE.y + 40}
+		scale={((PANEL_SIZES.width + 40) * SHADOW_GROW) / bed.shadow.width}
 		tint={tone.shadow}
-		alpha={0.5}
+		alpha={0.55}
+	/>
+	<BaseSprite
+		texture={bed.contact}
+		anchor={0.5}
+		x={MIDDLE.x + 3}
+		y={MIDDLE.y + FRAME.depth}
+		scale={{
+			x: ((PANEL_SIZES.width + 14) * CONTACT_GROW) / bed.contact.width,
+			y: ((PANEL_SIZES.height + 10) * CONTACT_GROW) / bed.contact.height,
+		}}
+		tint={tone.shadow}
+		alpha={0.85}
 	/>
 	<Graphics draw={drawSheet} />
 	{#each cells as cell (cellKey(cell))}
@@ -631,12 +794,12 @@
 	/>
 	<Container>
 		{#if frame}
+			<!-- placed by its opening, measured on the picture by export.py, not by its middle -->
 			<BaseSprite
 				texture={frame}
-				anchor={0.5}
-				x={MIDDLE.x + FRAME_NUDGE.x}
-				y={MIDDLE.y + FRAME_NUDGE.y}
-				scale={FRAME.side / frame.width}
+				x={MIDDLE.x - FRAME.open}
+				y={MIDDLE.y - FRAME.open}
+				scale={1 / FRAME.px}
 				tint={tone.wood}
 			/>
 		{/if}
@@ -661,12 +824,13 @@
 					x={cellX(cell.reel) + CELL / 2}
 					y={cellY(cell.row) + CELL / 2}
 					scale={((CELL * 0.96) / bed.glow.width) * (1 + won.swell)}
-					tint={0xffd257}
+					tint={winPadOf(cell.reel, cell.row).glow}
 					alpha={0.8 * won.turn}
 				/>
 			{/if}
 		{/each}
 	</Container>
+	<Graphics draw={drawWipes} />
 	<Graphics draw={(graphics) => drawPiping(graphics, false)} alpha={context.stateGame.win.alpha} />
 	<Graphics draw={drawLines} alpha={context.stateGame.win.alpha} />
 
@@ -674,9 +838,17 @@
 		<!-- A moving column shows only inside the cells (user, 2026-12-04: the symbols ran out over
 		     the seam and the border at the top and bottom): cut at the edge of the top and bottom
 		     rows. -->
-		<Rectangle isMask x={-PANEL_PAD} y={0} width={PANEL_SIZES.width} height={BOARD_SIZES.height} />
+		<!-- (2026-12-07, the drop: cut at the sheet's edge under the rails, FRAME.inner further out,
+		     so a landed pillow, larger than its cell, is whole while its column settles) -->
+		<Rectangle
+			isMask
+			x={-PANEL_PAD}
+			y={-FRAME.inner}
+			width={PANEL_SIZES.width}
+			height={BOARD_SIZES.height + FRAME.inner * 2}
+		/>
 		{#each reelItems() as items, reel (reel)}
-			{#if reelView.spinning[reel]}
+			{#if reelView.dropping[reel]}
 				{#each items as item (item.k)}
 					{@render symbolSprite(reel, item, false)}
 				{/each}
@@ -688,7 +860,7 @@
 	     blanket) when a column stops and its symbols are made anew. -->
 	<Container>
 		{#each reelItems() as items, reel (reel)}
-			{#if !reelView.spinning[reel]}
+			{#if !reelView.dropping[reel]}
 				{#each items as item (item.k)}
 					{#if item.k >= 0 && item.k < ROWS}
 						{@render symbolSprite(reel, item, true)}
@@ -704,6 +876,22 @@
 	<WinRigs />
 
 	<Graphics draw={drawCovers} />
+	<!-- the last round's rabbits fall out with the old symbols, on their blankets, cut at the rails
+	     like the symbols (only while they fall: a rabbit at rest hops and rolls over the rails) -->
+	<Container>
+		<Rectangle
+			isMask={reelView.clearing}
+			visible={reelView.clearing}
+			x={-PANEL_PAD}
+			y={-FRAME.inner}
+			width={PANEL_SIZES.width}
+			height={BOARD_SIZES.height + FRAME.inner * 2}
+		/>
+		<Graphics draw={drawDrops} />
+		{#if reelView.clearing}
+			<Rabbits />
+		{/if}
+	</Container>
 	<Graphics draw={(graphics) => drawPiping(graphics, true)} alpha={context.stateGame.win.alpha} />
 	<!-- the ribbon runs on over a rabbit's blanket and its piping, as over a plain pad's, behind
 	     the rabbit (user, 2026-12-07: "line untuk kelinci, saat melewati frame box tidak sama dengan
@@ -713,10 +901,9 @@
 		<Graphics draw={drawLines} />
 	</Container>
 
-	<Rabbits />
-
-	<!-- the head of a winning line's ribbon, over everything it runs past -->
-	<Graphics draw={drawHeads} alpha={context.stateGame.win.alpha} />
+	{#if !reelView.clearing}
+		<Rabbits />
+	{/if}
 
 	<!-- the pillows that start Flop Time send their feathers to the middle of the board -->
 	<TriggerFeathers />

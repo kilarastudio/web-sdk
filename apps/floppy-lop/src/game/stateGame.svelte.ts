@@ -65,6 +65,9 @@ export const stateGame = $state({
 	// side the rabbit comes from (1: from the left edge, -1: from the right edge), fully opaque,
 	// and its value in `covers` is how far it has got
 	wipes: {} as Record<string, -1 | 1>,
+	// the blankets of the last round's rabbits as they fall out with the old symbols: how far each
+	// has fallen, by cellKey (game/reels.svelte.ts, ride)
+	drops: {} as Record<string, number>,
 	// the last win's cells, ringed in Kilau until the next spin; `pulse` runs 0 to 1 as the
 	// win motion plays (`pop`: the pillows that start Flop Time). `acts` are the symbols whose
 	// rigs play it, in place of their still pictures; `act` counts the wins, so the same cells

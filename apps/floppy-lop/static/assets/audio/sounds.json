@@ -206,6 +206,82 @@
 			208260,
 			1480.0,
 			true
+		],
+		"sfx_rabbit_flop_fast": [
+			210240,
+			411.02
+		],
+		"sfx_bigflop_fast": [
+			211160,
+			488.798
+		],
+		"sfx_roll_turn": [
+			212150,
+			967.732
+		],
+		"sfx_roll_turn_fast": [
+			213620,
+			481.088
+		],
+		"sfx_roll_plop": [
+			214610,
+			273.039
+		],
+		"sfx_named_big": [
+			215390,
+			330.998
+		],
+		"sfx_named_super": [
+			216230,
+			1124.354
+		],
+		"sfx_named_mega": [
+			217860,
+			1123.333
+		],
+		"sfx_named_big_fast": [
+			219490,
+			221.973
+		],
+		"sfx_named_super_fast": [
+			220220,
+			567.324
+		],
+		"sfx_named_mega_fast": [
+			221290,
+			563.696
+		],
+		"sfx_named_knock": [
+			222360,
+			218.866
+		],
+		"sfx_seeds_1": [
+			223080,
+			226.417
+		],
+		"sfx_seeds_2": [
+			223810,
+			213.855
+		],
+		"sfx_intro_title": [
+			224530,
+			1714.921
+		],
+		"sfx_intro_title_fast": [
+			226750,
+			961.338
+		],
+		"sfx_total_leave": [
+			228220,
+			211.043
+		],
+		"sfx_anticipation_2": [
+			228940,
+			267.415
+		],
+		"sfx_anticipation_3": [
+			229710,
+			260.771
 		]
 	},
 	"config": {
@@ -355,6 +431,63 @@
 		},
 		"sfx_win_countup": {
 			"volume": 0.5
+		},
+		"sfx_rabbit_flop_fast": {
+			"volume": 0.8
+		},
+		"sfx_bigflop_fast": {
+			"volume": 0.8
+		},
+		"sfx_roll_turn": {
+			"volume": 0.8
+		},
+		"sfx_roll_turn_fast": {
+			"volume": 0.8
+		},
+		"sfx_roll_plop": {
+			"volume": 0.8
+		},
+		"sfx_named_big": {
+			"volume": 0.8
+		},
+		"sfx_named_super": {
+			"volume": 0.8
+		},
+		"sfx_named_mega": {
+			"volume": 0.8
+		},
+		"sfx_named_big_fast": {
+			"volume": 0.8
+		},
+		"sfx_named_super_fast": {
+			"volume": 0.8
+		},
+		"sfx_named_mega_fast": {
+			"volume": 0.8
+		},
+		"sfx_named_knock": {
+			"volume": 0.8
+		},
+		"sfx_seeds_1": {
+			"volume": 0.5
+		},
+		"sfx_seeds_2": {
+			"volume": 0.5
+		},
+		"sfx_intro_title": {
+			"volume": 0.8
+		},
+		"sfx_intro_title_fast": {
+			"volume": 0.8
+		},
+		"sfx_total_leave": {
+			"volume": 0.6
+		},
+		"sfx_anticipation_2": {
+			"volume": 0.8
+		},
+		"sfx_anticipation_3": {
+			"volume": 0.8
 		}
 	}
 }

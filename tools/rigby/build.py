@@ -76,7 +76,8 @@ def main():
             run('node', os.path.join(KIT, 'webp.mjs'), os.path.join(d, f'{name}.png'), os.path.join(d, f'{name}.webp'), webp, show=True)
             os.remove(os.path.join(d, f'{name}.png'))
             atlas = os.path.join(d, f'{name}.atlas')
-            open(atlas, 'w').write(open(atlas).read().replace(f'{name}.png', f'{name}.webp', 1))
+            text = open(atlas).read()  # read before opening for writing, which empties the file
+            open(atlas, 'w').write(text.replace(f'{name}.png', f'{name}.webp', 1))
         print('copied to', d)
     print('built', os.path.abspath('build/out'), sorted(os.listdir('build/out')))
 
