@@ -36,6 +36,8 @@ export const fitText = (
 
 	const fit = () => {
 		frame = 0;
+		const current = node.style.getPropertyValue('--ui-fit');
+		if ((!current || current === '1') && fits()) return;
 		node.style.setProperty('--ui-fit', '1');
 
 		// a few rounds, because gaps and padding do not shrink with the text

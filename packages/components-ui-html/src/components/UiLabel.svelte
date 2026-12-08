@@ -27,23 +27,28 @@
 		[...parts.digits].map((char, i, all) => ({ char, place: all.length - i })),
 	);
 
-	const ROLL_MS = 280;
+	const ROLL_MS = 260;
 	const ROLL_STAGGER_MS = 22;
+	const ROLL_OFFSET_EM = 0.38;
 
-	// the last digit moves first and the change runs leftward, like a counter settling
-	// A roll must never cost the amount a digit. A roll the browser did not finish drawing once
-	// left the first digit unseen (a balance of 661,00 read as 61,00), so: the digit is only
-	// dimmed while it waits and rolls, never hidden; a timer takes every roll off the digit once
-	// its time is up, finished or not, which leaves the plain digit; and a new roll replaces the
-	// one before it.
-	const ROLL_FROM_OPACITY = 0.25;
-
+	// The last digit moves first and the change runs leftward, like a counter settling.
+	// Driven on the main thread with `position: relative; top` instead of Web Animations API
+	// (`node.animate` on `transform` / `opacity`): WAAPI promotes each changed `inline-block`
+	// digit into a dynamic GPU compositor layer inside the scaled `UiStage` over the WebGL
+	// canvas, and WebKit/Blink can drop that layer on finish or cancel, leaving individual digits
+	// completely blank while still occupying their layout width. Moving `top` alone keeps every
+	// digit at full opacity in the parent paint layer, so a digit can never disappear.
 	const rollIn = (node: HTMLElement, shown: { char: string; place: number }) => {
+		let frame = 0;
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		const clear = () => {
+			if (frame) {
+				cancelAnimationFrame(frame);
+				frame = 0;
+			}
 			clearTimeout(timer);
 			timer = undefined;
-			node.getAnimations().forEach((animation) => animation.cancel());
+			node.style.top = '';
 		};
 
 		return {
@@ -52,19 +57,31 @@
 				shown = next;
 				clear();
 				if (!props.roll || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+				const direction = props.roll > 0 ? 1 : -1;
 				const delay = Math.min(next.place - 1, 8) * ROLL_STAGGER_MS;
-				node.animate(
-					[
-						{ transform: `translateY(${props.roll * 0.45}em)`, opacity: ROLL_FROM_OPACITY },
-						{ transform: 'none', opacity: 1 },
-					],
-					{
-						duration: ROLL_MS,
-						delay,
-						easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
-						fill: 'backwards',
-					},
-				);
+				const start = performance.now() + delay;
+
+				node.style.top = `${direction * ROLL_OFFSET_EM}em`;
+
+				const step = (now: number) => {
+					const elapsed = now - start;
+					if (elapsed <= 0) {
+						frame = requestAnimationFrame(step);
+						return;
+					}
+					if (elapsed >= ROLL_MS) {
+						clear();
+						return;
+					}
+					const progress = elapsed / ROLL_MS;
+					const eased = 1 - (1 - progress) ** 3;
+					const offset = direction * ROLL_OFFSET_EM * (1 - eased);
+					node.style.top = `${offset.toFixed(4)}em`;
+					frame = requestAnimationFrame(step);
+				};
+
+				frame = requestAnimationFrame(step);
 				timer = setTimeout(clear, delay + ROLL_MS + 120);
 			},
 			destroy: clear,
@@ -120,8 +137,9 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* a box of its own, so a changed character can roll in */
+	/* a box of its own, so a changed character can roll in via `top` without a GPU layer */
 	.char {
+		position: relative;
 		display: inline-block;
 		white-space: pre;
 	}
