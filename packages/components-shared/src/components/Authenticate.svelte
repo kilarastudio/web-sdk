@@ -10,7 +10,7 @@
 		stateUi,
 		stateReplayDerived,
 	} from 'state-shared';
-	import { API_AMOUNT_MULTIPLIER, MOST_USED_BET_INDEXES } from 'constants-shared/bet';
+	import { API_AMOUNT_MULTIPLIER, pickBetMenuOptions } from 'constants-shared/bet';
 
 	type Props = { children: Snippet };
 
@@ -67,12 +67,15 @@
 				// 	}
 				// }
 				stateConfig.jurisdiction = authenticateData?.config?.jurisdiction;
-				stateConfig.betAmountOptions = (authenticateData.config?.betLevels || []).map(
-					(level) => level / API_AMOUNT_MULTIPLIER,
-				);
-				stateConfig.betMenuOptions = stateConfig.betAmountOptions.filter((_, index) =>
-					MOST_USED_BET_INDEXES.includes(index),
-				);
+				const betLevels = [
+					...new Set(
+						(authenticateData.config?.betLevels || [])
+							.map((level) => level / API_AMOUNT_MULTIPLIER)
+							.filter((level) => Number.isFinite(level) && level > 0),
+					),
+				].sort((a, b) => a - b);
+				stateConfig.betAmountOptions = betLevels;
+				stateConfig.betMenuOptions = pickBetMenuOptions(betLevels);
 				if (!authenticateData.round?.active) {
 					const defaultBet = (authenticateData.config.defaultBetLevel ?? 0) / API_AMOUNT_MULTIPLIER;
 					if (Number.isFinite(defaultBet) && defaultBet > 0) {

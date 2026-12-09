@@ -15,9 +15,15 @@
 
 	const { eventEmitter } = getContextEventEmitter<EmitterEventModal>();
 
+	const maxBet = $derived(
+		stateConfig.betAmountOptions.length > 0
+			? Math.max(...stateConfig.betAmountOptions)
+			: stateConfig.betMenuOptions.at(-1),
+	);
+
 	// short enough for a chip: 1.50, 2.5K, 1.2M
 	const compact = (value: number) => {
-		if (value === stateConfig.betMenuOptions.at(-1)) return i18nDerived.max();
+		if (value === maxBet) return i18nDerived.max();
 		// in the language's own separators, like every other amount (0,20 in German)
 		const fixed = (amount: number, digits: number) =>
 			stateI18nDerived.number(amount, {
