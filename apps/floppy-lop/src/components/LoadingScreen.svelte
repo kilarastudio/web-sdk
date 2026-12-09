@@ -5,7 +5,9 @@
 	import { GameLoader } from 'components-ui-html';
 
 	import { getContext } from '../game/context';
-	import { art, artLoad, renderResolution } from '../game/art.svelte';
+	import { art, artLoad, artUrl, renderResolution } from '../game/art.svelte';
+	import { MODES } from '../game/betModeMeta';
+	import { PAYING } from '../game/constants';
 	import { loadGameFont } from '../game/gameFont';
 	import { loaderHtml } from '../game/loader';
 	import { loadRigs } from '../game/rig.svelte';
@@ -36,6 +38,39 @@
 		100 * (0.85 * artLoad.share + 0.15 * (context.stateApp.loadingProgress / 100)),
 	);
 
+	// Preload HTML menu images (Buy Bonus cards & PayTable icons) into the browser image cache so
+	// opening any menu inside the game never flashes blank pictures.
+	const preloadMenuImages = async (onprogress?: (share: number) => void) => {
+		const keys = [
+			...new Set([
+				...PAYING.map((symbol) => `symbols/${symbol}`),
+				'symbols/S',
+				'rabbit/land',
+				...MODES.map((mode) => mode.image),
+			]),
+		];
+		let done = 0;
+		onprogress?.(0);
+		await Promise.all(
+			keys.map(
+				(key) =>
+					new Promise<void>((resolve) => {
+						const img = new Image();
+						const finish = () => {
+							onprogress?.(++done / keys.length);
+							resolve();
+						};
+						img.onload = () => {
+							if (typeof img.decode === 'function') img.decode().catch(() => {}).finally(finish);
+							else finish();
+						};
+						img.onerror = finish;
+						img.src = artUrl(key);
+					}),
+			),
+		);
+	};
+
 	onMount(() => {
 		(async () => {
 			const font = document.fonts?.load(`800 64px 'Outfit Variable'`).catch(() => undefined);
@@ -58,16 +93,19 @@
 						(Math.min(canvas.width, canvas.height) * 0.75 * renderResolution()) / viewBox.width,
 					),
 			});
-			// the meadow fills the first two fifths of the bar, the other pictures and the rigs the rest
+			// the meadow, rigs, symbol textures and menu art together fill the art share of the bar
 			let meadow = 0;
 			let pictures = 0;
 			let rigs = 0;
-			const show = () => (artLoad.share = meadow * 0.4 + pictures * 0.3 + rigs * 0.3);
+			let menus = 0;
+			const show = () =>
+				(artLoad.share = meadow * 0.36 + pictures * 0.24 + rigs * 0.3 + menus * 0.1);
 			await Promise.all([
 				loadGameFont(),
 				loadScene((share) => ((meadow = share), show())),
 				art.requestAll(list, (share) => ((pictures = share), show())),
 				loadRigs((share) => ((rigs = share), show())),
+				preloadMenuImages((share) => ((menus = share), show())),
 			]);
 			await font;
 			artLoad.ready = true;

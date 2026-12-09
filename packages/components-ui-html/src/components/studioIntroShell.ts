@@ -111,7 +111,8 @@ ${ID} .letter {
 }
 
 /* the dot falls in from above and bounces; it squashes from its bottom edge, so each impact
-   stays on its resting spot */
+   stays on its resting spot. If the intro holds while the loading screen's assets load, it keeps a
+   light rhythmic hop so the screen stays alive on slow connections (compositor-only). */
 ${ID} .dot {
 	left: ${pct(KILAU_DOT.cx - KILAU_DOT.r, WIDTH)};
 	top: ${pct(KILAU_DOT.cy - KILAU_DOT.r, HEIGHT)};
@@ -120,7 +121,9 @@ ${ID} .dot {
 	border-radius: 50%;
 	background-color: var(--intro-light);
 	transform-origin: 50% 100%;
-	animation: kilara-intro-bounce 1000ms 620ms both;
+	animation:
+		kilara-intro-bounce 1000ms 620ms both,
+		kilara-intro-idle 1400ms 2400ms infinite;
 }
 
 ${ID} .studio {
@@ -181,6 +184,41 @@ ${ID} .studio {
 	}
 }
 
+/* gentle idle hop if the intro holds past its minimum time waiting for loader assets */
+@keyframes kilara-intro-idle {
+	0% {
+		transform: translateY(0) scale(1);
+		animation-timing-function: ease-in;
+	}
+	10% {
+		transform: translateY(0) scale(1.08, 0.92);
+		animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+	}
+	28% {
+		transform: translateY(${pct(-26, DOT_SIZE)}) scale(0.95, 1.05);
+		animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+	}
+	44% {
+		transform: translateY(0) scale(1.1, 0.9);
+		animation-timing-function: ease-out;
+	}
+	56%,
+	100% {
+		transform: translateY(0) scale(1);
+	}
+}
+
+@keyframes kilara-intro-idle-reduce {
+	0%,
+	56%,
+	100% {
+		opacity: 1;
+	}
+	28% {
+		opacity: 0.5;
+	}
+}
+
 @keyframes kilara-intro-follow {
 	from {
 		opacity: 0;
@@ -201,9 +239,14 @@ ${ID} .studio {
 	}
 
 	${ID} .letter,
-	${ID} .dot,
 	${ID} .studio {
 		animation: kilara-intro-appear 300ms ease-out 200ms both;
+	}
+
+	${ID} .dot {
+		animation:
+			kilara-intro-appear 300ms ease-out 200ms both,
+			kilara-intro-idle-reduce 1400ms 2400ms infinite;
 	}
 }
 `;

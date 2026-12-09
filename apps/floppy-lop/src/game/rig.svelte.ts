@@ -27,14 +27,18 @@ export const rigLoad = $state({ ready: false, count: 0 });
 // left out: the game then shows that symbol's still picture and plays on.
 export const loadRigs = async (onprogress?: (share: number) => void, more: string[] = []) => {
 	const names = [...SYMBOL_RIGS, ...RABBIT_RIGS, ...more];
+	const sheetsToLoad = ['flop', 'roll'] as const;
+	const total = names.length + sheetsToLoad.length;
 	let done = 0;
 	onprogress?.(0);
 	await Promise.all([
-		loadSheet('flop'),
-		loadSheet('roll'),
+		...sheetsToLoad.map(async (sheet) => {
+			await loadSheet(sheet);
+			onprogress?.(++done / total);
+		}),
 		...names.map(async (name) => {
 			await loadRig(name);
-			onprogress?.(++done / names.length);
+			onprogress?.(++done / total);
 		}),
 	]);
 	rigLoad.ready = true;

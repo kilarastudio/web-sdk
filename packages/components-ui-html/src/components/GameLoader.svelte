@@ -68,6 +68,7 @@
 	// take the bar over from the creep once the intro is gone
 	$effect(() => {
 		if (taken || !mask || !fill || stateUi.studioIntro === 'showing') return;
+		element?.setAttribute('data-active', '');
 		const at = creepAt(mask);
 		mask.style.animation = 'none';
 		fill.style.animation = 'none';

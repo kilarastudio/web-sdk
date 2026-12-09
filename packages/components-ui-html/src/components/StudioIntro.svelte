@@ -18,6 +18,7 @@
 
 	import { stateModal, stateUi } from 'state-shared';
 
+	import { GAME_LOADER_ID } from './gameLoaderShell';
 	import {
 		STUDIO_INTRO_DURATION,
 		STUDIO_INTRO_FADE,
@@ -35,18 +36,48 @@
 
 	// set before anything below this component renders, so a loading screen never starts under it
 	stateUi.studioIntro = 'showing';
+	stateUi.loaderAssetsReady = false;
 
 	let minElapsed = $state(false);
+	let loaderReady = $state(false);
 	let autoEnd = $state(false);
 	let ended = $state(false);
 	let element: HTMLElement | null = null;
 
 	// how long the intro has been on screen: its animations started when it first painted
 	const shownFor = (intro: HTMLElement) => {
-		const times = (intro.getAnimations?.({ subtree: true }) ?? []).map((animation) =>
-			Number(animation.currentTime ?? 0),
-		);
+		const times = (intro.getAnimations?.({ subtree: true }) ?? [])
+			.map((animation) => Number(animation.currentTime ?? 0))
+			.filter(Number.isFinite);
 		return times.length > 0 ? Math.max(...times) : 0;
+	};
+
+	// wait for every <img> inside the HTML loading screen (static background, game logo) to finish
+	// downloading and decoding so the loading screen never flashes blank when the intro fades out
+	const waitImage = (img: HTMLImageElement) => {
+		const decode = () => (typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve());
+		if (img.complete && img.naturalWidth > 0) return decode();
+		return new Promise<void>((resolve) => {
+			let settled = false;
+			const done = () => {
+				if (settled) return;
+				settled = true;
+				img.removeEventListener('load', done);
+				img.removeEventListener('error', done);
+				decode().finally(resolve);
+			};
+			img.addEventListener('load', done);
+			img.addEventListener('error', done);
+			if (img.complete) done();
+		});
+	};
+
+	const waitLoaderAssets = () => {
+		const loader = document.getElementById(GAME_LOADER_ID);
+		if (!loader) return Promise.resolve();
+		const images = [...loader.querySelectorAll('img')];
+		if (images.length === 0) return Promise.resolve();
+		return Promise.all(images.map(waitImage)).then(() => {});
 	};
 
 	const fadeOut = (intro: HTMLElement) => {
@@ -68,6 +99,13 @@
 		}
 		autoEnd = element?.hasAttribute('data-auto-end') ?? false;
 
+		let alive = true;
+		waitLoaderAssets().then(() => {
+			if (!alive) return;
+			loaderReady = true;
+			stateUi.loaderAssetsReady = true;
+		});
+
 		const shown = element ? shownFor(element) : 0;
 		const timeouts = [
 			setTimeout(() => (minElapsed = true), Math.max(0, STUDIO_INTRO_DURATION - shown)),
@@ -80,19 +118,22 @@
 		}
 
 		return () => {
+			alive = false;
 			timeouts.forEach(clearTimeout);
 			element?.remove();
 			element = null;
 			stateUi.studioIntro = 'ended';
+			stateUi.loaderAssetsReady = true;
 		};
 	});
 
 	$effect(() => {
 		if (ended) return;
-		const timeUp = minElapsed && (autoEnd || (props.ready ?? true));
+		const timeUp = minElapsed && (autoEnd || (loaderReady && (props.ready ?? true)));
 		if (!timeUp && !stateModal.modal) return;
 
 		ended = true;
+		document.getElementById(GAME_LOADER_ID)?.setAttribute('data-active', '');
 		stateUi.studioIntro = 'ended';
 		props.onend?.();
 

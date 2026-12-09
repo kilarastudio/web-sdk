@@ -1,12 +1,8 @@
 // Floppy Lop's loading screen as plain HTML (see gameLoaderShell in components-ui-html).
-// hooks.server.ts writes it into the page with the Kilara Studio intro, so it is there the moment
-// the intro ends, before the game's scripts have run; LoadingScreen hands it the load's progress
-// once they do.
-//
-// The same order as Pratala (user, 2026-11-13): the studio intro, then this screen on the intro's
-// solid dark (Malam), then the welcome screen, which is the first to stand in the meadow. One
-// centred column: the game's title, the bar (a strip of the quilt: a cream patch with a running
-// stitch, filling a navy trough), and a small "by kilara" close under it, all white.
+// hooks.server.ts writes it into the page with the Kilara Studio intro, so the browser starts
+// downloading the static meadow background and title while the studio intro plays. StudioIntro
+// holds (with its idle bounce) until those images are decoded, then fades straight onto this
+// screen with zero blank flash; GameLoader then drives the bar while all game assets load.
 //
 // Sizes are in game units, as the game lays out its own screens on a phone (720 × 1280 tall,
 // 1600 × 900 wide). Plain module, no DOM or Pixi: the server imports it.
@@ -16,10 +12,6 @@ import {
 	KILAU_DOT,
 	WORDMARK_VIEWBOX,
 } from 'components-ui-html/src/components/kilaraLogo';
-import {
-	STUDIO_INTRO_DURATION,
-	STUDIO_INTRO_FADE,
-} from 'components-ui-html/src/components/studioIntroShell';
 
 const MALAM = '#0e1014';
 const WHITE = '#ffffff';
@@ -31,15 +23,14 @@ const SEAM = '#86b673';
 // the title's picture (static/assets/svg/ui/title.svg: the logo without the rabbit as WebP, built by
 // output/floppy-lop/logo/export_game.py) and its width over height
 export const TITLE = { path: 'svg/ui/title.svg', ratio: 550 / 329.5 };
+const BG_WIDE = 'bg/loader-wide.webp';
+const BG_TALL = 'bg/loader-tall.webp';
 
 const TITLE_WIDTH = 400;
 const BAR = { width: 360, height: 22 };
 const TITLE_GAP = 56;
 const CREDIT_GAP = 22;
 const CREDIT = { height: 17, by: 14, gap: 6 };
-// the column shows once the intro has faded right out, so the two logos never overlap
-const SHOW_AT = STUDIO_INTRO_DURATION + STUDIO_INTRO_FADE;
-const SHOW_FADE = 300;
 
 // relative to the page, which is the game's root in every build
 const asset = (path: string) => `./assets/${path}`;
@@ -68,20 +59,9 @@ const STYLE = `
 	--u: min(calc(100vw / 720), calc(100vh / 1280));
 	--u: min(calc(100vw / 720), calc(100dvh / 1280));
 	display: flex;
-	flex-direction: column;
 	align-items: center;
 	justify-content: center;
 	background: ${MALAM};
-}
-
-#kilara-game-loader > :not(style) {
-	animation: floppy-loader-show ${SHOW_FADE}ms ease-out ${SHOW_AT}ms both;
-}
-
-@keyframes floppy-loader-show {
-	from {
-		opacity: 0;
-	}
 }
 
 @media (min-aspect-ratio: 1 / 1) {
@@ -91,11 +71,48 @@ const STYLE = `
 	}
 }
 
+/* Matches Background.svelte's cover alignment (centred horizontally, bottom pinned) so fading
+   out to the Pixi meadow lands in the same place at every aspect ratio. */
+#kilara-game-loader .floppy-loader-bg,
+#kilara-game-loader .floppy-loader-bg img {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center bottom;
+	pointer-events: none;
+	user-select: none;
+}
+
+#kilara-game-loader .floppy-loader-scrim {
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(
+		ellipse at center,
+		rgba(14, 16, 20, 0.44) 0%,
+		rgba(14, 16, 20, 0.24) 68%,
+		rgba(14, 16, 20, 0.36) 100%
+	);
+	pointer-events: none;
+}
+
+#kilara-game-loader .floppy-loader-content {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+}
+
 #kilara-game-loader .floppy-loader-title {
 	display: block;
 	width: ${u(TITLE_WIDTH)};
 	height: ${u(TITLE_WIDTH / TITLE.ratio)};
 	margin-bottom: ${u(TITLE_GAP)};
+	filter: drop-shadow(0 ${u(4)} ${u(12)} rgba(14, 16, 20, 0.35));
 }
 
 #kilara-game-loader .floppy-loader-bar {
@@ -104,6 +121,7 @@ const STYLE = `
 	height: ${u(BAR.height)};
 	margin-bottom: ${u(CREDIT_GAP)};
 	border-radius: ${u(R)};
+	box-shadow: 0 ${u(4)} ${u(14)} rgba(14, 16, 20, 0.38);
 }
 
 /* "by" sits on the wordmark's baseline: an svg's baseline is its bottom edge, which is the
@@ -115,6 +133,7 @@ const STYLE = `
 	color: ${WHITE};
 	font: 500 ${u(CREDIT.by)} / 1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	letter-spacing: 0.02em;
+	filter: drop-shadow(0 ${u(2)} ${u(6)} rgba(14, 16, 20, 0.6));
 }
 
 #kilara-game-loader .floppy-loader-credit svg {
@@ -123,6 +142,13 @@ const STYLE = `
 	width: ${u((CREDIT.height * WORDMARK_WIDTH) / WORDMARK_HEIGHT)};
 }
 `;
+
+const background =
+	'<picture class="floppy-loader-bg" aria-hidden="true">' +
+	`<source media="(min-aspect-ratio: 1 / 1)" srcset="${asset(BG_WIDE)}" />` +
+	`<img src="${asset(BG_TALL)}" alt="" decoding="async" fetchpriority="high" />` +
+	'</picture>' +
+	'<div class="floppy-loader-scrim" aria-hidden="true"></div>';
 
 const credit =
 	'<div class="floppy-loader-credit" aria-label="by Kilara"><span aria-hidden="true">by</span>' +
@@ -133,9 +159,13 @@ const credit =
 
 export const loaderHtml = () =>
 	gameLoaderHtml({
+		waitForIntro: true,
 		style: STYLE,
 		content:
-			`<img class="floppy-loader-title" src="${asset(TITLE.path)}" alt="Floppy Lop" />` +
+			background +
+			'<div class="floppy-loader-content">' +
+			`<img class="floppy-loader-title" src="${asset(TITLE.path)}" alt="Floppy Lop" decoding="async" fetchpriority="high" />` +
 			gameLoaderBar({ trough, fill, className: 'floppy-loader-bar' }) +
-			credit,
+			credit +
+			'</div>',
 	});

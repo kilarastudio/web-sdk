@@ -95,6 +95,9 @@ export const stateUi = $state({
 	winCountUp: true,
 	// the Kilara Studio intro: 'none' where a page has none, so a loading screen need not wait
 	studioIntro: 'none' as 'none' | 'showing' | 'ended',
+	// true once the HTML loading screen's own images (static background, title) are decoded; games
+	// can gate heavy asset downloads behind this so they never compete with the loading screen
+	loaderAssetsReady: false,
 	config: {
 		mode: 'default' as UIConfigMode,
 	},

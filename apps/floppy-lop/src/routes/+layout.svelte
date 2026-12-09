@@ -3,6 +3,7 @@
 	import { dev } from '$app/env';
 	import { GlobalStyle, StudioIntro } from 'components-ui-html';
 	import { Authenticate } from 'components-shared';
+	import { stateModal, stateUi } from 'state-shared';
 	import Game from '../components/Game.svelte';
 	import LoadLanguage from '../components/LoadLanguage.svelte';
 	import { setContext } from '../game/context';
@@ -30,7 +31,9 @@
 	{:else}
 		<Authenticate>
 			<LoadLanguage>
-				<Game />
+				{#if stateUi.loaderAssetsReady || stateModal.modal}
+					<Game />
+				{/if}
 			</LoadLanguage>
 		</Authenticate>
 	{/if}

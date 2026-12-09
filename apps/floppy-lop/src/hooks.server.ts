@@ -6,10 +6,10 @@ import { injectGameLoader } from 'components-ui-html/src/components/gameLoaderSh
 
 import { loaderHtml } from './game/loader';
 
-// The studio intro and the loading screen go into the page's HTML, so they show before the
-// scripts load: the intro ends on time by itself, onto the loading screen under it.
-const page = (html: string) =>
-	injectGameLoader(injectStudioIntro(html, { autoEnd: true }), loaderHtml());
+// The studio intro and the loading screen go into the page's HTML, so the browser begins loading
+// the static meadow background and title right away while the studio intro plays. StudioIntro
+// holds (with its idle bounce) until those images are ready, then reveals the loading screen.
+const page = (html: string) => injectGameLoader(injectStudioIntro(html), loaderHtml());
 
 export function handle({ event, resolve }) {
 	if (dev && event.url.pathname === '/.well-known/appspecific/com.chrome.devtools.json') {

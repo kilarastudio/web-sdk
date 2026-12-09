@@ -73,6 +73,21 @@ ${ID} .kilara-loader-fill {
 		transform: translateX(${100 - GAME_LOADER_ESTIMATE}%);
 	}
 }
+
+/* When the studio intro holds until the loader's own assets are ready (data-wait-intro), pause the
+   bar at 0% until the intro ends and marks the loader active. */
+${ID}[data-wait-intro]:not([data-active]) .kilara-loader-mask,
+${ID}[data-wait-intro]:not([data-active]) .kilara-loader-fill {
+	animation: none;
+}
+
+${ID}[data-wait-intro][data-active] .kilara-loader-mask {
+	animation: kilara-loader-mask ${CREEP_DURATION}ms cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+
+${ID}[data-wait-intro][data-active] .kilara-loader-fill {
+	animation: kilara-loader-fill ${CREEP_DURATION}ms cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
 `;
 
 /**
@@ -92,8 +107,16 @@ export const gameLoaderBar = ({
 	`<div class="kilara-loader-mask"><div class="kilara-loader-fill">${fill}</div></div></div>`;
 
 /** The whole loading screen: the game's markup (with one gameLoaderBar) and its own CSS. */
-export const gameLoaderHtml = ({ content, style }: { content: string; style: string }) =>
-	`<div id="${GAME_LOADER_ID}" aria-busy="true"><style>${BASE_STYLE}${style}</style>${content}</div>`;
+export const gameLoaderHtml = ({
+	content,
+	style,
+	waitForIntro = false,
+}: {
+	content: string;
+	style: string;
+	waitForIntro?: boolean;
+}) =>
+	`<div id="${GAME_LOADER_ID}" aria-busy="true"${waitForIntro ? ' data-wait-intro' : ''}><style>${BASE_STYLE}${style}</style>${content}</div>`;
 
 // for a game's server hook, in transformPageChunk: writes the loader in at app.html's placeholder
 export const injectGameLoader = (html: string, loader: string) =>
