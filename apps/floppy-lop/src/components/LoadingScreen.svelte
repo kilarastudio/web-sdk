@@ -6,12 +6,14 @@
 
 	import { getContext } from '../game/context';
 	import { art, artLoad, artUrl, renderResolution } from '../game/art.svelte';
+	import { warmAirSources } from '../game/airborne';
 	import { MODES } from '../game/betModeMeta';
 	import { PAYING } from '../game/constants';
 	import { loadGameFont } from '../game/gameFont';
 	import { loaderHtml } from '../game/loader';
-	import { loadRigs } from '../game/rig.svelte';
-	import { loadScene } from '../game/scene.svelte';
+	import { preloadBaseMusic } from '../game/music.svelte';
+	import { loadRigs, rigSources } from '../game/rig.svelte';
+	import { loadScene, sceneSources } from '../game/scene.svelte';
 	import WelcomeScreen from './WelcomeScreen.svelte';
 
 	// The game opens in three steps after the Kilara Studio intro: the loading screen, then the
@@ -108,7 +110,31 @@
 				preloadMenuImages((share) => ((menus = share), show())),
 			]);
 			await font;
+			// Pre-upload every loaded texture source to the GPU while the loading screen is still
+			// up, chunked across frames so the bar stays smooth and the first flop/roll/win never
+			// stalls to upload the 3600×2560 sprite sheets.
+			const renderer = context.stateApp.pixiApplication?.renderer;
+			if (renderer) {
+				const sources = [
+					...new Set([
+						...rigSources(),
+						...sceneSources(),
+						...art.sources(),
+						...warmAirSources(),
+					]),
+				];
+				for (let index = 0; index < sources.length; index++) {
+					try {
+						renderer.texture.initSource(sources[index]);
+					} catch {
+						// ignore an invalid or disposed source
+					}
+					if ((index & 3) === 3) await new Promise((resolve) => requestAnimationFrame(resolve));
+				}
+			}
 			artLoad.ready = true;
+			// Quietly prefetch base music + meadow ambience while the player reads the welcome screen
+			preloadBaseMusic();
 		})();
 	});
 </script>

@@ -21,7 +21,7 @@
 	import { airScale, airSprite, flutter, lifeAlpha, sail } from '../game/airborne';
 	import { GAME_FONT, supportsGameFont } from '../game/gameFont';
 	import { gameLabel } from '../game/lettering';
-	import { clamp01, cubicOut, flourish } from '../game/motion';
+	import { clamp01, cubicOut, flourish, onFrame } from '../game/motion';
 	import { rabbitBox, winningRabbits } from '../game/rabbits.svelte';
 	import { winFieldOnce } from '../game/winField';
 	import { sfx, sfxPaced, sfxSeeds, sfxWinLevel } from '../game/sfx';
@@ -490,13 +490,9 @@
 	onMount(() => {
 		// the seeds leave the cells: one quiet puff of air for all of them
 		if (puffs.length) sfxSeeds();
-		let request = 0;
-		const tick = (now: number) => {
-			frame(now);
-			request = requestAnimationFrame(tick);
-		};
 		frame(performance.now());
-		request = requestAnimationFrame(tick);
-		return () => cancelAnimationFrame(request);
+		return onFrame((now) => {
+			if (!root.destroyed) frame(now);
+		});
 	});
 </script>

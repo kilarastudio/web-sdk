@@ -39,7 +39,7 @@ export default ({ i18n = true } = {}) =>
 		plugins: [sveltekit(configSvelte()), ...(i18n ? [lingui()] : [])],
 		logLevel: 'info',
 		server: { allowedHosts, ...(https ? { https } : {}), ...(proxy ? { proxy } : {}) },
-		preview: { allowedHosts },
+		preview: { allowedHosts, ...(https ? { https } : {}), ...(proxy ? { proxy } : {}) },
 		build: {
 			// Keep the SDK's existing browser baseline when upgrading the bundler.
 			target: ['chrome87', 'edge88', 'firefox78', 'safari14'],

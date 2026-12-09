@@ -50,6 +50,20 @@ const drawCanvasTextRightToLeft = () => {
 	}
 };
 
+const numberFormatters = new Map<string, Intl.NumberFormat>();
+const formatNumber = (value: number, options?: Intl.NumberFormatOptions) => {
+	const locale = `${stateI18n.i18n.locale || 'en'}-u-nu-latn`;
+	const key = options
+		? `${locale}|${options.minimumFractionDigits ?? ''}|${options.maximumFractionDigits ?? ''}|${options.style ?? ''}|${options.notation ?? ''}`
+		: locale;
+	let formatter = numberFormatters.get(key);
+	if (!formatter) {
+		formatter = new Intl.NumberFormat(locale, options);
+		numberFormatters.set(key, formatter);
+	}
+	return formatter.format(value);
+};
+
 export const stateI18nDerived = {
 	init: (lang: Language, messages: Messages) => {
 		stateI18n.i18n.load(lang, messages as Messages);
@@ -60,8 +74,7 @@ export const stateI18nDerived = {
 	},
 	// a number in the player's language (25.000 in German, 25 000 in French), always in Latin
 	// digits, which every market's slot screens use
-	number: (value: number, options?: Intl.NumberFormatOptions) =>
-		new Intl.NumberFormat(`${stateI18n.i18n.locale || 'en'}-u-nu-latn`, options).format(value),
+	number: formatNumber,
 	// a multiplier: 25,000× / 1.85× in English
 	times: (value: number) => `${stateI18nDerived.number(value, { maximumFractionDigits: 2 })}×`,
 	// a return to player as a percentage with two decimals: 96.70% in English

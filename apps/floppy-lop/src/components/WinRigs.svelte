@@ -6,19 +6,70 @@
 
 	import { getContext } from '../game/context';
 	import { addLayer } from '../game/layer';
+	import { onFrame } from '../game/motion';
 	import { createRig, hasAnimation, RIG_CELL, type Rig } from '../game/rig.svelte';
 	import { CELL, REELS, SYMBOL_SCALE, cellX, cellY } from '../game/constants';
 	import { POP_MS, popLift, popShift, popAt, winPop } from '../game/winPop';
 	import { breathAt } from '../game/idle.svelte';
 
 	// The symbols' own motions, each its rig standing exactly where its still picture stood (the
-	// still picture is away meanwhile, Board.svelte). A win: the symbol's win motion, played once
-	// over the time the win is shown (style.md, Symbols: the chair hops and its cloth billows, the
-	// mask's printed eyes look about and blink, the clock tries to ring, the book flaps its covers,
-	// the pillow is fluffed; the lows have no rig and are moved by code, Board.svelte). A pillow
-	// landing: its thump.
+	// still picture is away meanwhile, Board.svelte). Rigs are pooled by symbol name so repeated
+	// wins, idles, thumps, and waits reuse GPU meshes & ticker slots instead of allocating and
+	// destroying RigbySkeletons mid-round.
 	const context = getContext();
 	const layer = addLayer(new PIXI.Container());
+
+	const rigPool = new Map<string, Rig[]>();
+	const rigName = new WeakMap<Rig, string>();
+	const MAX_POOL_PER_SYMBOL = 10;
+
+	const acquireRig = (name: string): Rig | undefined => {
+		const bucket = rigPool.get(name);
+		while (bucket && bucket.length > 0) {
+			const reused = bucket.pop()!;
+			if (!reused.destroyed) {
+				reused.visible = true;
+				reused.alpha = 1;
+				reused.autoUpdate = true;
+				reused.rotation = 0;
+				return reused;
+			}
+		}
+		const fresh = createRig(name);
+		if (fresh) rigName.set(fresh, name);
+		return fresh;
+	};
+
+	const releaseRig = (rig: Rig | undefined) => {
+		if (!rig || rig.destroyed) return;
+		const name = rigName.get(rig);
+		rig.removeFromParent();
+		if (layer.destroyed || !name) {
+			rig.destroy();
+			return;
+		}
+		let bucket = rigPool.get(name);
+		if (!bucket) {
+			bucket = [];
+			rigPool.set(name, bucket);
+		}
+		if (bucket.length >= MAX_POOL_PER_SYMBOL) {
+			rig.destroy();
+			return;
+		}
+		rig.visible = false;
+		rig.autoUpdate = false;
+		rig.alpha = 1;
+		rig.timeScale = 1;
+		bucket.push(rig);
+	};
+
+	onDestroy(() => {
+		for (const bucket of rigPool.values()) {
+			for (const rig of bucket) if (!rig.destroyed) rig.destroy();
+		}
+		rigPool.clear();
+	});
 
 	const place = (
 		act: { reel: number; row: number; name: string; delay?: number },
@@ -26,9 +77,9 @@
 		ms?: number,
 		holder?: PIXI.Container,
 	) => {
-		const rig = createRig(act.name);
+		const rig = acquireRig(act.name);
 		if (!rig || !rig.hasAnimation(animation)) {
-			rig?.destroy();
+			releaseRig(rig);
 			return undefined;
 		}
 		const scale = (CELL / RIG_CELL) * (SYMBOL_SCALE[act.name as keyof typeof SYMBOL_SCALE] ?? 1);
@@ -55,7 +106,7 @@
 		if (act.delay) {
 			rig.timeScale = 0;
 			setTimeout(() => {
-				if (!rig.destroyed) rig.timeScale = speed;
+				if (!rig.destroyed && rig.visible) rig.timeScale = speed;
 			}, act.delay / stateBetDerived.timeScale());
 		} else rig.timeScale = speed;
 		return rig;
@@ -64,17 +115,44 @@
 	const WAIT_SPEED = 1 / 0.6;
 
 	const RETIRE_MS = 120;
-	const retire = (rigs: Rig[]) => {
-		if (!rigs.length) return;
-		const start = performance.now();
-		const step = (now: number) => {
-			const t = Math.min(1, (now - start) / RETIRE_MS);
-			for (const rig of rigs) if (!rig.destroyed) rig.alpha = 1 - t * t;
-			if (t < 1) requestAnimationFrame(step);
-			else for (const rig of rigs) if (!rig.destroyed) rig.destroy();
-		};
-		requestAnimationFrame(step);
+	type Retiring = { rigs: Rig[]; holders?: PIXI.Container[]; start: number };
+	const retiring: Retiring[] = [];
+	let stopRetire: (() => void) | undefined;
+
+	const stepRetire = (now: number) => {
+		for (let i = retiring.length - 1; i >= 0; i--) {
+			const batch = retiring[i];
+			const t = Math.min(1, (now - batch.start) / RETIRE_MS);
+			const alpha = 1 - t * t;
+			for (const rig of batch.rigs) if (!rig.destroyed) rig.alpha = alpha;
+			if (t >= 1) {
+				for (const rig of batch.rigs) releaseRig(rig);
+				if (batch.holders) {
+					for (const holder of batch.holders) if (!holder.destroyed) holder.destroy();
+				}
+				retiring.splice(i, 1);
+			}
+		}
+		if (retiring.length === 0 && stopRetire) {
+			stopRetire();
+			stopRetire = undefined;
+		}
 	};
+	const retire = (rigs: Rig[], holders?: PIXI.Container[]) => {
+		if (!rigs.length) return;
+		retiring.push({ rigs, holders, start: performance.now() });
+		stopRetire ??= onFrame(stepRetire);
+	};
+	onDestroy(() => {
+		stopRetire?.();
+		for (const batch of retiring) {
+			for (const rig of batch.rigs) if (!rig.destroyed) rig.destroy();
+			if (batch.holders) {
+				for (const holder of batch.holders) if (!holder.destroyed) holder.destroy();
+			}
+		}
+		retiring.length = 0;
+	});
 
 	// where the jump turns the symbol about: a little above the bottom of its cell, where its
 	// drawing stands on the pad
@@ -96,18 +174,19 @@
 		const gone = wins;
 		wins = [];
 		if (fade) {
-			retire(gone.map((win) => win.rig));
-			// the holders go once their rigs have faded
-			setTimeout(() => gone.forEach((win) => destroyHolder(win.holder)), RETIRE_MS + 40);
-		} else gone.forEach((win) => destroyHolder(win.holder));
+			retire(
+				gone.map((win) => win.rig),
+				gone.map((win) => win.holder),
+			);
+		} else {
+			for (const win of gone) {
+				releaseRig(win.rig);
+				if (!win.holder.destroyed) win.holder.destroy();
+			}
+		}
 	};
-	const destroyHolder = (holder: PIXI.Container) => {
-		if (holder.destroyed) return;
-		for (const child of [...holder.children]) if (!child.destroyed) child.destroy();
-		holder.destroy();
-	};
-	// The jumps: one loop for all of a win's symbols, setting only their holders' transforms.
-	let frame = 0;
+	// The jumps: one unified ticker loop for all of a win's symbols, setting only their holders' transforms.
+	let stopPose: (() => void) | undefined;
 	const pose = (now: number) => {
 		let live = false;
 		for (const win of wins) {
@@ -122,9 +201,12 @@
 			win.holder.scale.set(p.sx, p.sy);
 			win.holder.rotation = p.rot;
 		}
-		frame = live ? requestAnimationFrame(pose) : 0;
+		if (!live && stopPose) {
+			stopPose();
+			stopPose = undefined;
+		}
 	};
-	onDestroy(() => cancelAnimationFrame(frame));
+	onDestroy(() => stopPose?.());
 	$effect(() => {
 		// every win, also the same cells winning again
 		void context.stateGame.win.act;
@@ -156,8 +238,8 @@
 					y: holder.position.y,
 				});
 			}
-			cancelAnimationFrame(frame);
-			if (wins.length) frame = requestAnimationFrame(pose);
+			stopPose?.();
+			stopPose = wins.length ? onFrame(pose) : undefined;
 		});
 	});
 	$effect(() => {
@@ -176,7 +258,7 @@
 			const live = new Set(acts.map((act) => act.id));
 			for (const [id, rig] of waits) {
 				if (live.has(id)) continue;
-				rig.destroy();
+				releaseRig(rig);
 				waits.delete(id);
 			}
 			for (const act of acts) {
@@ -203,7 +285,7 @@
 	// It breathes with the board meanwhile, as its still picture did (a swell about its middle).
 	type Stir = { rig: Rig; reel: number; row: number; name: string; scale: number; y: number };
 	const idles = new Map<number, Stir>();
-	let breathFrame = 0;
+	let stopBreath: (() => void) | undefined;
 	const breatheStirs = (now: number) => {
 		for (const stir of idles.values()) {
 			if (stir.rig.destroyed) continue;
@@ -211,9 +293,12 @@
 			stir.rig.scale.set(stir.scale * swell);
 			stir.rig.position.y = stir.y + (RIG_CELL / 2) * stir.scale * (swell - 1);
 		}
-		breathFrame = idles.size ? requestAnimationFrame(breatheStirs) : 0;
+		if (!idles.size && stopBreath) {
+			stopBreath();
+			stopBreath = undefined;
+		}
 	};
-	onDestroy(() => cancelAnimationFrame(breathFrame));
+	onDestroy(() => stopBreath?.());
 	$effect(() => {
 		void context.stateGame.idles.n;
 		untrack(() => {
@@ -232,7 +317,7 @@
 				rig.timeScale = 1;
 				idles.set(act.id, { rig, ...act, scale: rig.scale.x, y: rig.position.y });
 			}
-			if (idles.size && !breathFrame) breathFrame = requestAnimationFrame(breatheStirs);
+			if (idles.size && !stopBreath) stopBreath = onFrame(breatheStirs);
 		});
 	});
 
@@ -245,7 +330,7 @@
 			const live = new Set(acts.map((act) => act.id));
 			for (const [id, rig] of thumps) {
 				if (live.has(id)) continue;
-				rig.destroy();
+				releaseRig(rig);
 				thumps.delete(id);
 			}
 			for (const act of acts) {

@@ -16,7 +16,7 @@ export default {
 
 	symbols: SYMBOLS.map((id) => ({
 		id,
-		art: `${APP}/static/assets/svg/symbols/${id}.svg`,
+		art: `${APP}/static/assets/art/symbols/${id}.webp`,
 		ref: `${OUT}/final/ref/${id}.png`,
 		rig: id,
 		// every drawing the symbol went through: first draft, edits, layer cuts

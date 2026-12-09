@@ -4,7 +4,7 @@
 	import { addLayer } from '../game/layer';
 	import { marks } from '../game/marks.svelte';
 	import { breeze } from '../game/breeze.svelte';
-	import { flourish } from '../game/motion';
+	import { flourish, onFrame } from '../game/motion';
 	import { fluffGraphic } from '../game/feather';
 	import { sceneTexture } from '../game/scene.svelte';
 	import { BOARD_SIZES, CELL, GAP, REELS, cellX } from '../game/constants';
@@ -57,45 +57,51 @@
 		})),
 	);
 
-	let time = $state(0);
 	const active = $derived(marks.lane.some((lane) => lane > 0));
 
-	// the clock runs only while a lane is lit
-	$effect(() => {
-		if (!active) return;
-		let frame = 0;
-		const start = performance.now();
-		const tick = (now: number) => {
-			time = (now - start) / 1000;
-			frame = requestAnimationFrame(tick);
-		};
-		frame = requestAnimationFrame(tick);
-		return () => cancelAnimationFrame(frame);
-	});
+	const hideAll = () => {
+		for (let reel = 0; reel < REELS; reel++) {
+			for (const item of lanes[reel]) item.view.visible = false;
+		}
+	};
 
+	// the clock runs only while a lane is lit, directly on the unified ticker (zero Svelte churn)
 	$effect(() => {
-		const shown = flourish();
-		lanes.forEach((feathers, reel) => {
-			const lane = marks.lane[reel] * shown;
-			for (const item of feathers) {
-				if (lane <= 0) {
-					item.view.visible = false;
-					continue;
+		if (!active) {
+			hideAll();
+			return;
+		}
+		const start = performance.now();
+		return onFrame((now) => {
+			if (root.destroyed) return;
+			const time = (now - start) / 1000;
+			const shown = flourish();
+			const wind = breeze.level * 16;
+			for (let reel = 0; reel < REELS; reel++) {
+				const lane = marks.lane[reel] * shown;
+				const feathers = lanes[reel];
+				const baseX = cellX(reel);
+				for (let i = 0; i < feathers.length; i++) {
+					const item = feathers[i];
+					if (lane <= 0) {
+						item.view.visible = false;
+						continue;
+					}
+					const age = (time / item.period + item.offset) % 1;
+					const swing = Math.sin(time * item.swing + item.phase);
+					item.view.visible = true;
+					item.view.position.set(
+						baseX + CELL * item.x + swing * item.sway + wind,
+						-CELL * 0.2 + FALL * age,
+					);
+					item.view.rotation = swing * 0.5 + (item.painted ? item.phase : 0);
+					const turned = item.painted ? Math.cos(time * 2.3 + item.phase) : 1;
+					item.view.scale.set(
+						item.size * item.k * (turned < 0 ? -1 : 1) * Math.max(0.3, Math.abs(turned)),
+						item.size * item.k,
+					);
+					item.view.alpha = lane * Math.min(1, age / 0.12, (1 - age) / 0.18);
 				}
-				const age = (time / item.period + item.offset) % 1;
-				const swing = Math.sin(time * item.swing + item.phase);
-				item.view.visible = true;
-				item.view.position.set(
-					cellX(reel) + CELL * item.x + swing * item.sway + breeze.level * 16,
-					-CELL * 0.2 + FALL * age,
-				);
-				item.view.rotation = swing * 0.5 + (item.painted ? item.phase : 0);
-				const turned = item.painted ? Math.cos(time * 2.3 + item.phase) : 1;
-				item.view.scale.set(
-					item.size * item.k * (turned < 0 ? -1 : 1) * Math.max(0.3, Math.abs(turned)),
-					item.size * item.k,
-				);
-				item.view.alpha = lane * Math.min(1, age / 0.12, (1 - age) / 0.18);
 			}
 		});
 	});

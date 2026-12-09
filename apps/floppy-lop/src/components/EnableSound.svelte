@@ -2,6 +2,7 @@
 	import type { LoadedAudio } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
+	import { syncMusicVolumesEffect, unloadAllMusic } from '../game/music.svelte';
 	import { sound, type SoundName } from '../game/sound';
 
 	const context = getContext();
@@ -34,9 +35,13 @@
 		limitMaster();
 
 		// Equivalent to onDestroy(); Leave this comment for searching.
-		return () => destroy();
+		return () => {
+			destroy();
+			unloadAllMusic();
+		};
 	});
 
 	sound.enableEffect();
 	sound.volumeEffect();
+	syncMusicVolumesEffect();
 </script>

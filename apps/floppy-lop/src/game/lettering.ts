@@ -35,23 +35,16 @@ export const gameLabel = (
 	} = {},
 ): GameLabel => {
 	const drawn = new PIXI.BitmapText({ text: '', style: { fontFamily: font, fontSize: size } });
-	const plain = new PIXI.Text({
-		text: '',
-		style: {
-			fontFamily: FONT,
-			fontSize: size * 0.92,
-			fontWeight: '800',
-			fill,
-			stroke: { color: outline, width: size * 0.11, join: 'round' },
-		},
-	});
+	// Lazy fallback Text: only constructed when a string contains characters outside the game font
+	// (e.g. non-Latin locales), avoiding unused canvas-backed PIXI.Text instances on every label.
+	let plain: PIXI.Text | undefined;
 	const view = new PIXI.Container();
 	drawn.anchor.set(0.5);
-	plain.anchor.set(0.5);
-	plain.visible = false;
-	view.addChild(drawn, plain);
+	view.addChild(drawn);
 	let shown = '';
-	const width = () => Math.max(1, drawn.visible ? drawn.width : plain.width);
+	let cachedWidth = 1;
+	let cachedHeight = 1;
+	const width = () => cachedWidth;
 	return {
 		view,
 		get text() {
@@ -62,12 +55,35 @@ export const gameLabel = (
 			shown = text;
 			const game = supports(text);
 			drawn.visible = game;
-			plain.visible = !game;
-			(game ? drawn : plain).text = text;
+			if (game) {
+				if (plain) plain.visible = false;
+				drawn.text = text;
+				cachedWidth = Math.max(1, drawn.width);
+				cachedHeight = Math.max(1, drawn.height);
+			} else {
+				if (!plain) {
+					plain = new PIXI.Text({
+						text: '',
+						style: {
+							fontFamily: FONT,
+							fontSize: size * 0.92,
+							fontWeight: '800',
+							fill,
+							stroke: { color: outline, width: size * 0.11, join: 'round' },
+						},
+					});
+					plain.anchor.set(0.5);
+					view.addChild(plain);
+				}
+				plain.visible = true;
+				plain.text = text;
+				cachedWidth = Math.max(1, plain.width);
+				cachedHeight = Math.max(1, plain.height);
+			}
 		},
-		fit: (room: number) => Math.min(1, room / width()),
+		fit: (room: number) => Math.min(1, room / cachedWidth),
 		width,
-		height: () => Math.max(1, drawn.visible ? drawn.height : plain.height),
+		height: () => cachedHeight,
 	};
 };
 

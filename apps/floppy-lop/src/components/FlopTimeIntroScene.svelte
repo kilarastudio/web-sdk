@@ -12,7 +12,7 @@
 	import { airScale, airSprite, flutter, lifeAlpha } from '../game/airborne';
 	import { GAME_FONT, supportsGameFont } from '../game/gameFont';
 	import { gameLabel, snoreGraphic, snorePose } from '../game/lettering';
-	import { clamp01, cubicOut, flourish, quadIn } from '../game/motion';
+	import { clamp01, cubicOut, flourish, onFrame, quadIn } from '../game/motion';
 	import { createRig, type Rig } from '../game/rig.svelte';
 	import { gust } from '../game/world.svelte';
 	import { hit as knock } from '../game/impact.svelte';
@@ -469,13 +469,9 @@
 	};
 
 	onMount(() => {
-		let request = 0;
-		const tick = (now: number) => {
-			frame(now);
-			request = requestAnimationFrame(tick);
-		};
 		frame(performance.now());
-		request = requestAnimationFrame(tick);
-		return () => cancelAnimationFrame(request);
+		return onFrame((now) => {
+			if (!root.destroyed) frame(now);
+		});
 	});
 </script>

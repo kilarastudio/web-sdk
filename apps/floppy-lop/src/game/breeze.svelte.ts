@@ -1,5 +1,7 @@
 import { prefersReducedMotion } from 'svelte/motion';
 
+import { onFrame } from './motion';
+
 // The breeze: one wind for the whole screen (user, 2026-12-04: idle and spin should feel sleepy
 // and breezy). It swells and dies away once in every loop of the tree's sway, so what the tree,
 // the clouds, the feathers and the board do is one wind passing, not five clocks. The tree's rig
@@ -8,8 +10,9 @@ import { prefersReducedMotion } from 'svelte/motion';
 // crown leans. A spin sends a small puff of its own.
 //
 // `level` is how hard it blows now, 0 to 1; `run` is the time the clouds have drifted for, in
-// seconds, running faster while it blows (so their speed never jumps).
-export const breeze = $state({ level: 0, run: 0 });
+// seconds, running faster while it blows (so their speed never jumps). Plain mutable object
+// (read inside imperative ticker loops) so updating 60 times a second never churns Svelte signals.
+export const breeze = { level: 0, run: 0 };
 
 let origin = performance.now();
 let period = 7000;
@@ -55,10 +58,9 @@ export const onBreezeWave = (listener: () => void) => {
 
 // runs for as long as the game is on screen; returns the function that stops it
 export const startBreeze = () => {
-	let frame = 0;
 	let last = performance.now();
 	let lastTurn = turnAt(last);
-	const tick = (now: number) => {
+	return onFrame((now) => {
 		// never negative: a clock that steps back (a test's fake clock put in late; a browser's
 		// never does) made the level blow up, and the tree's crown, which leans by it, was pressed
 		// flat for some seconds (seen in two blind reviews as 'the tree is cut off')
@@ -74,8 +76,5 @@ export const startBreeze = () => {
 		const crossed = lastTurn < WAVE_AT ? turn >= WAVE_AT : turn >= WAVE_AT && turn < lastTurn;
 		lastTurn = turn;
 		if (crossed && !calm) for (const listener of listeners) listener();
-		frame = requestAnimationFrame(tick);
-	};
-	frame = requestAnimationFrame(tick);
-	return () => cancelAnimationFrame(frame);
+	});
 };

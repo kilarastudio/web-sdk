@@ -13,6 +13,9 @@
 		// Screens above this density render at it: a 3x phone at full density draws 2.25 times the
 		// pixels of 2x for a difference that is hard to see.
 		maxResolution?: number;
+		// When true, the Pixi Application renders on PIXI.Ticker.shared instead of spawning a
+		// second requestAnimationFrame loop alongside shared-ticker animations and rigs.
+		sharedTicker?: boolean;
 	};
 
 	const props: Props = $props();
@@ -37,6 +40,7 @@
 			powerPreference: 'high-performance',
 			resolution: Math.min(devicePixelRatio.current ?? 1, props.maxResolution ?? 2),
 			resizeTo: window,
+			sharedTicker: props.sharedTicker ?? false,
 		});
 
 		wrap.appendChild(context.stateApp.pixiApplication.canvas);

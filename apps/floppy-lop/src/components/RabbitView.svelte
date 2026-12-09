@@ -1,3 +1,38 @@
+<script lang="ts" module>
+	import * as PIXI_MOD from 'pixi.js';
+	import { PALETTE as PAL } from '../game/constants';
+
+	// Shared once across all rabbits: 1 radial-gradient texture for the roll pool (replaces 24
+	// overlapping tessellated Graphics ellipses per rabbit) and 1 GraphicsContext for the shadow.
+	let sharedPoolTex: PIXI_MOD.Texture | undefined;
+	const poolTexture = () => {
+		if (!sharedPoolTex) {
+			const canvas = document.createElement('canvas');
+			canvas.width = 256;
+			canvas.height = 128;
+			const g = canvas.getContext('2d');
+			if (g) {
+				g.save();
+				g.scale(1, 0.5);
+				const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+				grad.addColorStop(0, 'rgba(255,255,255,0.88)');
+				grad.addColorStop(0.55, 'rgba(255,255,255,0.52)');
+				grad.addColorStop(0.85, 'rgba(255,255,255,0.16)');
+				grad.addColorStop(1, 'rgba(255,255,255,0)');
+				g.fillStyle = grad;
+				g.fillRect(0, 0, 256, 256);
+				g.restore();
+			}
+			sharedPoolTex = PIXI_MOD.Texture.from(canvas);
+		}
+		return sharedPoolTex;
+	};
+
+	let sharedShadeCtx: PIXI_MOD.GraphicsContext | undefined;
+	const shadeContext = () =>
+		(sharedShadeCtx ??= new PIXI_MOD.GraphicsContext().ellipse(0, 0, 100, 13).fill(PAL.outline));
+</script>
+
 <script lang="ts">
 	import * as PIXI from 'pixi.js';
 	import { untrack } from 'svelte';
@@ -67,20 +102,16 @@
 		const wide = 3 * CELL + 2 * GAP;
 		return (wide / 2 - (strip / 2) * k) / (1 - k) - strip / 2;
 	};
-	// under a rolling rabbit: a soft warm dusk over its cells, and a shadow on the bed that thins
-	// as the rabbit leaves it; both part the pale rabbit from its pale cells
-	// the dusk: darkest under the rabbit, fading out softly to its edge (24 faint rings, one inside
-	// another); as wide as a two-cell strip and a little taller than a cell
-	const pool = new PIXI.Graphics();
-	for (let ring = 0; ring < 24; ring++) {
-		const k = 1 - ring * 0.03;
-		pool
-			.ellipse(0, 0, (CELL + GAP / 2) * 1.02 * k, CELL * 0.53 * k)
-			.fill({ color: ROLL.poolColor, alpha: 0.08 });
-	}
+	// under a rolling rabbit: a soft warm dusk over its cells (1 shared textured quad instead of
+	// 24 overlapping ellipses), and a shadow on the bed that thins as the rabbit leaves it
+	const poolBaseW = (CELL + GAP / 2) * 2.04;
+	const poolBaseH = CELL * 1.06;
+	const pool = new PIXI.Sprite(poolTexture());
+	pool.anchor.set(0.5);
+	pool.tint = ROLL.poolColor;
 	pool.visible = false;
 	root.addChild(pool);
-	const shade = new PIXI.Graphics().ellipse(0, 0, 100, 13).fill(PALETTE.outline);
+	const shade = new PIXI.Graphics(shadeContext());
 	shade.visible = false;
 	root.addChild(shade);
 	const sheet = new PIXI.Sprite();
@@ -248,7 +279,11 @@
 			shade.alpha = ROLL.shade * Math.min(1, rollOver * 4) * (1 - 0.35 * rollHop);
 			// the dusk covers the strip the rabbit turns on, a little past its cells' height
 			pool.visible = true;
-			pool.scale.set(large * (strip / (2 * CELL + GAP)));
+			const poolScale = large * (strip / (2 * CELL + GAP));
+			pool.scale.set(
+				(poolBaseW * poolScale) / pool.texture.width,
+				(poolBaseH * poolScale) / pool.texture.height,
+			);
 			pool.position.y = -CELL * 0.42 * large;
 			pool.alpha = ROLL.pool * Math.min(1, rollOver * 2.5);
 			sheet.position.x = 0;

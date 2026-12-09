@@ -76,7 +76,7 @@
 </script>
 
 <!-- up to 3× so the art stays sharp on a 3× phone; 2× where the device cannot keep up (game/quality.ts) -->
-<App maxResolution={MAX_RENDER_RESOLUTION}>
+<App maxResolution={MAX_RENDER_RESOLUTION} sharedTicker>
 	<EnableSound />
 	<EnableHotkey />
 	<EnableGameActor />

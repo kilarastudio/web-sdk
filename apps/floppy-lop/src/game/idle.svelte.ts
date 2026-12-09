@@ -51,8 +51,9 @@ const NAP_AFTER_MS = 9000;
 const IDLE_MS: Record<string, number> = { H1: 600, H2: 400, H3: 300, H4: 600 };
 
 // the wave now crossing the board: when it reached the left edge, how strong it is (no two are
-// quite alike), and when a spin cut it short. `now` ticks only while one is crossing.
-const wave = $state({ start: -Infinity, strength: 1, cut: Infinity, now: 0 });
+// quite alike), and when a spin cut it short. Plain object read imperatively by Board's ticker loop
+// so idle breathing never triggers 60fps Svelte signal updates.
+const wave = { start: -Infinity, strength: 1, cut: Infinity };
 // the breath: since when the board has rested (0: it does not), and when a spin ended it
 const breath = { from: 0, cut: -Infinity, was: 0 };
 
@@ -72,11 +73,7 @@ const crossing = (now = performance.now()) => now < wave.start + WAVE_MS && now 
 
 const breathing = (now = performance.now()) => breath.from > 0 || now < breath.cut + CUT_MS;
 
-let frame = 0;
-const tick = (now: number) => {
-	wave.now = now;
-	frame = crossing(now) || breathing(now) ? requestAnimationFrame(tick) : 0;
-};
+export const isIdleAnimating = (now: number) => crossing(now) || breathing(now);
 
 const blow = () => {
 	if (prefersReducedMotion.current || !atRest() || crossing()) return;
@@ -87,7 +84,6 @@ const blow = () => {
 	sfxBreeze(wave.strength);
 	// a high that was stirring finishes on its still picture before the wind gets to it
 	clearStirs();
-	if (!frame) frame = requestAnimationFrame(tick);
 };
 
 // The breath in a cell now, as a share of the symbol's size: how much of it there is (coming in
@@ -106,24 +102,39 @@ export const breathAt = (now: number, reel: number, row: number, name: string) =
 // What the breeze does to the symbol in a cell now: its lean (radians, about its foot) and its
 // swell (1: its own size). One curve from rest to rest, quicker in than out; the swell comes a
 // beat after the lean. A wave a spin cut short dies away at once but not in one frame.
-export const breezePose = (reel: number, row: number, name: string) => {
+// Writes into `out` when provided to avoid per-frame object allocations in hot ticker loops.
+const REST = { lean: 0, swell: 1 };
+export const breezePoseAt = (
+	now: number,
+	reel: number,
+	row: number,
+	name: string,
+	out?: { lean: number; swell: number },
+) => {
+	const target = out ?? { lean: 0, swell: 1 };
 	const give = GIVE[name[0]];
-	const now = wave.now;
-	if (!give) return REST;
+	if (!give) {
+		target.lean = 0;
+		target.swell = 1;
+		return out ? target : REST;
+	}
 	const breathe = breathAt(now, reel, row, name);
-	if (now >= wave.start + WAVE_MS || now >= wave.cut + CUT_MS)
-		return breathe ? { lean: 0, swell: 1 + breathe } : REST;
+	if (now >= wave.start + WAVE_MS || now >= wave.cut + CUT_MS) {
+		target.lean = 0;
+		target.swell = 1 + breathe;
+		return out ? target : breathe ? target : REST;
+	}
 	const at = (lag: number) => {
 		const t = (now - wave.start - reel * WAVE.column - row * WAVE.row - lag) / WAVE.length;
 		return t <= 0 || t >= 1 ? 0 : Math.sin(Math.PI * t ** 0.65) ** 2;
 	};
 	const left = wave.strength * Math.min(1, Math.max(0, 1 - (now - wave.cut) / CUT_MS));
-	return {
-		lean: ((give.lean * Math.PI) / 180) * at(0) * left,
-		swell: 1 + give.swell * at(140) * left + breathe,
-	};
+	target.lean = ((give.lean * Math.PI) / 180) * at(0) * left;
+	target.swell = 1 + give.swell * at(140) * left + breathe;
+	return target;
 };
-const REST = { lean: 0, swell: 1 };
+export const breezePose = (reel: number, row: number, name: string) =>
+	breezePoseAt(performance.now(), reel, row, name);
 
 const candidates = () => {
 	const list: { reel: number; row: number; name: string }[] = [];
@@ -208,7 +219,6 @@ export const startIdle = () => {
 		restedFrom ||= now;
 		if (!breath.from && !prefersReducedMotion.current) {
 			breath.from = now;
-			if (!frame) frame = requestAnimationFrame(tick);
 		}
 		if (napped || prefersReducedMotion.current || now - restedFrom < NAP_AFTER_MS) return;
 		napped = true;

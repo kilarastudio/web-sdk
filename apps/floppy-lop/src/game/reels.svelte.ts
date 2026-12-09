@@ -3,7 +3,7 @@ import _ from 'lodash';
 import { stateBet, stateBetDerived } from 'state-shared';
 
 import { stateGame } from './stateGame.svelte';
-import { flourish } from './motion';
+import { flourish, onFrame } from './motion';
 
 import type { RawSymbol } from './types';
 import { clearPillowMarks, pillowLanded, rabbitLanded, setLane } from './marks.svelte';
@@ -145,31 +145,22 @@ export const clearBoard = () => {
 			symbol.name === 'W' || symbol.name === 'S' ? streamSymbol() : { name: symbol.name },
 		);
 		reelView.board[reelIndex] = column.board;
-		moving[reelIndex] = true;
 	});
 	clearPillowMarks();
-	publish(performance.now());
 };
-
-// the time the reels were last drawn at: what reads it is drawn again every frame they move
-let clock = $state(0);
-
-// what the board draws, a list per column; a column that has not moved keeps its list
-let items = $state.raw<ReelItem[][]>([]);
-export const reelItems = () => items;
 
 // a symbol is drawn while any of it may be inside the board (the board's mask cuts it)
 const SHOWN = { top: -CELL * 1.2, bottom: BOARD_SIZES.height + FRAME.inner };
 
 // how high a lifted symbol stands now: it rises from rest with its column, then bobs, each cell
 // starting a little after its neighbour, so a wave runs over the waiting board
-const liftOf = (column: Column, now: number, row = 0) => {
+const liftOf = (reelIndex: number, column: Column, now: number, row = 0) => {
 	const lifted = column.lifted;
 	if (!lifted || !flourish()) return 0;
 	const t = now - lifted.start;
 	if (t <= 0) return 0;
 	if (t < lifted.length) return lifted.by * (0.5 - 0.5 * Math.cos((Math.PI * t) / lifted.length));
-	const late = columns.indexOf(column) * DROP.bob.wave.col + row * DROP.bob.wave.row;
+	const late = reelIndex * DROP.bob.wave.col + row * DROP.bob.wave.row;
 	const bob = Math.max(0, (t - lifted.length) / DROP.bob.period - late);
 	return lifted.by + DROP.bob.by * (0.5 - 0.5 * Math.cos(Math.PI * 2 * bob));
 };
@@ -181,19 +172,30 @@ const wayOf = (fall: Fall, now: number) =>
 	Math.min(1, fallen(fall.law, now - fall.start) / DROP.distance);
 // An old symbol turns and drifts more the further it has fallen; a new one comes in turned and
 // off its line and is straight and in line as it touches its pad, then rocks once as it sinks.
+const looseScratch = { dx: 0, rot: 0 };
 const looseOf = (fall: Fall, now: number, arriving: boolean) => {
 	const much = flourish();
-	if (!much) return { dx: 0, rot: 0 };
+	if (!much) {
+		looseScratch.dx = 0;
+		looseScratch.rot = 0;
+		return looseScratch;
+	}
 	if (!arriving) {
 		const way = wayOf(fall, now);
-		return { dx: fall.dx * way * much, rot: fall.tilt * way * much };
+		looseScratch.dx = fall.dx * way * much;
+		looseScratch.rot = fall.tilt * way * much;
+		return looseScratch;
 	}
 	if (now >= fall.contact) {
 		const rock = sink((now - fall.contact) / sinkLength());
-		return { dx: 0, rot: -fall.tilt * DROP.loose.rock * rock * much };
+		looseScratch.dx = 0;
+		looseScratch.rot = -fall.tilt * DROP.loose.rock * rock * much;
+		return looseScratch;
 	}
 	const left = 1 - wayOf(fall, now);
-	return { dx: fall.dx * left * left * much, rot: fall.tilt * left * much };
+	looseScratch.dx = fall.dx * left * left * much;
+	looseScratch.rot = fall.tilt * left * much;
+	return looseScratch;
 };
 
 const leavingY = (fall: Fall, now: number) => fall.from + fallen(fall.law, now - fall.start);
@@ -202,56 +204,52 @@ const arrivingY = (fall: Fall, now: number) =>
 		? cellY(fall.row)
 		: cellY(fall.row) - DROP.distance - fall.from + fallen(fall.law, now - fall.start);
 
-const itemsOf = (column: Column, now: number): ReelItem[] => {
-	const list: ReelItem[] = [];
+// Zero-allocation imperative visitor for Board's pooled symbol sprites:
+// slots 0..ROWS-1 are resting/lifted/arriving (k = row), slots ROWS..2*ROWS-1 are leaving (k = row - 10).
+export const forEachReelItem = (
+	reelIndex: number,
+	now: number,
+	visit: (
+		slot: number,
+		k: number,
+		y: number,
+		dx: number,
+		rot: number,
+		symbol: RawSymbol,
+	) => void,
+) => {
+	const column = columns[reelIndex];
+	if (!column.lifted && !column.leaving.length && !column.arriving.length) {
+		for (let row = 0; row < ROWS; row++) {
+			visit(row, row, cellY(row), 0, 0, column.board[row + 1]);
+		}
+		return;
+	}
 	for (let row = 0; row < ROWS; row++) {
 		const leaving = column.leaving[row];
 		const arriving = column.arriving[row];
 		if (leaving && now >= leaving.start) {
 			const y = leavingY(leaving, now);
-			if (y < SHOWN.bottom)
-				list.push({ k: row - 10, y, symbol: leaving.symbol, ...looseOf(leaving, now, false) });
+			if (y < SHOWN.bottom) {
+				const l = looseOf(leaving, now, false);
+				visit(ROWS + row, row - 10, y, l.dx, l.rot, leaving.symbol);
+			}
 		} else if (!column.gone[row] && (leaving || !(arriving && now >= arriving.start))) {
-			// an old symbol still in its cell, lifted
-			list.push({
-				k: row,
-				y: cellY(row) - liftOf(column, now, row),
-				symbol: column.board[row + 1],
-				dx: 0,
-				rot: 0,
-			});
+			visit(row, row, cellY(row) - liftOf(reelIndex, column, now, row), 0, 0, column.board[row + 1]);
 		}
 		if (arriving && now >= arriving.start) {
 			const y = arrivingY(arriving, now);
-			if (y > SHOWN.top)
-				list.push({ k: row, y, symbol: arriving.symbol, ...looseOf(arriving, now, true) });
+			if (y > SHOWN.top) {
+				const l = looseOf(arriving, now, true);
+				visit(row, row, y, l.dx, l.rot, arriving.symbol);
+			}
 		}
 	}
-	return list;
 };
 
-const restItems = (column: Column): ReelItem[] =>
-	_.range(ROWS).map((row) => ({
-		k: row,
-		y: cellY(row),
-		symbol: column.board[row + 1],
-		dx: 0,
-		rot: 0,
-	}));
-
-// which columns are drawn again this frame
-const moving = _.range(REELS).map(() => true);
-const publish = (now: number) => {
-	const next = columns.map((column, index) =>
-		moving[index] || !items[index]
-			? column.lifted || column.leaving.length || column.arriving.length
-				? itemsOf(column, now)
-				: restItems(column)
-			: items[index],
-	);
-	items = next;
-};
-publish(0);
+export const isReelsAnimating = () =>
+	Boolean(stopTick) ||
+	columns.some((c) => Boolean(c.lifted || c.leaving.length || c.arriving.length));
 
 // The sink into the pad (user, 2026-12-04: Floppy Lop's symbols may give like soft things; the
 // solid-symbol rule is Pratala's): flatter and wider about its foot, deepest soon after it lands,
@@ -277,20 +275,32 @@ const GIVE: Record<string, number> = {
 	L4: 0.19,
 };
 
-const REST = { sx: 1, sy: 1 };
 // The shape of the symbol drawn with key `k` in a column now: its width and height as shares of
 // its own. Only soft symbols stretch and sink; the pillow and the rabbit keep their shape.
-export const landPose = (reelIndex: number, k: number, name: string) => {
-	const now = clock;
+export const landPoseAt = (
+	now: number,
+	reelIndex: number,
+	k: number,
+	name: string,
+	out: { sx: number; sy: number },
+) => {
 	const kind = GIVE[name];
-	if (!kind || !flourish()) return REST;
+	if (!kind || !flourish()) {
+		out.sx = 1;
+		out.sy = 1;
+		return out;
+	}
 	const column = columns[reelIndex];
 	const give = kind * ((k >= 0 && column.arriving[k]?.give) || 1);
 	let stretch: number;
 	let depth = 0;
 	if (k < 0) {
 		const fall = column.leaving[k + 10];
-		if (!fall) return REST;
+		if (!fall) {
+			out.sx = 1;
+			out.sy = 1;
+			return out;
+		}
 		stretch =
 			DROP.lifted +
 			(DROP.stretch - DROP.lifted) * (speedOf(fall.law, now - fall.start) / fall.law.vt);
@@ -308,12 +318,15 @@ export const landPose = (reelIndex: number, k: number, name: string) => {
 		} else if (column.lifted) {
 			const t = now - column.lifted.start;
 			stretch = DROP.lifted * Math.min(1, Math.max(0, t / column.lifted.length));
-		} else return REST;
+		} else {
+			out.sx = 1;
+			out.sy = 1;
+			return out;
+		}
 	}
-	return {
-		sx: (1 - stretch * 0.4) * (1 + give * 0.5 * depth),
-		sy: (1 + stretch) * (1 - give * depth),
-	};
+	out.sx = (1 - stretch * 0.4) * (1 + give * 0.5 * depth);
+	out.sy = (1 + stretch) * (1 - give * depth);
+	return out;
 };
 
 // Things that end later (a pillow's thump, the pillows' breath easing out, a column coming back
@@ -441,7 +454,6 @@ const settle = (reelIndex: number) => {
 	column.landed = undefined;
 	column.done = undefined;
 	reelView.dropping[reelIndex] = false;
-	moving[reelIndex] = true;
 	const resolve = column.resolve;
 	column.resolve = undefined;
 	resolve?.();
@@ -502,14 +514,11 @@ const moveRiders = (now: number) => {
 	reelView.clearing = riders.some((rider) => rider.loose);
 };
 
-let frame = 0;
-const tick = () => {
-	frame = 0;
-	const now = performance.now();
+let stopTick: (() => void) | undefined;
+const tick = (now: number) => {
 	let busy = false;
 	columns.forEach((column, reelIndex) => {
 		const active = Boolean(column.lifted || column.leaving.length || column.arriving.length);
-		moving[reelIndex] = active || moving[reelIndex];
 		if (!active) return;
 		busy = true;
 		if (
@@ -544,15 +553,13 @@ const tick = () => {
 		for (const deadline of due) deadline.run();
 	}
 	moveRiders(now);
-	clock = now;
-	publish(now);
-	columns.forEach((column, reelIndex) => {
-		moving[reelIndex] = Boolean(column.lifted || column.leaving.length || column.arriving.length);
-	});
-	if (busy || deadlines.length || riders.length) frame = requestAnimationFrame(tick);
+	if (!busy && !deadlines.length && !riders.length && stopTick) {
+		stopTick();
+		stopTick = undefined;
+	}
 };
 const loop = () => {
-	if (!frame) frame = requestAnimationFrame(tick);
+	stopTick ??= onFrame(tick);
 };
 
 // A column still on its way from the last round ends at once, without a sound.
@@ -599,7 +606,6 @@ export const startSpin = () => {
 		column.heard = false;
 		column.felt = true;
 		reelView.spinning[reelIndex] = true;
-		moving[reelIndex] = true;
 	});
 	reelView.vacant = {};
 	pillowsLanded = 0;
@@ -641,7 +647,7 @@ const planOut = (
 			start: Math.max(start, begin),
 			law: { g: law.g, vt: law.vt * (1 + either() * loose.speed) },
 			contact: Infinity,
-			from: cellY(index) - liftOf(column, begin, index),
+			from: cellY(index) - liftOf(reelIndex, column, begin, index),
 			tilt: either() * loose.tumble,
 			dx: either() * loose.drift,
 			give: 1,
@@ -788,7 +794,7 @@ export const slamSpin = () => {
 			if (!fall || now >= fall.start) return;
 			const begin = Math.min(fall.start, now + (ROWS - 1 - index) * out.row);
 			fall.start = begin;
-			fall.from = cellY(index) - liftOf(column, begin, index);
+			fall.from = cellY(index) - liftOf(reelIndex, column, begin, index);
 		});
 		fallenBefore[reelIndex] -= DROP.distance;
 		before = planIn(reelIndex, column.next, {
@@ -804,8 +810,10 @@ export const slamSpin = () => {
 // A board set at once: a resumed round, or the request failed and the old board comes back.
 export const settleReels = (board?: RawSymbol[][]) => {
 	sfxStop('sfx_anticipation');
-	if (frame) cancelAnimationFrame(frame);
-	frame = 0;
+	if (stopTick) {
+		stopTick();
+		stopTick = undefined;
+	}
 	// what was to end later ends now (a pillow's thump would otherwise stay)
 	const due = deadlines;
 	deadlines = [];
@@ -827,13 +835,10 @@ export const settleReels = (board?: RawSymbol[][]) => {
 		reelView.dropping[reelIndex] = false;
 		reelView.anticipating[reelIndex] = false;
 		setLane(reelIndex, false);
-		moving[reelIndex] = true;
 	});
 	reelView.vacant = {};
 	endRiders();
 	clearWaits();
-	clock = performance.now();
-	publish(clock);
 };
 
 // The request failed: the old board drops back in.

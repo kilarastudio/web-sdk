@@ -1,4 +1,4 @@
-import { stateI18nDerived } from 'state-shared';
+import { stateI18n, stateI18nDerived } from 'state-shared';
 
 import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 import { stateBet } from 'state-shared';
@@ -54,6 +54,9 @@ export const bookEventAmountToCurrencyString = (bookEventAmount: number) => {
 	return numberToWinCurrencyString(normalisedAmount);
 };
 
+let lastCountUpKey = '';
+let lastCountUpText = '';
+
 // A win amount on its way up to its target, for a count-up: whole display units (cents) while
 // it climbs, rounded down so it never shows more than the win, and the exact win, sub-cent
 // digits included, once it has arrived.
@@ -64,11 +67,16 @@ export const bookEventAmountToCountUpCurrencyString = (
 	if (bookEventAmount === targetBookEventAmount)
 		return bookEventAmountToCurrencyString(bookEventAmount);
 
-	const decimals = CURRENCY_META[stateBet.currency]?.decimals ?? 2;
+	const currency = stateBet.currency;
+	const decimals = CURRENCY_META[currency]?.decimals ?? 2;
 	const unit = 10 ** decimals;
 	const normalisedAmount = bookEventAmountToNormalisedAmount(bookEventAmount);
-
-	return numberToCurrencyString(Math.floor(normalisedAmount * unit + 1e-6) / unit);
+	const snapped = Math.floor(normalisedAmount * unit + 1e-6);
+	const key = `${stateI18n.i18n.locale}|${currency}|${snapped}`;
+	if (key === lastCountUpKey) return lastCountUpText;
+	lastCountUpKey = key;
+	lastCountUpText = numberToCurrencyString(snapped / unit);
+	return lastCountUpText;
 };
 
 // The studio's count-up curve: a win amount races up and slows into its final value, so the

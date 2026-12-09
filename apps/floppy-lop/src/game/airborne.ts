@@ -251,3 +251,15 @@ export const sail = (sprite: PIXI.Sprite, life: number, phase: number, scale: nu
 // fades a particle in at the start of its life and out at its end
 export const lifeAlpha = (life: number, fadeIn = 0.08, fadeOut = 0.3) =>
 	Math.max(0, Math.min(1, life / fadeIn, (1 - life) / fadeOut));
+
+// Pre-paints every shared airborne texture during loading so the first win never stalls to paint
+// radial gradients or upload them to the GPU.
+export const warmAirSources = (): PIXI.TextureSource[] => {
+	seedTexture();
+	haloTexture();
+	leafTexture('green');
+	leafTexture('gold');
+	shaftTexture();
+	shadeTexture();
+	return [...new Set([...textures.values()].map((texture) => texture.source))];
+};

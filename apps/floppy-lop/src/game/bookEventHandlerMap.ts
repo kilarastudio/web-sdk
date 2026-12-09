@@ -32,6 +32,7 @@ import {
 	toMidday,
 } from './world.svelte';
 import { BIG_WIN_TIMES, RABBITS_BY_PILLOWS, REELS } from './constants';
+import { preloadFlopTimeMusic } from './music.svelte';
 import { sfx } from './sfx';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Cell, Position } from './types';
@@ -266,6 +267,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		);
 		eventEmitter.broadcast({ type: 'freeSpinIntroShow' });
 		// the base game's music makes way for Flop Time's tune
+		preloadFlopTimeMusic();
 		eventEmitter.broadcast({ type: 'soundStop', name: 'bgm_main' });
 		sfx('jng_flop_time');
 		await eventEmitter.broadcastAsync({

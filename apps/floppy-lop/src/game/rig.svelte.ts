@@ -2,6 +2,7 @@ import * as PIXI from 'pixi.js';
 import { rigbyPixi } from '@rigby2d/pixi-js';
 
 import { assetUrl } from './art.svelte';
+import { loadCompressedTexture } from './ktx';
 
 // The game's animations. Motion inside one pose is a skeleton rig (Rigby2D, tools/rigby): one rig
 // per reel symbol, with its win motion, and two for the rabbit (sitting, lying). The change from
@@ -97,7 +98,7 @@ export const rollSheet = () => sheets.roll;
 const loadSheet = async (name: string) => {
 	try {
 		const meta = await (await fetch(assetUrl(`assets/sheet/${name}.json`))).json();
-		const atlas: PIXI.Texture = await PIXI.Assets.load(assetUrl(`assets/sheet/${name}.webp`));
+		const atlas: PIXI.Texture = await loadCompressedTexture(`assets/sheet/${name}`);
 		const textures = Array.from(
 			{ length: meta.frames },
 			(_, index) =>
@@ -147,3 +148,16 @@ export const sheetAt = (sheet: Sheet, share: number) => {
 };
 export const sheetFrame = (sheet: Sheet, share: number) =>
 	Math.min(sheet.textures.length - 1, Math.round(sheetAt(sheet, share)));
+
+// Every texture source held by the loaded rigs and sprite sheets (for GPU pre-upload during
+// loading, so the 3600×2560 flop/roll atlases never stall mid-animation on first use).
+export const rigSources = (): PIXI.TextureSource[] => {
+	const seen = new Set<PIXI.TextureSource>();
+	for (const rig of Object.values(data)) {
+		for (const texture of rig.pages.values()) seen.add(texture.source);
+	}
+	for (const sheet of Object.values(sheets)) {
+		if (sheet?.textures[0]) seen.add(sheet.textures[0].source);
+	}
+	return [...seen];
+};

@@ -256,8 +256,8 @@
 				cell(cells[1], CELL + GAP, mixColor(PALETTE.base.cells[1], PALETTE.base.wild, cover), SEAM);
 				drawnCover = cover;
 			}
-			if (sit) sit.visible = !flopping && !lying;
-			if (lie) lie.visible = lying;
+			if (sit) sit.visible = sit.autoUpdate = !flopping && !lying;
+			if (lie) lie.visible = lie.autoUpdate = lying;
 			sheet.visible = flopping;
 			if (flopping) {
 				const frame = Math.min(frames - 1, Math.floor(((at - SIT) / 1000) * flop.fps));
@@ -313,6 +313,7 @@
 				// it comes down from above (unless motion is reduced) and lands; out of sight before
 				const fall = clamp01((at - start) / FALL);
 				rig.alpha = at >= start ? 1 : 0;
+				rig.autoUpdate = at >= start;
 				rig.pivot.y = ((1 - quadIn(fall)) * 60 * flourish()) / scale;
 				if (fall >= 1 && landed[index] !== loop) {
 					landed[index] = loop;

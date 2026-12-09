@@ -10,7 +10,7 @@
 	import { fluffGraphic } from '../game/feather';
 	import { airScale, airSprite, flutter, lifeAlpha, sail } from '../game/airborne';
 	import { GAME_FONT, TITLE_FONT, supportsGameFont, supportsTitleFont } from '../game/gameFont';
-	import { clamp01, cubicOut, flourish, mixColor, quadIn, sineInOut } from '../game/motion';
+	import { clamp01, cubicOut, flourish, mixColor, onFrame, quadIn, sineInOut } from '../game/motion';
 	import { pressSlot } from '../game/pressSlot';
 	import {
 		createRig,
@@ -136,6 +136,14 @@
 		9: { strength: 0.42, tint: 0xffa66b },
 		10: { strength: 0.7, tint: 0xffdc7a },
 	};
+	const HALO_STRENGTH: Record<number, number> = {
+		0: HALO[0].strength,
+		6: HALO[6].strength,
+		7: HALO[7].strength,
+		8: HALO[8].strength,
+		9: HALO[9].strength,
+		10: HALO[10].strength,
+	};
 	// The rabbit, in the lying rig's units (the scene draws that rig at the column's scale). The
 	// board shows the lying rabbit RABBIT_GROW.flop times as large as the sitting one, and both
 	// sheets show a strip of two cells with the lying rabbit in its middle; the sitting rabbit of
@@ -217,7 +225,8 @@
 	addLayer(root);
 	const halo = glow.addChild(airSprite('halo'));
 
-	// a line of the game's letters, with the UI font standing in where they lack a character
+	// a line of the game's letters, with lazy UI-font fallback and cached bounds so reading
+	// width()/height() every frame never triggers Pixi getLocalBounds()
 	const label = (
 		font: string,
 		size: number,
@@ -225,21 +234,13 @@
 		supports: (text: unknown) => boolean,
 	) => {
 		const drawn = new PIXI.BitmapText({ text: '', style: { fontFamily: font, fontSize: size } });
-		const plain = new PIXI.Text({
-			text: '',
-			style: {
-				fontFamily: FONT,
-				fontSize: size * 0.92,
-				fontWeight: '800',
-				fill,
-				stroke: { color: PALETTE.outline, width: size * 0.11, join: 'round' },
-			},
-		});
+		let plain: PIXI.Text | undefined;
 		const view = new PIXI.Container();
 		drawn.anchor.set(0.5);
-		plain.anchor.set(0.5);
-		view.addChild(drawn, plain);
+		view.addChild(drawn);
 		let shown = '';
+		let w = 1;
+		let h = 1;
 		return {
 			view,
 			get text() {
@@ -250,18 +251,37 @@
 				shown = text;
 				const game = supports(text);
 				drawn.visible = game;
-				plain.visible = !game;
-				(game ? drawn : plain).text = text;
+				if (game) {
+					if (plain) plain.visible = false;
+					drawn.text = text;
+					w = Math.max(1, drawn.width);
+					h = Math.max(1, drawn.height);
+				} else {
+					if (!plain) {
+						plain = new PIXI.Text({
+							text: '',
+							style: {
+								fontFamily: FONT,
+								fontSize: size * 0.92,
+								fontWeight: '800',
+								fill,
+								stroke: { color: PALETTE.outline, width: size * 0.11, join: 'round' },
+							},
+						});
+						plain.anchor.set(0.5);
+						view.addChild(plain);
+					}
+					plain.visible = true;
+					plain.text = text;
+					w = Math.max(1, plain.width);
+					h = Math.max(1, plain.height);
+				}
 			},
 			// the scale at which the line fits the bed
-			fit: () =>
-				Math.min(
-					1,
-					(BED.halfWidth * 2 - 190) / Math.max(1, drawn.visible ? drawn.width : plain.width),
-				),
+			fit: () => Math.min(1, (BED.halfWidth * 2 - 190) / w),
 			// the line's width and height at scale 1
-			width: () => Math.max(1, drawn.visible ? drawn.width : plain.width),
-			height: () => Math.max(1, drawn.visible ? drawn.height : plain.height),
+			width: () => w,
+			height: () => h,
 		};
 	};
 	const fallen = label(TITLE_FONT, SIZE.title, 0xfff1d6, supportsTitleFont);
@@ -837,11 +857,7 @@
 		banner.view.alpha = isTotal ? clamp01((since(born) - RISE_MS * 0.8) / 160) * fading : 0;
 
 		// the light behind the column: it grows with the levels, amber at MEGA, moonlight at EPIC
-		const glowing = byLevel(
-			Object.fromEntries(Object.entries(HALO).map(([step, value]) => [step, value.strength])),
-			since,
-			lively,
-		);
+		const glowing = byLevel(HALO_STRENGTH, since, lively);
 		halo.visible = true;
 		halo.position.set(
 			layout.centre.x,
@@ -1099,7 +1115,8 @@
 		// feature's total under BIG still gets the opening burst)
 		const textY = heading.text ? (titleY + amountY) / 2 : amountY;
 		const opening = reached[BIG] ?? (isTotal ? born + RISE_MS * 0.7 : Infinity);
-		const struck = Math.max(opening, landed, ...thumps.map((thump) => thump.at));
+		let struck = Math.max(opening, landed);
+		for (let i = 0; i < thumps.length; i++) if (thumps[i].at > struck) struck = thumps[i].at;
 		for (const item of burst) {
 			const life = (since(struck) - item.late) / 1400;
 			if (!lively || !(life > 0 && life < 1)) {
@@ -1196,15 +1213,12 @@
 	};
 
 	onMount(() => {
-		let request = 0;
-		const tick = (now: number) => {
-			frame(now);
-			request = requestAnimationFrame(tick);
-		};
 		frame(performance.now());
-		request = requestAnimationFrame(tick);
+		const stopFrame = onFrame((now) => {
+			if (!root.destroyed) frame(now);
+		});
 		return () => {
-			cancelAnimationFrame(request);
+			stopFrame();
 			if (skied) void toMidday(700);
 			restore();
 		};

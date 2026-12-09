@@ -61,6 +61,23 @@ const alive = new Set<{ view: PIXI.Container; puffs: Puff[] }>();
 let ticking = false;
 // every puff of every tuft on screen drifts and swells a little, each in its own time
 const stir = () => {
+	if (alive.size === 0) {
+		ticking = false;
+		PIXI.Ticker.shared.remove(stir);
+		return;
+	}
+	let anyVisible = false;
+	for (const tuft of alive) {
+		if (tuft.view.destroyed) {
+			alive.delete(tuft);
+			continue;
+		}
+		if (tuft.view.visible) {
+			anyVisible = true;
+			break;
+		}
+	}
+	if (!anyVisible) return;
 	const t = performance.now() / 1000;
 	for (const tuft of alive) {
 		if (tuft.view.destroyed) {

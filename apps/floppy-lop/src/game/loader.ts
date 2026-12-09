@@ -20,9 +20,8 @@ const NAVY = '#1f2a44';
 const PATCH = '#fbf5e1';
 const SEAM = '#86b673';
 
-// the title's picture (static/assets/svg/ui/title.svg: the logo without the rabbit as WebP, built by
-// output/floppy-lop/logo/export_game.py) and its width over height
-export const TITLE = { path: 'svg/ui/title.svg', ratio: 550 / 329.5 };
+// the title's picture (static/assets/art/ui/title.webp) and its width over height
+export const TITLE = { path: 'art/ui/title.webp', ratio: 550 / 329.5 };
 const BG_WIDE = 'bg/loader-wide.webp';
 const BG_TALL = 'bg/loader-tall.webp';
 
