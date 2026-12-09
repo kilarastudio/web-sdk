@@ -57,6 +57,14 @@ export const stateGame = $state({
 	// the rabbits on the board: in the base game until the next spin, in Flop Time asleep until
 	// the feature ends
 	rabbits: [] as Rabbit[],
+	// Fluffle, shown: a gold x2 on its way from the rabbit that has just come to a sleeper whose
+	// number it doubles (board units; `progress` 0 to 1)
+	doubles: [] as {
+		id: number;
+		from: { x: number; y: number };
+		to: { x: number; y: number };
+		progress: number;
+	}[],
 	// the cells under a rabbit, wild: the wild cell tone (a blanket in Flop Time), by cellKey,
 	// each with its opacity as it comes and goes. The tone is opaque: it covers the reel symbol
 	// there, and in Flop Time the reels spin on under the blanket.
@@ -79,6 +87,9 @@ export const stateGame = $state({
 		// the winning lines, each as its cells from the left: a thread is sewn along each
 		lines: [] as Cell[][],
 		alpha: 0,
+		// how much of the ribbons along the lines is left: all while the win is shown, none once it
+		// is over (the gold piping round the winning pads stays until the next spin)
+		thread: 1,
 		pulse: 0,
 		pop: false,
 		// what the pillows of a `pop` play: `trigger` (Flop Time starts) or `win` (more free spins)
@@ -88,6 +99,9 @@ export const stateGame = $state({
 		delays: {} as Record<string, number>,
 		span: 900,
 		dim: 0,
+		// a win under the bet: it is marked and acknowledged, not celebrated (a smaller jump, the
+		// rest of the board hardly dimmed)
+		small: false,
 	},
 	// pillows whose rigs play their thump as their reel stops, in place of their still pictures;
 	// `n` counts the landings

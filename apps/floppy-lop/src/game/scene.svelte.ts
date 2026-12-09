@@ -77,6 +77,12 @@ export const loadScene = async (onprogress?: (share: number) => void) => {
 		...Array.from({ length: layout.clouds }, (_, index) => `cloud-${index}`),
 		// the board's bed frame is painted with the meadow and loads with it
 		'frame',
+		// what flies at a big win and falls down an awaited column, the big win's title ribbon and
+		// the awaited column's cloth (output/floppy-lop/art/bigwin/export.py)
+		...Array.from({ length: 4 }, (_, index) => `feather-${index}`),
+		'pillow',
+		'ribbon',
+		'lane',
 	];
 	const loaded: Record<string, PIXI.Texture> = {};
 	let done = 0;

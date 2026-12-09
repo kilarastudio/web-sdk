@@ -9,8 +9,10 @@ the prompts, takes and build scripts are in the workspace's `output/floppy-lop/a
 - **Vibe:** a lazy, sleepy, breezy meadow ("mengantuk", "sepoi-sepoi"). Soft, woolly, warm.
   Midday in the base game, late afternoon (nap time) in Flop Time.
 - **Instruments:** plucked and touched only, gone after the touch: ukulele, nylon guitar,
-  kalimba, marimba, felt piano, glockenspiel, music box, harp plucks, pizzicato bass, brushes,
-  shaker, handclaps. **No** held or bowed tones (no violin, pads, swells, whistles), no brass.
+  marimba, felt piano, pizzicato bass, brushes, shaker, handclaps. **No** held or bowed tones (no
+  violin, pads, swells, whistles), no brass. **No bell-like "ting" on effects** (glockenspiel,
+  music box, harp, high kalimba; user, 2026-12-09, see "Sound pass 2026-12-09"); the music and
+  the two jingles still have them.
 - **Foley:** cloth, quilt, pillows, feathers, soft paws. Nothing metal or hard.
 - **Key:** F major; notes for steps come from F major pentatonic (F G A C D), so stacked
   effects always sit with the music.
@@ -170,3 +172,37 @@ screens, the anticipation stages) had no sound of its own. Lead's work while the
   on the intro scene (the jingle and the title carry it; a thump per rabbit 240 ms apart would be a run of knocks);
   nothing for the beams and the shade on their own (light, no motion to touch); no new sound for the column drop
   (it already fits).
+
+## Sound pass 2026-12-09: no "ting"
+
+The user: "aku merasa suara 'ting ting' nya tidak cocok dan jadi mengganggu" (examples named: the
+rabbit's flop, the background's change into Flop Time and back; "di atas hanya contoh"). The cause
+was one class: glockenspiel, music box, harp and kalimba notes at F5 to C7 laid over nearly every
+effect, and a marimba and ukulele played two to six times above the pitch they were recorded at.
+`output/floppy-lop/audio/tools/compose_1209.py` recomposed 27 effects from the same ElevenLabs
+kit (no new generation); **the "What" column of the Effects table above describes the sounds
+before this pass for the rows named here.**
+
+- **What happens in the world has no note:** `sfx_rabbit_flop` (+ `_fast`, `sfx_bigflop`, its
+  `_fast`): cloth as it goes over, a puff of stuffing, the cotton pat and the quilt's sink at 0.6 s
+  (turbo 0.30 s). `sfx_sunset`: a breeze that comes over the meadow and settles; `sfx_sunrise`: the
+  breeze rises and leaves stir at the end. `sfx_number_pop`: one round pop. `sfx_number_double`:
+  two pops, the second a fourth up. `sfx_sleeper_drop`: pat and sink. `sfx_doze`: one breath out.
+  `sfx_sym_mask` and `sfx_sym_letter`: their small notes are gone, the clicks stay.
+- **Tension and wins keep a pitch, in warm wood and nylon, C5 to A5** (marimba low-passed at
+  3.2 kHz, ukulele at 4.2 kHz, felt piano): `sfx_scatter_stop_1..5` (the thump and one marimba
+  note, a step higher per pillow), `sfx_anticipation` (+ `_2`, `_3`), `sfx_scatter_win`,
+  `sfx_retrigger`, `sfx_win_high`, `sfx_win_rabbit`, `sfx_win_collect`, `sfx_win_medium` (now
+  composed: a strum, four notes up, a strum on top; it was an ElevenLabs take with glockenspiel),
+  `sfx_winlevel_big..epic`, `sfx_winlevel_max`, `sfx_winlevel_end`. `sfx_win_low` was ukulele
+  already and is unchanged.
+- A first try one octave lower (F4 to D5) left 1 to 8% of a sound's energy above 450 Hz: a phone
+  would not have played it. C5 to A5 is the lowest register a phone speaker still plays.
+- **Not changed:** the music and the jingles (`bgm_freespin` and `jng_flop_time` have a music box,
+  `bgm_bigwin` and `jng_flop_time_won` a glockenspiel). The user was asked whether these disturb too.
+- **State:** the user asked for it to be put into the game the same day ("pasang suara barunya di
+  game"). Composed without being heard by the lead; the user judges by ear. The sprite was built
+  on Linux (ffmpeg's AAC): rebuild on the Mac before an upload. The sprite before this pass is in
+  `output/floppy-lop/audio/enc/game-before-1209`, its sources in `wav/before-1209` and
+  `proc-before-1209`; the before/after listening page is `page/v1209` (`./dev.sh
+floppy-lop-sound-page`, port 3097).

@@ -14,7 +14,8 @@ import { winClock } from './winPop';
 // board.
 
 // A win: its cells are ringed in Kilau and the symbols on them play their win motion (their
-// rigs, components/WinRigs.svelte). The rings stay until the next spin. `pop`: the pillows that
+// rigs, components/WinRigs.svelte). The rings stay until the next spin; the ribbons along the
+// lines go when the win's show is over. `pop`: the pillows that
 // start or add free spins. A cell under a rabbit shows the rabbit, not a symbol.
 //
 // The win order (docs/animation-brief.md): all wins of a spin show together, but they start
@@ -31,6 +32,9 @@ export const WIN_MORE_MS = 1100;
 export const WIN_STEP_MS = 90;
 const DIM_IN_MS = 120;
 const DIM_OUT_MS = 200;
+// how far the rest of the board dims for a win under the bet
+const DIM_SMALL = 0.3;
+const THREAD_OUT_MS = 320;
 
 // each winning column's turn, in ms, and the turn after the last column (the rabbits' numbers)
 export const winOrder = (cells: Cell[], pop = false) => {
@@ -58,7 +62,8 @@ export const ringWin = async (
 		more = false,
 		big = [],
 		lines = [],
-	}: { pop?: boolean; more?: boolean; big?: Cell[]; lines?: Cell[][] } = {},
+		small = false,
+	}: { pop?: boolean; more?: boolean; big?: Cell[]; lines?: Cell[][]; small?: boolean } = {},
 ) => {
 	const order = winOrder(cells, pop);
 	const bigKeys = new Set(big.map(cellKey));
@@ -70,8 +75,10 @@ export const ringWin = async (
 	);
 	stateGame.win.span = span;
 	stateGame.win.pop = pop;
+	stateGame.win.small = small;
 	stateGame.win.popAct = more ? 'win' : 'trigger';
 	stateGame.win.alpha = 1;
+	stateGame.win.thread = 1;
 	stateGame.win.acts = cells
 		.filter((cell) => !((stateGame.covers[cellKey(cell)] ?? 0) > 0))
 		.map((cell) => ({
@@ -95,15 +102,22 @@ export const ringWin = async (
 	// the bed feels the win: a nudge for a line, more for a symbol's larger act; the pillows that
 	// start Flop Time strike it as hard as anything does, and a wave runs out from its middle
 	if (pop) hit(more ? 0.6 : 1, BOARD_MIDDLE);
-	else hit(big.length ? 0.4 : 0.22);
-	void dimTo(1, DIM_IN_MS);
+	else hit(big.length ? 0.4 : small ? 0.1 : 0.22);
+	void dimTo(small ? DIM_SMALL : 1, DIM_IN_MS);
 	await animate(span, (progress) => (stateGame.win.pulse = progress));
 	if (run !== stateGame.win.act) return;
 	stateGame.win.pulse = 0;
 	// the round goes on; the later columns finish their acts, then the board brightens again
 	void (async () => {
 		await wait(order.last);
-		if (run !== stateGame.win.act || !stateGame.win.acts.length) return;
+		if (run !== stateGame.win.act) return;
+		// The ribbons go with the win's show; the gold piping round the winning pads stays until
+		// the next spin (the fourth blind review, 2026-12-08: "after the round the gold lines stay
+		// drawn across a board that is no longer dimmed").
+		void animate(THREAD_OUT_MS, (progress) => {
+			if (run === stateGame.win.act) stateGame.win.thread = 1 - progress;
+		});
+		if (!stateGame.win.acts.length) return;
 		stateGame.win.acts = [];
 		void dimTo(0, DIM_OUT_MS);
 	})();

@@ -67,8 +67,10 @@
 	const MAX_SEEDS = 5;
 	// board units a seed keeps from the board's inner edges (about half its own height)
 	const SEED_ROOM = 40;
-	// the soft shade under an amount with no name over it: below the bet, and above it
-	const SHADE = { below: 0.3, above: 0.4 };
+	// the soft shade under an amount with no name over it: below the bet, and above it. It was
+	// 0.3 and 0.4, and a letter in the row behind read as part of the amount ("$1.92K", blind
+	// review 2026-12-08; the user agreed to dim what is behind the amount, no panel)
+	const SHADE = { below: 0.62, above: 0.7 };
 	// the title: where it stands over the amount (font units of 100), when it starts to come in
 	// and how long that takes
 	const TITLE = { y: -122, after: 120, drop: 300 };
@@ -428,9 +430,10 @@
 				Math.min(layout.width * 0.96, canvas.width * 0.94) / wide,
 			);
 			shade.position.set(middle.x, middle.y);
-			shade.width = (wide * 1.3 + 160) * resting;
-			shade.height = 230 * resting;
-			shade.alpha = (size < 100 ? SHADE.below : SHADE.above) * clamp01(age / 120) * (1 - gone);
+			// wide enough to take the symbols beside the amount into the shade with those behind it
+			shade.width = Math.max(wide * 1.35 + 220, 1150) * resting;
+			shade.height = 380 * resting;
+			shade.alpha = (size < 130 ? SHADE.below : SHADE.above) * clamp01(age / 120) * (1 - gone);
 		}
 		const sun = clamp01((landed + 120) / 260) * (1 - clamp01((landed - 650) / 500)) * (1 - gone);
 		for (const beam of beams) {

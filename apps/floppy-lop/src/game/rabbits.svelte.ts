@@ -168,21 +168,50 @@ const swapNumber = async (rabbit: Rabbit, value: number) => {
 	if (rabbit.asleep) play(rabbit, 'start', 'sleep', REACT_MIX);
 	sfx('sfx_number_double');
 	hit(0.45, middleOf(rabbit.cells));
-	await animate(SWAP_MS, (progress) => (rabbit.numberSwap = progress));
+	// the new number swells once as it drops into its place
+	await animate(SWAP_MS, (progress) => {
+		rabbit.numberSwap = progress;
+		rabbit.numberPop = Math.max(0, (progress - 0.45) / 0.55);
+	});
 	rabbit.numberSwap = 0;
+	rabbit.numberPop = 0;
 	rabbit.numberOld = 0;
 };
 
 // Fluffle: the rabbits already on the board take their new numbers, one after another in the
 // order they came, each a beat after the one before
-export const setNumbers = async (numbers: number[]) => {
+// The doubling is shown as coming from the newcomer (blind review 5, 2026-12-08: "the doubling
+// reads as a label swap"; the user, 2026-12-09: "dilanjutkan"): a gold x2 pops up over the rabbit
+// that has just come (`from`: its cells), flies in an arc to each sleeper's number, and the number
+// changes as it lands. With reduced motion the numbers change as before.
+const DOUBLE_MS = 460;
+const DOUBLE_STEP_MS = 90;
+let doubleId = 0;
+const sendDouble = async (from: { x: number; y: number }, rabbit: Rabbit) => {
+	const id = ++doubleId;
+	stateGame.doubles.push({
+		id,
+		from,
+		// a sleeper's number stands over the upper part of its first row
+		to: { x: middleOf(rabbit.cells).x, y: rabbit.cells[0].row * PITCH + CELL * 0.26 },
+		progress: 0,
+	});
+	await animate(DOUBLE_MS, (progress) => {
+		const token = stateGame.doubles.find((double) => double.id === id);
+		if (token) token.progress = progress;
+	});
+	stateGame.doubles = stateGame.doubles.filter((double) => double.id !== id);
+};
+export const setNumbers = async (numbers: number[], from: Cell[] = []) => {
 	const changed = stateGame.rabbits.filter(
 		(rabbit, index) =>
 			index < numbers.length && rabbit.number > 0 && rabbit.number !== numbers[index],
 	);
+	const source = from.length && flourish() ? middleOf(from) : undefined;
 	await Promise.all(
 		changed.map(async (rabbit, order) => {
-			await wait(order * 120);
+			await wait(order * (source ? DOUBLE_STEP_MS : 120));
+			if (source) await sendDouble(source, rabbit);
 			await swapNumber(rabbit, numbers[stateGame.rabbits.indexOf(rabbit)]);
 		}),
 	);
@@ -216,6 +245,9 @@ const smooth = (t: number) => {
 	const x = clamp01(t);
 	return x * x * (3 - 2 * x);
 };
+// the big win scene plays the same two sheets on the same curves (components/BigWinScene.svelte)
+export const FLOP_PLAY = { ms: FLOP_MS, ease: FLOP_EASE };
+export const ROLL_PLAY = { ...ROLL, ms: ROLL_MS, ease: ROLL_EASE, smooth };
 const roll = async (rabbit: Rabbit) => {
 	const sheet = rollSheet();
 	// already rolling, or still falling: that motion goes on

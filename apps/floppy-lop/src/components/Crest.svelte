@@ -232,7 +232,7 @@
 	onMount(() => {
 		const tick = () => {
 			const now = performance.now();
-			const elapsed = now - last;
+			const elapsed = Math.max(0, now - last);
 			last = now;
 			if (!root.visible) {
 				// a rig out of sight is not updated

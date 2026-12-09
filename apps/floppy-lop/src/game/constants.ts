@@ -16,7 +16,7 @@ export const PITCH = CELL + GAP;
 // rails, `depth` the front face that shows below them, `px` the picture's pixels per board unit,
 // `open` where the opening's middle lies in the picture (from its top-left corner, both ways).
 // Rails 42 thick until 2026-12-07; the blind review: "a craft photo frame, not a solid main object".
-export const FRAME = { inner: 10, rail: 58, side: 1210.4, depth: 16, px: 1.25, open: 606.4 };
+export const FRAME = { inner: 10, rail: 58, side: 1210.4, depth: 16, px: 1.25, open: 605.2 };
 // the room the board takes round its cells: to the rails' outer edge
 export const PANEL_PAD = FRAME.inner + FRAME.rail;
 export const BOARD_SIZES = {
@@ -88,8 +88,21 @@ export const INITIAL_BOARD: RawSymbol[][] = INITIAL_NAMES.map((reel) =>
 // a random paying symbol, for the stream that runs through a spinning reel
 export const streamSymbol = (): RawSymbol => ({ name: _.sample(PAYING)! });
 
-// The pillow is drawn a little larger than its cell (style.md: it breaks the cell edge).
-export const SYMBOL_SCALE: Partial<Record<RawSymbol['name'], number>> = { S: 1.08 };
+// How large a symbol is drawn in its cell. The pillow is a little larger than its cell
+// (style.md: it breaks the cell edge), the highs touch its edge and the felt letters, which fill
+// 0.61 of their picture, are scaled up to 0.8 (blind review 2026-12-08: "symbols fill 55 to 65%
+// of their cell"; the user: "setuju semua saran"). A high is still larger than a low.
+export const SYMBOL_SCALE: Partial<Record<RawSymbol['name'], number>> = {
+	S: 1.1,
+	H1: 1.06,
+	H2: 1.06,
+	H3: 1.06,
+	H4: 1.06,
+	L1: 1.3,
+	L2: 1.3,
+	L3: 1.3,
+	L4: 1.3,
+};
 
 // Reel motion (docs/kilara/style-kilara.md, Motion): one curve per column, from rest, gathering
 // speed, a steady run, slowing into place with no bounce. Columns land 200 ms apart; a column

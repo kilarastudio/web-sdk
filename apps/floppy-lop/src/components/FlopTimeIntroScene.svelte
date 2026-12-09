@@ -7,6 +7,7 @@
 	import { getContext } from '../game/context';
 	import { addLayer, destroyTree } from '../game/layer';
 	import { PALETTE, PANEL_SIZES } from '../game/constants';
+	import { sceneTexture } from '../game/scene.svelte';
 	import { fluffGraphic } from '../game/feather';
 	import { airScale, airSprite, flutter, lifeAlpha } from '../game/airborne';
 	import { GAME_FONT, supportsGameFont } from '../game/gameFont';
@@ -32,15 +33,36 @@
 	// blows across the meadow. Everything in the air passes behind the words. One clock read
 	// every frame; turbo runs it faster; reduced motion leaves out the falls, the thumps, the
 	// overshoot and everything in the air (the beams still fade in).
+	// Fuller (2026-12-09, blind review 6: "a title and one small rabbit on an empty meadow"): the
+	// title stands on the big win's cloth ribbon, the count is larger, a sleeper lies as large as
+	// the row allows (one rabbit is the scene's picture, not a cell-sized one) with its head on a
+	// pillow, and feathers puff out from under each one as it lands.
 	type Props = { title: string; freeSpins: number; words: string; rabbits: number };
 	const { title, freeSpins, words, rabbits }: Props = $props();
 
 	// board units, from the panel's middle
 	const ROOM = PANEL_SIZES.width - 90;
-	const PLACE = { title: -330, count: -96, feet: 300 };
-	const SIZE = { title: 150, number: 200, words: 92, gap: 34 };
-	// the lying rabbit's drawing is this wide on its canvas (rig/rabbit_lie)
-	const RABBIT = { drawn: 762, width: 400, gap: 26 };
+	const PLACE = { title: -450, count: -205, feet: 345 };
+	const SIZE = { title: 150, number: 250, words: 108, gap: 38 };
+	// the lying rabbit's drawing is this wide on its canvas (rig/rabbit_lie); a sleeper is built
+	// `width` wide and lies as wide as `most` allows for one, two or three of them
+	// (four and five lie in two rows, `rows` wide at most, one row `lift` above the other: their
+	// own height and a little air); `tall`: a lying rabbit's height against its width
+	const RABBIT = {
+		drawn: 762,
+		width: 400,
+		most: [680, 540, 400],
+		rows: 420,
+		lift: 0.56,
+		tall: 0.45,
+		gap: 26,
+	};
+	// the pillow under a sleeper's head (bg/pillow.webp, 256 px), in the sleeper's own units
+	const PILLOW = { x: 118, y: -64, size: 0.8, turn: 0.12 };
+	// the big win's ribbon (see BigWinScene: its ends, height, band and how far the words keep off)
+	const RIBBON = { left: 188, right: 188, height: 150, band: 105, centre: 53, end: 140, tall: 1.3 };
+	// feathers that puff out from under a sleeper as it lands; board units per pixel of a feather
+	const PUFF = { each: 6, ms: 1300, k: 0.42 };
 	const AT = { title: 120, number: 560, words: 660, rabbits: 980, step: 240, rain: 700 };
 	const RISE_MS = 320;
 	const DROP_MS = 380;
@@ -74,15 +96,28 @@
 	const line = new PIXI.Container();
 	line.addChild(number.view, naming.view);
 	const sleepers = new PIXI.Container();
-	bed.addChild(sleepers, heading.view, line);
+	const ribbonTexture = sceneTexture('ribbon');
+	const ribbon = ribbonTexture
+		? new PIXI.NineSliceSprite({
+				texture: ribbonTexture,
+				leftWidth: RIBBON.left,
+				rightWidth: RIBBON.right,
+				topHeight: 0,
+				bottomHeight: 0,
+			})
+		: undefined;
+	bed.addChild(sleepers);
+	if (ribbon) bed.addChild(ribbon);
+	bed.addChild(heading.view, line);
 	$effect(() => heading.set(title));
 	$effect(() => number.set(String(freeSpins)));
 	$effect(() => naming.set(words));
 
-	// one sleeper: the ground's shade under it, the rabbit, its snore
+	// one sleeper: the ground's shade under it, its pillow, the rabbit, its snore
 	type Sleeper = {
 		box: PIXI.Container;
 		shade: PIXI.Graphics;
+		pillow?: PIXI.Sprite;
 		rig?: Rig;
 		zs: PIXI.Graphics[];
 		landed: number;
@@ -95,6 +130,12 @@
 			const shade = box.addChild(
 				new PIXI.Graphics().ellipse(0, 0, 190, 26).fill({ color: PALETTE.outline, alpha: 0.4 }),
 			);
+			const cloth = sceneTexture('pillow');
+			const pillow = cloth ? box.addChild(new PIXI.Sprite(cloth)) : undefined;
+			if (pillow) {
+				pillow.anchor.set(0.5, 1);
+				pillow.rotation = PILLOW.turn;
+			}
 			const rig = createRig('rabbit_lie');
 			if (rig) {
 				rig.scale.set(RABBIT.width / RABBIT.drawn);
@@ -102,7 +143,7 @@
 				if (rig.hasAnimation('idle')) rig.play('idle', true, 0);
 			}
 			const zs = [0, 1].map(() => box.addChild(snoreGraphic()));
-			return { box, shade, rig, zs, landed: 0 };
+			return { box, shade, pillow, rig, zs, landed: 0 };
 		});
 	};
 	$effect(() => {
@@ -130,6 +171,27 @@
 			phase: random() * Math.PI * 2,
 			turn: (random() - 0.5) * 3,
 			size: 1.4 + random() * 0.8,
+		};
+	});
+	// feathers puff out from under each sleeper as it lands (most: five sleepers)
+	const puffs = Array.from({ length: 5 * PUFF.each }, (_, index) => {
+		const texture = sceneTexture(`feather-${index % 4}`);
+		const view = texture ? new PIXI.Sprite(texture) : fluffGraphic();
+		if (view instanceof PIXI.Sprite) view.anchor.set(0.5);
+		view.visible = false;
+		const side = index % 2 ? 1 : -1;
+		return {
+			view: air.addChild(view),
+			k: texture ? PUFF.k : 1,
+			sleeper: Math.floor(index / PUFF.each),
+			from: side * (0.2 + random() * 0.25),
+			x: side * (0.2 + random() * 0.35),
+			up: 90 + random() * 150,
+			sway: 10 + random() * 16,
+			phase: random() * Math.PI * 2,
+			turn: (random() - 0.5) * 2.4,
+			size: 0.7 + random() * 0.5,
+			late: random() * 90,
 		};
 	});
 	// the gust tears leaves off the tree (on the right) and blows them across the meadow
@@ -211,9 +273,26 @@
 		const u = clamp01(landed / GIVE_MS);
 		const give = lively && u > 0 && u < 1 ? Math.sin(Math.PI * u) * (1 - u) * 0.18 : 0;
 		heading.view.position.set(0, PLACE.title - (1 - (lively ? backOut(drop) : 1)) * 520);
-		const headingScale = heading.fit(ROOM) * (1 + breath + jump * 0.5);
+		// the ribbon's pixels are `perTitle` units at title scale 1 (its band is `tall` times the
+		// words' height); the words and the ribbon's two ends fit the room together
+		const perTitle = (heading.height() * RIBBON.tall) / RIBBON.band;
+		const ribbonWide = heading.width() / perTitle + 2 * RIBBON.end;
+		const across = ribbon ? ribbonWide * perTitle : heading.width();
+		const headingScale = Math.min(1, ROOM / across) * (1 + breath + jump * 0.5);
 		heading.view.scale.set(headingScale * (1 + give), headingScale * (1 - give));
 		heading.view.alpha = clamp01(drop * 5);
+		if (ribbon) {
+			ribbon.width = ribbonWide;
+			ribbon.height = RIBBON.height;
+			ribbon.pivot.set(ribbonWide / 2, RIBBON.centre);
+			ribbon.position.copyFrom(heading.view.position);
+			ribbon.scale.set(
+				perTitle * headingScale * (1 + give * 0.6),
+				perTitle * headingScale * (1 - give * 0.6),
+			);
+			ribbon.alpha = heading.view.alpha;
+			ribbon.visible = heading.text !== '';
+		}
 
 		// the count: the number pops up, the words come in beside it
 		const pop = lively ? clamp01((age - AT.number) / POP_MS) : 1;
@@ -232,17 +311,45 @@
 
 		// the sleepers: in a row, each dropping in after the one before it
 		const count = made.length;
-		const each = Math.min(RABBIT.width, (ROOM - RABBIT.gap * (count - 1)) / count);
+		// up to three lie in one row; four and five in two, the back row first
+		const back = count > 3 ? Math.ceil(count / 2) : count;
+		const each = Math.min(
+			count > 3 ? RABBIT.rows : (RABBIT.most[count - 1] ?? RABBIT.width),
+			(ROOM - RABBIT.gap * (back - 1)) / back,
+		);
 		const size = each / RABBIT.width;
+		// a smaller row stands in the middle of the room the largest one would fill
+		const high = each * RABBIT.tall * (count > 3 ? 1 + RABBIT.lift : 1);
+		const feet = PLACE.feet - Math.max(0, RABBIT.most[0] * RABBIT.tall - high) / 2;
+		const spot = (index: number) => {
+			const front = index >= back;
+			const inRow = front ? count - back : back;
+			const place = front ? index - back : index;
+			return {
+				x: (place - (inRow - 1) / 2) * (each + RABBIT.gap),
+				y: feet - (count > 3 && !front ? each * RABBIT.lift : 0),
+			};
+		};
 		made.forEach((sleeper, index) => {
 			const from = AT.rabbits + index * AT.step;
 			const fall = lively ? clamp01((age - from) / FALL_MS) : 1;
-			const x = (index - (count - 1) / 2) * (each + RABBIT.gap);
-			sleeper.box.position.set(x, PLACE.feet);
+			const at = spot(index);
+			sleeper.box.position.set(at.x, at.y);
 			sleeper.box.scale.set(size);
-			sleeper.box.visible = age >= from || !lively;
+			sleeper.box.visible = age >= from - 160 || !lively;
 			sleeper.shade.alpha = fall * fall;
 			sleeper.shade.scale.set(0.4 + 0.6 * fall);
+			if (sleeper.pillow) {
+				// the pillow is there first; it gives as the head lands on it
+				const past = sleeper.landed ? clamp01(since(sleeper.landed) / GIVE_MS) : 0;
+				const press = lively && past > 0 && past < 1 ? Math.sin(Math.PI * past) * 0.14 : 0;
+				const come = lively ? backOut(clamp01((age - from + 160) / 220)) : 1;
+				sleeper.pillow.position.set(PILLOW.x, PILLOW.y + 96);
+				sleeper.pillow.scale.set(
+					PILLOW.size * Math.max(0.001, come) * (1 + press),
+					PILLOW.size * Math.max(0.001, come) * (1 - press),
+				);
+			}
 			if (sleeper.rig) {
 				sleeper.rig.position.set(0, -(1 - quadIn(fall)) * (1100 / size));
 				if (fall >= 1 && !sleeper.landed) {
@@ -260,9 +367,35 @@
 				const snoring = sleeper.landed ? since(sleeper.landed) - 500 - index * 380 : -1;
 				const turns = snoring / SNORE_MS + order / 2;
 				z.visible = lively && snoring >= 0 && turns >= order / 2 + 0.001;
-				if (z.visible) snorePose(z, 150, -150, turns % 1, 0.9);
+				// a large sleeper's snore rises no higher on the screen than a small one's, so it
+				// stays under the count
+				if (z.visible) snorePose(z, 150, -150, turns % 1, 0.9 / Math.max(1, size) ** 0.7);
 			});
 		});
+
+		// the puff of feathers each landing sends out: up and outward, then down onto the grass
+		for (const puff of puffs) {
+			const sleeper = made[puff.sleeper];
+			const life = sleeper?.landed ? (since(sleeper.landed) - puff.late) / PUFF.ms : -1;
+			if (!lively || !(life > 0 && life < 1)) {
+				puff.view.visible = false;
+				continue;
+			}
+			const out = cubicOut(clamp01(life / 0.45));
+			const swing = Math.sin(life * 8 + puff.phase);
+			const at = spot(puff.sleeper);
+			const small = Math.min(1, each / RABBIT.most[1]);
+			puff.view.visible = true;
+			puff.view.position.set(
+				layout.centre.x +
+					(at.x + each * (puff.from + puff.x * out) + swing * puff.sway * life) * unit,
+				layout.centre.y +
+					(at.y - 40 - puff.up * Math.sin(Math.PI * Math.min(1, life * 1.25)) * size) * unit,
+			);
+			puff.view.rotation = puff.turn * (0.5 + life * 2) + swing * 0.3;
+			puff.view.scale.set(unit * puff.k * puff.size * small * (0.5 + 0.5 * clamp01(life / 0.12)));
+			puff.view.alpha = lifeAlpha(life, 0.05, 0.3);
+		}
 
 		// the beams come in with the title and breathe slowly
 		const light = clamp01((age - AT.title) / 900);

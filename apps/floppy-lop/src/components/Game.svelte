@@ -5,7 +5,7 @@
 	import { EnablePixiExtension } from 'components-pixi';
 	import { EnableHotkey } from 'components-shared';
 	import { App } from 'pixi-svelte';
-	import { stateConfig, stateMeta, stateModal, stateUrlDerived } from 'state-shared';
+	import { stateConfig, stateMeta, stateModal, stateUi, stateUrlDerived } from 'state-shared';
 
 	import { UI, UiGameName, GameVersion, Modals } from 'components-ui-html';
 
@@ -35,6 +35,8 @@
 	const context = getContext();
 
 	stateMeta.betModeMeta = betModeMeta(stateUrlDerived.social());
+	// every win is counted on the board, then lands in the HUD: the HUD does not count it again
+	stateUi.winCountUp = false;
 
 	onMount(() => {
 		context.stateLayout.showLoadingScreen = true;

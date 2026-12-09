@@ -369,7 +369,9 @@
 	let swaying = -1;
 
 	const frame = (now: number) => {
-		const dt = Math.min(0.1, (now - (last || now)) / 1000);
+		// never negative: a clock that steps back (a test's fake clock put in late; a browser's never
+		// does) would make the eases below blow up (the wind's own clock has the same guard)
+		const dt = Math.max(0, Math.min(0.1, (now - (last || now)) / 1000));
 		last = now;
 		clock += dt;
 		if (!scene && sceneReady()) scene = build();

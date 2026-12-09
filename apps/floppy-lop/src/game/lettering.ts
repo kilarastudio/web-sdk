@@ -15,8 +15,9 @@ export type GameLabel = {
 	set: (text: string) => void;
 	// the scale at which the line is no wider than `width`, never more than 1
 	fit: (width: number) => number;
-	// the line's width at scale 1
+	// the line's width and height at scale 1
 	width: () => number;
+	height: () => number;
 };
 
 export const gameLabel = (
@@ -66,6 +67,7 @@ export const gameLabel = (
 		},
 		fit: (room: number) => Math.min(1, room / width()),
 		width,
+		height: () => Math.max(1, drawn.visible ? drawn.height : plain.height),
 	};
 };
 

@@ -139,8 +139,12 @@
 	};
 
 	const PAIR = 2 * CELL + GAP;
-	// the pillows overlap a little, so the three fill their picture
-	const PILLOW_STEP = 168;
+	// the pillows stand a cell and its gap apart, as on the board (they overlapped, 168 apart, and
+	// their SCATTER plaques ran into one word: blind review 6, 2026-12-09)
+	const PILLOW_STEP = CELL + GAP;
+	// a lying rabbit carries its number over its rump, as on the board (it stood over the middle,
+	// on the rabbit's head: same review)
+	const NUMBER_X = PAIR / 2 - CELL * 0.5;
 	const cards = [
 		card(
 			t('RABBIT WILDS'),
@@ -218,7 +222,7 @@
 		lie?.scale.set((CELL / RIG_CELL) * RABBIT_GROW.flop);
 		lie?.position.set(PAIR / 2, CELL);
 		const number = numberText(QUILT.stitch);
-		number.position.set(PAIR / 2, 50);
+		number.position.set(NUMBER_X, 50);
 		number.text = '×3';
 		view.addChild(number);
 		cards[0].picture.addChild(view);
@@ -343,7 +347,7 @@
 		}
 		const now = numberText(PALETTE.flop.quilt.stitch);
 		const old = numberText(PALETTE.flop.quilt.stitch);
-		for (const text of [now, old]) text.position.set(PAIR / 2, 50);
+		for (const text of [now, old]) text.position.set(NUMBER_X, 50);
 		view.addChild(old, now);
 		cards[2].picture.addChild(view);
 		const STEPS = [2, 4, 8, 16];

@@ -42,6 +42,9 @@
 		if (visible && (!words.view.visible || off)) {
 			since = performance.now();
 			off = 0;
+			// unseen until the next frame has placed and sized them: shown at once they stood for one
+			// frame at full size in the screen's corner (blind review 2026-12-08, the Flop Time intro)
+			words.view.alpha = 0;
 			words.view.visible = true;
 		} else if (!visible && words.view.visible && !off) off = performance.now();
 	});

@@ -2,7 +2,7 @@
 	import { Tween } from 'svelte/motion';
 	import { expoOut } from 'svelte/easing';
 
-	import { stateBet } from 'state-shared';
+	import { stateBet, stateUi } from 'state-shared';
 	import { bookEventAmountToCountUpCurrencyString } from 'utils-shared/amount';
 
 	import UiLabel from './UiLabel.svelte';
@@ -16,9 +16,11 @@
 
 	const props: Props = $props();
 	// the amount races up to a new win and slows well before it lands, so the last digits are
-	// read as they settle
+	// read as they settle; where the game's board has counted it already (stateUi.winCountUp
+	// false) it is set at once
+	const COUNT_MS = 750;
 	const winBookEventAmountTween = new Tween(stateBet.winBookEventAmount, {
-		duration: 750,
+		duration: COUNT_MS,
 		easing: expoOut,
 	});
 	const label = $derived(i18nDerived.win());
@@ -32,7 +34,9 @@
 	const hidden = $derived(props.hideZero && !hasWin);
 
 	$effect(() => {
-		winBookEventAmountTween.set(stateBet.winBookEventAmount);
+		winBookEventAmountTween.set(stateBet.winBookEventAmount, {
+			duration: stateUi.winCountUp ? COUNT_MS : 0,
+		});
 	});
 </script>
 

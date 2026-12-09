@@ -7,14 +7,16 @@
 	import { getContext } from '../game/context';
 	import { addLayer } from '../game/layer';
 	import { createRig, hasAnimation, RIG_CELL, type Rig } from '../game/rig.svelte';
-	import { CELL, SYMBOL_SCALE, cellX, cellY } from '../game/constants';
-	import { POP_MS, TOP_ROW_REACH, popAt, winPop } from '../game/winPop';
+	import { CELL, REELS, SYMBOL_SCALE, cellX, cellY } from '../game/constants';
+	import { POP_MS, popLift, popShift, popAt, winPop } from '../game/winPop';
+	import { breathAt } from '../game/idle.svelte';
 
 	// The symbols' own motions, each its rig standing exactly where its still picture stood (the
 	// still picture is away meanwhile, Board.svelte). A win: the symbol's win motion, played once
 	// over the time the win is shown (style.md, Symbols: the chair hops and its cloth billows, the
 	// mask's printed eyes look about and blink, the clock tries to ring, the book flaps its covers,
-	// a letter's button comes off, the pillow is fluffed). A pillow landing: its thump.
+	// the pillow is fluffed; the lows have no rig and are moved by code, Board.svelte). A pillow
+	// landing: its thump.
 	const context = getContext();
 	const layer = addLayer(new PIXI.Container());
 
@@ -83,7 +85,9 @@
 		name: string;
 		delay: number;
 		big: boolean;
-		reach: number;
+		top: boolean;
+		edge: number;
+		height: number;
 		x: number;
 		y: number;
 	};
@@ -110,8 +114,11 @@
 			if (win.holder.destroyed) continue;
 			const at = popAt(now, win.delay);
 			if (at < POP_MS) live = true;
-			const p = winPop(at, win.name, win.big);
-			win.holder.position.set(win.x, win.y - p.lift * win.reach);
+			const p = winPop(at, win.name, win.big, context.stateGame.win.small);
+			win.holder.position.set(
+				win.x + popShift(p, win.height, win.edge),
+				win.y - popLift(p, win.height, win.top),
+			);
 			win.holder.scale.set(p.sx, p.sy);
 			win.holder.rotation = p.rot;
 		}
@@ -141,8 +148,10 @@
 					name: act.name,
 					delay: act.delay ?? 0,
 					big: !pop && !!act.big,
-					// the top row jumps less, so it does not leap over the top rail
-					reach: act.row === 0 ? TOP_ROW_REACH : 1,
+					// the top row's jump is held under the top rail
+					top: act.row === 0,
+					edge: act.reel === 0 ? 1 : act.reel === REELS - 1 ? -1 : 0,
+					height: CELL * (SYMBOL_SCALE[act.name as keyof typeof SYMBOL_SCALE] ?? 1),
 					x: holder.position.x,
 					y: holder.position.y,
 				});
@@ -190,16 +199,29 @@
 		});
 	});
 
-	// the board at rest: a high symbol stirs (its rig's `idle`), one at a time (game/idle.svelte.ts)
-	const idles = new Map<number, Rig>();
+	// the board at rest: a high symbol stirs (its rig's `idle`), one at a time (game/idle.svelte.ts).
+	// It breathes with the board meanwhile, as its still picture did (a swell about its middle).
+	type Stir = { rig: Rig; reel: number; row: number; name: string; scale: number; y: number };
+	const idles = new Map<number, Stir>();
+	let breathFrame = 0;
+	const breatheStirs = (now: number) => {
+		for (const stir of idles.values()) {
+			if (stir.rig.destroyed) continue;
+			const swell = 1 + breathAt(now, stir.reel, stir.row, stir.name);
+			stir.rig.scale.set(stir.scale * swell);
+			stir.rig.position.y = stir.y + (RIG_CELL / 2) * stir.scale * (swell - 1);
+		}
+		breathFrame = idles.size ? requestAnimationFrame(breatheStirs) : 0;
+	};
+	onDestroy(() => cancelAnimationFrame(breathFrame));
 	$effect(() => {
 		void context.stateGame.idles.n;
 		untrack(() => {
 			const acts = context.stateGame.idles.acts.filter((act) => act.name.startsWith('H'));
 			const live = new Set(acts.map((act) => act.id));
-			for (const [id, rig] of idles) {
+			for (const [id, stir] of idles) {
 				if (live.has(id)) continue;
-				retire([rig]);
+				retire([stir.rig]);
 				idles.delete(id);
 			}
 			for (const act of acts) {
@@ -208,8 +230,9 @@
 				if (!rig) continue;
 				// the board is at rest: an idle is not hurried by turbo
 				rig.timeScale = 1;
-				idles.set(act.id, rig);
+				idles.set(act.id, { rig, ...act, scale: rig.scale.x, y: rig.position.y });
 			}
+			if (idles.size && !breathFrame) breathFrame = requestAnimationFrame(breatheStirs);
 		});
 	});
 

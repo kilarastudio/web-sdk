@@ -41,6 +41,23 @@
 	const context = getContext();
 	// how long a named win on the board counts for: long enough to read its name
 	const NAMED_MS = 1500;
+	// how long a big win stands after its count has ended (a press ends it sooner; the count's end
+	// is a beat of its own in the scene, `done`, and 0.9 s lets it play out; it was 1.2 s). The top two
+	// levels are only reached then, so they stand longer: EPIC's night has just fallen, and MAX is
+	// the game's biggest moment (2026-12-08 blind review: "MAX WIN looks like BIG WIN and is over
+	// in about 7 s"); the rabbit celebrates for as long as it stands (BigWinScene). `quick`: a free
+	// spin's win, the feature goes on.
+	const STAND = { big: 900, epic: 1500, max: 4200, quick: 700, quickMax: 3000 };
+	const standFor = (level: number, quick: boolean) =>
+		level >= 10
+			? quick
+				? STAND.quickMax
+				: STAND.max
+			: quick
+				? STAND.quick
+				: level === 9
+					? STAND.epic
+					: STAND.big;
 
 	let show = $state(false);
 	let amount = $state(0);
@@ -122,7 +139,7 @@
 						// a named win's hit is heard as its name lands on the amount, on SmallWin's frames
 						await startCountUp();
 						soundsEnd(data);
-						await waitForTimeout(isBigWin ? (quick ? 700 : 1200) : below ? 150 : 350);
+						await waitForTimeout(isBigWin ? standFor(data.level, quick) : below ? 150 : 350);
 						musicBack(data);
 						oncomplete();
 					}}
@@ -135,13 +152,14 @@
 							title={level.text}
 							amount={countUpText}
 							leaving={!show}
+							done={countUpCompleted}
 						/>
 					{/key}
 				{:else}
 					{#key run}
 						<SmallWin
 							amount={countUpText}
-							size={named ? 140 + 12 * (named.level - 6) : below ? 90 : 130}
+							size={named ? 140 + 12 * (named.level - 6) : below ? 96 : 144}
 							feathers={!below}
 							leaving={!show}
 							title={named?.text ?? ''}

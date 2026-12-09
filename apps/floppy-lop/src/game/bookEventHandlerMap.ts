@@ -82,17 +82,22 @@ const WIN_LEAVE_MS = 400;
 // weighted by the lookup tables (2026-12-07; winning free spins a session in Flop Time /
 // Snuggle / Fluffle: 10x and more 1.9 / 3.7 / 6.0, 75x and more 0.23 / 0.78 / 2.9, 250x and
 // more 0.06 / 0.18 / 0.92):
-// - BIG, SUPER and MEGA are celebrated on the board: the level's name drops in over the amount
+// - BIG, SUPER, MEGA and EPIC are celebrated on the board: the level's name drops in over the amount
 //   with a burst of stuffing, nothing dims and nothing waits (shown as SMALL_TOP, the largest
 //   small win, with the level it reached as `named`);
-// - EPIC and MAX get the big win scene, climbing quickly: under one a session in every mode. (A
-//   cut at MEGA would put about three scenes into every Fluffle session.)
+// - MAX gets the big win scene (EPIC too until 2026-12-09, see SCENE_FROM).
 // A free spin's level counts from the base bet also in a bought feature: a 48x spin is a big
 // spin whatever the feature cost, and bought features are what a reviewer plays. Only the scene
 // keeps the price's rule: a spin that pays less than the feature cost is named, not staged.
 // The feature's total gets the scene at any big level (the outro).
 const SMALL_TOP = winLevelMap[5];
-const SCENE_FROM = winLevelMap[9].level;
+// (Until 2026-12-09 EPIC was staged too, and a level was named whatever the feature had cost: in a
+// large bought feature nearly every spin stopped for a full-screen scene (a Fluffle of 11,981x:
+// eight scenes in eight spins) and a 16x spin of a 500x feature was called BIG WIN; blind review
+// 6, and the user: "lanjut perbaiki". Now only MAX is staged inside the feature, EPIC is named on
+// the board like MEGA, and in a bought feature a spin is named only when it pays more than the
+// feature cost.)
+const SCENE_FROM = winLevelMap[10].level;
 
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
@@ -165,7 +170,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// Fluffle: the rabbits already asleep double, once for each newcomer in its turn; each
 		// newcomer brings a free spin
 		for (const event of arrived) {
-			await setNumbers(event.numbers);
+			await setNumbers(event.numbers, [toCell(event.at), ...event.cells.map(toCell)]);
 			if (event.extraSpins > 0) stateUi.freeSpinCounterTotal += event.extraSpins;
 		}
 	},
@@ -198,7 +203,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// the win's motion plays on under its amount (setWin, next)
 		// each winning line, from its left end: a thread is sewn along it as the win lights
 		const lines = bookEvent.wins.map((win) => _.sortBy(win.positions.map(toCell), 'reel'));
-		ringing = ringWin(cells, { big, lines });
+		// under the bet the win is marked and acknowledged, not celebrated
+		ringing = ringWin(cells, { big, lines, small: bookEvent.totalWin < stake() });
 	},
 	setWin: async (bookEvent: BookEventOfType<'setWin'>) => {
 		const feature = stateGame.gameType === 'freegame';
@@ -206,6 +212,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const staged = !feature || (won.level >= SCENE_FROM && bookEvent.amount > price());
 		const onBoard = won.type === 'big' && !staged;
 		const level = onBoard ? SMALL_TOP : won;
+		// a spin that pays less than the feature cost is counted, not named
+		const named = onBoard && bookEvent.amount > price() ? won : undefined;
 		// the amount is the reward: it starts to count as soon as the win has lit, not after the
 		// symbols have finished
 		if (level.type === 'big') await ringing;
@@ -218,7 +226,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			winLevelData: level,
 			// a single free spin's win shows quicker: the feature goes on
 			quick: feature,
-			named: onBoard ? won : undefined,
+			named,
 		});
 		eventEmitter.broadcast({ type: 'winHide' });
 		await Promise.all([ringing, feature ? undefined : wait(WIN_LEAVE_MS, { timeScaled: false })]);
@@ -302,8 +310,13 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// balik dari FS ke normal"): the board goes away with its sleepers (the HUD is away
 		// already), the sun climbs back and the light turns to midday, then the board and the HUD
 		// come back. The board leaves as the total comes in, so the total stands on the meadow
-		// (2026-12-07). The sleepers have woken where they lie; they leave with the next spin.
-		const away = Promise.all([clearWin(), hideBoard()]);
+		// (2026-12-07). The sleepers go home with it: the board comes back to the day without them
+		// and with a plain symbol where each lay. (Until 2026-12-09 they woke where they lay and
+		// left with the next spin, so the daytime board stood with the feature's rabbits and their
+		// x50 and x1000: blind review 6.)
+		const away = Promise.all([clearWin(), hideBoard()])
+			.then(() => rabbitsLeave({ vacate: true }))
+			.then(clearBoard);
 		eventEmitter.broadcast({ type: 'freeSpinOutroShow' });
 		await eventEmitter.broadcastAsync({
 			type: 'freeSpinOutroCountUp',

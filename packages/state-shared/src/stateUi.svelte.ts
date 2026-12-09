@@ -54,7 +54,14 @@ export const AUTO_SPINS_SINGLE_WIN_LIMIT_MULTIPLIER_MAP = {
 };
 
 // Stop on profit: a game opts in (Modals' autoplay option); the rest never set it, so it stays ∞.
-export const PROFIT_LIMIT_TEXT_OPTIONS = ['10×', '25×', '50×', '100×', '1000×', INFINITY_MARK] as const;
+export const PROFIT_LIMIT_TEXT_OPTIONS = [
+	'10×',
+	'25×',
+	'50×',
+	'100×',
+	'1000×',
+	INFINITY_MARK,
+] as const;
 export type ProfitLimitText = (typeof PROFIT_LIMIT_TEXT_OPTIONS)[number];
 export const AUTO_SPINS_PROFIT_LIMIT_MULTIPLIER_MAP = {
 	'10×': 10,
@@ -82,6 +89,10 @@ export const stateUi = $state({
 	// edge where its controls stand in columns there, in CSS px, so a game can keep its board clear
 	// of it
 	hudInset: { top: 0, bottom: 0, side: 0 },
+	// the HUD's WIN counts up to a new amount. A game whose board has already counted the amount
+	// in front of the player sets this false: the label then takes the amount at once, so one
+	// win is not counted twice
+	winCountUp: true,
 	// the Kilara Studio intro: 'none' where a page has none, so a loading screen need not wait
 	studioIntro: 'none' as 'none' | 'showing' | 'ended',
 	config: {

@@ -123,7 +123,10 @@ holds one thing that changes every spin: the game's title with a row of three pi
 
 - The number stands over the rabbit as letters only, no plate (user: "tanpa frame kotak"): cream
   (`0xfff8e3`), weight 800, with a navy outline, like the win amount. Over the middle of a lying
-  rabbit; in the top corner of a sitting one.
+  rabbit; in the top corner of a sitting one. Since 2026-12-08 a lying rabbit carries it over its
+  rump, half a cell toward its tail, not over the middle where its ear and brow are (the fourth
+  blind review: "the number covers the rabbit's face"), and it never stands above the top row's
+  own cell (it stood on the top rail while a rabbit in the top row turned).
 - It appears once the rabbit has fallen, swells once when it doubles, and turns Kilau gold while a
   win runs through that rabbit (gold stays for wins only).
 - A rabbit a win ran through is sewn round as one patch over all its cells, not one per cell
@@ -151,14 +154,31 @@ The objects, the tier rules and the silhouettes are decided. The colours below a
 starting values, picked so that each symbol's lightness (L*) differs in grayscale. They stay
 **proposed** until the set passes the readability check in `docs/kilara/style-kilara.md`.
 
+**Reverted (2026-12-09): the lows are the felt letters A K Q J again.** The themed lows described
+in the next paragraph were in the working copy for one night, on the lead's reading of the user's
+"iya kerjakan sekarang". The user on seeing them: "tidak setuju, susah di bedakan low dan high.
+kembalikan ke JQKA". The decision of 2026-12-01 stands (letters with an identity). Lesson: four
+more objects beside four object highs erase the tier difference that letters give for free. The
+candidates stay in `output/floppy-lop/art/lows/` (not shipped).
+
+**Changed** (2026-12-08, night): the lows are a **carrot, a slipper, a mug of milk and a nightcap**
+instead of the felt A K Q J. Two blind reviews named the royals as the game's most generic part
+("one low symbol cut out does not identify the game"). The lead put the change to the user as a
+decision with no suggestion of its own; the answer to that message was "iya kerjakan sekarang,
+saya akan tidur sekarang". The lead read it as yes to the whole list. **It reverses the decision
+above and is to be confirmed by the user**; how to bring the letters back is under
+[After the fourth blind review](#after-the-fourth-blind-review-what-the-user-agreed-to-2026-12-08-night).
+Each new low keeps the hue and value slot of the letter it replaces, so the table's separation
+holds.
+
 How a tier reads without the pay table:
 
-|                  | Low                                                   | High                                                 | Special                                                                                 |
-| ---------------- | ----------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Size in the cell | about 65%, with air around it                         | about 90%, fills the cell                            | breaks the cell: the rabbit spans 1–3 cells, the pillow overlaps the cell edge a little |
-| Colour           | two colours, plain                                    | three or more colours, may carry a pattern (stripes) | the brightest: the pillow is the only pure white, the rabbit the only fur               |
-| Content          | one family (felt royals A K Q J), each its own letter | different objects, each with one joke                | the only face                                                                           |
-| Win motion       | grows a little and back                               | one short motion that plays the joke                 | character animation                                                                     |
+|                  | Low                              | High                                                 | Special                                                                                 |
+| ---------------- | -------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Size in the cell | about 65%, with air around it    | about 90%, fills the cell                            | breaks the cell: the rabbit spans 1–3 cells, the pillow overlaps the cell edge a little |
+| Colour           | two colours, plain               | three or more colours, may carry a pattern (stripes) | the brightest: the pillow is the only pure white, the rabbit the only fur               |
+| Content          | one family (felt royals A K Q J) | different objects, each with one joke                | the only face                                                                           |
+| Win motion       | grows a little and back          | one short motion that plays the joke                 | character animation                                                                     |
 
 | Id  | Object                                        | Hue                           | Fill / shadow                                                     | L*  | Silhouette                                        | Joke and win motion                                            |
 | --- | --------------------------------------------- | ----------------------------- | ----------------------------------------------------------------- | --- | ------------------------------------------------- | -------------------------------------------------------------- |
@@ -1170,14 +1190,92 @@ height, above them). A column too tall for its room is made smaller as a whole, 
 overlapped. The rabbit comes at every level now (from BIG, 220 ms in; on a total 650 ms), at
 scale 1 (762 × 314 u, was 0.8 and only from SUPER, lying on the title's letters).
 
-| Level | Scrim (malam) | Light behind the column | Rabbit (its lying rig's own animations)        | Hop      | Rabbit / title grow    |
-| ----- | ------------- | ----------------------- | ---------------------------------------------- | -------- | ---------------------- |
-| BIG   | 70%           | 10%, warm white         | drops in, `settle`, then `idle` (awake)        | –        | 1.0 / 0.86             |
-| SUPER | 74%           | 20%, warm white         | `win`: head and ears up, a blink               | 90       | +8% / +7%              |
-| MEGA  | 78%           | 28%, amber              | `win` again                                    | 150      | +8% / +7%              |
-| EPIC  | 84%           | 26%, moonlight          | `doze` into `sleep`, snores                    | –        | +8% / +7%              |
-| MAX   | 86%           | 36%, warm               | `start` (it starts in its sleep), then `sleep` | 230      | +8% / +7%, amount +20% |
-| total | 70%           | 14%, morning            | drops in asleep; `win_sleep` at each level     | as above | as above               |
+(EPIC, MAX, the title's ribbon and what falls were changed later the same day: see "After the
+third blind review: what the user agreed to".)
+
+**Every level is its own show (2026-12-08).** The blind review of 2026-12-08 named the scene as
+its first finding: "one picture for five levels, MAX WIN looks like BIG WIN and is over in about
+7 s". What the rabbit does now tells the levels apart, and it is all drawings the board already
+plays (the sitting rig, the flop sheet, the lying rig, the roll sheet): no new pose. Lead's
+design after the user's "setuju, lanjutkan" to the work order; **the user has not judged it**.
+
+| Level | Scrim         | Light behind the column | Title's tint | Rabbit                                                                                  | Rabbit / title grow    |
+| ----- | ------------- | ----------------------- | ------------ | --------------------------------------------------------------------------------------- | ---------------------- |
+| BIG   | 70% malam     | 10%, warm white         | cream        | drops in **sitting up** (`land`, `idle`), perks its ears 0.7 s later (`win`)            | 1.0 / 0.86             |
+| SUPER | 74%           | 20%, warm white         | `#ffe9ad`    | **flops** onto its belly (the flop sheet, 0.95 s; knock 0.7 as the belly lands)         | +8% / +7%              |
+| MEGA  | 78%           | 28%, amber              | `#ffc67a`    | **rolls** right round (the roll sheet, 1.35 s, 120 u off the title, knock 0.6, a plop)  | +8% / +7%              |
+| EPIC  | 84%           | 26%, moonlight          | `#e9efff`    | `doze` into `sleep`, snores                                                             | +8% / +7%              |
+| MAX   | 74% `#6e440c` | 70%, gold               | `#ffd04a`    | wakes with a `start`, hops 230, then goes on: a roll, a hop (230), a roll, ...          | +8% / +7%, amount +20% |
+| total | as the level  | as the level (BIG 14%)  | as the level | drops in lying, asleep; `win_sleep` at each level, a small hop; MAX: `start`, sleeps on | as above               |
+
+- **The sitting rabbit** is shown at the lying rabbit's drawing scale (1.18 times its size beside
+  the lying one on the board), so it fills its place in the column; the flop's frames shrink from
+  that to the board's proportion while it falls, and slide so that it sits and lies in the
+  column's middle. The column is 157 u taller while it sits.
+- **One act at a time.** A level reached while the rabbit is in a sheet waits for it (a count
+  that passes all levels: flop at SUPER, roll at MEGA, doze at EPIC, each inside its stage). A
+  count that is already past BIG when the rabbit arrives, a feature's total and reduced motion
+  bring the rabbit lying, and it reacts with its lying rig as before (hops 90 / 150 / – / 230).
+- **MAX is morning:** the night's scrim turns to gold (`#6e440c`, 74%) over 0.9 s, the beams
+  turn gold and twice as strong, the light behind the column is the strongest, a flash of warm
+  light (50%, 0.38 s, under the column) strikes with the level, the title is 14% larger, and the storm is 26 tufts
+  and 18 leaves. The rabbit's acts of joy go on for as long as the win stands, a roll and a 230 u
+  hop in turn, 140 ms apart; a landing throws stuffing again at most every 1.3 s.
+- **Nothing stands still while the win shows.** An awake rabbit with nothing to do perks up and
+  makes a hop every second (130 u sitting, landing on its rig's `land`; 96 u lying; a soft knock
+  of 0.2; a first build's 64 and 56 u hardly showed on a phone). **The count's end is a beat of its own** (`done` from `Win.svelte`): the amount
+  jumps, stuffing bursts again, a rabbit that is free hops 150 u (asleep it lifts an ear). MAX is
+  reached at that moment and has its own.
+- **How long a big win stands after its count** (`components/Win.svelte`, `STAND`): 0.9 s (was
+  1.2 s), EPIC 1.5 s, MAX 4.2 s (a free spin's: 0.7 s, MAX 3 s). EPIC and MAX are only reached
+  when the count ends, so they had 1.2 s to be seen. A press ends it sooner.
+- The sheets play on the board's own curves and lengths (`FLOP_PLAY`, `ROLL_PLAY` in
+  `game/rabbits.svelte.ts`) with the board's sounds (`sfx_rabbit_flop`, `sfx_roll_turn`,
+  `sfx_roll_plop`); turbo halves them.
+- **Room above a rolling rabbit.** A rolling rabbit reaches about 270 u (times its scale) above
+  its lying top: its drawing at its highest, swollen by 12%, and the hop. At MEGA and at MAX
+  the column and that reach must fit between the screen's top and the column's bottom, so on a
+  low screen (desktop) the column is a little smaller and lower meanwhile; on a phone there is
+  room above it anyway. (First build: the rabbit left the top of a 720p screen at MAX.)
+- **A total keeps its own acts:** its rabbit sleeps under FLOP TIME WON, so it does not roll or
+  go on celebrating; its hops stay inside the gap under the headline (38 u; a 90 u hop crossed
+  the headline).
+
+**Blind reviews (2026-12-08): 4 → 5 → 5, target 7 not met.** Pictures only, fresh reviewers. The
+old scene 4, the first build 5 (an unlabelled pair; "far less likely to draw the tag" but still
+"Poor animations: yes, from at least one reviewer"); after the second round (MAX as morning, the
+count's end beat, stand times) another fresh reviewer again 5: "no longer the static big win
+failure, but reads as modest". The last two changes (the rabbit keeps moving after the count, the
+flash under the column) were checked in pictures but not reviewed again. What the reviewers still
+name is design, not tuning, and each point touches a decision of the user's, so the fixing
+stopped here:
+
+- no full-screen takeover: board, logo and HUD stay in view (the user's "no backdrop behind the
+  win", 2026-12-04);
+- no designed title plate or banner (no boxed elements on game art, 2026-12-05);
+- no themed material pouring (coins, a heap); the tufts and leaves read as generic;
+- EPIC grows darker as the win grows (the night idea); BIG and SUPER, MEGA and EPIC still close;
+- the roll's frames read off-model (wool like rope, thin legs); the sheet is approved;
+- the column is small on a desktop; a max win's count jumps through MEGA and EPIC; "$10,000.00"
+  is tight on a phone.
+
+Evidence: `reports/review/floppy-lop-2026-12-07-rework/75-bigwin-*` (first build) and
+`76-bigwin-*` (second round; `76-bigwin-big-phone-100ms` and `76-bigwin-max-phone-100ms` are the
+last build). Not judged on a real phone, by ear, or for frame rate.
+
+**Full blind review 3 (2026-12-08): 5, fails at the 6/9 line** (`80-blind-review.md` and
+`80-blind-*.jpg` in the same folder; frontend without the bet bar and menus). Assets 5, tidiness 5,
+animation 6, effects 5, sound 6 (not heard). Predicted tags: Low quality assets ×2, Poor
+animations ×1 (at risk of ×2). Idle motion is no longer a finding (every screen above 1.8). Its
+list, in order: four of eight symbols are A K Q J and symbols fill 55 to 65% of a pale cell; the
+board is plain squares and losing cells go grey; the win amount stands on the symbols with no
+backing ("$1.92K"); anticipation is a flat blue band drawn by code; BIG and SUPER are plain; the
+roll is untidy (number, line, face); the background reads generic; intro and total are loosely
+composed. Two findings were bugs and are fixed: PRESS TO CONTINUE stood for one frame at full
+size in the screen's corner (`PressToContinue.svelte`: unseen until placed), and the welcome's
+tree had no crown, which only a test clock installed late does (the wind's clock in
+`game/breeze.svelte.ts` took a negative step; guarded there, in `Board.svelte` and
+`Crest.svelte`; the guard put in `Background.svelte` earlier was not the cause).
 
 The scrim was 42%. The light is the new `halo` (a soft round light, no edge or ring, added on
 the picture). What flies stays as in the table above (tufts, SUPER's sweep, MEGA's rain and
@@ -1186,8 +1284,9 @@ beams, EPIC's seeds, MAX's storm). A hop is one rise and fall (460 ms) and ends 
 so they stay in the rabbit's space (they crossed the total's headline).
 
 **A level's title swaps on the knock:** the old title shrinks to 65% and fades in place
-((1 − t)², 240 ms); the new one grows into its place (from 50%, back-out, 380 ms) after 220 ms,
-when the old one has gone. Titles no longer travel (dropping in from above, a title crossed the
+((1 − t)², 150 ms); the new one grows into its place (from 50%, back-out, 320 ms) after 110 ms,
+when the old one has gone (2026-12-08; it was 240 / 380 / 220 ms, and for a third of a second
+no title could be read). Titles no longer travel (dropping in from above, a title crossed the
 rabbit).
 
 **The count lasts at most 6 s** (a free spin's 4.5 s), however many levels it passes: the
@@ -1576,6 +1675,201 @@ to blue).
   the game. The outlined sheets stay in `seq/retime`. Evidence
   `reports/review/floppy-lop-2026-12-07-rework/40-sheets-*`.
 
+### The roll with its wool on (2026-12-08): approved by the user
+
+State: **approved** (user, 2026-12-08: "setuju, lanjutkan", to the four repainted key poses and
+the sheet built from them). It is the game's roll sheet (`static/assets/sheet/roll.*`), and
+`output/floppy-lop/final/export_game.py sheets` copies it from `seq/roll-keys`. In the working
+copy, not committed yet.
+
+- **Why:** the blind review of 2026-12-08 named the roll going off-model mid-turn: the model
+  invented the sides the lying drawing does not show (belly, back) as smooth cream, and the wool
+  snapped back on the plop.
+- **How** (`output/floppy-lop/seq/roll-keys`): four frames of the shipped roll's take (clip 24
+  near side, 32 on its back, 44 far side, 51 almost on its belly) were repainted by the image
+  model with the lying drawing as the style reference and the frame as the pose reference
+  (`key-N-b.txt`: "large, soft, swept locks", after a first try gave small bobbles), then finished
+  by code (`keys.py`: placed on the pose by outline overlap 96.5 to 98%, cream and ear means moved
+  to the master's in Lab, the outer line at the master's 14 px and colour). No pose is new: they
+  are the poses the game already plays. Five stretches between those drawings (drawing → 24 → 32 →
+  44 → 51 → drawing), one Wan 3.0 take of 2 s each with both ends given, so the wool is on both
+  ends of every stretch. `build.py` keys them, lays them end to end, drops held frames and picks
+  46 at even drawn steps; first and last frame are the lying drawing itself.
+- **What had to be repaired by code** (all in `build.py`, each with its reason):
+  - Going straight from the far side (44) to the drawing rolled the wrong way with the ears in
+    the air in three takes, so key 51 was added; the stretch 44 → 51 still swings the ears
+    through the air after its frame 24, so frames 25 to 44 are left out (one cut, a usual step).
+  - Stretch 1 turns past its key and comes back, stretch 2 starts from it again: 1 ends at its
+    frame 30 and 2 starts at 26, so the turn never goes back.
+  - An ear that hangs under the body left the video frame: its cut end is rounded (a disc
+    opening) and outlined, and those frames are raised up to 37 rows on a smooth curve.
+  - The last stretch settles 6.3% smaller and 32 rows higher than the drawing and snaps onto it:
+    grown and lowered onto the drawing's box over its frames 12 to 38. It also gathers itself up
+    17% taller than it lies ("sits up" to a reviewer): frames taller than 70% of the space are
+    pressed down. Two frames of the ear swinging back are kept so it does not land in one frame.
+  - The keys' wool is firmer strands than the drawing's soft locks ("rope" to a reviewer): the
+    mid detail in the cream is turned down to 40% (`soften`).
+- **Sheet:** 46 frames of 600×320, 3600×2560, 724 KB; `land` 31 (belly down at key 51; the game's
+  plop, give and knock follow one frame later, by frame), then 14 frames of the head coming round
+  and the settle; anchors frame 5 at 0.1011 and `land` at 0.855, so the turn's sound still fits.
+  `seq check`: 0 FAIL, 1 LOOK (the lowest row moves where the rabbit is off the bed).
+- **In the game** (stepped replay, phone, base book 19 and the Big Flop of book 6): plays
+  through, no cut edge, the win lines are behind the rabbit (the earlier report of lines over it
+  was a misreading), no page error.
+- **Blind reviews** (fresh reviewers, pictures only): first build, against the shipped sheet
+  unlabelled: shipped 4, new 5, "better by about a point"; in the game 4. After the repairs
+  above: drawn motion 5, in the game 4. Still named: the wool reads as another material than the
+  drawing's; the head is a smudge on the far side; the legs vanish in one step where the take
+  was cut (4:20 → 4:24) and the face comes back in one step (4:24 → 4:45); the pink inner ear
+  comes and goes; "reads as AI video in-betweens". In the game: the ×N number covers the head
+  for most of the roll, the rabbit looks smaller mid-roll, the cell highlight drops away.
+  **The target (7) is not met by this method.**
+- **Spend:** $1.51 (seven images $0.43, nine 2 s takes $1.08).
+- **In the game, after those reviews** (`components/RabbitView.svelte`, `ROLL`): the rabbit
+  swells by 0.16 while it turns (was 0.1; on its back it is 85% as long as it lies, so it looked
+  smaller mid-roll), and its ×N number moves half a cell toward its tail and 12 units up while it
+  turns and comes back as it lands, so the face shows through the roll. The yellow blanket under
+  the rabbit stays on through the roll (checked frame by frame; "the highlight drops away" was a
+  misreading). Checked in a stepped phone replay of book 19; not seen on a Big Flop or a mirrored
+  rabbit, and not reviewed blind again.
+- Evidence: `reports/review/floppy-lop-2026-12-07-rework/74-roll-*`.
+
+### After the third blind review: what the user agreed to (2026-12-08)
+
+The review's faults and the big win's open points were put to the user as suggestions; the answer
+was **"setuju semua saran, lanjutkan"**. What that covers, and what it changed:
+
+| Suggestion                                        | Built                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Symbols larger in their cells                     | `SYMBOL_SCALE` (`game/constants.ts`): letters ×1.3 (0.61 → 0.8 of a cell's height), highs ×1.06 (they touch the cell's edge), pillow ×1.1. A high is still larger than a low. Stills and win rigs share the number.                                                                  |
+| What is behind the win amount is dimmed, no panel | `SmallWin.svelte`: the soft shade under an amount is 0.62 (under the bet) and 0.7 (was 0.3 and 0.4) and a third larger; the amount itself 108 and 136 (was 90 and 130). A letter behind it read as part of it ("$1.92K").                                                            |
+| Anticipation painted                              | The awaited column's cloth is a painted quilt, the pillow's night blue with embroidered moons (`static/assets/bg/lane.webp`), shown from the top rail down as the lane runs; painted feathers fall down it, turning over (`LaneFeathers.svelte`). Gold sides and the beam as before. |
+| EPIC and MAX take the whole screen                | On a spin's win the board and the HUD step away at EPIC (`hideBoard`, `uiHide`) and come back as the win leaves; the column may grow 25% into the room. This lifts "no backdrop behind the win" (2026-12-04) for these two levels only. A total already stands on the bare meadow.   |
+| The title on a cloth ribbon                       | A painted night-blue ribbon with gold piping (`ribbon.webp`, its ends keep their shape, its middle stretches to the words): it unrolls with the first title and stays through the swaps. Every level, and the total's level name. Not a box.                                         |
+| EPIC is a warm dusk                               | The scrim turns from night to `#4a1a26` at 56% (was `malam` at 84%), the light behind the column to sunset orange, the beams to the last red sun, the title to `#ffb38f`; in the base game the sun comes down and the sky's dusk goes to 0.45. No longer darker than MEGA.           |
+| Pillows and feathers fall                         | Painted feathers (four shapes) burst from the words and fall from MEGA; five pillows fall among them from EPIC; MAX is a storm of 22 feathers and 9 pillows. The tufts and gold leaves are gone from the scene (SUPER's gust of leaves stays).                                       |
+
+MAX on a spin: the sun climbs back as the scrim turns to gold (50%), so it is morning on the
+whole meadow. The sky is eased every frame toward its level's (no tweens that could overlap when a
+press ends the count), and only in the base game: in Flop Time the sky is the feature's.
+
+Not covered by the answer, and not changed: **A K Q J stay** (the review's first fault; replacing
+them was put as a question, with no suggestion of mine, and needs the user's own yes), the board's
+pads and the grey of the losing cells, the roll's frames, the background.
+
+The new pictures: `output/floppy-lop/art/bigwin` (three generations of GPT Image 2.6 Sunburst with
+the painted pillow as the style reference: `feathers`, `ribbon`, `lane`, $0.16 together; prompts
+beside them; `export.py` cuts them into `static/assets/bg` and prints the ribbon's numbers). The
+falling pillow is the painted pillow without its plaque (`art/painted/a/S.png`), finished like the
+shipped symbol.
+
+### Blind review 4 (2026-12-08, after the agreed changes): 6, corrected 5
+
+A fresh blind reviewer played the whole game on the working copy (HUD and menus not judged; report
+`reports/review/floppy-lop-2026-12-07-rework/90-blind-review.md`, pictures `90-blind-*`).
+
+- **6 as scored, 5 after the skill's one-point correction; "on the pass line, leaning to a fail".**
+  Assets 6, tidiness 6, animation 6, effects 6, sound 7 (provisional, not heard). Review 3 was 5
+  with assets 5, tidiness 5, effects 5.
+- Predicted tags: **Poor animations ×1, Low quality assets ×1**; no ×2 in the judged part. The
+  bet bar as it stands would still draw Poor bet UI bar ×2 (the other session's work).
+- The target of 7 is not met.
+
+Its faults, in its order, and what became of each:
+
+| #   | Fault                                                                                                                  | State                                                                                                                                                                                                                                                  |
+| --- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | The board is dead at rest: all idle motion is the background                                                           | Partly a sampling artefact (with the real clock the board moved with each wind and lay still 2 to 3 s between). **Built the same night:** the board breathes; it never lies still now.                                                                 |
+| 2   | The awaited column is a plain quilt strip for about 2.2 s, no symbols, no feathers                                     | **A defect of mine, fixed.** The cloth was made when a lane lit, so it was added last and covered the feathers and the falling symbols. It is now always on the stage and only hidden (`Board.svelte`). Evidence `91-anticipation-feathers-phone.jpg`. |
+| 3   | Win acts are one shared grow-and-hop; top-row symbols jump over the frame                                              | **Built the same night:** an act of its own for every symbol; the top row and the outer columns are held inside the frame.                                                                                                                             |
+| 4   | Some roll frames are off-model                                                                                         | Open (the roll was approved by the user on 2026-12-08).                                                                                                                                                                                                |
+| 5   | A rabbit's ×N sits on its face, or on the frame's top edge in Flop Time                                                | **Built the same night:** a lying rabbit's number stands over its rump and never above the top row's cell.                                                                                                                                             |
+| 6   | BIG, SUPER and MEGA hardly escalate and are small on desktop; only EPIC and MAX are an event                           | Open.                                                                                                                                                                                                                                                  |
+| 7   | Flop Time's intro and total are sparse on desktop                                                                      | Open.                                                                                                                                                                                                                                                  |
+| 8   | Generic vocabulary: A K Q J, a treehouse meadow, a pale mint board                                                     | Lows replaced the same night (carrot, slipper, mug, nightcap), on the lead's reading of the user's answer; **rejected by the user 2026-12-09 and reverted to A K Q J**. Meadow and board unchanged.                                                    |
+| 9   | The end of a win is cluttered: amount on symbols, digits mid-roll as the count starts, gold lines stay after the round | **Partly built:** the ribbons fade when the win's show is over (the piping stays). The digits' roll at the count's start is as designed.                                                                                                               |
+| 10  | The dandelion puffs read as generic white glints                                                                       | Open.                                                                                                                                                                                                                                                  |
+
+Not judged by anyone: frame rate and look on a real phone, sound by ear, a real total at EPIC or
+MAX, the paid modes.
+
+### After the fourth blind review: what the user agreed to (2026-12-08, night)
+
+Review 4's faults were put to the user with three decisions (the board alive between two winds:
+the lead's yes; a win act of its own for each high and the top row inside the frame: the lead's
+yes; A K Q J replaced by themed objects: no suggestion, "needs your own decision") and two small
+fixes (the rabbit's number, the cluttered end of a win). The answer was **"iya kerjakan sekarang,
+saya akan tidur sekarang"**. The lead read it as yes to all of it. Built that night, not judged
+by the user:
+
+| Agreed                           | Built                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The board alive at rest          | `game/idle.svelte.ts` (`BREATH`): while the board rests every symbol swells and sinks, slowly (3.4 s), by 3% (highs), 4.5% (lows) and 6% (the pillow), and the breath travels across the board from the lower left (each column 0.16 of a breath behind, each row 0.11 ahead), so no two neighbours are in step. It comes in over the first second of rest and dies in 160 ms with a spin; a high that stirs breathes on in its rig (`WinRigs.svelte`). Not the "one random symbol every half second" the user turned down on 2026-12-04: nothing starts or stops. Reduced motion: none. Measured with the real clock on a phone, 16 shots 1 s apart, board area: 5.2 to 15.7 (before: 0 to 0.4 for 2 to 3 s between two winds).                     |
+| A win act per symbol             | `game/winPop.ts` (`ACTS`): the jump (crouch, rise, hang, fall, land; 860 ms) is the same for all, so a win is still one beat; the 330 ms in the air are the symbol's own, played by the whole picture round its rig's act. Deck chair: a low jump, tips back on its hind legs once (0.17 rad). Sleep mask: the highest, swings like something on a string (0.13 rad, 16 units). Alarm clock: rattles five times (0.085 rad, 6 units). Book: its covers beat twice (11% wider and back), each beat a little higher. Carrot: rocks (0.12 rad). Slipper: two steps, down to the pad and up. Mug: sloshes (0.07 rad, 8 units). Nightcap: swings like a bell, less each way. Pillow: rocks once each way, as before. Every curve starts and ends at rest. |
+| The top row inside the frame     | `popLift`, `popShift`: a symbol in the top row rises at most 10 units above where it rests, counting what its growing adds; what it cannot rise it swells in place. The first and last columns are held off the side rails the same way. A rabbit that rolls in the top row is lowered by what it would rise above its cell (`RabbitView.svelte`, `ROLL.head`). (Was: the top row jumped half as high, which still crossed the rail once the symbols were enlarged.)                                                                                                                                                                                                                                                                                 |
+| The rabbit's number off its face | See [Rabbit numbers](#rabbit-numbers-2026-12-02).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| The end of a win tidier          | The ribbons along the lines fade over 320 ms when the win's show is over (`stateGame.win.thread`, `game/board.svelte.ts`); the gold piping round the winning pads stays until the next spin, so what won is still marked.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Themed lows                      | See the table under [Symbols](#symbols). One picture each, no rig: `SYMBOL_RIGS` (`game/rig.svelte.ts`) no longer lists L1 to L4 and they are moved by code. They are drawn at 0.80 to 0.88 of the cell, so `SYMBOL_SCALE` has no entry for them. Their sound is still the letters' soft click (`sfx_sym_letter`).                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+
+**The lows' art:** `output/floppy-lop/art/lows` (stake-engine workspace): one prompt per object
+(template A of the anim-art skill with the painted style block; style references the painted
+clock and the painted letter A), two candidates each (GPT Image 2.6 Sunburst, eight images,
+$0.57), the lead's picks `L1-1`, `L2-2`, `L3-1`, `L4-1`; `export.py` finishes them as the painted
+symbols were (alpha tightened, the 7.5 px line in `#3a2a24`, colour ×1.14, contrast ×1.06),
+turns the carrot's orange 11° back to the table, deepens the slipper's pink to the table's value,
+fits each into the 512 cell and writes `ship/<ID>.png` and the game's stills
+(`static/assets/svg/symbols/L?.svg`). Kilara Studio lists no rig for the lows now.
+
+**Readability** (`92-lows-readability-phone.jpg`, numbers by the method of the painted set, mean
+colour at a 66 px cell): every pair differs in shape. Closest pairs: colour, mask and mug 12.7
+(the letters: J and pillow 4.6); deuteranopia, clock and nightcap 4.2 (letters: J and pillow
+3.4); protanopia, clock and nightcap 3.1 (letters: J and pillow 2.8). So the weakest pair is no
+weaker than before, and it is now a round clock against a drooping cone instead of a pale letter
+against the pale pillow.
+
+**To bring the letters back:** `git checkout static/assets/svg/symbols/L?.svg`, put `'L1', 'L2',
+'L3', 'L4'` back into `SYMBOL_RIGS`, `L1` to `L4: 1.3` back into `SYMBOL_SCALE`
+(`game/constants.ts`) and the rig filter out of `apps/studio/games/floppy-lop.js`. The letters'
+rigs are still in `static/assets/rig`; a reviewer's file audit noted them as shipped but unused.
+
+Evidence: `92-lows-*.jpg`, `93-*.jpg`.
+
+### Blind review 5 (2026-12-08, night, after those changes): 6, corrected 5
+
+Report `reports/review/floppy-lop-2026-12-07-rework/95-blind-review.md`, pictures `95-blind-*`.
+
+- **6 as scored, 5 after the correction: "a coin flip that leans to a fail".** Assets 6, tidiness
+  6, animation 6, effects 6, sound 7 (not heard). The same numbers as review 4. Predicted Poor
+  animations ×1, Low quality assets ×1, no ×2 in the judged part. **The target of 7 is not met.**
+- It measured the resting board at 4.8 to 5.0 and called the board "never dead"; review 4's first
+  fault is gone. It names the breath as its ninth fault: all symbols pulse alike, "wobbling
+  rather than alive"; it would rather see small events that take turns.
+- Its faults, in its order: (1) winning symbols grow to 1.6 to 2 cells, cover their neighbours
+  and cross the frame, and the rolling rabbit goes over the top rail; (2) BIG, SUPER and MEGA
+  stand on a board that is only darkened, so symbols, numbers and rabbits show through; (3) the
+  rabbit holds one pose on the win screens and MAX looks much like EPIC; (4) no rabbit in the
+  resting base game, the hammock empty; (5) the Flop Time intro is sparse; (6) a win under the
+  bet is shown like a 5× win (dim, line, large count); (7) tidy but common "generated" look, the
+  new lows are stock objects that do not identify the game; (8) sleeping rabbits and their
+  numbers overlap in Flop Time, a new rabbit falls in over the free-spin counter; (9) the breath;
+  (10) the Fluffle's doubling reads as a label swap.
+- After it, one thing was fixed because it was part of what had been agreed ("the top row inside
+  the frame"): the rabbit rolling in the top row (`93-top-row-roll-held-desk.jpg`). Nothing else
+  was changed: (4) is the user's decision (the hammock stays empty), the rest are design steps.
+
+### The frame rebuilt from one post and one rail (2026-12-09)
+
+The user, with crops of the left rail and two posts: "ini ada ketidak rapian". Cause: the frame
+picture's four posts were four different drawings sitting off their rails, the source's floor
+shadow had been keyed in as dark wood beside the right-hand posts, and the rails' edges were the
+painting's own, not straight. `output/floppy-lop/final/board/v2/export.py` now builds the frame
+from two clean pieces of `frame-1.png`: the top-left post cut as a true circle and used on all four
+corners (centred where the rails' centre lines cross), and one ruler-straight band of the top rail,
+repeated and mirrored at the joins (the side rails are that band turned a quarter). The front face
+goes straight down, with no side shift. Size and opening are unchanged; `FRAME.open` is 605.2.
+The second build is kept as `export-v2.py` / `frame-built-v2.png`. Evidence:
+`reports/review/floppy-lop-2026-12-07-rework/96-frame-rebuilt-*.jpg`. Not yet judged by the user.
+
 ### Measured (2026-12-07)
 
 Idle motion: mean absolute change per pixel between two frames 1.5 s apart, lowest of 6 to 14
@@ -1671,3 +1965,89 @@ Verifier: `tools/rigby/consistency.py LAYERS_DIR CONFIG.json` (shared by all gam
 | Line colour, line thickness                                                                       | distance 5 or less, within 20% |
 
 Limit: the head outline check is weak (a rabbit head is a round blob), so it does not prove that eyes, nose and cheeks sit in the same place. Rule 2 is what guarantees the face; a redrawn head also needs a blind reviewer's look.
+
+### After blind review 5: what the user decided (2026-12-09)
+
+The user: "tidak setuju, susah di bedakan low dan high. kembalikan ke JQKA ... jadi dilanjutkan.
+sesi HUD sudah diselesaikan, dan sudah jauh improve dari versi awal, jadi HUD aku anggap lolos."
+The lows are the felt letters again (see Symbols). Of the design steps put after review 5, three
+were built the same day (the fourth, a rabbit seen at rest, touches the empty hammock and stays
+the user's decision):
+
+| Step                                              | What changed                                                                                                                                                                                                                                                                                                                                                                                                                                       | Where                                                                                                                                          |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wins under the bet are shown small                | The rest of the board dims to 0.3 (not 1), the winning symbols only nod (`POP.small` 0.45 of the jump and of the growing), the bed's knock is 0.1, the amount is 96 high (was 118; 144 from the bet up). Ribbons and piping as before.                                                                                                                                                                                                             | `game/board.svelte.ts` (`ringWin`, `small`, `DIM_SMALL`), `game/winPop.ts`, `game/bookEventHandlerMap.ts` (`winInfo`), `components/Win.svelte` |
+| BIG, SUPER and MEGA have the screen to themselves | Every big level on a spin now clears the board and the HUD (until now only EPIC and MAX). The scrim no longer hides a board, it sets the hour: a deep afternoon blue `#10263c` at 0.52 (BIG) and 0.55 (SUPER), turning to late-afternoon brown `#3b2416` at 0.58 (MEGA), then EPIC's dusk and MAX's morning as before. A feature's total keeps its night scrim. This lifts the user's 2026-12-04 "no backdrop behind the win" for all five levels. | `components/BigWinScene.svelte` (`SCRIM`, `DAY`, `clear`)                                                                                      |
+| Fluffle's doubling comes from the newcomer        | A gold x2 in the game's letters pops up over the rabbit that has just come (26% of 460 ms), flies in an arc (150 units high) to each sleeper's number, 90 ms apart, and the number changes as it lands; the new number swells once as it drops in. Reduced motion: the numbers change as before. It adds about 0.45 s to a spin that brings a rabbit into Flop Time.                                                                               | `game/rabbits.svelte.ts` (`sendDouble`, `setNumbers`), `components/Doubles.svelte`, `stateGame.doubles`                                        |
+
+Evidence: `reports/review/floppy-lop-2026-12-07-rework/97-*.jpg`. None of it judged by the user
+on a phone yet.
+
+### Blind review 6 (2026-12-09, whole frontend, the HUD included for the first time): 6, Engine prediction 5.0 to 5.7
+
+Report `reports/review/floppy-lop-2026-12-07-rework/98-blind-review.md` (19 pictures). Taken after
+the letters came back, the small wins, the whole-screen BIG/SUPER/MEGA and the Fluffle x2; the new
+sounds were unheard. Areas: assets 6, tidiness 6, animation 6, effects 6, sound 6 (unheard), bet UI
+bar and menus 5. Predicted tags: **Poor bet UI bar x2** (the flat dark dock on desktop and plain
+dark Bet / Auto Spins / Settings / Info panels beside bright art), Poor animations x1, Low quality
+assets x1. Target 7 not met (the sixth review at 5 to 6). Idle motion passes everywhere (phone
+base 2.5 to 9.8, median 5.3).
+
+What it named, in its order: (1) the bet bar and menus; (2) in a large feature a full-screen big
+win after nearly every spin (Fluffle book 3, an 11,981x round: about 8 scenes in 8 spins); (3) a
+"BIG WIN $16.29" named on a $500 Fluffle, since levels count from the base bet; (4) the Flop Time
+intro is thin; (5) A K Q J lows read as stock (the user's decision, twice); (6) winning symbols
+grow about 1.5x over their neighbours and the amount stands on symbols; (7) the board's amount
+shows faded under the BIG WIN ribbon as the scene comes in; (8) overlaps on the welcome card
+("SCATTER" labels, "x3" over the rabbit's head); (9) replay: an empty "PLAYING" pill under the
+board, the HUD's win counting a second time; (10) after a feature the daytime board still shows
+the feature's rabbits and numbers; (11) at risk: the current bet not highlighted in the bet menu;
+(12) housekeeping: `build/` out of date, 21 unreferenced files, audio in two formats. It did not
+see the Fluffle x2 or the small-win change as faults. Not judged: sound by ear, real frame pacing
+(software rendering), desktop intro and total.
+
+### After blind review 6: eight faults fixed (2026-12-09)
+
+The user listed eight of the review's faults ("lanjut perbaiki"). The HUD's look was not touched
+(one HUD for every game, the user's rule of the same day); the two replay faults are behaviour.
+
+| Fault                                                 | What changed                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A full-screen big win after nearly every feature spin | Inside a feature only MAX gets the scene (`SCENE_FROM` = level 10; it was EPIC and MAX). EPIC is named on the board like BIG, SUPER and MEGA, with MEGA's show. The feature's total keeps its scene. Fluffle book 3 (11,981x): 0 scenes in 8 spins, was about 8.                                                                                                                                                               |
+| A win under the feature's price was named             | In a bought feature a spin is named only when it pays more than the feature cost (`named` in `setWin`); under it the amount is counted on the board without a name. Fluffle costs 1000x: a 995x spin is counted, a 1,095x spin is EPIC WIN.                                                                                                                                                                                    |
+| The Flop Time intro was thin                          | The title stands on the big win's cloth ribbon; the count is larger (number 250, words 108); one sleeper lies 680 wide (was 400), two 540, three 400, four and five in two rows of at most 420; each has its head on the painted pillow, which gives as the head lands; six painted feathers puff out from under each one as it lands. No new pose: the lying rig, the pillow, ribbon and feathers already in the game.        |
+| Winning symbols grew about 1.5x                       | Growing halved (`POP.high.grow` 0.13, `low` 0.08; were 0.26 and 0.16) and a larger act grows at most 1.2 times that (it jumps higher instead). A high on a big line stands 1.16x, was 1.39x on top of its 1.06 size.                                                                                                                                                                                                           |
+| The amount showed faded under the BIG WIN ribbon      | The scene's title, ribbon and amount wait until the board has gone (`SETTLE`: 190 ms, then in over 130 ms), so nothing of the scene shows through the leaving board.                                                                                                                                                                                                                                                           |
+| Welcome cards: SCATTER labels collided, x3 on a head  | The three pillows stand a full cell apart (`PILLOW_STEP` = cell + gap, was 168); a rabbit's number stands at the upper left of its cell (`NUMBER_X`), over its back, not its head.                                                                                                                                                                                                                                             |
+| Replay: pale PLAYING pill, HUD win counted twice      | Shared HUD (`packages/components-ui-html`): while a replay plays, its button is a readable status (dock surface, muted text) instead of a washed-out disabled button. New `stateUi.winCountUp` (default true): a game whose board counts every win sets it false and the HUD's WIN takes the amount at once as the board's amount lands in it. Floppy Lop sets it false (`Game.svelte`); Pratala and the others are unchanged. |
+| After a feature the day board showed the rabbits      | `freeSpinEnd`: once the board is hidden the rabbits go home (`rabbitsLeave({ vacate: true })`) and the board is cleared, so the day board comes back with symbols only.                                                                                                                                                                                                                                                        |
+
+Checks: prettier, eslint, svelte-check (the five old errors only). Evidence:
+`reports/review/floppy-lop-2026-12-07-rework/99-*.jpg`. Not judged by the user on a phone, and no
+blind review has been run after these fixes.
+
+### A sitting rabbit's number stands clear of its face (2026-12-09)
+
+The user, with a crop of a one-cell sleeper carrying x10: "di kelinci duduk, angka xN menutup
+wajah kelinci", "khusus untuk kelinci yang duduk, 1 cell". The number stood in the cell's top
+right corner, which is where the sitting drawing has its head. A sitting rabbit fills its one
+cell and its head is the top half of it, so no top corner is free: the top left corner was tried
+first and two digits still covered the crown and the brow. Now, for the sitting rabbit only
+(`RabbitView.svelte`, `TAG.sit`, `TAG.edge`): the number stands low in the cell, centred, over the
+chest and the paws (158 from the cell's top to its middle), and is scaled down when it would be
+wider than the cell (x1000 and up). Lying rabbits (two and three cells) are unchanged: theirs
+stands at the top of the row, toward the tail.
+
+### Bug: the board stayed dark after an anticipation without a trigger (fixed 2026-12-09)
+
+The user: "saat mode anticipate, tapi tidak masuk ke flop time, di ronde berikutnya board tetap
+gelap, dan akan terang lagi saat ada win". Reproduced with base book 425 (two pillows, no third,
+no win): the four columns that had been in the shade kept it after the round. Cause: the shade the
+waiting leaves is "carried" for 520 ms and then fades (`CARRY` in `Board.svelte`), and that
+hand-over was started from the frame effect's teardown with `if (!waiting)`. A Svelte effect's
+teardown reads the state as it was before the change, so `waiting` was still true there and the
+carry never started; only a win or a knock, which start the frames again, cleared it. The
+hand-over now happens in the effect's body (`untrack(() => follow(...))`), which sees the current
+lanes. After the fix the board is bright again about 1 s after the awaited column stops; with a
+win after the waiting (book 318) the shade still passes into the win's dim without a flash.
+Evidence: `reports/review/floppy-lop-2026-12-07-rework/99-anticipation-*.jpg`.

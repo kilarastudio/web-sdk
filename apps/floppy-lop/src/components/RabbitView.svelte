@@ -43,7 +43,22 @@
 	// the warm dusk under it (`pool`, its strength and colour). The pool came after a blind review
 	// (2026-12-07): the cream rabbit on its cream cells read as one pale lump from behind, "a white
 	// pillow" on a phone; on a darker ground its navy outline carries the shape.
-	const ROLL = { swell: 0.1, hop: 26, give: 0.08, shade: 0.32, pool: 0.85, poolColor: 0x4a2c1a };
+	// Two blind reviews of 2026-12-08: mid-roll the rabbit looked smaller than at rest (on its back
+	// it is 85% as long as it lies), so it swells by 0.16 (was 0.1), which holds its length; and its
+	// number sat on its head for most of the roll, so it stands toward its tail (`aside`, in cells;
+	// since the fourth review at rest too) and while it turns a little higher (`clear`, board units).
+	const ROLL = {
+		swell: 0.16,
+		hop: 26,
+		give: 0.08,
+		shade: 0.32,
+		pool: 0.85,
+		poolColor: 0x4a2c1a,
+		aside: 0.5,
+		clear: 12,
+		// how far above its own cell a rabbit in the top row may turn (board units)
+		head: 10,
+	};
 
 	const root = addLayer(new PIXI.Container());
 	// where the sheet's strip is held while it grows into a Big Flop, from the strip's middle
@@ -76,7 +91,11 @@
 	// the number: its own container, so a mirrored rabbit does not mirror its number. Letters only,
 	// no plate (user, 2026-12-02): cream with a navy outline, like the win amount.
 	// It is set in the game's own letters (Floppy Cream; 2026-12-07, it was the UI font).
-	const TAG = { top: 50, font: 82 };
+	// `top`: where it stands in its row; `floor`: the highest it may stand on the board (both from
+	// the top of a cell to its middle, board units)
+	// `sit`: where it stands on a sitting rabbit (low, over its chest and paws), and `edge`: how
+	// far it keeps from the cell's sides
+	const TAG = { top: 50, font: 82, floor: 36, sit: 158, edge: 4 };
 	const tag = addLayer(new PIXI.Container());
 	tag.visible = false;
 	const label = gameLabel(TAG.font);
@@ -115,16 +134,38 @@
 		const reels = (rabbit.lieOn ?? rabbit.cells).map((cell) => cell.reel);
 		const left = Math.min(...reels);
 		const span = reels.length * CELL + (reels.length - 1) * GAP;
-		// over the middle of a lying rabbit (or one falling to lie); in the top corner of a sitting one, clear of its head
-		const x =
-			pose === 'land' && !rabbit.lieOn
-				? cellX(left) + CELL - label.width() / 2 - 4
-				: cellX(left) + span / 2;
+		// Over the middle of a lying rabbit (or one falling to lie), at the top of its row. A sitting
+		// rabbit fills its one cell and its head is the top half of it, so there its number stands
+		// low, over the chest and the paws, no wider than the cell, and the face is always clear
+		// (the user, 2026-12-09: "di kelinci duduk, angka xN menutup wajah kelinci"; it stood in the
+		// top right corner, on the head. The top left corner was tried the same day: two digits
+		// still covered the crown and the brow).
+		const sitting = pose === 'land' && !rabbit.lieOn;
+		const fit = sitting ? Math.min(1, (CELL - 2 * TAG.edge) / label.width()) : 1;
+		const x = cellX(left) + span / 2;
 		// while the rabbit turns its number rides on top of it: it stands as far above the drawing's
 		// highest point as it does over the lying rabbit, so the paws never pass under it
 		const lift = rollLift(rabbit.roll, rollOver, rabbit.rollHop, pose);
-		tag.position.set(x, cellY(rabbit.cells[0].row) + TAG.top + dy - lift);
-		tag.scale.set(1 + (0.35 * Math.sin(numberPop * Math.PI) + 0.12 * numberWin) * flourish());
+		// and it stands over the rabbit's tail end meanwhile (the head is on the right, or on the
+		// left of a mirrored rabbit), so the face shows while it turns
+		const large = GROW[pose] / GROW.flop;
+		const turning = rabbit.roll >= 0 ? rollOver : 0;
+		// A lying rabbit carries its number over its rump, not over the middle, where its ear and
+		// brow are (the fourth blind review, 2026-12-08: "the number covers the rabbit's face").
+		const lying = pose !== 'land' || !!rabbit.lieOn;
+		const row = cellY(rabbit.cells[0].row);
+		tag.position.set(
+			x - (lying ? rabbit.flip * ROLL.aside * CELL * large : 0),
+			// never above the top row's own cell: in the top row a turning rabbit's number stood on
+			// the frame's top rail (same review)
+			Math.max(
+				row + (sitting ? TAG.sit : TAG.top) + dy - lift - ROLL.clear * turning,
+				cellY(0) + TAG.floor,
+			),
+		);
+		tag.scale.set(
+			fit * (1 + (0.35 * Math.sin(numberPop * Math.PI) + 0.12 * numberWin) * flourish()),
+		);
 		tag.alpha = alpha;
 	});
 
@@ -188,7 +229,19 @@
 			const size = (strip / texture.width) * large * (1 + ROLL.swell * rollOver);
 			// it gives as it lands: flatter and wider for a moment, about its feet
 			sheet.scale.set(size * (1 + 0.6 * ROLL.give * rollGive), size * (1 - ROLL.give * rollGive));
-			sheet.position.set(0, -ROLL.hop * rollHop * large);
+			// In the top row it turns under the top rail: what it would rise above its own cell (or
+			// above where it lies, if it lies higher, as a Big Flop does) it is lowered by instead
+			// (the fourth and fifth blind reviews, 2026-12-08: "the rolling rabbit goes out over the
+			// top edge of the board").
+			let held = 0;
+			if (rabbit.cells[0].row === 0 && rolling.top.length) {
+				const high = (strip / texture.width) * texture.height * large;
+				const at = Math.min(roll, rolling.top.length - 1);
+				const reach =
+					high * rolling.top[at] * (1 + ROLL.swell * rollOver) + ROLL.hop * rollHop * large;
+				held = Math.max(0, reach - Math.max(CELL + ROLL.head, high * rolling.top[0]));
+			}
+			sheet.position.set(0, held - ROLL.hop * rollHop * large);
 			shade.visible = true;
 			shade.scale.set(large * (1.7 - 0.25 * rollHop), large * (1 - 0.3 * rollHop));
 			shade.position.y = -8 * large;

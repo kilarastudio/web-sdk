@@ -2,7 +2,7 @@
 	import _ from 'lodash';
 	import type * as PIXI from 'pixi.js';
 	import { AlphaFilter } from 'pixi.js';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 
 	import { BaseSprite, BitmapText, Container, Graphics, Rectangle } from 'pixi-svelte';
 	import { TITLE_FONT } from '../game/gameFont';
@@ -24,7 +24,7 @@
 		makeBedTextures,
 	} from '../game/bed';
 	import { impact, joltAt, liftAt, trembleAt } from '../game/impact.svelte';
-	import { POP_MS, REST_POSE, TOP_ROW_REACH, popAt, winPop } from '../game/winPop';
+	import { POP_MS, REST_POSE, popLift, popShift, popAt, winPop } from '../game/winPop';
 	import {
 		BOARD_SIZES,
 		CELL,
@@ -77,6 +77,9 @@
 	const bed = makeBedTextures();
 	onMount(() => () => destroyBedTextures(bed));
 	const frame = sceneTexture('frame');
+	// the cloth of an awaited column: the pillow's night-blue quilt with its moons, painted
+	// (output/floppy-lop/art/bigwin); without it the column is a plain night-blue
+	const cloth = sceneTexture('lane');
 
 	const tone = $derived({
 		cells: [0, 1].map((index) =>
@@ -113,7 +116,7 @@
 	let stepAt = 0;
 	let last = 0;
 	const follow = (now: number) => {
-		const dt = last ? Math.min(64, now - last) : 16;
+		const dt = last ? Math.max(0, Math.min(64, now - last)) : 16;
 		last = now;
 		marks.lane.forEach((lane, reel) => {
 			if (lane > 0 && litAt[reel] < 0) {
@@ -174,6 +177,14 @@
 		void impact.n;
 		void context.stateGame.win.act;
 		const active = (now: number) => waiting || joltAt(now).live || carrying(now) || popping(now);
+		// The waiting has ended: its shade starts to be carried from here. This has to happen in
+		// the effect's body, which sees the lanes as they are now. It used to happen in the
+		// teardown below, and a teardown reads the state as it was before the change, so there the
+		// waiting never looked over: with no win and no knock to start the frames again, the shade
+		// stayed on the board into the next round (the user, 2026-12-09: "saat mode anticipate, tapi
+		// tidak masuk ke flop time, di ronde berikutnya board tetap gelap, dan akan terang lagi saat
+		// ada win").
+		if (!waiting) untrack(() => follow(performance.now()));
 		if (!active(performance.now())) return;
 		let request = 0;
 		const tick = (now: number) => {
@@ -185,7 +196,6 @@
 		return () => {
 			cancelAnimationFrame(request);
 			last = 0;
-			if (!waiting) follow(performance.now());
 		};
 	});
 	// how far what is not awaited goes into the shade, by stage
@@ -323,14 +333,17 @@
 		};
 	};
 
-	// An awaited column: night-blue cloth runs down it from the top, and gold runs down both its
-	// sides, wider and brighter at each stage of the build.
+	// An awaited column: night-blue cloth runs down it from the top (the painted quilt, laid under
+	// this by the template; until 2026-12-08 a flat fill, which a blind review named "a flat blue
+	// band drawn by code" in a painted world), and gold runs down both its sides, wider and
+	// brighter at each stage of the build.
 	const drawLanes = (graphics: PIXI.Graphics) => {
 		const lit = marks.lane.map((lane, reel) => ({ lane, reel })).filter(({ lane }) => lane > 0);
-		for (const { lane, reel } of lit)
-			graphics
-				.rect(cellX(reel) - GAP / 2, OPENING.y, CELL + GAP, OPENING.height * lane)
-				.fill(PALETTE.night);
+		if (!cloth)
+			for (const { lane, reel } of lit)
+				graphics
+					.rect(cellX(reel) - GAP / 2, OPENING.y, CELL + GAP, OPENING.height * lane)
+					.fill(PALETTE.night);
 		const sides = () => {
 			for (const { lane, reel } of lit)
 				for (const x of [cellX(reel) - GAP / 2, cellX(reel) + CELL + GAP / 2])
@@ -624,7 +637,12 @@
 	const popOf = (reel: number, k: number) => {
 		const act = actOf(reel, k);
 		if (!act) return REST_POSE;
-		return winPop(popAt(clock, act.delay ?? 0), act.name, !context.stateGame.win.pop && !!act.big);
+		return winPop(
+			popAt(clock, act.delay ?? 0),
+			act.name,
+			!context.stateGame.win.pop && !!act.big,
+			context.stateGame.win.small,
+		);
 	};
 	// A symbol on a cell the rabbit's blanket is spreading over goes before the blanket's edge
 	// reaches it (third blind review: the spreading tone sliced the book next to a flopping rabbit
@@ -699,6 +717,7 @@
 			x={cellX(reel) +
 				CELL / 2 +
 				item.dx +
+				popShift(pop, size, reel === 0 ? 1 : reel === REELS - 1 ? -1 : 0) +
 				(size / 2) * Math.sin(lean) +
 				tuck.dir * CELL * 0.2 * tuck.t}
 			y={item.y +
@@ -707,7 +726,7 @@
 				hopOf(reel, item.k) -
 				(resting ? liftOf(reel, item.k) : 0) +
 				(size * (1 - land.sy * pop.sy)) / 2 -
-				pop.lift * (item.k === 0 ? TOP_ROW_REACH : 1) +
+				popLift(pop, size, item.k === 0) +
 				CELL * 0.12 * tuck.t}
 			scale={{
 				x: ((size * land.sx * pop.sx) / texture.width) * (item.symbol.left ? -1 : 1),
@@ -781,6 +800,28 @@
 			{/if}
 		{/each}
 	</Container>
+	<!-- An awaited column's cloth, shown from the top rail down as far as the lane has run. Always
+	     on the stage and only hidden: a node made when a lane lights would be added last, over the
+	     feathers and the symbols that fall down the lane (2026-12-08: the feathers were gone). -->
+	{#if cloth}
+		{#each marks.lane as lane, reel (reel)}
+			<Container visible={lane > 0}>
+				<Rectangle
+					isMask
+					x={cellX(reel) - GAP / 2}
+					y={OPENING.y}
+					width={CELL + GAP}
+					height={Math.max(1, OPENING.height * lane)}
+				/>
+				<BaseSprite
+					texture={cloth}
+					x={cellX(reel) - GAP / 2}
+					y={OPENING.y}
+					scale={(CELL + GAP) / cloth.width}
+				/>
+			</Container>
+		{/each}
+	{/if}
 	<Graphics draw={drawLanes} />
 	<!-- The rails' shade on the quilt, then the frame itself. The shade starts under the rails: it
 	     began at the opening's edge, a little inside the painted rails' own edge, and the strip of
@@ -832,7 +873,7 @@
 	</Container>
 	<Graphics draw={drawWipes} />
 	<Graphics draw={(graphics) => drawPiping(graphics, false)} alpha={context.stateGame.win.alpha} />
-	<Graphics draw={drawLines} alpha={context.stateGame.win.alpha} />
+	<Graphics draw={drawLines} alpha={context.stateGame.win.alpha * context.stateGame.win.thread} />
 
 	<Container>
 		<!-- A moving column shows only inside the cells (user, 2026-12-04: the symbols ran out over
@@ -896,7 +937,10 @@
 	<!-- the ribbon runs on over a rabbit's blanket and its piping, as over a plain pad's, behind
 	     the rabbit (user, 2026-12-07: "line untuk kelinci, saat melewati frame box tidak sama dengan
 	     box biasa") -->
-	<Container visible={covered && paths.length > 0} alpha={context.stateGame.win.alpha}>
+	<Container
+		visible={covered && paths.length > 0}
+		alpha={context.stateGame.win.alpha * context.stateGame.win.thread}
+	>
 		<Graphics isMask draw={drawCoverShape} />
 		<Graphics draw={drawLines} />
 	</Container>

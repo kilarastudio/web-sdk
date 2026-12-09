@@ -23,7 +23,14 @@
 	};
 </script>
 
-<button type="button" class="button-replay" {disabled} onclick={onpress}>
+<!-- while the round plays the button is a status, not an action: it stays readable on the art -->
+<button
+	type="button"
+	class="button-replay"
+	class:playing={stateReplay.phase === 'playing'}
+	{disabled}
+	onclick={onpress}
+>
 	<UiIcon name={stateReplay.phase === 'finished' ? 'playAgain' : 'play'} />
 	{label}
 </button>
@@ -41,7 +48,9 @@
 		border: 4px solid var(--ui-outline, #0e1014);
 		border-radius: calc(var(--ui-radius, 16px) * 0.8);
 		background-color: var(--ui-accent-deep, #6b4eff);
-		box-shadow: 0 0 0 2px #ffffff, var(--ui-shadow-contact);
+		box-shadow:
+			0 0 0 2px #ffffff,
+			var(--ui-shadow-contact);
 		color: #ffffff;
 		font-family: inherit;
 		font-size: 28px;
@@ -67,6 +76,12 @@
 			box-shadow: none;
 			color: var(--ui-text-disabled);
 			cursor: not-allowed;
+		}
+
+		&.playing:disabled {
+			background-color: var(--ui-surface, rgba(14, 16, 20, 0.86));
+			color: var(--ui-text-muted, #c2c8d4);
+			cursor: default;
 		}
 
 		&:not(:disabled):active {

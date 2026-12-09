@@ -59,7 +59,10 @@ export const startBreeze = () => {
 	let last = performance.now();
 	let lastTurn = turnAt(last);
 	const tick = (now: number) => {
-		const dt = Math.min(100, now - last) / 1000;
+		// never negative: a clock that steps back (a test's fake clock put in late; a browser's
+		// never does) made the level blow up, and the tree's crown, which leans by it, was pressed
+		// flat for some seconds (seen in two blind reviews as 'the tree is cut off')
+		const dt = Math.max(0, Math.min(100, now - last)) / 1000;
 		last = now;
 		const calm = prefersReducedMotion.current;
 		const target = calm ? 0.3 : Math.min(1, swellAt(now) + 0.6 * puffShare(now));
