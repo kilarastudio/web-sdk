@@ -92,6 +92,8 @@ Everything is run and looked at before it is reported. The tools are in `tools/p
 - The real flow: replay URLs of known rounds (a base round with tumbles, a bonus trigger, a big
   win) through the local game server, not only Storybook fixtures.
 - Lint, format, build.
+- Image weight: lossy WebP at quality 85 with the alpha kept lossless was accepted for Floppy Lop
+  (2026-12-10, no visible difference from 92 at twice life size); export new art at 85, not 92.
 
 A hidden browser pane pauses animation; use the headless tools. Report what the tools cannot
 judge (feel, how a sound sounds) as unjudged.
@@ -102,6 +104,39 @@ One HTTPS address serves the game and proxies the game server, so the phone acce
 certificate (`DEV_TLS_DIR` and `DEV_RGS_PROXY` in `packages/config-vite`). The servers must run
 somewhere that outlives the agent's turn (a terminal tab, not a preview started by the agent).
 Give the link, say it was checked from the desktop only, and ask for a screenshot if it fails.
+A preview server started before a rebuild answers 404 for files the new build added (a font, a
+new picture): restart it after the build, before judging the result on the phone.
+
+## After an upload: check the game on Engine's own link
+
+A game that passes every local check can still be wrong on Engine: its host serves the page
+under its own rules and over a real connection. Floppy Lop's HUD showed in the system font on
+Engine for a whole upload while every local and phone-preview check showed Outfit (2026-12-10).
+So after every upload, and before asking anyone for a review, open the share link
+(`studio.engine.io/share/<team>/<game>/...`) in a phone-sized headless browser and check four
+things in the game's own frame (`<team>.live.engine.io/<game>/v<N>/`):
+
+1. **Nothing is refused.** Engine's header (2026-12-10) allows fonts only as files from the game
+   (`font-src 'self'`), images from the game or as data, and connections only to the RGS hosts.
+   Any console error naming "Content Security Policy" is a fault to fix. Nothing may come from
+   another origin, and a font may not be inlined as data: `packages/config-vite` ships `.woff2`
+   as files for this reason; do not turn that off.
+2. **The UI font is the one we chose.** In the frame, `[...document.fonts].map(f => f.status)`
+   must contain "loaded" and no "error". Compare a HUD crop with the local one.
+3. **No request fails**, and none goes to a host other than the game's and the RGS.
+4. **Time to the welcome screen on a phone connection.** Open the game frame's URL directly (a
+   throttle set on the share page does not reach the frame) with the CPU slowed 4 times at
+   4 Mbps and at 1.5 Mbps, and note when the loading screen and the welcome screen show. A
+   tester on a phone called about a minute "stuck" (Floppy Lop, 5.7 MB waited for). The loading
+   screen should wait only for what the first screen and the first spin need: a feature's own
+   background and the music load after it, with a stand-in until they arrive. List what is
+   waited for by size before cutting anything, and ask the user before deferring something they
+   called important (they kept the rabbit's sheets on the loading screen).
+
+Say which of the four were checked and on which build. A check on the local preview does not
+count for points 1 and 2. Fix a fault in the shared package when it lives there: it is then a
+fault in every Kilara game, and each game already uploaded keeps it until it is rebuilt and
+uploaded again.
 
 ## Working with feedback
 
