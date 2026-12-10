@@ -44,7 +44,7 @@
 	const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	const playPress = () => {
-		if (reducedMotion()) return;
+		if (disabled || muted || reducedMotion()) return;
 		if (kind === 'spin') {
 			iconEl?.animate([{ rotate: '0deg' }, { rotate: '360deg' }], {
 				duration: 520,
@@ -207,7 +207,7 @@
 		}
 
 		/* no scale on press: the icon dips instead */
-		&.icon:not(:disabled):active .ui-button-icon {
+		&.icon:not(:disabled):not(.muted):active .ui-button-icon {
 			transform: translateY(calc(var(--size) * 0.04));
 			transition-duration: 0.06s;
 		}
@@ -218,12 +218,12 @@
 		}
 
 		@media (hover: hover) {
-			&:not(.icon):not(.spin):not(.stop):not(:disabled):hover,
-			&.icon:not(.active):not(:disabled):hover::before {
+			&:not(.icon):not(.spin):not(.stop):not(:disabled):not(.muted):hover,
+			&.icon:not(.active):not(:disabled):not(.muted):hover::before {
 				background-color: var(--ui-button-hover-bg, var(--ui-button-bg));
 			}
 
-			&.icon.active:not(:disabled):hover::before {
+			&.icon.active:not(:disabled):not(.muted):hover::before {
 				background-color: var(
 					--ui-button-active-hover-bg,
 					var(--ui-button-active-bg, var(--ui-button-hover-bg, var(--ui-button-bg)))
@@ -267,7 +267,7 @@
 		}
 
 		@media (hover: hover) {
-			&:not(:disabled):hover::before {
+			&:not(:disabled):not(.muted):hover::before {
 				background-color: var(--ui-button-hover-bg);
 			}
 		}
@@ -297,12 +297,12 @@
 		}
 
 		@media (hover: hover) {
-			&:not(:disabled):hover .ui-button-icon {
+			&:not(:disabled):not(.muted):hover .ui-button-icon {
 				transform: rotate(30deg);
 			}
 		}
 
-		&:not(:disabled):active .ui-button-icon {
+		&:not(:disabled):not(.muted):active .ui-button-icon {
 			transform: rotate(-20deg);
 			transition-duration: 0.12s;
 			transition-timing-function: ease-out;
@@ -354,7 +354,7 @@
 			box-shadow 0.4s ease;
 
 		@media (hover: hover) {
-			&:not(:disabled):hover {
+			&:not(:disabled):not(.muted):hover {
 				transition-duration: 0.2s;
 			}
 		}
@@ -382,7 +382,7 @@
 		}
 
 		/* held: the label sinks a touch instead of the button shrinking */
-		&:not(:disabled):active .ui-button-label {
+		&:not(:disabled):not(.muted):active .ui-button-label {
 			transform: translateY(calc(var(--size) * 0.035));
 			transition-duration: 0.08s;
 			transition-timing-function: ease-out;
@@ -422,7 +422,7 @@
 
 		/* hover: the Kilau dot runs once around the frame */
 		@media (hover: hover) {
-			&:not(:disabled):hover .ui-button-kilau {
+			&:not(:disabled):not(.muted):hover .ui-button-kilau {
 				animation: kilau-frame 0.9s;
 			}
 		}

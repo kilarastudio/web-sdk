@@ -99,13 +99,10 @@
 		/* one distance from the screen's edge for everything, the bottom included */
 		--edge: 40px;
 		--footer-bottom: var(--edge);
-		/* the menu opens from the menu button, the first item in the footer: beside it, over the
-		   balance and bet, since the buy bonus stands above it (user, 2026-12-05) */
+		/* the menu opens above the menu button, the first item in the footer, clear of balance and bet */
 		--menu-x: calc(var(--edge) + var(--ui-button-size) / 2);
 		--menu-bottom: var(--footer-bottom);
 		--menu-gap: 14px;
-		--menu-direction: row-reverse;
-		--menu-align: flex-end;
 
 		position: absolute;
 		inset: 0;
