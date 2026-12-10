@@ -34,16 +34,40 @@ const proxy = rgsProxy
 		)
 	: undefined;
 
+// The built page carries all its CSS inline (bundleStrategy 'inline'), but Vite writes a font's
+// address relative to the CSS file it came from (`./name.woff2`, beside it in
+// `_app/immutable/assets`). Read from the page that address misses, so it is written from the
+// page's own folder instead.
+const fontsFromThePage = () => ({
+	name: 'kilara-fonts-from-the-page',
+	apply: 'build',
+	enforce: 'post',
+	generateBundle(_options, bundle) {
+		for (const file of Object.values(bundle)) {
+			if (file.type !== 'asset' || !file.fileName.endsWith('.css')) continue;
+			const css = typeof file.source === 'string' ? file.source : file.source.toString();
+			const folder = file.fileName.slice(0, file.fileName.lastIndexOf('/') + 1);
+			file.source = css.replace(
+				/url\(\.\/([^)'"]+\.woff2?)\)/g,
+				(_match, name) => `url(./${folder}${name})`,
+			);
+		}
+	},
+});
+
 export default ({ i18n = true } = {}) =>
 	defineConfig({
-		plugins: [sveltekit(configSvelte()), ...(i18n ? [lingui()] : [])],
+		plugins: [sveltekit(configSvelte()), ...(i18n ? [lingui()] : []), fontsFromThePage()],
 		logLevel: 'info',
 		server: { allowedHosts, ...(https ? { https } : {}), ...(proxy ? { proxy } : {}) },
 		preview: { allowedHosts, ...(https ? { https } : {}), ...(proxy ? { proxy } : {}) },
 		build: {
 			// Keep the SDK's existing browser baseline when upgrading the bundler.
 			target: ['chrome87', 'edge88', 'firefox78', 'safari14'],
-			assetsInlineLimit: Infinity,
+			// Everything imported is inlined into the one page, except fonts: Engine's game host
+			// sends `font-src 'self'`, which refuses a font given as data, so the HUD fell back to
+			// the system font there (seen on Floppy Lop, 2026-12-10). Fonts go out as files.
+			assetsInlineLimit: (file) => !/\.woff2?$/.test(file),
 			sourcemap: dev,
 		},
 		css: {
