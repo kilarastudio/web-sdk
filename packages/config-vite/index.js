@@ -55,9 +55,13 @@ const fontsFromThePage = () => ({
 	},
 });
 
-export default ({ i18n = true } = {}) =>
+export default ({ i18n = true, bundleStrategy = 'inline' } = {}) =>
 	defineConfig({
-		plugins: [sveltekit(configSvelte()), ...(i18n ? [lingui()] : []), fontsFromThePage()],
+		plugins: [
+			sveltekit(configSvelte({ bundleStrategy })),
+			...(i18n ? [lingui()] : []),
+			...(bundleStrategy === 'inline' ? [fontsFromThePage()] : []),
+		],
 		logLevel: 'info',
 		server: { allowedHosts, ...(https ? { https } : {}), ...(proxy ? { proxy } : {}) },
 		preview: { allowedHosts, ...(https ? { https } : {}), ...(proxy ? { proxy } : {}) },

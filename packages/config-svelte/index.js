@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url';
 import adapter from '@sveltejs/adapter-static';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
-/** @type {import('@sveltejs/kit').Config} */
-export default () => ({
+/** @type {(options?: { bundleStrategy?: 'split' | 'single' | 'inline' }) => import('@sveltejs/kit').Config} */
+export default ({ bundleStrategy = 'inline' } = {}) => ({
 	preprocess: vitePreprocess(),
 	adapter: adapter(),
 	files: {
@@ -14,6 +14,6 @@ export default () => ({
 			: fileURLToPath(new URL('./app.html', import.meta.url)),
 	},
 	output: {
-		bundleStrategy: 'inline',
+		bundleStrategy,
 	},
 });
