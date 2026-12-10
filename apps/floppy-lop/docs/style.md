@@ -2083,7 +2083,8 @@ Evidence: `reports/review/floppy-lop-2026-12-07-rework/99-anticipation-*.jpg`.
   transcoder (`assets/ktx/libktx.{js,wasm}`) is served by the game and fetched only on the KTX2
   path. The commit measured 81 MB less GPU memory. A changed drawing needs both files remade;
   the KTX2 encode step is not scripted in the repo.
-- **Rigs, fonts, symbols and the remaining art stay WebP** (q92, 2026-12-06).
+- **Rigs, fonts, symbols and the remaining art stay WebP** (q92 from 2026-12-06, q85 since
+  2026-12-10, see the end of this file).
 - **Unused art removed** (web-sdk `eddeb4d`, 2026-12-10): `rabbit/flop-asleep.webp` and
   `rabbit/bigflop-asleep.webp`; nothing in the game, loader, menus or Studio named them.
 - **Build size** (production build of web-sdk `f00e172`, Node 24.18.1): `build/` 14.4 MB in 133
@@ -2093,3 +2094,54 @@ Evidence: `reports/review/floppy-lop-2026-12-07-rework/99-anticipation-*.jpg`.
   8.1 MB on 2026-12-06.
 - **Uploaded** to Engine by the user on 2026-12-10 from that build
   (`output/floppy-lop/build/floppy-lop-fe-f00e172-2026-12-10.zip`).
+
+## Loading on a phone connection (2026-12-10)
+
+A tester on Engine's Discord, on an iPhone: a black screen first, then "I got stuck here for a
+minute. Please optimize the slot" (the loading screen, bar at about a fifth).
+
+- **Measured** from Engine's share link in a phone-sized Chrome (CPU slowed 4 times, not a real
+  iPhone), FE build `f00e172`: the welcome screen is reached after about 13 s unthrottled, 17 to
+  20 s at 4 Mbps, 35 to 40 s at 1.5 Mbps. No request fails; the wait is the download. Engine's own
+  wrapper takes 1 s (fast) to 5-10 s (throttled) before the game's page is even requested, and
+  the frame is black for that long.
+- **What the loading screen waits for** (as served by Engine, gzip on text and KTX2): page with
+  all the JS 0.57 MB, WebP art (symbols, rigs, fonts, UI) 1.5 MB, the two rabbit sheets 1.32 MB,
+  the day's meadow 0.47 MB, Flop Time's meadow 0.49 MB, frame/clouds/fronts 0.42 MB, the KTX2
+  transcoder 0.38 MB, the effects sprite 0.49 MB: about 5.7 MB. The music (0.64 MB) already came
+  after the loading screen. KTX2 is not heavier to fetch than WebP (2.71 MB against 2.87 MB for
+  the 18 pictures); its cost on the wire is the transcoder.
+- **Changed:** Flop Time's four meadow pictures load after the loading screen, while the player
+  reads the welcome screen (`loadFlopScene`, `game/scene.svelte.ts`), then the music. Until they
+  are in, the day's picture stands in for each under the dusk light (`sceneTexture`), and
+  `Background.svelte` takes the real ones when they arrive. Measured on the local preview: the
+  welcome screen comes about 1 s sooner at 4 Mbps and 3 s sooner at 1.5 Mbps (9% of the wait).
+  Checked: dusk shows the sunset pictures; with those four files blocked the game runs on with
+  the day's pictures tinted, no page error.
+- **Kept on the loading screen by the user:** the two rabbit sheets ("animasi kelinci sangat
+  penting"). They are the largest single part of the wait.
+- **The HUD font was refused on Engine (found 2026-12-10, fixed in `packages/config-vite`).**
+  The build inlined Outfit into the page as data; Engine's game host sends
+  `font-src 'self' https://fonts.gstatic.com`, which refuses a data font, so on Engine the HUD
+  and menus showed in the system font (`document.fonts` status "error" on the uploaded build
+  `f00e172`, "loaded" locally). Now `.woff2` files are not inlined
+  (`_app/immutable/assets/outfit-*.woff2`, 47 KB) and a small build step writes their address
+  from the page's folder, because the page carries its CSS inline. Checked: the new build served
+  as plain files under Engine's header loads the font (status "loaded", 200); the page is 67 KB
+  smaller. The fix is in the shared config, so every game gets it at its next build; a build
+  uploaded before it (Pratala's live one included, not checked) still shows the system font.
+  A `vite preview` started before the rebuild answers 404 for the new font files until it is
+  restarted.- **WebP art re-encoded at quality 85 (2026-12-10, at the user's request).** Every WebP except
+  the two rabbit sheets, the two loading pictures and three files that would not shrink (title,
+  two clouds) was re-encoded in place from its q92 file: quality 85, alpha kept lossless, sharp
+  YUV, same pixel sizes (atlases and `.fnt` files untouched). 43 files, 3.02 MB to 2.43 MB.
+  Colour PSNR against the q92 files 39 to 50 dB; at twice life size the lowest ones (pillow,
+  ribbon, deck chair, clock, digits) show no difference to my eye; not yet judged by the user on
+  a phone. It is a second lossy pass over the q92 files, not a fresh encode from the sources. The
+  KTX2 files were not remade (they were made from the q92 pictures), so on a KTX2 device only the
+  WebP-only art changed. What the loading screen waits for is now about 5.0 MB on the KTX2 path
+  and 4.7 MB on the WebP path (was about 5.7). Checked on the production build: three runs of 20
+  spins, meadow and frame drawn throughout, HUD font loaded, no page error or failed request.
+  Once, on a dev server started right after a build, the meadow and the bed frame were missing
+  after 25 spins with no error logged; it did not happen again in one more dev run or the three
+  production runs, and its cause is not known.
