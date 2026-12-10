@@ -206,3 +206,20 @@ before this pass for the rows named here.**
   `output/floppy-lop/audio/enc/game-before-1209`, its sources in `wav/before-1209` and
   `proc-before-1209`; the before/after listening page is `page/v1209` (`./dev.sh
 floppy-lop-sound-page`, port 3097).
+
+## Files as shipped (2026-12-09, web-sdk `627d050`)
+
+The build lines above name older files (`sounds.{json,m4a,mp3}`). What the game ships now:
+
+- **Effects sprite:** `static/assets/audio/sounds.json` + `sounds.webm` (Opus, 0.49 MB, tried first)
+  + `sounds.m4a` (AAC, 0.64 MB, for browsers without WebM audio). 63 sounds, 100 ms of silence
+  between them. No MP3.
+- **Music and ambience:** no longer in the sprite. Five standalone loops in
+  `static/assets/audio/music/` (`bgm_main`, `bgm_freespin`, `bgm_bigwin`, `amb_day`, `amb_dusk`),
+  each as `.webm` and `.m4a` (1.3 MB and 1.6 MB in all). `game/music.svelte.ts` loads a loop when
+  it is first wanted, not on the loading screen, and unloads the ones not kept (`keepResident`)
+  when they go idle.
+- **Not scripted:** `tools/build.py` (in `output/floppy-lop/audio/tools`, not in Git) still writes
+  `sounds.m4a` + `sounds.mp3` with the music inside. The WebM sprite and the split loops were
+  encoded by hand in the 2026-12-09 session; rebuilding sounds with `build.py` as it is would
+  undo this. Bring the script in line before the next sound change.

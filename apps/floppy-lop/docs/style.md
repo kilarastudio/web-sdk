@@ -2073,3 +2073,23 @@ hand-over now happens in the effect's body (`untrack(() => follow(...))`), which
 lanes. After the fix the board is bright again about 1 s after the awaited column stops; with a
 win after the waiting (book 318) the shade still passes into the win's dim without a flash.
 Evidence: `reports/review/floppy-lop-2026-12-07-rework/99-anticipation-*.jpg`.
+
+## Textures and build as shipped (2026-12-10)
+
+- **Large textures are KTX2 with a WebP twin** (web-sdk `627d050`, 2026-12-09): the two rabbit
+  sheets (`assets/sheet/flop`, `roll`) and 16 background pieces (`assets/bg/**`), 18 files. Every
+  one has the same name as `.webp` beside it. `game/ktx.ts` loads the `.ktx2` where the GPU takes
+  a compressed format (BC7, ASTC, ETC2 or BC3) and the `.webp` otherwise or on any error; the
+  transcoder (`assets/ktx/libktx.{js,wasm}`) is served by the game and fetched only on the KTX2
+  path. The commit measured 81 MB less GPU memory. A changed drawing needs both files remade;
+  the KTX2 encode step is not scripted in the repo.
+- **Rigs, fonts, symbols and the remaining art stay WebP** (q92, 2026-12-06).
+- **Unused art removed** (web-sdk `eddeb4d`, 2026-12-10): `rabbit/flop-asleep.webp` and
+  `rabbit/bigflop-asleep.webp`; nothing in the game, loader, menus or Studio named them.
+- **Build size** (production build of web-sdk `f00e172`, Node 24.18.1): `build/` 14.4 MB in 133
+  files; `index.html` 1.72 MB (0.57 MB gzip) holds the one JS bundle. What one device fetches,
+  estimated from file sizes with gzip on text (not measured on a network): about 5.9 MB to enter
+  the game and 7.2 MB with the music (KTX2 + WebM); 5.8 / 7.4 MB on the WebP + M4A path. It was
+  8.1 MB on 2026-12-06.
+- **Uploaded** to Engine by the user on 2026-12-10 from that build
+  (`output/floppy-lop/build/floppy-lop-fe-f00e172-2026-12-10.zip`).
