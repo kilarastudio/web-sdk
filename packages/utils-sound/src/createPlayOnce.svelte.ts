@@ -20,12 +20,17 @@ export function createPlayOnce<TSoundName extends string>(options: {
 
 		options.initSoundVolume(sound.soundName);
 
-		options.howl.on('end', (soundIdOnEnd) => {
-			if (soundIdOnEnd === soundId) {
+		options.howl.once(
+			'end',
+			() => {
 				options.howl.stop(soundId);
-				delete options.getSoundMap()[sound.soundName];
-			}
-		});
+				const map = options.getSoundMap();
+				if (map[sound.soundName]?.soundId === soundId) {
+					delete map[sound.soundName];
+				}
+			},
+			soundId,
+		);
 	};
 
 	const soundPlayMap = {

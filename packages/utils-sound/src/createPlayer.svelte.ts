@@ -62,6 +62,7 @@ function createPlayer<
 	const stop = (stopOptions: StopOptions<TSoundName>) => {
 		const existingSound = soundMap[stopOptions.name];
 		if (existingSound) {
+			playerOptions.howl.off('end', undefined, existingSound.soundId);
 			playerOptions.howl.stop(existingSound.soundId);
 			delete soundMap[existingSound.soundName];
 		}

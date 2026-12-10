@@ -2134,7 +2134,7 @@ minute. Please optimize the slot" (the loading screen, bar at about a fifth).
   restarted.- **WebP art re-encoded at quality 85 (2026-12-10, at the user's request).** Every WebP except
   the two rabbit sheets, the two loading pictures and three files that would not shrink (title,
   two clouds) was re-encoded in place from its q92 file: quality 85, alpha kept lossless, sharp
-  YUV, same pixel sizes (atlases and `.fnt` files untouched). 43 files, 3.02 MB to 2.43 MB.
+  YUV, same pixel sizes (atlases and `.fnt` files untouched). 47 files, 3.02 MB to 2.43 MB.
   Colour PSNR against the q92 files 39 to 50 dB; at twice life size the lowest ones (pillow,
   ribbon, deck chair, clock, digits) show no difference to my eye; not yet judged by the user on
   a phone. It is a second lossy pass over the q92 files, not a fresh encode from the sources. The
