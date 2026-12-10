@@ -6,7 +6,7 @@ set -e
 KIT="$(cd "$(dirname "$0")" && pwd)"; HOME_DIR=${RIGBY_HOME:-"$(cd "$KIT/../../.." && pwd)/tools/rigby2d"}
 # Upstream has no release tags. Builds are only repeatable on one commit: update on purpose, rebuild
 # a rig and compare before changing these two lines. VERSION is package.json's version at COMMIT.
-COMMIT=2e06806d29a09ccbd3b535f148b1dfce67410383
+COMMIT=e064e686e647791799c2a099152120f1ed3ce596
 VERSION=0.6.2
 
 if [ ! -f "$HOME_DIR/bin/rigby.js" ]; then
