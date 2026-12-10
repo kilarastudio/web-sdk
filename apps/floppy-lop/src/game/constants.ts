@@ -119,9 +119,9 @@ export const SPIN = {
 
 // The drop onto the bed (user, 2026-12-07: the spinning strip felt "junky"; they chose "B",
 // docs/style.md, Reel motion). On the press every symbol breathes in (rises `liftBy` over `lift`
-// ms) and, while the round is on its way, bobs gently. When the result is in the bed is cleared
-// (`out`): every old symbol falls out through the bottom rail, the columns `col` ms apart, each
-// symbol `row` ms after the one below it. Then the new symbols rain in: the first column's bottom
+// ms) and the bed is cleared (`out`; since 2026-12-10 at the press, not when the result is in):
+// every old symbol falls out through the bottom rail, the columns `col` ms apart, each symbol
+// `row` ms after the one below it. When the result is in the new symbols rain in: the first column's bottom
 // symbol lands `first` ms plus one fall after the clearing begins, each next column's `stagger`
 // ms after the one before, and in a column each symbol lands `row` ms after the one below it; a
 // column that may bring the last pillow `wait` ms later still, its symbols floating down slowly.
@@ -155,8 +155,7 @@ export const DROP = {
 		row: 12,
 		fall: { g: 0.1, vt: 5.6 },
 	},
-	// `clear`: an awaited column's old symbols let go this long before its new ones come
-	anticipation: { wait: 1000, row: 40, clear: 80, fall: { g: 0.008, vt: 1.6 } },
+	anticipation: { wait: 1000, row: 40, fall: { g: 0.008, vt: 1.6 } },
 	// how far a new symbol falls: one board height
 	distance: BOARD_SIZES.height + GAP,
 	// while the round is on its way the lifted symbols bob this far, once every `period` ms

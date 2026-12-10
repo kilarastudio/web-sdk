@@ -693,6 +693,28 @@ was seen to fall or land on its own; it was no longer the drop the user chose. N
   the user.
 - The tight stack is kept in the scratchpad of that session only; its numbers are in the text
   below and in Git history once committed.
+- **The bed is cleared at the press (2026-12-10).** The user, playing on a phone: "saat spin
+  kadang kurang responsive, seperti stuck di symbol yang naik". Measured on the build machine: the
+  result is ready 6 to 33 ms after the press (40 spins, also with the CPU slowed 4 times; no frame
+  over 50 ms), and the game adds no wait of its own, so a visible hold is the server's answer
+  arriving late on the player's connection; the lifted symbols with their small bob read as stuck.
+  Of two options (old symbols fall out at the press; a livelier bob) the user chose the first.
+  Now the old symbols and the last round's rabbits let go 120 ms after the press (turbo 50), the
+  columns 30 ms apart, whatever the server takes, and the new symbols rain in when the result is
+  in; with a quick answer the timing is as before. This replaces "the press is as before" and the
+  bob above, and awaited columns no longer keep their old symbols: they stand empty, lane lit,
+  until their turn. While a slow answer is awaited the bed is empty (on Pratala, 2026-11-17, the
+  user disliked an empty board during the wait and a falling stream filled it; not built here).
+  Checked: answer held 1.5 s (bed empty, then the rain, four spins), 40 quick spins and one Flop
+  Time through, no page errors. Not seen frame by frame: turbo, the stop button, anticipation.
+  Not yet judged by the user.
+- **A late result drops at once (2026-12-10).** The 120 ms `first` hold before column 1 falls
+  gives the old symbols time to leave, so it now counts from the press, not from the result: a
+  result that comes after it finds the bed clear and column 1 starts falling at once (the user
+  agreed: "ya, kerjakan"). Measured from the press, answer held 0 / 300 / 600 / 1500 ms: column 1
+  starts falling at about 260 / 335 / 630 / 1530 ms (10 to 25 ms after the result; it was 120 ms
+  after) and lands about 340 ms later. With a quick answer nothing changes. Ten spins, no page
+  errors. Not yet judged by the user.
 
 **What plays now** (`game/reels.svelte.ts`, numbers in `DROP`, `game/constants.ts`):
 

@@ -26,11 +26,13 @@ import {
 // when the spinning strip felt "junky": its crisp symbols slid a third of a cell a frame, half a
 // cell in turbo, which strobes, and its stop sound came after the eye had seen it stop).
 //
-// On the press every symbol breathes in: it rises a little, and while the round is on its way it
-// bobs gently, so the board is never empty while the result is awaited. Once the result is known
-// the bed is cleared: every old symbol falls out through the bottom rail, bottom row first, the
-// columns a moment apart, and a rabbit lying there from the last round falls out as it lies, on
-// its blanket. Then the new symbols rain in, column by column, each column bottom first with its
+// On the press every symbol breathes in (it rises a little) and the bed is cleared at once: every
+// old symbol falls out through the bottom rail, bottom row first, the columns a moment apart, and
+// a rabbit lying there from the last round falls out as it lies, on its blanket. The press is
+// answered whatever the server takes: the bed stands empty until the result is in. (Until
+// 2026-12-10 the old symbols stayed, lifted and bobbing, until the result was known; on a slow
+// connection the user read that as stuck: "kurang responsive, seperti stuck di symbol yang
+// naik".) Then the new symbols rain in, column by column, each column bottom first with its
 // symbols a beat apart, so they are seen and heard landing one on another. (Until 2026-12-08 a
 // column fell as one tight stack of old and new symbols; the user: "masih tidak satisfying".)
 // Everything falls under gravity with air drag: speed builds towards a soft top speed and never
@@ -209,14 +211,7 @@ const arrivingY = (fall: Fall, now: number) =>
 export const forEachReelItem = (
 	reelIndex: number,
 	now: number,
-	visit: (
-		slot: number,
-		k: number,
-		y: number,
-		dx: number,
-		rot: number,
-		symbol: RawSymbol,
-	) => void,
+	visit: (slot: number, k: number, y: number, dx: number, rot: number, symbol: RawSymbol) => void,
 ) => {
 	const column = columns[reelIndex];
 	if (!column.lifted && !column.leaving.length && !column.arriving.length) {
@@ -235,7 +230,14 @@ export const forEachReelItem = (
 				visit(ROWS + row, row - 10, y, l.dx, l.rot, leaving.symbol);
 			}
 		} else if (!column.gone[row] && (leaving || !(arriving && now >= arriving.start))) {
-			visit(row, row, cellY(row) - liftOf(reelIndex, column, now, row), 0, 0, column.board[row + 1]);
+			visit(
+				row,
+				row,
+				cellY(row) - liftOf(reelIndex, column, now, row),
+				0,
+				0,
+				column.board[row + 1],
+			);
 		}
 		if (arriving && now >= arriving.start) {
 			const y = arrivingY(arriving, now);
@@ -473,8 +475,11 @@ const endRiders = () => {
 	stateGame.drops = {};
 	reelView.clearing = false;
 };
+// the last round's rabbits have been sent out with this spin's clearing
+let rode = false;
 const ride = (startOf: (reel: number, row: number) => number, law: Law) => {
 	endRiders();
+	rode = true;
 	riders = stateGame.rabbits.map((rabbit) => {
 		const row = rabbit.cells[0].row;
 		return {
@@ -576,12 +581,15 @@ const finishNow = (reelIndex: number) => {
 	settle(reelIndex);
 };
 
-// The press: every column breathes in and waits for the result, bobbing. Returns at once; the
-// result lands later (landSpin). A column still landing from the last round finishes at once.
+// The press: every column breathes in and its old symbols fall out, the columns a moment apart;
+// the base game's rabbits of the last round fall out with them. Returns at once; the result lands
+// later (landSpin). A column still landing from the last round finishes at once.
 export const startSpin = () => {
 	sfxSpinStart();
 	const flow = flowOf();
 	const now = performance.now();
+	// the bed is cleared once the columns have breathed in
+	const clearAt = (reelIndex: number) => now + flow.lift + reelIndex * flow.out.col;
 	// the pillows lying on the board as it was, before the columns leave it
 	const resting = columns.flatMap((column, reelIndex) =>
 		column.next || reelView.spinning[reelIndex]
@@ -606,7 +614,11 @@ export const startSpin = () => {
 		column.heard = false;
 		column.felt = true;
 		reelView.spinning[reelIndex] = true;
+		planOut(reelIndex, { start: clearAt(reelIndex), row: flow.out.row, law: flow.out.fall });
 	});
+	rode = false;
+	if (stateGame.gameType === 'basegame')
+		ride((reel, row) => outStart(reel, row, clearAt(reel), flow.out.row), flow.out.fall);
 	reelView.vacant = {};
 	pillowsLanded = 0;
 	clearPillowMarks(resting);
@@ -691,11 +703,10 @@ const planIn = (
 	return contact;
 };
 
-// The result is in: the bed is cleared (every column's old symbols fall out, a moment apart), and
-// the new symbols rain in column by column, each column's bottom symbol `stagger` ms after the
-// one before; a column the book anticipates (it may bring the last pillow) a second later than
-// that, its lane lit while its symbols float down. Until the result is in the old symbols stay,
-// lifted and bobbing. Resolves once every column is still.
+// The result is in: the new symbols rain onto the bed the press cleared, column by column, each
+// column's bottom symbol `stagger` ms after the one before; a column the book anticipates (it may
+// bring the last pillow) a second later than that, its lane lit while its symbols float down.
+// Resolves once every column is still.
 export const landSpin = ({
 	board,
 	anticipation,
@@ -711,11 +722,13 @@ export const landSpin = ({
 	anticipated = anticipation.map((value) => value || 0);
 	const firstAnticipated = anticipated.findIndex(Boolean);
 	const now = performance.now();
-	// the drop begins when the columns have breathed in, and not before the result is here
-	const begin = Math.max(
-		now,
+	// the drop begins when the clearing has (the columns have breathed in), and not before the
+	// result is here
+	// when the press began clearing the bed
+	const cleared = Math.max(
 		...columns.map((column) => (column.lifted ? column.lifted.start + column.lifted.length : now)),
 	);
+	const begin = Math.max(now, cleared);
 
 	onLanded = (reelIndex) => {
 		const next = reelIndex + 1;
@@ -740,42 +753,34 @@ export const landSpin = ({
 		const law = quick ? DROP.slam.fall : awaited ? DROP.anticipation.fall : flow.fall;
 		const row = quick ? DROP.slam.row : awaited ? DROP.anticipation.row : flow.row;
 		// its symbols come in behind its old ones, never through them
-		const earliest = begin + reelIndex * out.col + out.row + fallTime(law, DROP.distance);
+		const earliest =
+			Math.max(now, cleared + reelIndex * out.col + out.row) + fallTime(law, DROP.distance);
 		const wanted = quick
 			? reelIndex === 0
 				? earliest
 				: beat + DROP.slam.stagger
 			: reelIndex === 0
-				? begin + flow.first + fallTime(law, DROP.distance)
+				? // `first` gives the old symbols time to leave; a result that comes after that finds
+					// the bed clear and drops at once (user, 2026-12-10)
+					Math.max(now, cleared + flow.first) + fallTime(law, DROP.distance)
 				: beat +
 					flow.stagger * (1 + (awaited ? 0 : either() * DROP.loose.beat)) +
 					(awaited ? DROP.anticipation.wait : 0);
 		beat = planIn(reelIndex, board[reelIndex], { contact: Math.max(wanted, earliest), row, law });
 	});
-	// The bed is cleared: every column's old symbols fall out, a moment apart. A column from the
-	// first awaited one on keeps its old symbols, lifted, until just before its own new ones come
-	// (it would stand bare for seconds otherwise).
-	const outAt = columns.map((column, reelIndex) => {
-		const cleared = begin + reelIndex * out.col;
-		const waits = firstAnticipated >= 0 && reelIndex >= firstAnticipated;
-		const bottom = column.arriving[ROWS - 1];
-		return waits && bottom
-			? Math.max(cleared, bottom.start - ROWS * out.row - DROP.anticipation.clear)
-			: cleared;
-	});
-	columns.forEach((_column, reelIndex) =>
-		planOut(reelIndex, { start: outAt[reelIndex], row: out.row, law: out.fall }),
-	);
-	if (stateGame.gameType === 'basegame')
-		ride((reel, row) => outStart(reel, row, outAt[reel], out.row), out.fall);
+	// The press cleared the bed. Rabbits still lying on it (the press came before the game knew it
+	// was back in the base game) fall out now.
+	if (stateGame.gameType === 'basegame' && !rode)
+		ride((reel, row) => outStart(reel, row, begin + reel * out.col, out.row), out.fall);
 	loop();
 
 	return Promise.all(promises).then(() => undefined);
 };
 
-// The stop button: every column whose new symbols have not let go and that is not waiting on a
-// pillow pours in at once, never landing before the column on its left; old symbols still in
-// their cells let go now. Before the result is in, the drop is planned that way when it comes.
+// The stop button: old symbols still in their cells let go now, and every column whose new
+// symbols have not let go and that is not waiting on a pillow pours in at once, never landing
+// before the column on its left. Before the result is in, the drop is planned that way when it
+// comes.
 export const slamSpin = () => {
 	slammed = true;
 	const now = performance.now();
@@ -786,16 +791,17 @@ export const slamSpin = () => {
 		const bottom = column.arriving[ROWS - 1];
 		const waits = firstAnticipated >= 0 && reelIndex >= firstAnticipated;
 		const started = Boolean(bottom && now >= bottom.start);
+		if (column.landed === undefined)
+			column.leaving.forEach((fall, index) => {
+				if (!fall || now >= fall.start) return;
+				const begin = Math.min(fall.start, now + (ROWS - 1 - index) * out.row);
+				fall.start = begin;
+				fall.from = cellY(index) - liftOf(reelIndex, column, begin, index);
+			});
 		if (!column.next || column.landed !== undefined || waits || !bottom || started) {
 			if (bottom) before = Math.max(before, bottom.contact);
 			return;
 		}
-		column.leaving.forEach((fall, index) => {
-			if (!fall || now >= fall.start) return;
-			const begin = Math.min(fall.start, now + (ROWS - 1 - index) * out.row);
-			fall.start = begin;
-			fall.from = cellY(index) - liftOf(reelIndex, column, begin, index);
-		});
 		fallenBefore[reelIndex] -= DROP.distance;
 		before = planIn(reelIndex, column.next, {
 			contact: Math.max(now + out.row * ROWS + fallTime(law, DROP.distance), before + stagger),
