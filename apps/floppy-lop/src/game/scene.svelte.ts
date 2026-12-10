@@ -77,14 +77,54 @@ let textures = $state.raw<Record<string, PIXI.Texture>>({});
 
 export const sceneLayout = () => layout;
 // a picture by its name under static/assets/bg, without the extension ('day/tree', 'cloud-0')
-export const sceneTexture = (name: string): PIXI.Texture | undefined => textures[name];
+// Flop Time's own pictures come after the game has opened (loadFlopScene); until they are in, the
+// day's picture of the same thing stands in for each (same size, and the dusk light still falls
+// on it).
+export const sceneTexture = (name: string): PIXI.Texture | undefined =>
+	textures[name] ?? (name.startsWith('flop/') ? textures[`day/${name.slice(5)}`] : undefined);
 export const sceneReady = () => Boolean(textures['day/plate']);
-export const sceneSources = (): PIXI.TextureSource[] =>
-	[...new Set(Object.values(textures).map((texture) => texture.source))];
+export const sceneSources = (): PIXI.TextureSource[] => [
+	...new Set(Object.values(textures).map((texture) => texture.source)),
+];
 
-// Everything at once, both times of day (Flop Time never waits for its sky); `onprogress` gets the
-// share done, 0 to 1. A picture that fails to load is left out and the scene is drawn without it.
-export const loadScene = async (onprogress?: (share: number) => void) => {
+const FLOP_PARTS = ['plate', 'land', 'tree', 'hammock'].map((name) => `flop/${name}`);
+
+const loadPicture = (name: string): Promise<PIXI.Texture> =>
+	KTX2_SCENE_TEXTURES.has(name)
+		? loadCompressedTexture(`assets/bg/${name}`)
+		: PIXI.Assets.load(assetUrl(`assets/bg/${name}.webp`));
+
+// counts up when Flop Time's pictures (or deferred orientation fronts) are in: the meadow reads it
+// each frame and takes them
+let flopArrived = 0;
+export const sceneFlopArrived = () => flopArrived;
+let deferredNames: string[] = [];
+let flopLoad: Promise<PIXI.TextureSource[]> | undefined;
+// Flop Time's four pictures (0.5 MB) plus any foreground grass unused in the starting orientation
+// (e.g. front-1 on portrait phones), fetched once the game has opened so the loading screen does
+// not wait for them (a tester on a phone connection, 2026-12-10: "I got stuck here for a minute").
+// Resolves with their sources, for the GPU upload.
+export const loadFlopScene = () =>
+	(flopLoad ??= (async () => {
+		const loaded: Record<string, PIXI.Texture> = {};
+		const parts = [...new Set([...FLOP_PARTS, ...deferredNames])];
+		await Promise.all(
+			parts.map(async (name) => {
+				try {
+					loaded[name] = await loadPicture(name);
+				} catch (error) {
+					console.error(error);
+				}
+			}),
+		);
+		textures = { ...textures, ...loaded };
+		flopArrived++;
+		return Object.values(loaded).map((texture) => texture.source);
+	})());
+
+// What the game opens with: the day's meadow and everything shared; `onprogress` gets the share
+// done, 0 to 1. A picture that fails to load is left out and the scene is drawn without it.
+export const loadScene = async (onprogress?: (share: number) => void, format?: SceneFormat) => {
 	onprogress?.(0);
 	try {
 		const response = await fetch(assetUrl('assets/bg/scene.json'), { cache: 'no-cache' });
@@ -92,11 +132,15 @@ export const loadScene = async (onprogress?: (share: number) => void) => {
 	} catch (error) {
 		console.error(error);
 	}
+	const allFronts = Array.from({ length: layout.fronts }, (_, index) => index);
+	const usedFronts = format ? new Set(layout[format].front.map(([picture]) => picture)) : undefined;
+	const eagerFronts = usedFronts ? allFronts.filter((index) => usedFronts.has(index)) : allFronts;
+	deferredNames = usedFronts
+		? allFronts.filter((index) => !usedFronts.has(index)).map((index) => `front-${index}`)
+		: [];
 	const names = [
-		...(['day', 'flop'] as const).flatMap((time) =>
-			['plate', 'land', 'tree', 'hammock'].map((name) => `${time}/${name}`),
-		),
-		...Array.from({ length: layout.fronts }, (_, index) => `front-${index}`),
+		...['plate', 'land', 'tree', 'hammock'].map((name) => `day/${name}`),
+		...eagerFronts.map((index) => `front-${index}`),
 		...Array.from({ length: layout.clouds }, (_, index) => `cloud-${index}`),
 		// the board's bed frame is painted with the meadow and loads with it
 		'frame',
@@ -112,14 +156,13 @@ export const loadScene = async (onprogress?: (share: number) => void) => {
 	await Promise.all(
 		names.map(async (name) => {
 			try {
-				loaded[name] = KTX2_SCENE_TEXTURES.has(name)
-					? await loadCompressedTexture(`assets/bg/${name}`)
-					: await PIXI.Assets.load(assetUrl(`assets/bg/${name}.webp`));
+				loaded[name] = await loadPicture(name);
 			} catch (error) {
 				console.error(error);
 			}
 			onprogress?.(++done / names.length);
 		}),
 	);
-	textures = loaded;
+	// Flop Time's pictures may have come in meanwhile
+	textures = { ...textures, ...loaded };
 };

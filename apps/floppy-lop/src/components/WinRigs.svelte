@@ -21,7 +21,16 @@
 
 	const rigPool = new Map<string, Rig[]>();
 	const rigName = new WeakMap<Rig, string>();
+	const rigDelayTimers = new Map<Rig, ReturnType<typeof setTimeout>>();
 	const MAX_POOL_PER_SYMBOL = 10;
+
+	const cancelDelay = (rig: Rig) => {
+		const timer = rigDelayTimers.get(rig);
+		if (timer !== undefined) {
+			clearTimeout(timer);
+			rigDelayTimers.delete(rig);
+		}
+	};
 
 	const acquireRig = (name: string): Rig | undefined => {
 		const bucket = rigPool.get(name);
@@ -42,6 +51,7 @@
 
 	const releaseRig = (rig: Rig | undefined) => {
 		if (!rig || rig.destroyed) return;
+		cancelDelay(rig);
 		const name = rigName.get(rig);
 		rig.removeFromParent();
 		if (layer.destroyed || !name) {
@@ -65,6 +75,8 @@
 	};
 
 	onDestroy(() => {
+		for (const timer of rigDelayTimers.values()) clearTimeout(timer);
+		rigDelayTimers.clear();
 		for (const bucket of rigPool.values()) {
 			for (const rig of bucket) if (!rig.destroyed) rig.destroy();
 		}
@@ -103,11 +115,14 @@
 			layer.addChild(holder);
 		} else layer.addChild(rig);
 		// its column's turn in the win's sweep: until then it stands on its first frame
+		cancelDelay(rig);
 		if (act.delay) {
 			rig.timeScale = 0;
-			setTimeout(() => {
+			const timer = setTimeout(() => {
+				rigDelayTimers.delete(rig);
 				if (!rig.destroyed && rig.visible) rig.timeScale = speed;
 			}, act.delay / stateBetDerived.timeScale());
+			rigDelayTimers.set(rig, timer);
 		} else rig.timeScale = speed;
 		return rig;
 	};

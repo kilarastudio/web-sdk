@@ -10,7 +10,15 @@
 	import { fluffGraphic } from '../game/feather';
 	import { airScale, airSprite, flutter, lifeAlpha, sail } from '../game/airborne';
 	import { GAME_FONT, TITLE_FONT, supportsGameFont, supportsTitleFont } from '../game/gameFont';
-	import { clamp01, cubicOut, flourish, mixColor, onFrame, quadIn, sineInOut } from '../game/motion';
+	import {
+		clamp01,
+		cubicOut,
+		flourish,
+		mixColor,
+		onFrame,
+		quadIn,
+		sineInOut,
+	} from '../game/motion';
 	import { pressSlot } from '../game/pressSlot';
 	import {
 		createRig,
@@ -446,6 +454,14 @@
 
 	// the clock: when the scene began, when each level was reached, when each thump struck
 	const born = performance.now();
+	const timers = new Set<ReturnType<typeof setTimeout>>();
+	const schedule = (fn: () => void, ms: number) => {
+		const timer = setTimeout(() => {
+			timers.delete(timer);
+			if (!root.destroyed) fn();
+		}, ms);
+		timers.add(timer);
+	};
 	const reached: Record<number, number> = {};
 	const thumps: { at: number; power: number }[] = [];
 	let dropped = born;
@@ -576,7 +592,7 @@
 			}
 			// the level's hit strikes with its burst; levels passed in one moment (a count finished at
 			// once) are heard as the highest of them only (2026-12-05 audit: three hits stacked)
-			if (hit) setTimeout(() => sfxWinLevel(hit), Math.max(0, reached[hit] - now));
+			if (hit) schedule(() => sfxWinLevel(hit), Math.max(0, reached[hit] - now));
 		});
 	});
 
@@ -1009,7 +1025,7 @@
 				if (waiting) {
 					const step = waiting;
 					waiting = 0;
-					setTimeout(() => react(step, performance.now()), 700 / speed());
+					schedule(() => react(step, performance.now()), 700 / speed());
 				}
 			}
 			if (hopping >= 1 && hop.height) {
@@ -1219,6 +1235,8 @@
 		});
 		return () => {
 			stopFrame();
+			for (const timer of timers) clearTimeout(timer);
+			timers.clear();
 			if (skied) void toMidday(700);
 			restore();
 		};

@@ -301,6 +301,8 @@
 				sheet.texture = texture;
 				sheet.scale.set((CELL / texture.height) * GROW[pose]);
 				sheet.position.x = 0;
+			} else {
+				void art.request(STILL_OF[pose]);
 			}
 		}
 		if (!onRoll) {

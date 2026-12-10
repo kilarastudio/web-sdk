@@ -41,11 +41,14 @@
 			run++;
 			asking = false;
 			const ask = setTimeout(() => (asking = true), ASK_AFTER(rabbits));
+			let autoTimer: ReturnType<typeof setTimeout> | undefined;
 			await waitForResolve((resolve) => {
 				oncomplete = resolve;
-				if (context.stateXstateDerived.isAutoBetting()) setTimeout(resolve, AUTO_CONTINUE);
+				if (context.stateXstateDerived.isAutoBetting())
+					autoTimer = setTimeout(resolve, AUTO_CONTINUE);
 			});
 			clearTimeout(ask);
+			if (autoTimer !== undefined) clearTimeout(autoTimer);
 		},
 	});
 </script>

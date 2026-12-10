@@ -1,5 +1,3 @@
-import _ from 'lodash';
-
 import { recordBookEvent, checkIsMultipleRevealEvents, type BookEventHandlerMap } from 'utils-book';
 import { stateBet, stateBetDerived, stateUi } from 'state-shared';
 import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
@@ -184,12 +182,17 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		);
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
-		const cells = _.uniqBy(
-			bookEvent.wins.flatMap((win) => win.positions.map(toCell)),
-			(cell) => `${cell.reel}:${cell.row}`,
-		);
+		const cellMap = new Map<string, Cell>();
+		for (const win of bookEvent.wins) {
+			for (const pos of win.positions) {
+				const cell = toCell(pos);
+				const key = `${cell.reel}:${cell.row}`;
+				if (!cellMap.has(key)) cellMap.set(key, cell);
+			}
+		}
+		const cells = [...cellMap.values()];
 		// the rabbits a winning line crossed multiplied it: they react, and their numbers light
-		const crossed = _.uniq(bookEvent.wins.flatMap((win) => win.meta.rabbits));
+		const crossed = [...new Set(bookEvent.wins.flatMap((win) => win.meta.rabbits))];
 		// a high symbol plays its larger act for five in a row, or on a line a rabbit multiplied
 		// ten times or more
 		const big = bookEvent.wins
@@ -203,7 +206,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		void winRabbits(crossed, cells);
 		// the win's motion plays on under its amount (setWin, next)
 		// each winning line, from its left end: a thread is sewn along it as the win lights
-		const lines = bookEvent.wins.map((win) => _.sortBy(win.positions.map(toCell), 'reel'));
+		const lines = bookEvent.wins.map((win) =>
+			win.positions.map(toCell).sort((a, b) => a.reel - b.reel),
+		);
 		// under the bet the win is marked and acknowledged, not celebrated
 		ringing = ringWin(cells, { big, lines, small: bookEvent.totalWin < stake() });
 	},
@@ -343,7 +348,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	createBonusSnapshot: async (bookEvent: BookEventOfType<'createBonusSnapshot'>) => {
 		const { bookEvents } = bookEvent;
 		const last = <T extends BookEvent['type']>(type: T) =>
-			_.findLast(bookEvents, (event) => event.type === type) as BookEventOfType<T> | undefined;
+			bookEvents.findLast((event) => event.type === type) as BookEventOfType<T> | undefined;
 
 		const trigger = last('freeSpinTrigger');
 		const reveal = last('reveal');
@@ -353,8 +358,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 
 		// the pillows that started it, on the board they landed on; then the board as it was left
-		const triggerReveal = _.findLast(
-			bookEvents,
+		const triggerReveal = bookEvents.findLast(
 			(event) => event.type === 'reveal' && event.index < trigger.index,
 		) as BookEventOfType<'reveal'> | undefined;
 		if (triggerReveal) settleReels(triggerReveal.board);
@@ -372,7 +376,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			...flops.map((event) => ({ cells: [event.at, ...event.cells], number: event.number })),
 		];
 		// every number as the last rabbit to come left it (the earlier ones have doubled since)
-		const numbers = _.last(flops)?.numbers ?? sleepers.map((rabbit) => rabbit.number);
+		const numbers = flops.at(-1)?.numbers ?? sleepers.map((rabbit) => rabbit.number);
 		placeSleepers(
 			sleepers.map((rabbit, index) => ({
 				cells: rabbit.cells.map(toCell),

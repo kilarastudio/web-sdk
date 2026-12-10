@@ -30,6 +30,14 @@
 	let bet = $state(100);
 	let winLevelData = $state<WinLevelData>();
 	let oncomplete = $state(() => {});
+	let autoTimer: ReturnType<typeof setTimeout> | undefined;
+	const finish = () => {
+		if (autoTimer !== undefined) {
+			clearTimeout(autoTimer);
+			autoTimer = undefined;
+		}
+		oncomplete();
+	};
 	// counts the totals shown: each gets a scene of its own
 	let run = $state(0);
 
@@ -42,6 +50,10 @@
 			winLevelData = emitterEvent.winLevelData;
 			run++;
 			await waitForResolve((resolve) => (oncomplete = resolve));
+			if (autoTimer !== undefined) {
+				clearTimeout(autoTimer);
+				autoTimer = undefined;
+			}
 		},
 	});
 </script>
@@ -76,7 +88,8 @@
 						}
 						await startCountUp();
 						sfx(isBigWin ? 'sfx_winlevel_end' : 'sfx_win_collect');
-						if (context.stateXstateDerived.isAutoBetting()) setTimeout(oncomplete, AUTO_CONTINUE);
+						if (context.stateXstateDerived.isAutoBetting())
+							autoTimer = setTimeout(finish, AUTO_CONTINUE);
 					}}
 				/>
 
@@ -94,7 +107,7 @@
 				<PressToContinue
 					inside
 					label={show}
-					onpress={() => (countUpCompleted ? oncomplete() : finishCountUp())}
+					onpress={() => (countUpCompleted ? finish() : finishCountUp())}
 				/>
 			{/snippet}
 		</WinCountUpProvider>

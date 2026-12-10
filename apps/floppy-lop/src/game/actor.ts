@@ -1,5 +1,3 @@
-import _ from 'lodash';
-
 import { stateBet } from 'state-shared';
 import { checkIsMultipleRevealEvents } from 'utils-book';
 import { createPrimaryMachines, createIntermediateMachines, createGameActor } from 'utils-xstate';
@@ -13,10 +11,7 @@ import { failSpin, settleReels } from './reels.svelte';
 const primaryMachines = createPrimaryMachines<Bet>({
 	onResumeGameActive: (betToResume) => convertTorResumableBet(betToResume),
 	onResumeGameInactive: (betToResume) => {
-		const lastRevealEvent = _.findLast(
-			betToResume.state,
-			(bookEvent) => bookEvent?.type === 'reveal',
-		);
+		const lastRevealEvent = betToResume.state.findLast((bookEvent) => bookEvent?.type === 'reveal');
 
 		if (lastRevealEvent) settleReels(lastRevealEvent.board);
 	},

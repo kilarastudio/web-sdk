@@ -1,5 +1,3 @@
-import _ from 'lodash';
-
 import { stateBet, stateBetDerived } from 'state-shared';
 
 import { stateGame } from './stateGame.svelte';
@@ -97,10 +95,10 @@ type Column = {
 
 const fresh = (board: RawSymbol[]): Column => ({
 	board,
-	gone: _.range(ROWS).map(() => false),
+	gone: Array.from({ length: ROWS }, () => false),
 	leaving: [],
 	arriving: [],
-	touched: _.range(ROWS).map(() => false),
+	touched: Array.from({ length: ROWS }, () => false),
 	heard: false,
 	felt: true,
 });
@@ -111,11 +109,11 @@ const flowOf = () => (stateBet.isTurbo ? DROP.turbo : DROP.normal);
 
 export const reelView = $state({
 	// a column is spinning from the press until its symbols are all in their cells
-	spinning: _.range(REELS).map(() => false),
+	spinning: Array.from({ length: REELS }, () => false),
 	// a column's symbols are moving through the cells (drawn inside the board's edges) from when its
 	// old symbols let go until the new ones are all in their cells and the old ones out of sight
-	dropping: _.range(REELS).map(() => false),
-	anticipating: _.range(REELS).map(() => false),
+	dropping: Array.from({ length: REELS }, () => false),
+	anticipating: Array.from({ length: REELS }, () => false),
 	// the last round's rabbits are falling out with the old symbols: they are cut at the rails
 	clearing: false,
 	// the board the reels last stopped on, padding rows included
@@ -366,17 +364,19 @@ const updateWaits = () => {
 	if (reelView.anticipating.some(Boolean)) sfxLoop('sfx_anticipation');
 	else sfxStop('sfx_anticipation');
 	if (reelView.anticipating.some(Boolean)) {
-		const added = reelView.board.flatMap((board, reelIndex) =>
-			reelView.spinning[reelIndex]
-				? []
-				: _.range(ROWS)
-						.filter(
-							(row) =>
-								board[row + 1]?.name === 'S' &&
-								!waits.acts.some((act) => act.reel === reelIndex && act.row === row),
-						)
-						.map((row) => ({ reel: reelIndex, row, name: 'S', id: ++waitId })),
-		);
+		const added: { reel: number; row: number; name: string; id: number }[] = [];
+		for (let reelIndex = 0; reelIndex < reelView.board.length; reelIndex++) {
+			if (reelView.spinning[reelIndex]) continue;
+			const board = reelView.board[reelIndex];
+			for (let row = 0; row < ROWS; row++) {
+				if (
+					board[row + 1]?.name === 'S' &&
+					!waits.acts.some((act) => act.reel === reelIndex && act.row === row)
+				) {
+					added.push({ reel: reelIndex, row, name: 'S', id: ++waitId });
+				}
+			}
+		}
 		if (!added.length && !waits.ending) return;
 		waitRun++;
 		waits.acts = [...waits.acts, ...added];
@@ -424,10 +424,13 @@ const touch = (reelIndex: number, column: Column, row: number) => {
 		});
 	}
 	// the column is heard as its first symbol lands, or as its first pillow does
-	const pillows = _.range(ROWS).filter((index) => column.next?.[index + 1]?.name === 'S');
-	if (column.felt && !column.heard && (pillows.length ? symbol.name === 'S' : true)) {
+	let pillowCount = 0;
+	for (let index = 0; index < ROWS; index++) {
+		if (column.next?.[index + 1]?.name === 'S') pillowCount++;
+	}
+	if (column.felt && !column.heard && (pillowCount ? symbol.name === 'S' : true)) {
 		column.heard = true;
-		sfxColumnLanded(reelIndex, pillows.length);
+		sfxColumnLanded(reelIndex, pillowCount);
 	}
 };
 
@@ -591,26 +594,27 @@ export const startSpin = () => {
 	// the bed is cleared once the columns have breathed in
 	const clearAt = (reelIndex: number) => now + flow.lift + reelIndex * flow.out.col;
 	// the pillows lying on the board as it was, before the columns leave it
-	const resting = columns.flatMap((column, reelIndex) =>
-		column.next || reelView.spinning[reelIndex]
-			? []
-			: _.range(ROWS)
-					.filter((row) => column.board[row + 1]?.name === 'S')
-					.map((row) => `${reelIndex}:${row}`),
-	);
+	const resting: string[] = [];
+	for (let reelIndex = 0; reelIndex < columns.length; reelIndex++) {
+		const column = columns[reelIndex];
+		if (column.next || reelView.spinning[reelIndex]) continue;
+		for (let row = 0; row < ROWS; row++) {
+			if (column.board[row + 1]?.name === 'S') resting.push(`${reelIndex}:${row}`);
+		}
+	}
 	columns.forEach((column, reelIndex) => {
 		if (column.next || column.lifted) finishNow(reelIndex);
 		// what is not drawn now stays undrawn as the column leaves: an emptied cell and the cells
 		// under a rabbit's blanket. Flop Time's sleepers stay where they lie; the base game's rabbits
 		// lie on until the bed is cleared and fall out with it (ride).
-		column.gone = _.range(ROWS).map((row) => {
+		column.gone = Array.from({ length: ROWS }, (_, row) => {
 			const key = `${reelIndex}:${row}`;
 			return Boolean(
 				reelView.vacant[key] || (stateGame.covers[key] ?? 0) > 0 || column.board[row + 1]?.under,
 			);
 		});
 		column.lifted = { start: now, length: flow.lift, by: flow.liftBy };
-		column.touched = _.range(ROWS).map(() => false);
+		column.touched = Array.from({ length: ROWS }, () => false);
 		column.heard = false;
 		column.felt = true;
 		reelView.spinning[reelIndex] = true;
@@ -630,7 +634,7 @@ export const startSpin = () => {
 export const isSpinning = () => reelView.spinning.some(Boolean);
 
 // how far each column's newest symbols have fallen, in all (the dev checks read the curve)
-const fallenBefore = _.range(REELS).map(() => 0);
+const fallenBefore = Array.from({ length: REELS }, () => 0);
 export const reelTravel = () =>
 	columns.map((column, reelIndex) => {
 		const fall = column.arriving[ROWS - 1];
@@ -648,7 +652,7 @@ const planOut = (
 ) => {
 	const column = columns[reelIndex];
 	const loose = DROP.loose;
-	column.leaving = _.range(ROWS).map((index) => {
+	column.leaving = Array.from({ length: ROWS }, (_, index) => {
 		if (column.gone[index]) return undefined;
 		// not on the dot: each lets go a little early or late
 		const begin = start + (ROWS - 1 - index + either() * loose.out) * row;
@@ -681,7 +685,7 @@ const planIn = (
 	const column = columns[reelIndex];
 	const loose = DROP.loose;
 	column.next = board;
-	column.arriving = _.range(ROWS).map((index) => {
+	column.arriving = Array.from({ length: ROWS }, (_, index) => {
 		// the bottom one keeps the beat; the others land a little early or late, each at its own
 		// speed, turned and off its line until it touches its pad
 		const above = ROWS - 1 - index;

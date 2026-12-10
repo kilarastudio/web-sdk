@@ -48,7 +48,15 @@ export const sfxStop = (name: SoundEffectName, fade = 70) =>
 // moving from the left speaker to the right with the wave, as loud as the wave is strong. A spin
 // that cuts the wave short lets the wind die away as fast as the symbols settle.
 let breezeLevel = 1;
+let breezeStopTimer: ReturnType<typeof setTimeout> | undefined;
+const clearBreezeStop = () => {
+	if (breezeStopTimer !== undefined) {
+		clearTimeout(breezeStopTimer);
+		breezeStopTimer = undefined;
+	}
+};
 export const sfxBreeze = (strength: number) => {
+	clearBreezeStop();
 	breezeLevel = strength;
 	sfx('sfx_breeze');
 	eventEmitter.broadcast({
@@ -60,6 +68,7 @@ export const sfxBreeze = (strength: number) => {
 	});
 };
 export const sfxBreezeCut = (ms: number) => {
+	clearBreezeStop();
 	eventEmitter.broadcast({
 		type: 'soundFade',
 		name: 'sfx_breeze',
@@ -67,15 +76,27 @@ export const sfxBreezeCut = (ms: number) => {
 		to: 0,
 		duration: ms,
 	});
-	setTimeout(() => eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_breeze' }), ms + 20);
+	breezeStopTimer = setTimeout(() => {
+		breezeStopTimer = undefined;
+		eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_breeze' });
+	}, ms + 20);
 };
 
 const STEPS = 5;
 const step = (count: number) => Math.max(1, Math.min(STEPS, count)) as 1 | 2 | 3 | 4 | 5;
 
+const symbolWinTimers = new Set<ReturnType<typeof setTimeout>>();
+const clearSymbolWinTimers = () => {
+	for (const timer of symbolWinTimers) clearTimeout(timer);
+	symbolWinTimers.clear();
+};
+
 // a column lands: one note a step higher per column; a pillow on it rings higher per pillow
 let pillows = 0;
-export const sfxSpinStart = () => (pillows = 0);
+export const sfxSpinStart = () => {
+	pillows = 0;
+	clearSymbolWinTimers();
+};
 export const sfxColumnLanded = (reelIndex: number, pillowsHere: number) => {
 	if (pillowsHere > 0) {
 		pillows += pillowsHere;
@@ -111,9 +132,15 @@ export const sfxSymbolWins = (symbols: { name: string; delay: number }[]) => {
 		if (first.size >= MAX_SYMBOL_SOUNDS) break;
 		first.set(sound, delay);
 	}
+	clearSymbolWinTimers();
 	for (const [sound, delay] of first) {
-		if (delay > 0) setTimeout(() => sfx(sound), delay);
-		else sfx(sound);
+		if (delay > 0) {
+			const timer = setTimeout(() => {
+				symbolWinTimers.delete(timer);
+				sfx(sound);
+			}, delay);
+			symbolWinTimers.add(timer);
+		} else sfx(sound);
 	}
 };
 

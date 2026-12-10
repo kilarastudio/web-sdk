@@ -12,7 +12,13 @@
 	import { breeze, startBreeze, syncBreeze } from '../game/breeze.svelte';
 	import { clamp01, lerp, mixColor, onFrame } from '../game/motion';
 	import { backgroundCover } from '../game/background';
-	import { sceneLayout, sceneReady, sceneTexture, type Time } from '../game/scene.svelte';
+	import {
+		sceneFlopArrived,
+		sceneLayout,
+		sceneReady,
+		sceneTexture,
+		type Time,
+	} from '../game/scene.svelte';
 	import { PALETTE } from '../game/constants';
 	import { joltAt } from '../game/impact.svelte';
 
@@ -182,6 +188,24 @@
 		planes: Plane[];
 	};
 	let scene: Scene | undefined;
+	// Flop Time's pictures arrive after the game has opened (scene.svelte.ts): the scene is built
+	// with the day's standing in for them and takes the real ones when they are in.
+	let flopSeen = sceneFlopArrived();
+	const takeFlop = (made: Scene) => {
+		const get = (name: string) => sceneTexture(`flop/${name}`);
+		const [plate, land, tree, hammock] = ['plate', 'land', 'tree', 'hammock'].map(get);
+		if (plate) made.plate.flop.texture = plate;
+		if (land) made.land.flop.texture = land;
+		// the pictures are the day's size: the bent grids keep their shape
+		for (const [bent, texture] of [
+			[made.tree.flop, tree],
+			[made.hammock.flop, hammock],
+		] as const) {
+			if (!texture) continue;
+			bent.mesh.autoResize = false;
+			bent.mesh.texture = texture;
+		}
+	};
 
 	const build = (): Scene | undefined => {
 		const get = (name: string) => sceneTexture(name);
@@ -282,7 +306,6 @@
 	const DRIFT = { room: 28, far: 6, near: 11, front: 22 };
 	// how much of the board's knock the meadow behind it takes
 	const MEADOW_SHARE = 0.4;
-	const rest = new Map<PIXI.Container, { x: number; y: number; depth: number }>();
 
 	// Cache reactive layout/scene/world snapshots outside the 60fps loop so frame() never hits
 	// Svelte $derived/$state Proxy traps every frame.
@@ -323,10 +346,8 @@
 			place.plate[3] + DRIFT.room * 2,
 		];
 		const layout = cachedSceneLayout;
-		rest.clear();
 		restList.length = 0;
 		const far = (node: PIXI.Container, depth: number) => {
-			rest.set(node, { x: node.x, y: node.y, depth });
 			restList.push({ node, x: node.x, y: node.y, depth });
 		};
 		for (const time of TIMES) {
@@ -444,6 +465,11 @@
 			layoutDirty = true;
 		}
 		if (!scene) return;
+		if (flopSeen !== sceneFlopArrived()) {
+			flopSeen = sceneFlopArrived();
+			takeFlop(scene);
+			layoutDirty = true;
+		}
 		const cover = cachedCover;
 		const { place, pin, view } = cover;
 		const boardLay = cachedBoardLay;
@@ -478,7 +504,8 @@
 		const driftY = 0.7 * Math.sin(clock * 0.37 + 1) * still;
 		for (let i = 0; i < restList.length; i++) {
 			const at = restList[i];
-			if (!at.node.destroyed) at.node.position.set(at.x + driftX * at.depth, at.y + driftY * at.depth);
+			if (!at.node.destroyed)
+				at.node.position.set(at.x + driftX * at.depth, at.y + driftY * at.depth);
 		}
 
 		// midday under the afternoon
@@ -703,4 +730,6 @@
 	});
 </script>
 
-<Rectangle {...canvas} backgroundColor={sky} zIndex={-3} />
+{#if !sceneReady()}
+	<Rectangle {...canvas} backgroundColor={sky} zIndex={-3} />
+{/if}

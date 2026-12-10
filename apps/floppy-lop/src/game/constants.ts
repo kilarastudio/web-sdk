@@ -1,5 +1,3 @@
-import _ from 'lodash';
-
 import type { PayingSymbol, RawSymbol } from './types';
 
 // The board: 5 reels × 5 rows of square cells on a panel, in board units. A cell is 200 units,
@@ -86,7 +84,9 @@ export const INITIAL_BOARD: RawSymbol[][] = INITIAL_NAMES.map((reel) =>
 );
 
 // a random paying symbol, for the stream that runs through a spinning reel
-export const streamSymbol = (): RawSymbol => ({ name: _.sample(PAYING)! });
+export const streamSymbol = (): RawSymbol => ({
+	name: PAYING[Math.floor(Math.random() * PAYING.length)],
+});
 
 // How large a symbol is drawn in its cell. The pillow is a little larger than its cell
 // (style.md: it breaks the cell edge), the highs touch its edge and the felt letters, which fill

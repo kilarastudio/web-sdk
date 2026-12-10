@@ -1,5 +1,4 @@
 <script lang="ts">
-	import _ from 'lodash';
 	import * as PIXI from 'pixi.js';
 	import { onMount } from 'svelte';
 
@@ -12,7 +11,7 @@
 	import { PALETTE, REELS, ROWS } from '../game/constants';
 	import { gameLabel } from '../game/lettering';
 	import { TITLE } from '../game/loader';
-	import { clamp01, flourish, mixColor, quadIn } from '../game/motion';
+	import { clamp01, flourish, mixColor, onFrame, quadIn } from '../game/motion';
 	import { createRig, hasAnimation, RIG_CELL } from '../game/rig.svelte';
 	import { reelView } from '../game/reels.svelte';
 	import { cellKey } from '../game/stateGame.svelte';
@@ -51,19 +50,21 @@
 	const MAX_SCALE = 0.85;
 
 	// the pillows that count on the stopped columns: not one under a rabbit's blanket
-	const pillows = $derived(
-		_.sum(
-			_.range(REELS).map((reel) =>
-				reelView.spinning[reel]
-					? 0
-					: _.range(ROWS).filter(
-							(row) =>
-								reelView.board[reel][row + 1]?.name === 'S' &&
-								!((context.stateGame.covers[cellKey({ reel, row })] ?? 0) > 0),
-						).length,
-			),
-		),
-	);
+	const pillows = $derived.by(() => {
+		let count = 0;
+		for (let reel = 0; reel < REELS; reel++) {
+			if (reelView.spinning[reel]) continue;
+			for (let row = 0; row < ROWS; row++) {
+				if (
+					reelView.board[reel][row + 1]?.name === 'S' &&
+					!((context.stateGame.covers[cellKey({ reel, row })] ?? 0) > 0)
+				) {
+					count++;
+				}
+			}
+		}
+		return count;
+	});
 
 	const root = addLayer(new PIXI.Container());
 
@@ -115,7 +116,7 @@
 
 	// a place in the row: the pillow's shade while it is empty, the pillow once it has landed (its
 	// rig, or its still picture where the rig failed to load)
-	const slots = _.range(REELS).map(() => {
+	const slots = Array.from({ length: REELS }, () => {
 		const view = new PIXI.Container();
 		const shade = new PIXI.Graphics();
 		drawShade(shade);
@@ -230,8 +231,8 @@
 	let lineGold = false;
 	let last = performance.now();
 	onMount(() => {
-		const tick = () => {
-			const now = performance.now();
+		const tick = (now: number) => {
+			if (root.destroyed) return;
 			const elapsed = Math.max(0, now - last);
 			last = now;
 			if (!root.visible) {
@@ -299,7 +300,6 @@
 			const swell = lineGold ? Math.sin(clamp01((now - lineAt) / FILL.line) * Math.PI) : 0;
 			line.view.pivot.y = (-swell * 6 * motion) / Math.max(0.01, line.view.scale.y);
 		};
-		PIXI.Ticker.shared.add(tick);
-		return () => PIXI.Ticker.shared.remove(tick);
+		return onFrame(tick);
 	});
 </script>

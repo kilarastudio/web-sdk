@@ -8,7 +8,7 @@
 	import { getContext } from '../game/context';
 	import { addLayer } from '../game/layer';
 	import { gameLabel } from '../game/lettering';
-	import { clamp01, flourish } from '../game/motion';
+	import { clamp01, flourish, onFrame } from '../game/motion';
 	import { pressSlot } from '../game/pressSlot';
 
 	type Props = {
@@ -36,6 +36,12 @@
 	let since = 0;
 	let off = 0;
 	const OUT_MS = 140;
+	let cachedCanvas = context.stateLayoutDerived.canvasSizes();
+	let cachedLayout = context.stateLayoutDerived.boardLayout();
+	$effect(() => {
+		cachedCanvas = context.stateLayoutDerived.canvasSizes();
+		cachedLayout = context.stateLayoutDerived.boardLayout();
+	});
 	$effect(() => {
 		words.set(stateI18nDerived.translate('PRESS TO CONTINUE'));
 		const visible = props.label ?? true;
@@ -56,25 +62,19 @@
 			words.view.visible = false;
 			return;
 		}
-		const canvas = context.stateLayoutDerived.canvasSizes();
-		const layout = context.stateLayoutDerived.boardLayout();
-		const slot = pressSlot(canvas, layout.panel, props.inside ?? false);
+		const slot = pressSlot(cachedCanvas, cachedLayout.panel, props.inside ?? false);
 		const beat = flourish() * (0.5 - 0.5 * Math.cos((now / PULSE_MS) * Math.PI * 2));
-		const scale = Math.min(slot.height / SIZE, (canvas.width * 0.9) / words.width());
-		words.view.position.set(canvas.width / 2, slot.y);
+		const scale = Math.min(slot.height / SIZE, (cachedCanvas.width * 0.9) / words.width());
+		words.view.position.set(cachedCanvas.width / 2, slot.y);
 		words.view.scale.set(scale * (1 + 0.05 * beat));
 		words.view.alpha = (0.72 + 0.28 * beat) * Math.min(1, (now - since) / 320) * fading;
 	};
 
-	onMount(() => {
-		let request = 0;
-		const tick = (now: number) => {
+	onMount(() =>
+		onFrame((now) => {
 			if (!words.view.destroyed) frame(now);
-			request = requestAnimationFrame(tick);
-		};
-		request = requestAnimationFrame(tick);
-		return () => cancelAnimationFrame(request);
-	});
+		}),
+	);
 </script>
 
 <OnHotkey hotkey="Space" onpress={() => props.onpress()} />

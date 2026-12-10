@@ -80,7 +80,7 @@
 		const resolution = Math.min(2.5, Math.max(0.3, layout.scale * renderResolution() * 1.05));
 		for (const name of ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'S'])
 			art.request(`symbols/${name}`, resolution);
-		for (const still of ['land', 'flop']) art.request(`rabbit/${still}`, resolution);
+		art.request('rabbit/land', resolution);
 	});
 
 	const bed = makeBedTextures();
@@ -217,9 +217,7 @@
 	const laneCloths = Array.from({ length: REELS }, (_, reel) => {
 		const box = laneClothRoot.addChild(new PIXI.Container());
 		box.visible = false;
-		const mask = new PIXI.Graphics()
-			.rect(0, 0, CELL + GAP, OPENING.height)
-			.fill(0xffffff);
+		const mask = new PIXI.Graphics().rect(0, 0, CELL + GAP, OPENING.height).fill(0xffffff);
 		mask.position.set(reelCellX[reel] - GAP / 2, OPENING.y);
 		box.addChild(mask);
 		box.mask = mask;
@@ -689,9 +687,15 @@
 			const w = width - inset * 2;
 			const h = CELL - inset * 2;
 			const r = PAD_RADIUS - inset / 2;
-			graphics.roundRect(x + inset, y + inset, w, h, r).stroke({ color: PALETTE.outline, width: WIN.under, alpha });
-			graphics.roundRect(x + inset, y + inset, w, h, r).stroke({ color: PALETTE.kilau, width: WIN.gold, alpha });
-			graphics.roundRect(x + inset, y + inset - 2, w, h, r).stroke({ color: 0xfff0b0, width: 3, alpha });
+			graphics
+				.roundRect(x + inset, y + inset, w, h, r)
+				.stroke({ color: PALETTE.outline, width: WIN.under, alpha });
+			graphics
+				.roundRect(x + inset, y + inset, w, h, r)
+				.stroke({ color: PALETTE.kilau, width: WIN.gold, alpha });
+			graphics
+				.roundRect(x + inset, y + inset - 2, w, h, r)
+				.stroke({ color: 0xfff0b0, width: 3, alpha });
 		}
 		graphics.visible = drawnAny;
 	};
@@ -771,6 +775,7 @@
 	let worldDuskSnap = 0;
 	let rabbitsCountSnap = 0;
 
+	let coverVersion = 0;
 	let padsDirty = true;
 	let coversDirty = true;
 	let wipesDirty = true;
@@ -832,6 +837,7 @@
 			if (w && a > 0 && a < 1) anyWipe = true;
 		}
 		hasActiveWipes = anyWipe;
+		coverVersion++;
 		coversDirty = true;
 		wipesDirty = true;
 		padsDirty = true;
@@ -1200,8 +1206,8 @@
 			const pipingKey =
 				winAlphaSnap <= 0
 					? '0'
-					: `${winActCountSnap}:${winPulseSnap > 0 ? winPulseSnap.toFixed(3) : '1'}:${rabbitsCountSnap}:${hasAnyCover ? 1 : 0}:${toneChanged ? 1 : 0}`;
-			if (pipingKey !== lastPipingKey || winAlphaSnap > 0) {
+					: `${winActCountSnap}:${winPulseSnap > 0 ? winPulseSnap.toFixed(3) : '1'}:${rabbitsCountSnap}:${coverVersion}:${toneChanged ? 1 : 0}`;
+			if (pipingKey !== lastPipingKey) {
 				lastPipingKey = pipingKey;
 				drawPiping(pipingUnderGraphics, false);
 				drawPiping(pipingOverGraphics, true);
@@ -1232,7 +1238,15 @@
 		// Fast path when reels are resting (idle/win): pure flat loop with ZERO Svelte Proxy reads!
 		const reelsLive = isReelsAnimating();
 		const activeBoard =
-			reelsLive || lastReelsLive || droppingMask !== 0 || winActMask !== 0 || hasActiveWipes || hasActiveHops || knock.live || awaited > 0 || carryLive;
+			reelsLive ||
+			lastReelsLive ||
+			droppingMask !== 0 ||
+			winActMask !== 0 ||
+			hasActiveWipes ||
+			hasActiveHops ||
+			knock.live ||
+			awaited > 0 ||
+			carryLive;
 		lastReelsLive = reelsLive;
 
 		if (!activeBoard) {
@@ -1273,10 +1287,7 @@
 						colMidX + (size / 2) * Math.sin(lean),
 						cellMeta[idx].cy + (size / 2) * (1 - Math.cos(lean)),
 					);
-					sprite.scale.set(
-						(size / tex.width) * (boardLeft[idx] ? -1 : 1),
-						size / tex.height,
-					);
+					sprite.scale.set((size / tex.width) * (boardLeft[idx] ? -1 : 1), size / tex.height);
 					sprite.rotation = lean;
 					if (symbolsDirty) {
 						sprite.alpha = 1;
@@ -1419,6 +1430,7 @@
 		return () => {
 			stopFrame();
 			stopIdle();
+			fade.destroy();
 			linesContext.destroy();
 			destroyBedTextures(bed);
 		};
@@ -1431,23 +1443,18 @@
 	<WinRigs />
 </Container>
 
-{#if reelView.clearing}
-	<!-- Falling rabbits cut at the rails while they fall out with the old symbols -->
-	<Container zIndex={41}>
-		<Rectangle
-			isMask
-			x={-PANEL_PAD}
-			y={-FRAME.inner}
-			width={PANEL_SIZES.width}
-			height={BOARD_SIZES.height + FRAME.inner * 2}
-		/>
-		<Rabbits />
-	</Container>
-{:else}
-	<Container zIndex={60}>
-		<Rabbits />
-	</Container>
-{/if}
+<!-- Keep a single Rabbits subtree across clearing/resting so RigbySkeletons never remount -->
+<Container zIndex={reelView.clearing ? 41 : 60}>
+	<Rectangle
+		isMask={reelView.clearing}
+		visible={reelView.clearing}
+		x={-PANEL_PAD}
+		y={-FRAME.inner}
+		width={PANEL_SIZES.width}
+		height={BOARD_SIZES.height + FRAME.inner * 2}
+	/>
+	<Rabbits />
+</Container>
 
 <Container zIndex={65}>
 	<TriggerFeathers />
