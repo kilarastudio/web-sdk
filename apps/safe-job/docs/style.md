@@ -32,8 +32,9 @@ by `scripts/sync_math_config.py`).
   carries a small dial. A crew member that is sticky in The Job has a lit frame: the whole cell
   white around its square.
 - **The crew layer**: crew stand in a layer over the reels, masked to the board. Sticky crew stay
-  in their cells while the reels spin under them; crew that land with the reels join the layer
-  when the reels stop. What the layer shows as lines are paid is exactly the math's `crewBoard`
+  in their cells while the other cells drop; crew that land with the reels join the layer when
+  the reels stop. The reels do not draw a cell the crew layer holds, so a Driver that drives on
+  leaves an empty cell behind, not a copy of itself. What the layer shows as lines are paid is exactly the math's `crewBoard`
   event. When the feature ends the crew leave and the reels go back to a board without crew.
 - **The dial** (`components/SafeDial.svelte`): the Safecracker's ladder as a big dial beside the
   board, always there. It shows the highest multiplier a Safecracker on the board carries (in the
@@ -41,9 +42,11 @@ by `scripts/sync_math_config.py`).
   (1-2-3-4-5-6-8-10-15-20-30-50-100-150-250-500-1,000) and turns one notch a step under a fixed
   pointer; the number in the middle rolls with it; under it, the next step (NEXT ×8) in the
   feature and UP TO ×1,000 outside it. With no Safecracker on the board it rests at ×1, dimmed.
-  The value comes from the crew layer, so the dial and the number on the Safecracker's plate
-  climb in the same steps (the books carry the value in `crewStart`, `crewBoard`, `crewGetaway`
-  and `crewUpgrade`).
+  The dial has no clock of its own: as it draws it reads the leading Safecracker's value and
+  the very roll its plate is drawing (`crewState.lead` in `game/crewState.svelte.ts`), so the dial
+  and the number in the cell agree on every frame, however fast the climb (until 2026-12-11 the
+  dial walked the ladder on its own timer and could be a step behind). The books carry the value
+  in `crewStart`, `crewBoard`, `crewGetaway` and `crewUpgrade`.
 - **The Safecracker figure**: a loose placeholder silhouette standing at the dial with its hand
   on it, on the game's ground (a shadow under its feet), not in a box or frame. It breathes; it
   works the dial on every step, hops when a climb ends, and throws its other arm up and hops
@@ -72,6 +75,33 @@ two arrangements the one that gives the larger board is used.
 Feature and mode names stay English in every language: THE JOB, INSIDE JOB, THE HEIST; modes
 ANTE, BONUS, INSIDE, HEIST; crew DRIVER, SAFECRACKER, MUSCLE.
 
+## Reel motion
+
+The owner chose the drop-in of Floppy Lop over the spinning strip on 2026-12-11. The code is
+`game/reels.svelte.ts` (a port of `apps/floppy-lop/src/game/reels.svelte.ts` without what belongs
+to that game's art); the numbers are `DROP` in `game/constants.ts`, Floppy Lop's with the
+distances brought to this board's cell size.
+
+- **The press**: every symbol rises a little (120 ms) and the board is cleared at once: every old
+  symbol falls out through the bottom edge, bottom row first, the columns 30 ms apart. The board
+  stands empty until the result is in.
+- **The drop**: the new symbols rain in from one board height above, column by column (150 ms
+  apart), each column bottom first with its symbols 38 ms apart. Everything falls under gravity
+  with air drag. A symbol lands in its cell and gives once (320 ms). No two symbols fall alike:
+  each is a little early or late, a little turned and off its line until it lands.
+- **Turbo**: the same, about three times as fast (50 ms between columns). The **stop button**
+  pours in at once every column that has not let go.
+- **Anticipation**: a column the book marks (it may bring the scatter that starts The Job) comes
+  a second after the one before, lit, its symbols floating down slowly.
+- **Free spins**: the same clearing and drop start each free spin. The cells sticky crew stand in
+  are kept: nothing falls out of them and nothing is drawn falling into them.
+- **A resumed round** and the end of The Job set the board at once, without a drop
+  (`settleReels`).
+- With reduced motion the rise, the tilt and the give are left out.
+
+Measured headless (slow-motion frames, 2026-12-11): base spin, press to last symbol in its cell
+about 1.4 s; turbo about 0.6 s.
+
 ## Crew motion
 
 Decided by the user on 2026-12-02 (direction A): a crew member is a half-body portrait in one
@@ -87,7 +117,7 @@ accepted by the user.
 | Driver drives | code | A car comes up under the square (bonnet with a headlight ahead of it, boot behind, two turning wheels) and carries it one reel left on its row in one curve, leaving a streak that fades; the car sinks away when it stops | 110 ms car, 460 ms drive, streak 260 ms |
 | Driver leaves (from reel 1) | code | The car gathers speed and goes out through the board's left edge | 110 ms + 420 ms |
 | Getaway | code | Where the Driver left, one token per Safecracker (an up-arrow per ladder step) flies to its number plate in an arc, all together; each Safecracker climbs when its token lands, and the dial with it | 440 ms + the climb |
-| Safecracker climbs | code | The number on its plate rolls to the next ladder value, one step at a time, while its small dial turns an eighth of a turn a step. The big dial turns a notch and rolls its number in the same steps; when the climb ends it swells and sends out a ring, and the figure hops | 280 ms a step, down to 150 ms for long climbs; the dial's ending 320 to 520 ms, running into the next spin |
+| Safecracker climbs | code | The number on its plate rolls to the next ladder value, one step at a time, while its small dial turns an eighth of a turn a step. The big dial shows the same roll on the same frame; when the climb ends it swells and sends out a ring, and the figure hops | 280 ms a step, down to 150 ms for long climbs; the dial's ending 320 to 520 ms, running into the next spin |
 | Muscle fills its reel | code | The Muscle swells; then a steel door as tall as the reel (riveted plates marked WILD) drops over it in one piece, lands with a knock (the door springs back a little and the board dips with it), behind the crew standing in that reel; it has a window where a scatter or another crew member stands | 180 ms swell, 440 ms fall, 200 ms knock |
 | Crew leave (The Job ends) | code | Behind the outro the crew layer fades and the reels are set to a board without crew | 220 ms |
 
@@ -107,7 +137,7 @@ hops are dropped with reduced motion.
 - The max win ends the round: what the books still list after it (a climb, added spins) is not
   acted out.
 - At the spin press the last round's crew squares, steel doors and win line leave at once
-  (`game/actor.ts`), so nothing of the old round floats over the spinning reels.
+  (`game/actor.ts`), and the symbols under them fall out with the rest of the board.
 
 ## Checking it
 
@@ -124,8 +154,9 @@ hops are dropped with reduced motion.
 
 ## Known gaps of the grey box
 
-- The reels are the SDK's spinning strip. The studio's later games drop their symbols in; which
-  reel motion Safe Job gets is open.
 - No sound is loaded (every sound call is silent).
+- A text that moves or fades every frame stands in a `Container` that takes the motion
+  (pixi-svelte sets all of a Text's props when one changes, which draws the text again); the
+  rolling numbers of the crew squares and the dial are built that way.
 - The shapes are mounted with pixi-svelte's own components, not with the `addLayer` /
   `destroyTree` pattern the art build will need.

@@ -12,50 +12,32 @@
 </script>
 
 <script lang="ts">
-	import { waitForResolve } from 'utils-shared/wait';
-	import { BoardContext } from 'components-shared';
-
 	import { getContext } from '../game/context';
+	import { playWin, settleReels, slamSpin } from '../game/reels.svelte';
 	import BoardContainer from './BoardContainer.svelte';
 	import BoardMask from './BoardMask.svelte';
 	import BoardBase from './BoardBase.svelte';
 
+	// The reels (game/reels.svelte.ts): symbols drop in from above and fall out through the bottom
+	// edge, cut at the board's edges.
 	const context = getContext();
 
 	let show = $state(true);
 
 	context.eventEmitter.subscribeOnMount({
-		stopButtonClick: () => context.stateGameDerived.enhancedBoard.stop(),
-		boardSettle: ({ board }) => context.stateGameDerived.enhancedBoard.settle(board),
+		stopButtonClick: () => slamSpin(),
+		boardSettle: ({ board }) => settleReels(board),
 		boardShow: () => (show = true),
 		boardHide: () => (show = false),
 		boardWithAnimateSymbols: async ({ symbolPositions }) => {
-			const getPromises = () =>
-				symbolPositions.map(async (position) => {
-					const reelSymbol = context.stateGame.board[position.reel].reelState.symbols[position.row];
-					reelSymbol.symbolState = 'win';
-					await waitForResolve((resolve) => (reelSymbol.oncomplete = resolve));
-					reelSymbol.symbolState = 'postWinStatic';
-				});
-
-			await Promise.all(getPromises());
+			await Promise.all(symbolPositions.map((position) => playWin(position)));
 		},
 	});
-
-	context.stateGameDerived.enhancedBoard.readyToSpinEffect();
 </script>
 
 {#if show}
-	<BoardContext animate={false}>
-		<BoardContainer>
-			<BoardMask />
-			<BoardBase />
-		</BoardContainer>
-	</BoardContext>
-
-	<BoardContext animate={true}>
-		<BoardContainer>
-			<BoardBase />
-		</BoardContainer>
-	</BoardContext>
+	<BoardContainer>
+		<BoardMask />
+		<BoardBase />
+	</BoardContainer>
 {/if}

@@ -1,10 +1,8 @@
 import _ from 'lodash';
 
-import type { RawSymbol, SymbolName, SymbolState } from './types';
+import type { RawSymbol, SymbolName } from './types';
 
 export const SYMBOL_SIZE = 120;
-
-export const REEL_PADDING = 0.5;
 
 const PAYING: SymbolName[] = ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4'];
 
@@ -30,30 +28,69 @@ export const BOARD_STRIPS = { top: 48, bottom: 70 };
 export const SIDE_MIN = 250;
 export const DIAL_BAND = { min: 230, max: 500 };
 
-export const INITIAL_SYMBOL_STATE: SymbolState = 'static';
-
-const SPIN_OPTIONS_SHARED = {
-	reelBounceBackSpeed: 0.15,
-	reelSpinSpeedBeforeBounce: 4,
-	reelPaddingMultiplierNormal: 1.2,
-	// an anticipated reel lands about 1 s after the one before (docs/kilara/style-kilara.md)
-	reelPaddingMultiplierAnticipated: 4,
-	reelSpinDelay: 145,
-};
-
-export const SPIN_OPTIONS_DEFAULT = {
-	...SPIN_OPTIONS_SHARED,
-	reelPreSpinSpeed: 2,
-	reelSpinSpeed: 3,
-	reelBounceSizeMulti: 0.3,
-};
-
-export const SPIN_OPTIONS_FAST = {
-	...SPIN_OPTIONS_SHARED,
-	reelPreSpinSpeed: 5,
-	reelSpinSpeed: 5,
-	reelBounceSizeMulti: 0.05,
-};
+// The drop onto the board (game/reels.svelte.ts; Floppy Lop's reel motion, its distances brought
+// to this board's cell size). On the press every symbol rises `liftBy` over `lift` ms and the
+// board is cleared: every old symbol falls out through the bottom edge, the columns `col` ms
+// apart, each symbol `row` ms after the one below it. When the result is in the new symbols rain
+// in: the first column's bottom symbol lands `first` ms plus one fall after the clearing begins,
+// each next column's `stagger` ms after the one before, and in a column each symbol lands `row`
+// ms after the one below it; a column that may bring the scatter that starts The Job `wait` ms
+// later still, its symbols floating down slowly. Everything falls under gravity with air drag:
+// speed builds at `g` (units/ms²) towards a soft top speed `vt` (units/ms) and never passes it.
+export const DROP = {
+	normal: {
+		lift: 120,
+		liftBy: 7,
+		out: { col: 30, row: 20, fall: { g: 0.017, vt: 2.9 } },
+		first: 120,
+		stagger: 150,
+		row: 38,
+		fall: { g: 0.016, vt: 2.6 },
+	},
+	turbo: {
+		lift: 50,
+		liftBy: 5,
+		out: { col: 10, row: 8, fall: { g: 0.04, vt: 3.4 } },
+		first: 40,
+		stagger: 50,
+		row: 16,
+		fall: { g: 0.034, vt: 3 },
+	},
+	// the stop button: every column that has not let go and is not awaited pours in at once
+	slam: {
+		out: { col: 8, row: 6, fall: { g: 0.057, vt: 3.4 } },
+		stagger: 25,
+		row: 12,
+		fall: { g: 0.057, vt: 3.2 },
+	},
+	anticipation: { wait: 1000, row: 40, fall: { g: 0.0046, vt: 0.91 } },
+	// how far a new symbol falls: one board height
+	distance: BOARD_SIZES.height,
+	// No two symbols fall alike. Shares of a row gap an old symbol lets go early or late (`out`)
+	// and a new one lands early or late (`land`); of the column gap a column's beat moves (`beat`);
+	// of its top speed a symbol is faster or slower (`speed`). An old symbol turns up to `tumble`
+	// (radians) and drifts up to `drift` units sideways as it falls out; a new one comes in turned
+	// up to `tilt` and `side` units off its line, straight and in line as it lands, then rocks
+	// back `rock` of its tilt; it gives `give` more or less than the usual.
+	loose: {
+		out: 0.9,
+		land: 0.32,
+		beat: 0.14,
+		speed: 0.07,
+		tumble: 0.3,
+		drift: 9,
+		tilt: 0.16,
+		side: 7,
+		rock: 0.45,
+		give: 0.3,
+	},
+	// a falling symbol is this much longer at top speed; a lifted one `lifted`
+	stretch: 0.06,
+	lifted: 0.04,
+	// how much flatter a symbol is at the deepest of its landing, and how long the landing takes
+	give: 0.1,
+	sink: { length: 320, deepest: 0.18 },
+} as const;
 
 // Grey box: every symbol is a square in its own shade of grey with its math name on it. High
 // symbols are lighter than low ones. The crew are white squares with their letter and their

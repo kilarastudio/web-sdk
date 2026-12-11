@@ -1,4 +1,3 @@
-import { type SpinningReelSymbolState } from 'utils-slots';
 import type config from './config';
 
 export type SymbolName = keyof typeof config.symbols;
@@ -20,7 +19,7 @@ export const SYMBOL_STATES = [
 	'explosion',
 ] as const;
 
-export type SymbolState = SpinningReelSymbolState | (typeof SYMBOL_STATES)[number];
+export type SymbolState = (typeof SYMBOL_STATES)[number];
 
 export type Position = {
 	reel: number;

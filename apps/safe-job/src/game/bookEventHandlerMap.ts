@@ -12,8 +12,10 @@ import { stateGame, stateGameDerived } from './stateGame.svelte';
 import { CREW_LOOK, TIER_NAMES, INITIAL_BOARD } from './constants';
 import { wait } from './motion';
 import { shown } from './debug';
+import { landSpin } from './reels.svelte';
+import { crewState } from './crewState.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext, CrewMember } from './typesBookEvent';
-import type { Position, RawSymbol } from './types';
+import type { Position } from './types';
 import config from './config';
 
 const t = stateI18nDerived.translate;
@@ -107,14 +109,22 @@ const handlers: BookEventHandlerMap<BookEvent, BookEventContext> = {
 		}
 
 		eventEmitter.broadcast({ type: 'winLineHide' });
-		// sticky crew stay in their cells while the reels spin under them; nothing else does
+		// sticky crew stay in their cells while the other cells drop; nothing else stays
 		eventEmitter.broadcast({
 			type: bookEvent.gameType === 'freegame' ? 'crewKeepSticky' : 'crewClear',
 		});
 		stateGame.gameType = bookEvent.gameType;
-		await stateGameDerived.enhancedBoard.spin({
-			revealEvent: bookEvent,
-			paddingBoard: config.paddingReels[bookEvent.gameType] as RawSymbol[][],
+		// the cells sticky crew stand in keep them while the other cells drop
+		await landSpin({
+			board: bookEvent.board,
+			anticipation: bookEvent.anticipation,
+			keep:
+				bookEvent.gameType === 'freegame'
+					? crewState.members
+							.filter((member) => member.sticky)
+							.map((member) => ({ reel: member.reel, row: member.row }))
+					: [],
+			onSymbolLand: stateGameDerived.onSymbolLand,
 		});
 		eventEmitter.broadcast({ type: 'soundScatterCounterClear' });
 		// crew that landed with the reels join the crew layer

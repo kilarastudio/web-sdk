@@ -20,6 +20,7 @@
 
 <script lang="ts">
 	import _ from 'lodash';
+	import { onDestroy } from 'svelte';
 	import { Container, Graphics, Rectangle, Text } from 'pixi-svelte';
 
 	import BoardContainer from './BoardContainer.svelte';
@@ -27,6 +28,7 @@
 	import { getContext } from '../game/context';
 	import { animate, wait, lerp, span, quadIn, cubicOut, sineInOut, flourish } from '../game/motion';
 	import { crewState } from '../game/crewState.svelte';
+	import { reelView, takeCells, releaseCells } from '../game/reels.svelte';
 	import {
 		SYMBOL_SIZE,
 		BOARD_SIZES,
@@ -65,7 +67,8 @@
 
 	class Member {
 		crew: CrewName;
-		cell: Position;
+		// where it stands (a Driver moves): read by the reels, which keep a sticky member's cell
+		cell = $state<Position>({ reel: 0, row: 0 });
 		multiplier = $state(1);
 		roll = $state<{ from: number; to: number; progress: number }>();
 		dial = $state(0);
@@ -113,7 +116,6 @@
 
 		// up the ladder to `to`, one step at a time; a value off the ladder is one step
 		climb = async (to: number) => {
-			if (this.crew === 'WC') climbingTo = Math.max(climbingTo, to);
 			const from = LADDER.indexOf(this.multiplier);
 			const end = LADDER.indexOf(to);
 			const steps = from >= 0 && end > from ? LADDER.slice(from + 1, end + 1) : [to];
@@ -122,12 +124,13 @@
 				const last = index === steps.length - 1;
 				await Promise.all([this.rollTo(step, each, 1), last ? this.swell(0.2, each + 80) : null]);
 			}
+			// the figure at the dial reacts when the Safecracker the dial shows has climbed
+			if (this.crew === 'WC' && to >= crewState.lead().value)
+				crewState.climbed = { n: crewState.climbed.n + 1, steps: steps.length, value: to };
 		};
 	}
 
 	let members = $state<Member[]>([]);
-	// while Safecrackers climb: the highest value a climb ends on (0 when nobody climbs)
-	let climbingTo = $state(0);
 	let tokens = $state<{ x: number; y: number; scale: number; text: string }[]>([]);
 	// a Muscle's door over a reel: how far it has dropped (0..1), how far it sprang back from its
 	// landing (px), the rows that keep what they hold (the door has a window there) and the rows a
@@ -144,16 +147,19 @@
 
 	// crew that landed with the reels join the layer, so what they do next can be shown
 	const land = () => {
-		context.stateGame.board.forEach((reel, reelIndex) => {
+		reelView.board.forEach((reel, reelIndex) => {
 			for (let row = 1; row <= BOARD_DIMENSIONS.y; row++) {
-				const raw = reel.reelState.symbols[row]?.rawSymbol;
+				const raw = reel[row];
 				const cell = { reel: reelIndex, row };
 				if (!raw || !isCrew(raw.name) || find(cell)) continue;
 				const member = { cell, crew: raw.name, multiplier: raw.multiplier ?? 1, sticky: false };
 				members.push(new Member(member));
 			}
 		});
+		taken();
 	};
+	// the reels do not draw a cell a crew member stands in: the layer shows it
+	const taken = () => takeCells(members.map((member) => member.cell));
 
 	const WHEEL_TURN = (SYMBOL_SIZE * 1) / (SYMBOL_SIZE * 0.1);
 	const drive = async (member: Member, to: Position | null) => {
@@ -167,6 +173,7 @@
 				member.x = lerp(from, toX(to.reel), sineInOut(t));
 				member.wheel = -WHEEL_TURN * sineInOut(t);
 			});
+			takeCells([to]);
 			animate(160, (t) => (member.car = 1 - t));
 		} else {
 			// off the board: it gathers speed and does not slow down
@@ -201,12 +208,23 @@
 		await member.climb(to);
 	};
 
+	// What the dial shows: the highest Safecracker's value and, while its plate rolls, that roll.
+	// Of two at the same value the one at rest leads, so the dial never rolls back to a value it
+	// already shows.
+	crewState.lead = () => {
+		const safecrackers = members.filter((member) => member.crew === 'WC');
+		if (!safecrackers.length) return { value: 1 };
+		const value = Math.max(...safecrackers.map((member) => member.multiplier));
+		const leaders = safecrackers.filter((member) => member.multiplier === value);
+		return { value, roll: (leaders.find((member) => !member.roll) ?? leaders[0]).roll };
+	};
+	onDestroy(() => (crewState.lead = () => ({ value: 1 })));
+
 	// what stands beside the board reads the crew from here
 	$effect(() => {
 		const safecrackers = members.filter((member) => member.crew === 'WC');
 		crewState.safecrackers = safecrackers.length;
 		crewState.top = Math.max(1, ...safecrackers.map((member) => member.multiplier));
-		crewState.goal = safecrackers.length ? Math.max(crewState.top, climbingTo) : 1;
 		crewState.members = members.map((member) => ({
 			crew: member.crew,
 			reel: member.cell.reel,
@@ -238,6 +256,7 @@
 				}
 				return standing;
 			});
+			taken();
 		},
 		crewLand: () => land(),
 		crewArrive: async ({ crew }) => {
@@ -248,15 +267,19 @@
 				await animate(340, (t) => (member.scale = sineInOut(t)));
 				await animate(300, (t) => (member.glow = sineInOut(t)));
 			}
+			taken();
 		},
 		crewKeepSticky: () => {
+			// what is not sticky is the reels' again and falls out with the rest
+			releaseCells(members.filter((member) => !member.sticky).map((member) => member.cell));
 			leaving = 1;
 			members = members.filter((member) => member.sticky);
 			members.forEach((member) => (member.marked = false));
 			doors = [];
 		},
 		crewClear: () => {
-			climbingTo = 0;
+			// the symbols under the crew are the reels' again: they fall out with the rest
+			releaseCells();
 			members = [];
 			doors = [];
 			leaving = 1;
@@ -286,16 +309,15 @@
 				}),
 			);
 			exits = [];
-			climbingTo = 0;
 		},
 		crewExpand: async ({ reels }) => {
 			land();
 			await Promise.all(
 				reels.map(async (reel, index) => {
-					const symbols = context.stateGame.board[reel].reelState.symbols;
+					const symbols = reelView.board[reel];
 					// cells holding a scatter or a crew member keep them: the door has a window there
 					const kept = _.range(1, BOARD_DIMENSIONS.y + 1).filter((row) => {
-						const name = symbols[row]?.rawSymbol.name;
+						const name = symbols[row]?.name;
 						const standing = find({ reel, row });
 						// the Muscle's own cell is part of its door
 						return (standing && standing.crew !== 'WM') || name === 'S' || (name && isCrew(name) && name !== 'WM'); // prettier-ignore
@@ -318,7 +340,6 @@
 		},
 		crewClimb: async ({ changes }) => {
 			await Promise.all(changes.map((change) => find(change.cell)?.climb(change.multiplier)));
-			climbingTo = 0;
 		},
 		crewMark: ({ positions }) => {
 			positions.forEach((position) => {
@@ -350,7 +371,10 @@
 							// one steel plate per row, seamed to the next: rivets in the corners
 							graphics.rect(-w / 2, -h / 2, w, h).fill(GREY.steel);
 							graphics.rect(-w / 2, -h / 2, w, 5).fill(GREY.steelDark);
-							graphics.rect(-w / 2, -h / 2, 6, h).rect(w / 2 - 6, -h / 2, 6, h).fill(GREY.steelDark);
+							graphics
+								.rect(-w / 2, -h / 2, 6, h)
+								.rect(w / 2 - 6, -h / 2, 6, h)
+								.fill(GREY.steelDark);
 							[-1, 1].forEach((sx) =>
 								[-1, 1].forEach((sy) =>
 									graphics.circle(sx * (w / 2 - 17), sy * (h / 2 - 17), 4.5).fill(GREY.steelDark),

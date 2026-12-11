@@ -39,6 +39,10 @@
 	const glow = $derived(props.glow ?? 0);
 	const progress = $derived(props.roll?.progress ?? 1);
 	const shown = $derived(props.roll?.to ?? props.multiplier ?? 1);
+	const rolling = $derived(props.roll !== undefined);
+	const from = $derived(props.roll?.from ?? 1);
+	const fromStyle = $derived(numberStyle(from));
+	const shownStyle = $derived(numberStyle(shown));
 </script>
 
 <Container>
@@ -104,22 +108,16 @@
 					height={PLATE - 3}
 					backgroundColor={GREY.textDark}
 				/>
-				{#if props.roll && progress < 1}
-					<Text
-						anchor={0.5}
-						y={plateY - ROLL * progress}
-						alpha={1 - clamp(progress / 0.6)}
-						text={`×${props.roll.from}`}
-						style={numberStyle(props.roll.from)}
-					/>
+				<!-- the numbers move in containers: a text whose own props change every frame is drawn
+				     again every frame (pixi-svelte sets all of a Text's props when one changes) -->
+				{#if rolling && progress < 1}
+					<Container y={plateY - ROLL * progress} alpha={1 - clamp(progress / 0.6)}>
+						<Text anchor={0.5} text={`×${from}`} style={fromStyle} />
+					</Container>
 				{/if}
-				<Text
-					anchor={0.5}
-					y={plateY + ROLL * (1 - progress)}
-					alpha={clamp((progress - 0.4) / 0.6)}
-					text={`×${shown}`}
-					style={numberStyle(shown)}
-				/>
+				<Container y={plateY + ROLL * (1 - progress)} alpha={clamp((progress - 0.4) / 0.6)}>
+					<Text anchor={0.5} text={`×${shown}`} style={shownStyle} />
+				</Container>
 			{/if}
 		{:else}
 			<Text

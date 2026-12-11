@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { Container, Graphics, Text } from 'pixi-svelte';
 	import { stateI18nDerived } from 'state-shared';
 
 	import { getContext } from '../game/context';
 	import { crewState } from '../game/crewState.svelte';
-	import { animate, lerp, sineInOut, cubicOut, flourish } from '../game/motion';
-	import { LADDER, LADDER_TOP, climbStep, FONT, GREY } from '../game/constants';
+	import { animate, lerp, cubicOut, flourish } from '../game/motion';
+	import { LADDER, LADDER_TOP, FONT, GREY } from '../game/constants';
 
 	// Grey box: the Safecracker's ladder as a big dial beside the board, always there, with the
 	// Safecracker standing at it as a loose figure (a placeholder silhouette, no box round it).
@@ -38,19 +38,31 @@
 	const short = (value: number) => (value >= 1000 ? `${value / 1000}K` : `${value}`);
 	const indexOf = (value: number) => Math.max(0, LADDER.indexOf(value));
 
-	// what the dial shows now
-	let turn = $state(0); // in notches: the ladder index under the pointer
-	let roll = $state<{ from: number; to: number; progress: number }>();
+	// What the dial shows now is what the leading Safecracker's own plate shows (crewState.lead):
+	// the same value and, while the plate's number rolls up a step, the same roll, read as the
+	// dial draws. The ring is between the two notches of a roll, a little past and back like a dial
+	// clicking in; a value that changes without a roll (a new spin, a Safecracker landing, the end
+	// of The Job) turns the ring there in one quick turn.
+	const lead = $derived(crewState.lead());
+	const roll = $derived(lead.roll);
+	let rest = $state(0); // in notches: the ladder index under the pointer, with no roll on
+	const turn = $derived(
+		roll
+			? lerp(indexOf(roll.from), indexOf(roll.to), roll.progress) +
+					0.12 * Math.sin(Math.PI * roll.progress) * flourish()
+			: rest,
+	);
 	let swell = $state(0);
 	let ring = $state(0); // the ring of light a finished climb sends out, 0..1
 	let lit = $state(0); // 0 resting, 1 a Safecracker is on the board
 	// the figure
 	let breath = $state(0);
-	let work = $state(0); // its hand on the dial: a twist per step
+	// its hand on the dial: a twist per step
+	const work = $derived(roll ? Math.sin(Math.PI * roll.progress) : 0);
 	let hop = $state(0);
 	let cheer = $state(0);
 
-	const shown = $derived(roll?.to ?? crewState.dial);
+	const shown = $derived(lead.value);
 	const next = $derived(LADDER[indexOf(shown) + 1]);
 	const caption = $derived(
 		crewState.safecrackers === 0 || context.stateGame.gameType !== 'freegame'
@@ -59,21 +71,6 @@
 				? t('NEXT ×{next}', { next: next.toLocaleString('en-US') })
 				: t('TOP OF THE LADDER'),
 	);
-
-	const step = async (to: number, duration: number) => {
-		const from = crewState.dial;
-		const start = turn;
-		crewState.dial = to;
-		animate(duration, (p) => (work = Math.sin(Math.PI * p)));
-		await animate(duration, (p) => {
-			const eased = sineInOut(p);
-			roll = { from, to, progress: eased };
-			// a little past the notch and back, like a dial clicking in
-			turn = lerp(start, indexOf(to), eased) + 0.12 * Math.sin(Math.PI * p) * flourish();
-		});
-		turn = indexOf(to);
-		roll = undefined;
-	};
 
 	const celebrate = async (steps: number, value: number) => {
 		const big = steps >= 3 || value >= 50;
@@ -86,43 +83,48 @@
 		hop = 0;
 	};
 
-	// The dial follows the crew layer: whenever the value it should show changes, it walks the
-	// ladder to it. One loop at a time; a change that comes while it turns is picked up when the
-	// step it is on ends. A climb's steps take what the Safecracker's own steps take (the goal is
-	// the value the climb ends on), and less when the dial has fallen behind.
-	let turning = false;
-	const follow = async () => {
-		if (turning) return;
-		turning = true;
-		while (crewState.dial !== crewState.goal) {
-			const from = indexOf(crewState.dial);
-			const to = indexOf(crewState.goal);
-			if (to > from) {
-				let done = 0;
-				while (indexOf(crewState.dial) < indexOf(crewState.goal)) {
-					const ahead = indexOf(crewState.goal) - indexOf(crewState.dial);
-					const behind = indexOf(crewState.top) - indexOf(crewState.dial) > 1;
-					await step(LADDER[indexOf(crewState.dial) + 1], behind ? 110 : climbStep(ahead + done));
-					done++;
-				}
-				celebrate(done, crewState.dial);
-			} else {
-				// back down (a new spin of the base game, the end of The Job): one quick turn, no show
-				const start = turn;
-				crewState.dial = crewState.goal;
-				await animate(260, (p) => (turn = lerp(start, to, cubicOut(p))));
-			}
-		}
-		turning = false;
-	};
-
+	// the ring at rest: on the value's notch when a roll ends, turned there when it changes without one
+	let rolled = false;
+	let turnId = 0;
 	$effect(() => {
-		if (crewState.goal !== crewState.dial) follow();
+		const target = indexOf(shown);
+		const rolling = roll !== undefined;
+		untrack(() => {
+			crewState.dial = shown;
+			if (rolling) {
+				rolled = true;
+				turnId++;
+				return;
+			}
+			if (rolled) {
+				rolled = false;
+				rest = target;
+				return;
+			}
+			if (rest === target) return;
+			const start = rest;
+			const id = ++turnId;
+			animate(260, (p) => id === turnId && (rest = lerp(start, target, cubicOut(p))));
+		});
 	});
+	// a Safecracker the dial shows has climbed: the figure reacts
+	let climbs = crewState.climbed.n;
+	$effect(() => {
+		const { n, steps, value } = crewState.climbed;
+		if (n === climbs) return;
+		climbs = n;
+		untrack(() => celebrate(steps, value));
+	});
+	let litId = 0;
 	$effect(() => {
 		const target = crewState.safecrackers > 0 ? 1 : 0;
-		const start = lit;
-		if (start !== target) animate(240, (p) => (lit = lerp(start, target, p)), { timeScaled: false });
+		// `lit` is read untracked: tracked, every frame of the fade would start another fade
+		untrack(() => {
+			const start = lit;
+			const id = ++litId;
+			if (start !== target)
+				animate(240, (p) => id === litId && (lit = lerp(start, target, p)), { timeScaled: false });
+		});
 	});
 
 	// the figure breathes, so it is never a still picture
@@ -143,6 +145,10 @@
 		fill: GREY.text,
 	});
 	const progress = $derived(roll?.progress ?? 1);
+	const rolling = $derived(roll !== undefined);
+	const from = $derived(roll?.from ?? 1);
+	const fromStyle = $derived(numberStyle(from, shape.dial.r * 0.52));
+	const shownStyle = $derived(numberStyle(shown, shape.dial.r * 0.52));
 	const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 	// the figure's hand rests on the dial's rim, on the side the figure stands on
@@ -247,7 +253,12 @@
 						y={Math.sin(angle) * shape.dial.r * 0.69}
 						rotation={index * NOTCH}
 						text={short(value)}
-						style={{ fontFamily: FONT, fontSize: shape.dial.r * 0.17, fontWeight: '700', fill: GREY.muted }}
+						style={{
+							fontFamily: FONT,
+							fontSize: shape.dial.r * 0.17,
+							fontWeight: '700',
+							fill: GREY.muted,
+						}}
 					/>
 				{/if}
 			{/each}
@@ -266,22 +277,16 @@
 				graphics.circle(0, 0, r).fill(GREY.textDark).stroke({ color: GREY.text, width: 4 });
 			}}
 		/>
-		{#if roll && progress < 1}
-			<Text
-				anchor={0.5}
-				y={-shape.dial.r * 0.3 * progress}
-				alpha={1 - clamp(progress / 0.6)}
-				text={`×${roll.from}`}
-				style={numberStyle(roll.from, shape.dial.r * 0.52)}
-			/>
+		<!-- the numbers move in containers: a text whose own props change every frame is drawn
+		     again every frame (pixi-svelte sets all of a Text's props when one changes) -->
+		{#if rolling && progress < 1}
+			<Container y={-shape.dial.r * 0.3 * progress} alpha={1 - clamp(progress / 0.6)}>
+				<Text anchor={0.5} text={`×${from}`} style={fromStyle} />
+			</Container>
 		{/if}
-		<Text
-			anchor={0.5}
-			y={shape.dial.r * 0.3 * (1 - progress)}
-			alpha={clamp((progress - 0.4) / 0.6)}
-			text={`×${shown.toLocaleString('en-US')}`}
-			style={numberStyle(shown, shape.dial.r * 0.52)}
-		/>
+		<Container y={shape.dial.r * 0.3 * (1 - progress)} alpha={clamp((progress - 0.4) / 0.6)}>
+			<Text anchor={0.5} text={`×${shown.toLocaleString('en-US')}`} style={shownStyle} />
+		</Container>
 	</Container>
 	<Text
 		anchor={{ x: 0.5, y: 0 }}

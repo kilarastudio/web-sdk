@@ -31,7 +31,6 @@
 			props.oncomplete?.();
 		} else {
 			scale.set(1, { duration: 0 });
-			if (state === 'land') props.oncomplete?.();
 		}
 	};
 

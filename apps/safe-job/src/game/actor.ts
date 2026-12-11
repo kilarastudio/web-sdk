@@ -7,10 +7,8 @@ import { createPrimaryMachines, createIntermediateMachines, createGameActor } fr
 import type { Bet } from './typesBookEvent';
 import { stateXstateDerived } from './stateXstate';
 import { playBet, convertTorResumableBet } from './utils';
-import { stateGame, stateGameDerived } from './stateGame.svelte';
+import { failSpin, settleReels, startSpin } from './reels.svelte';
 import { eventEmitter } from './eventEmitter';
-import config from './config';
-import type { RawSymbol } from './types';
 
 const primaryMachines = createPrimaryMachines<Bet>({
 	onResumeGameActive: (betToResume) => convertTorResumableBet(betToResume),
@@ -20,7 +18,7 @@ const primaryMachines = createPrimaryMachines<Bet>({
 			(bookEvent) => bookEvent?.type === 'reveal',
 		);
 
-		if (lastRevealEvent) stateGameDerived.enhancedBoard.settle(lastRevealEvent.board);
+		if (lastRevealEvent) settleReels(lastRevealEvent.board);
 	},
 	onNewGameStart: async () => {
 		// the last round's crew, doors and win line leave at the press, not when the server answers
@@ -28,11 +26,10 @@ const primaryMachines = createPrimaryMachines<Bet>({
 		eventEmitter.broadcast({ type: 'winLineHide' });
 		if ((stateBet.isTurbo && stateXstateDerived.isAutoBetting()) || stateBet.isSpaceHold) return;
 		stateBet.winBookEventAmount = 0;
-		await stateGameDerived.enhancedBoard.preSpin({
-			paddingBoard: config.paddingReels[stateGame.gameType] as RawSymbol[][],
-		});
+		// the board is cleared at the press; the result drops in when it is here
+		startSpin();
 	},
-	onNewGameError: () => stateGameDerived.enhancedBoard.settle(),
+	onNewGameError: () => failSpin(),
 	onPlayGame: async (bet) => await playBet(bet),
 	checkIsBonusGame: (bet) => checkIsMultipleRevealEvents({ bookEvents: bet.state }),
 });

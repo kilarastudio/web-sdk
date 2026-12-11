@@ -1,14 +1,17 @@
 <script lang="ts">
+	import { Rectangle } from 'pixi-svelte';
 	import { OnMount } from 'components-shared';
 	import { SECOND } from 'constants-shared/time';
 
+	import BoardContainer from './BoardContainer.svelte';
 	import { getContext } from '../game/context';
-	import Anticipation from './Anticipation.svelte';
+	import { reelView } from '../game/reels.svelte';
+	import { SYMBOL_SIZE, BOARD_SIZES, GREY } from '../game/constants';
 
+	// Grey box: a column still to land that could bring the scatter that starts The Job is lit
+	// while its symbols float down.
 	const context = getContext();
-	const hasAnticipation = $derived(
-		context.stateGame.board.some((reel) => reel.reelState.anticipating),
-	);
+	const hasAnticipation = $derived(reelView.anticipating.some(Boolean));
 </script>
 
 {#if hasAnticipation}
@@ -30,8 +33,18 @@
 	/>
 {/if}
 
-{#each context.stateGame.board as reel}
-	{#if reel.reelState.anticipating}
-		<Anticipation {reel} oncomplete={() => (reel.reelState.anticipating = false)} />
-	{/if}
-{/each}
+<BoardContainer>
+	{#each reelView.anticipating as anticipating, reelIndex (reelIndex)}
+		{#if anticipating}
+			<Rectangle
+				x={reelIndex * SYMBOL_SIZE}
+				width={SYMBOL_SIZE}
+				height={BOARD_SIZES.height}
+				backgroundColor={GREY.text}
+				backgroundAlpha={0.12}
+				borderColor={GREY.text}
+				borderWidth={2}
+			/>
+		{/if}
+	{/each}
+</BoardContainer>
