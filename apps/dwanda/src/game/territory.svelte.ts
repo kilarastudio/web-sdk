@@ -64,15 +64,24 @@ export const cellProgress = (cell: Cell, clock: number) =>
 export const shownMark = (cell: Cell, clock: number) =>
 	cell.motion === 'none' || clock >= cell.at ? cell.mark : cell.fromMark;
 
+// How the board is counted for the two sides. A Clash cell carries both colours, so it counts for
+// both: a side's number is every cell that shows its colour (its own cells plus the Clash cells).
+// `own` is the cells only that side holds, `clash` the cells the two share.
 export const countMarks = (grid: Grid) => {
 	const marks = grid.flat();
-
-	return {
+	const own = {
 		phoenix: marks.filter((cell) => cell.mark === MARK.phoenix).length,
 		dragon: marks.filter((cell) => cell.mark === MARK.dragon).length,
-		clash: marks.filter((cell) => cell.mark === MARK.clash).length,
 	};
+	const clash = marks.filter((cell) => cell.mark === MARK.clash).length;
+
+	return { own, clash, phoenix: own.phoenix + clash, dragon: own.dragon + clash };
 };
+
+// How strong a Clash cell looks, from its value: ×2 is step 1, ×4 step 2 ... ×1,024 step 10.
+export const clashStep = (value: number) => Math.max(1, Math.round(Math.log2(Math.max(2, value))));
+// the colour that marks strong ground: none below ×8, then pale to full
+export const STRONG_COLOR = 0xffd23f;
 
 type Change = {
 	marks: number[][];

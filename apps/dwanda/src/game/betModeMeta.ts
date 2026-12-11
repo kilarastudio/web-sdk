@@ -14,8 +14,8 @@ export const MODES = [
 		key: 'ANTE',
 		mode: 'ante',
 		type: 'activate',
-		rule: i18nKey('The Duel triggers about 4.5 times as often.'),
-		card: i18nKey('The Duel about 4.5× as often.'),
+		rule: i18nKey('The Duel triggers about 4.6 times as often.'),
+		card: i18nKey('The Duel about 4.6× as often.'),
 	},
 	{
 		key: 'BONUS',

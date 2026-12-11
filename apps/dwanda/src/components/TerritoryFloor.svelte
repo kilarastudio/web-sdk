@@ -4,16 +4,25 @@
 
 	import BoardContainer from './BoardContainer.svelte';
 	import { SYMBOL_SIZE, SIDE_COLOR, MARK } from '../game/constants';
-	import { territory, cellProgress, shownMark } from '../game/territory.svelte';
+	import {
+		territory,
+		cellProgress,
+		shownMark,
+		clashStep,
+		STRONG_COLOR,
+	} from '../game/territory.svelte';
 
 	type Pen = Parameters<GraphicsProps['draw']>[0];
 
 	// Grey box: the territory's colour, on the board under the symbols. It belongs to the positions:
 	// symbols fall through it. Phoenix territory is one colour, dragon territory the other, and a
-	// Clash cell is both, cut corner to corner. How a cell changes is in game/territory.svelte.ts.
+	// Clash cell is both at full strength, cut corner to corner (phoenix upper left, dragon lower
+	// right), with the front line running along the cut: thin and white at ×2, wider with every
+	// doubling, yellow from ×8. A side's own cells are a calmer tone of its colour, so the shared
+	// ground stands out. How a cell changes is in game/territory.svelte.ts.
 	const S = SYMBOL_SIZE;
 	const INSET = 2;
-	const ALPHA = 0.78;
+	const ALPHA = 0.6;
 
 	const draw = (graphics: Pen) => {
 		const { clock, fade } = territory;
@@ -72,6 +81,22 @@
 						y + S - INSET,
 					])
 					.fill({ color: SIDE_COLOR.dragon, alpha: 0.95 * fade });
+				// the front line inside the cell, along the cut: it grows with the cell's value
+				if (!making || progress >= 0.4) {
+					const value =
+						cell.motion === 'double' && !(moving && progress >= 0.35) ? cell.fromValue : cell.value;
+					const step = clashStep(value);
+					const width = Math.min(13, 2 + step * 1.6);
+					const cut = [x + S - INSET - 1, y + INSET + 1, x + INSET + 1, y + S - INSET - 1];
+					graphics
+						.moveTo(cut[0], cut[1])
+						.lineTo(cut[2], cut[3])
+						.stroke({ width: width + 4, color: 0x0e1014, alpha: 0.85 * fade });
+					graphics
+						.moveTo(cut[0], cut[1])
+						.lineTo(cut[2], cut[3])
+						.stroke({ width, color: step >= 3 ? STRONG_COLOR : 0xffffff, alpha: fade });
+				}
 				if (making && progress >= 0.4 && progress < 1)
 					graphics
 						.rect(x, y, S, S)

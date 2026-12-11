@@ -40,19 +40,24 @@
 		pulseApplied,
 		countMarks,
 		key,
+		clashStep,
+		STRONG_COLOR,
 		type Cell,
 	} from '../game/territory.svelte';
 
 	type Pen = Parameters<GraphicsProps['draw']>[0];
 
-	// Grey box: what the territory draws over the symbols. Every territory cell has an edge in its
-	// side's colour; where phoenix territory touches dragon territory a thick white front line runs
-	// between them; a Clash cell has a white edge and its value on a white tab along its bottom.
+	// Grey box: what the territory draws over the symbols. A side's own cell has an edge in its
+	// colour; where phoenix territory touches dragon territory a thick white front line runs
+	// between them (inside a Clash cell the front line is the cut between its two colours, on the
+	// floor); a Clash cell has an edge half orange, half blue, a yellow frame from ×8 that thickens
+	// with the value, and its value on a small badge in its lower right corner. The badge grows and
+	// goes from dark to white to yellow as the value doubles, so strong cells stand out.
 	// The colours themselves lie under the symbols (TerritoryFloor.svelte), and when and how each
 	// cell changes is in game/territory.svelte.ts.
 	const context = getContext();
 	const S = SYMBOL_SIZE;
-	const TAB = S * 0.32;
+	const BADGE_HEIGHT = S * 0.3;
 
 	const sideOf = (mark: number) =>
 		mark === MARK.phoenix ? 'phoenix' : mark === MARK.dragon ? 'dragon' : null;
@@ -63,6 +68,7 @@
 			type: 'rivalsUpdate',
 			phoenix: after.phoenix,
 			dragon: after.dragon,
+			shared: after.clash,
 			gainedPhoenix: Math.max(0, after.phoenix - before.phoenix),
 			gainedDragon: Math.max(0, after.dragon - before.dragon),
 			clash: clashChanged,
@@ -89,6 +95,7 @@
 				type: 'rivalsUpdate',
 				phoenix: now.phoenix,
 				dragon: now.dragon,
+				shared: now.clash,
 				gainedPhoenix: 0,
 				gainedDragon: 0,
 				clash: false,
@@ -105,6 +112,7 @@
 				type: 'rivalsUpdate',
 				phoenix: 0,
 				dragon: 0,
+				shared: 0,
 				gainedPhoenix: 0,
 				gainedDragon: 0,
 				clash: false,
@@ -135,9 +143,28 @@
 					return;
 				}
 
+				// the Clash cell's edge: the phoenix's colour round its upper left, the dragon's round its
+				// lower right, the same cut as the floor under it
+				const a = 3.5;
+				const b = S - 3.5;
 				graphics
-					.rect(x + 3, y + 3, S - 6, S - 6)
-					.stroke({ width: 4, color: 0xffffff, alpha: fade });
+					.moveTo(x + a, y + b)
+					.lineTo(x + a, y + a)
+					.lineTo(x + b, y + a)
+					.stroke({ width: 3, color: SIDE_COLOR.phoenix, alpha: fade });
+				graphics
+					.moveTo(x + b, y + a)
+					.lineTo(x + b, y + b)
+					.lineTo(x + a, y + b)
+					.stroke({ width: 3, color: SIDE_COLOR.dragon, alpha: fade });
+				// strong ground: a yellow frame from ×8, thicker with every doubling
+				const step = clashStep(shownValue(cell, clock));
+				if (step >= 3) {
+					const width = Math.min(9, 2 + (step - 3) * 1.5);
+					graphics
+						.rect(x + 1 + width / 2, y + 1 + width / 2, S - 2 - width, S - 2 - width)
+						.stroke({ width, color: STRONG_COLOR, alpha: fade });
+				}
 				// a ring leaves the cell when it is made and every time it doubles
 				if (moving && progress < 1 && (cell.motion === 'double' || progress > 0.4)) {
 					const along = cell.motion === 'double' ? progress : (progress - 0.4) / 0.6;
@@ -194,7 +221,29 @@
 		}
 	};
 
-	// the value tab of a Clash cell: how large it is and which value it shows at this moment
+	// the value a Clash cell shows at this moment: the old one until its doubling lands
+	const shownValue = (cell: Cell, clock: number) =>
+		cell.motion === 'double' && !(clock >= cell.at && cellProgress(cell, clock) >= 0.35)
+			? cell.fromValue
+			: cell.value;
+
+	// how the badge looks for a value: larger and brighter as the value doubles
+	const badge = (value: number) => {
+		const step = clashStep(value);
+		const size = step >= 7 ? 1.22 : step >= 4 ? 1.12 : step >= 2 ? 1.05 : 1;
+		const text = `×${value}`;
+
+		return {
+			text,
+			size,
+			width: S * (0.2 + 0.1 * text.length),
+			fill: step >= 4 ? STRONG_COLOR : step >= 2 ? GREY.text : GREY.textDark,
+			ink: step >= 2 ? GREY.textDark : GREY.text,
+			edge: step >= 2 ? GREY.textDark : GREY.text,
+		};
+	};
+
+	// the value badge of a Clash cell: how large it is and which value it shows at this moment
 	const tab = (cell: Cell, clock: number) => {
 		const progress = cellProgress(cell, clock);
 		const moving = cell.motion !== 'none' && clock >= cell.at;
@@ -225,22 +274,34 @@
 			{#if cell.mark === MARK.clash}
 				{@const look = tab(cell, territory.clock)}
 				{#if look.show}
+					{@const chip = badge(look.value)}
 					<Container
-						x={(reelIndex + 0.5) * S}
-						y={(rowIndex + 1) * S - 3 - TAB / 2}
-						scale={look.scale}
+						x={(reelIndex + 1) * S - 2 - (chip.width * chip.size) / 2}
+						y={(rowIndex + 1) * S - 2 - (BADGE_HEIGHT * chip.size) / 2}
+						scale={look.scale * chip.size}
 						alpha={territory.fade}
 						zIndex={look.scale > 1 ? 1 : 0}
 					>
-						<Rectangle anchor={0.5} width={S - 6} height={TAB} backgroundColor={GREY.text} />
+						<Rectangle
+							anchor={0.5}
+							width={chip.width + 4}
+							height={BADGE_HEIGHT + 4}
+							backgroundColor={chip.edge}
+						/>
+						<Rectangle
+							anchor={0.5}
+							width={chip.width}
+							height={BADGE_HEIGHT}
+							backgroundColor={chip.fill}
+						/>
 						<Text
 							anchor={0.5}
-							text={`×${look.value}`}
+							text={chip.text}
 							style={{
 								fontFamily: FONT,
-								fontSize: S * (look.value >= 1000 ? 0.24 : 0.28),
+								fontSize: S * 0.25,
 								fontWeight: '800',
-								fill: GREY.textDark,
+								fill: chip.ink,
 							}}
 						/>
 					</Container>

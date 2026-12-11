@@ -3,6 +3,8 @@
 		type: 'rivalsUpdate';
 		phoenix: number;
 		dragon: number;
+		// the Clash cells: they are part of both sides' numbers
+		shared: number;
 		gainedPhoenix: number;
 		gainedDragon: number;
 		clash: boolean;
@@ -22,7 +24,9 @@
 	// Grey box: the two sides, as flat stand-in shapes loose in the world, the phoenix on the
 	// board's left and the dragon on its right, each facing the board. They breathe while nothing
 	// happens; a side that takes cells lunges at the board and shows how many it took, and both
-	// strike when a Clash cell is made or doubles. Under each is how many cells its side holds.
+	// strike when a Clash cell is made or doubles. Under each is how many cells show its side's
+	// colour: its own cells plus the Clash cells, which carry both colours and count for both. A
+	// small line under it says how many of those are Clash cells.
 	// On an upright phone they stand above the board's two top corners, so the board keeps its size.
 	const context = getContext();
 
@@ -30,7 +34,7 @@
 	const LUNGE = 420;
 
 	let time = $state(0);
-	const held = $state({ phoenix: 0, dragon: 0 });
+	const held = $state({ phoenix: 0, dragon: 0, shared: 0 });
 	const gained = $state({ phoenix: 0, dragon: 0 });
 	// when each side last lunged (ms on `time`), and how hard
 	const lunge = $state({ phoenix: -9999, dragon: -9999 });
@@ -59,6 +63,7 @@
 		rivalsUpdate: (emitterEvent) => {
 			held.phoenix = emitterEvent.phoenix;
 			held.dragon = emitterEvent.dragon;
+			held.shared = emitterEvent.shared;
 			if (emitterEvent.gainedPhoenix || emitterEvent.clash)
 				strike('phoenix', emitterEvent.gainedPhoenix, emitterEvent.clash);
 			if (emitterEvent.gainedDragon || emitterEvent.clash)
@@ -165,10 +170,18 @@
 		</Container>
 		<Text
 			anchor={{ x: 0.5, y: 0 }}
-			y={172}
+			y={held.shared > 0 ? 160 : 172}
 			text={held[side] > 0 ? `${SIDE_NAME[side]} ${held[side]}` : SIDE_NAME[side]}
 			style={{ fontFamily: FONT, fontSize: 34, fontWeight: '800', fill: SIDE_COLOR[side] }}
 		/>
+		{#if held.shared > 0}
+			<Text
+				anchor={{ x: 0.5, y: 0 }}
+				y={197}
+				text={`${held[side] - held.shared} OWN + ${held.shared} CLASH`}
+				style={{ fontFamily: FONT, fontSize: 20, fontWeight: '700', fill: GREY.text }}
+			/>
+		{/if}
 		{#if now.gain < 1 && gained[side] > 0}
 			<Text
 				anchor={0.5}

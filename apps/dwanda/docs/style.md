@@ -43,13 +43,22 @@ All three tiers also come from a base or ante spin. Ante costs 3×.
   symbols dark and cool with a "▼"; rank 1 is the outermost shade of each side. The scatter S is
   the only white square. Scatters that start or extend the Duel beat three times.
 - **Territory** belongs to the positions. Its colour lies on the board under the symbols (orange
-  phoenix, teal dragon), with an edge in the same colour over them. Where phoenix territory
-  touches dragon territory a thick white **front line** runs between the cells.
-- **A Clash cell** is both colours cut corner to corner, a white edge, and its value ("×16") on a
-  white tab along the bottom of the cell.
+  phoenix, teal dragon, in a calm tone), with an edge in the same colour over them. Where a
+  phoenix cell touches a dragon cell a thick white **front line** runs between the cells.
+- **A Clash cell** is both colours at full strength, cut corner to corner: phoenix upper left,
+  dragon lower right, the same in every cell, with an edge half orange and half teal. There is no
+  white fill and nothing over the symbol but a small **badge** in the lower right corner with the
+  value ("×16"). The front line runs through the cell along the cut. The value shows in three
+  ways, so strong ground stands out on a full board: the badge is dark at ×2, white at ×4 and ×8,
+  yellow and larger from ×16, larger again from ×128; the cut widens with every doubling and is
+  yellow from ×8; from ×8 the cell has a yellow frame that thickens with the value.
 - **The two sides** stand loose in the world as flat stand-in shapes: the phoenix left of the
   board and the dragon right of it, each facing the board, on an upright phone above the board's
-  two top corners (the board keeps its full width). Under each is how many cells its side holds.
+  two top corners (the board keeps its full width).
+- **The count under each side** is every cell that shows its colour: its own cells plus the Clash
+  cells, which carry both colours and count for both ("PHOENIX 36"). While there are Clash cells
+  a small line under it splits the number ("1 OWN + 35 CLASH"), so a side whose ground has all
+  become shared does not read as having lost it. "+N" on a lunge counts the same way.
 
 ## Motion of the key moments
 
@@ -59,8 +68,8 @@ turbo runs everything at twice the speed.
 | Moment                        | What moves                                                                                                                                                                                                                                                |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Marking                       | The colour grows out of the middle of each cell with a white flash: first the cells of the winning clusters, then (the Duel) the cells the mark spread to. The side that took cells lunges at the board and shows "+N".                                   |
-| Clash cell made               | After the marks: the two colours slide in from left and right and meet, the cell flashes white, a ring leaves it and the value pops in. New Clash cells go one after another. Both sides strike.                                                          |
-| Doubling                      | After the new Clash cells: the value punches up and changes, a ring leaves the cell.                                                                                                                                                                      |
+| Clash cell made               | After the marks: the two colours slide in from left and right and meet, the cell flashes white, a ring leaves it and the badge pops in. New Clash cells go one after another. Both sides strike.                                                          |
+| Doubling                      | After the new Clash cells: the badge punches up and changes (and steps up in colour and size), a ring leaves the cell.                                                                                                                                    |
 | Clash cells multiplying a win | A white ring closes in on each Clash cell under the cluster while "win × multiplier" shows on it.                                                                                                                                                         |
 | Base round start              | The last round's territory fades while the board falls away.                                                                                                                                                                                              |
 | The Duel starts               | Scatters beat three times, the screen dips, then the tier's intro: scatter count, the tier's name landing, free spins, what it starts on. A press goes on (autoplay after 4.5 s).                                                                         |
