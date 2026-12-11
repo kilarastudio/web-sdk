@@ -47,7 +47,7 @@
 	<UiPayCard image={greyPicture('G')}>
 		<p>
 			<strong>{translate('GAVEL')}</strong>: {translate(
-				"Base game, reel 3 only: doubles all of that spin's line wins. In THE AUCTION it doubles every lot on the board.",
+				"Base game, reel 3 only: doubles all of that spin's line wins. In THE AUCTION it raises the BID METER one step and does not change the lots.",
 			)}
 		</p>
 	</UiPayCard>

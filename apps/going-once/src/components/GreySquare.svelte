@@ -5,7 +5,7 @@
 	import { SYMBOL_SIZE, SYMBOL_LOOK, FONT, GREY, lotLabel } from '../game/constants';
 
 	// Grey box: one cell's square, drawn the same on the reels and on the auction board. A lot
-	// shows its value ("5×").
+	// shows its value ("5×"); a buyer shows what it has collected so far ("+5×").
 	type Props = {
 		name: SymbolName;
 		prize?: number;
@@ -15,10 +15,16 @@
 	const props: Props = $props();
 	const look = $derived(SYMBOL_LOOK[props.name]);
 	const BOX = SYMBOL_SIZE * 0.88;
-	const label = $derived(props.name === 'P' && props.prize ? lotLabel(props.prize) : look.label);
+	const label = $derived(
+		props.name === 'P' && props.prize
+			? lotLabel(props.prize)
+			: props.name === 'B' && props.prize
+				? `+${lotLabel(props.prize)}`
+				: look.label,
+	);
 	const fontSize = $derived(
 		SYMBOL_SIZE *
-			(label.length > 5 ? 0.2 : label.length > 3 ? 0.25 : label.length > 2 ? 0.3 : 0.36),
+			(label.length > 4 ? 0.2 : label.length > 3 ? 0.25 : label.length > 2 ? 0.3 : 0.36),
 	);
 </script>
 

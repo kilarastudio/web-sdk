@@ -1,7 +1,8 @@
 import _ from 'lodash';
 
 import { recordBookEvent, checkIsMultipleRevealEvents, type BookEventHandlerMap } from 'utils-book';
-import { stateBet, stateI18nDerived } from 'state-shared';
+import { stateBet, stateBetDerived, stateI18nDerived } from 'state-shared';
+import { waitForTimeout } from 'utils-shared/wait';
 import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
 
 import { eventEmitter } from './eventEmitter';
@@ -13,8 +14,8 @@ import config from './config';
 
 const t = stateI18nDerived.translate;
 
-// "going once, going twice, sold": what the hammer says as the respins run down
-const CALLS: Record<number, string> = { 2: 'GOING ONCE', 1: 'GOING TWICE', 0: 'SOLD' };
+// how long a paid line stays after its symbols have swelled
+const LINE_HOLD = 380;
 
 const animateSymbols = async ({ positions }: { positions: Position[] }) => {
 	eventEmitter.broadcast({ type: 'boardShow' });
@@ -24,31 +25,39 @@ const animateSymbols = async ({ positions }: { positions: Position[] }) => {
 	});
 };
 
-const openAuction = async (lots: Lot[], respins: number, bookEvents: BookEvent[]) => {
-	const openingStrikes = bookEvents.filter(
-		(event) => event.type === 'gavelStrike' && event.cell === null,
-	).length;
-	const extra =
-		openingStrikes === 1
-			? t('OPENS WITH A GAVEL STRIKE')
-			: openingStrikes > 1
-				? t('OPENS WITH {count} GAVEL STRIKES', { count: openingStrikes })
-				: '';
-
+// The Auction opens: the board and the bid meter take the reels' place. `meterStep` and `meter`
+// are where the meter stands when the board shows (a resumed round may be past ×1).
+const openAuction = async (options: {
+	lots: Lot[];
+	respins: number;
+	meterStep: number;
+	meter: number;
+	// what the intro says about the meter
+	extra: string;
+}) => {
 	await eventEmitter.broadcastAsync({ type: 'uiHide' });
 	await eventEmitter.broadcastAsync({ type: 'transition' });
 	eventEmitter.broadcast({ type: 'freeSpinIntroShow' });
 	eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_freespin' });
 	await eventEmitter.broadcastAsync({
 		type: 'freeSpinIntroUpdate',
-		line: t('{lots} LOTS · {respins} RESPINS', { lots: lots.length, respins }),
-		extra,
+		line: t('{lots} LOTS · {respins} RESPINS', {
+			lots: options.lots.length,
+			respins: options.respins,
+		}),
+		extra: options.extra,
 	});
 	stateGame.auction = true;
 	eventEmitter.broadcast({ type: 'freeSpinIntroHide' });
 	eventEmitter.broadcast({ type: 'boardFrameGlowShow' });
 	eventEmitter.broadcast({ type: 'boardHide' });
-	eventEmitter.broadcast({ type: 'auctionShow', lots, respinsLeft: respins });
+	eventEmitter.broadcast({
+		type: 'auctionShow',
+		lots: options.lots,
+		respinsLeft: options.respins,
+		meterStep: options.meterStep,
+		meter: options.meter,
+	});
 	await eventEmitter.broadcastAsync({ type: 'uiShow' });
 	await eventEmitter.broadcastAsync({ type: 'drawerButtonShow' });
 	eventEmitter.broadcast({ type: 'drawerFold' });
@@ -70,12 +79,15 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		});
 		eventEmitter.broadcast({ type: 'soundScatterCounterClear' });
 	},
-	baseGavel: async (bookEvent: BookEventOfType<'baseGavel'>) => {
-		eventEmitter.broadcast({
-			type: 'bannerShow',
-			text: t('GAVEL: LINE WINS ×{multiplier}', { multiplier: bookEvent.multiplier }),
-			hold: 1000,
-		});
+	baseGavel: async (bookEvent: BookEventOfType<'baseGavel'>, { bookEvents }: BookEventContext) => {
+		// the gavel doubles the spin's line wins; with no line win it only shows itself
+		if (bookEvents.some((event) => event.type === 'winInfo')) {
+			eventEmitter.broadcast({
+				type: 'bannerShow',
+				text: t('GAVEL: LINE WINS ×{multiplier}', { multiplier: bookEvent.multiplier }),
+				hold: 1000,
+			});
+		}
 		await animateSymbols({ positions: [bookEvent.cell] });
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
@@ -89,20 +101,17 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				label: `${t('LINE')} ${win.meta.lineIndex}   ${win.kind} ${win.symbol}${times}   ${bookEventAmountToCurrencyString(win.win)}`,
 			});
 			await animateSymbols({ positions: win.positions });
+			// the line and its tab stay long enough to be read
+			await waitForTimeout(LINE_HOLD / stateBetDerived.timeScale());
 		}
 		eventEmitter.broadcast({ type: 'winLineHide' });
 	},
 	setTotalWin: async (bookEvent: BookEventOfType<'setTotalWin'>) => {
 		stateBet.winBookEventAmount = bookEvent.amount;
 	},
-	wincap: async () => {
-		// The max win ends the round; the amount is shown when the Auction ends.
-		await eventEmitter.broadcastAsync({
-			type: 'auctionCall',
-			title: t('MAX WIN'),
-			line: stateI18nDerived.times(config.betModes.base.max_win),
-			hold: 1600,
-		});
+	wincap: async (bookEvent: BookEventOfType<'wincap'>) => {
+		// The max win ends the round: the hammer's sum is cut to it, in view.
+		await eventEmitter.broadcastAsync({ type: 'auctionMaxWin', amount: bookEvent.amount });
 	},
 	auctionStart: async (
 		bookEvent: BookEventOfType<'auctionStart'>,
@@ -111,8 +120,30 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// the Auction's progress is recorded, so a round left in the middle resumes where it was
 		recordBookEvent({ bookEvent });
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_win_v2' });
-		await animateSymbols({ positions: bookEvent.lots.map((lot) => lot.cell) });
-		await openAuction(bookEvent.lots, bookEvent.respins, bookEvents);
+		eventEmitter.broadcast({
+			type: 'bannerShow',
+			text: t('{lots} LOTS: THE AUCTION OPENS', { lots: bookEvent.lots.length }),
+			hold: 900,
+		});
+		const positions = bookEvent.lots.map((lot) => lot.cell);
+		await animateSymbols({ positions });
+		await animateSymbols({ positions });
+
+		// a buy mode's own raises come right after the opening: the intro names where they lead
+		const opening = bookEvents.filter(
+			(event): event is BookEventOfType<'bidRaise'> =>
+				event.type === 'bidRaise' && event.cell === null,
+		);
+		const opensAt = opening.at(-1)?.meter;
+		await openAuction({
+			lots: bookEvent.lots,
+			respins: bookEvent.respins,
+			meterStep: bookEvent.meterStep,
+			meter: bookEvent.meter,
+			extra: opensAt
+				? t('THE BID METER IS RAISED TO ×{meter}', { meter: opensAt })
+				: t('THE BID METER STARTS AT ×{meter}', { meter: bookEvent.meter }),
+		});
 	},
 	auctionRespin: async (bookEvent: BookEventOfType<'auctionRespin'>) => {
 		recordBookEvent({ bookEvent });
@@ -120,54 +151,41 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			type: 'auctionRespin',
 			landed: bookEvent.landed,
 			respinsLeft: bookEvent.respinsLeft,
+			meter: bookEvent.meter,
 		});
-		const call = bookEvent.landed.length ? undefined : CALLS[bookEvent.respinsLeft];
-		if (call) await eventEmitter.broadcastAsync({ type: 'bannerShow', text: t(call), hold: 450 });
 	},
 	buyerCollect: async (bookEvent: BookEventOfType<'buyerCollect'>) => {
-		eventEmitter.broadcast({
-			type: 'bannerShow',
-			text: t('BUYER COLLECTS {value}', { value: `${bookEvent.value}×` }),
-		});
+		recordBookEvent({ bookEvent });
 		await eventEmitter.broadcastAsync({
 			type: 'auctionBuyer',
 			cell: bookEvent.cell,
 			value: bookEvent.value,
 		});
 	},
-	gavelStrike: async (bookEvent: BookEventOfType<'gavelStrike'>) => {
-		eventEmitter.broadcast({ type: 'bannerShow', text: t('GAVEL: EVERY LOT ×2') });
+	bidRaise: async (bookEvent: BookEventOfType<'bidRaise'>) => {
+		recordBookEvent({ bookEvent });
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_up' });
 		await eventEmitter.broadcastAsync({
-			type: 'auctionGavel',
+			type: 'auctionRaise',
 			cell: bookEvent.cell,
-			lots: bookEvent.lots,
+			meterStep: bookEvent.meterStep,
+			meter: bookEvent.meter,
 		});
 	},
-	lastBid: async (bookEvent: BookEventOfType<'lastBid'>) => {
-		const after = bookEvent.before * bookEvent.multiplier;
+	auctionEnd: async (
+		bookEvent: BookEventOfType<'auctionEnd'>,
+		{ bookEvents }: BookEventContext,
+	) => {
 		await eventEmitter.broadcastAsync({
-			type: 'auctionCall',
-			title:
-				bookEvent.multiplier > 1
-					? t('LAST BID ×{multiplier}', { multiplier: bookEvent.multiplier })
-					: t('LAST BID ×1: NO RAISE'),
-			line:
-				bookEvent.multiplier > 1
-					? `${bookEventAmountToCurrencyString(bookEvent.before)}  →  ${bookEventAmountToCurrencyString(after)}`
-					: bookEventAmountToCurrencyString(after),
-			hold: 1500,
+			type: 'auctionHammer',
+			lots: bookEvent.lots,
+			lotsTotal: bookEvent.lotsTotal,
+			meterStep: bookEvent.meterStep,
+			meter: bookEvent.meter,
+			fullHouse: bookEvent.fullHouse,
+			total: bookEvent.total,
+			capped: bookEvents.some((event) => event.type === 'wincap'),
 		});
-	},
-	auctionEnd: async (bookEvent: BookEventOfType<'auctionEnd'>) => {
-		eventEmitter.broadcast({ type: 'auctionLots', lots: bookEvent.lots });
-		if (bookEvent.fullHouse) {
-			await eventEmitter.broadcastAsync({
-				type: 'auctionCall',
-				title: t('FULL HOUSE ×2'),
-				line: bookEventAmountToCurrencyString(bookEvent.total),
-				hold: 1600,
-			});
-		}
 	},
 	freeSpinEnd: async (bookEvent: BookEventOfType<'freeSpinEnd'>) => {
 		// the end of the Auction: the math sends it as a free spin end
@@ -218,10 +236,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			BookEventOfType<'auctionStart'> | undefined;
 		if (!start) return;
 
-		// the lots and respins as they stand now, from the auction's events so far
+		// the lots, the respins and the bid meter as they stand now, from the auction's events so far
 		const key = (cell: Position) => `${cell.reel}:${cell.row}`;
 		const lots = new Map(start.lots.map((lot) => [key(lot.cell), lot]));
 		let respinsLeft = start.respins;
+		let meterStep = start.meterStep;
+		let meter = start.meter;
 		for (const event of bookEvents) {
 			if (event.type === 'auctionRespin') {
 				respinsLeft = event.respinsLeft;
@@ -230,12 +250,18 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 					.forEach((item) => lots.set(key(item.cell), { cell: item.cell, value: item.value }));
 			} else if (event.type === 'buyerCollect') {
 				lots.set(key(event.cell), { cell: event.cell, value: event.value });
-			} else if (event.type === 'gavelStrike') {
-				event.lots.forEach((lot) => lots.set(key(lot.cell), lot));
+			} else if (event.type === 'bidRaise') {
+				meterStep = event.meterStep;
+				meter = event.meter;
 			}
 		}
 
-		await openAuction(start.lots, start.respins, []);
-		eventEmitter.broadcast({ type: 'auctionShow', lots: [...lots.values()], respinsLeft });
+		await openAuction({
+			lots: [...lots.values()],
+			respins: respinsLeft,
+			meterStep,
+			meter,
+			extra: t('THE BID METER STANDS AT ×{meter}', { meter }),
+		});
 	},
 };

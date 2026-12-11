@@ -1,18 +1,24 @@
 """Write src/game/config.ts from the math's own frontend config.
 
-Run after the math changes:  python3 apps/going-once/scripts/sync_math_config.py
+Run after the math changes:  python3 apps/going-once/scripts/sync_math_config.py [config file]
 
 Reads math-sdk/games/going_once/library/configs/config_fe_going_once.json (written by the
 math run), so mode costs, RTP, max win, the paytable and the padding reels can never drift from
-the books the game plays.
+the books the game plays. Name another config_fe_going_once.json as the argument when the math
+run's files are somewhere else (a math worktree).
 """
 
 import json
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORKSPACE = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
-SOURCE = os.path.join(WORKSPACE, "math-sdk", "games", "going_once", "library", "configs", "config_fe_going_once.json")
+SOURCE = (
+    sys.argv[1]
+    if len(sys.argv) > 1
+    else os.path.join(WORKSPACE, "math-sdk", "games", "going_once", "library", "configs", "config_fe_going_once.json")
+)
 TARGET = os.path.join(HERE, "..", "src", "game", "config.ts")
 ORDER = ["H1", "H2", "H3", "H4", "L1", "L2", "L3", "L4", "W", "P", "G", "B"]
 

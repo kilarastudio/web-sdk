@@ -28,15 +28,19 @@ export const MODES = [
 		key: 'GAVEL',
 		mode: 'gavel',
 		type: 'buy',
-		rule: i18nKey('Starts THE AUCTION straight away with 6 lots and a gavel strike.'),
-		card: i18nKey('THE AUCTION with 6 lots and a gavel strike.'),
+		rule: i18nKey(
+			'Starts THE AUCTION straight away with 6 lots and the BID METER raised once, to ×2.',
+		),
+		card: i18nKey('THE AUCTION with 6 lots and the BID METER at ×2.'),
 	},
 	{
 		key: 'PRIVATE',
 		mode: 'private',
 		type: 'buy',
-		rule: i18nKey('Starts THE AUCTION straight away with 9 lots and two gavel strikes.'),
-		card: i18nKey('THE AUCTION with 9 lots and two gavel strikes.'),
+		rule: i18nKey(
+			'Starts THE AUCTION straight away with 9 lots and the BID METER raised three times, to ×5.',
+		),
+		card: i18nKey('THE AUCTION with 9 lots and the BID METER at ×5.'),
 	},
 ] as const satisfies readonly {
 	key: string;

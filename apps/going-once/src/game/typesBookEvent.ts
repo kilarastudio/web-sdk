@@ -78,6 +78,9 @@ type BookEventAuctionStart = {
 	type: 'auctionStart';
 	lots: Lot[];
 	respins: number;
+	// the bid meter when the auction opens: step 0, ×1
+	meterStep: number;
+	meter: number;
 };
 
 type BookEventAuctionRespin = {
@@ -86,6 +89,8 @@ type BookEventAuctionRespin = {
 	respin: number;
 	landed: { cell: Position; kind: 'P' | 'G' | 'B'; value: number }[];
 	respinsLeft: number;
+	// the bid meter when the symbols land, before this respin's gavels raise it
+	meter: number;
 };
 
 type BookEventBuyerCollect = {
@@ -95,27 +100,27 @@ type BookEventBuyerCollect = {
 	value: number;
 };
 
-type BookEventGavelStrike = {
+type BookEventBidRaise = {
 	index: number;
-	type: 'gavelStrike';
-	// null for a strike a buy mode starts with
+	type: 'bidRaise';
+	// null for a raise a buy mode starts with
 	cell: Position | null;
-	lots: Lot[];
-};
-
-type BookEventLastBid = {
-	index: number;
-	type: 'lastBid';
-	multiplier: number;
-	before: number;
+	// the bid meter after the raise: steps count from 0 (×1) to 10 (×1,000)
+	meterStep: number;
+	meter: number;
 };
 
 type BookEventAuctionEnd = {
 	index: number;
 	type: 'auctionEnd';
 	lots: Lot[];
-	total: number;
+	// the lots' sum and the auction's total, in hundredths of the base bet;
+	// total = lotsTotal × meter (× 2 on a Full House), before the max win cap
+	lotsTotal: number;
+	meterStep: number;
+	meter: number;
 	fullHouse: boolean;
+	total: number;
 };
 
 // customised
@@ -138,8 +143,7 @@ export type BookEvent =
 	| BookEventAuctionStart
 	| BookEventAuctionRespin
 	| BookEventBuyerCollect
-	| BookEventGavelStrike
-	| BookEventLastBid
+	| BookEventBidRaise
 	| BookEventAuctionEnd;
 
 export type Bet = BetType<BookEvent>;

@@ -23,7 +23,7 @@ const BOOK_EVENT_TYPES_TO_RESERVE_FOR_SNAPSHOT = [
 	'auctionStart',
 	'auctionRespin',
 	'buyerCollect',
-	'gavelStrike',
+	'bidRaise',
 ];
 
 export const convertTorResumableBet = (betToResume: Bet) => {

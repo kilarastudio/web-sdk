@@ -52,7 +52,7 @@ export const SPIN_OPTIONS_FAST = {
 
 // Grey box: every symbol is a square in its own shade of grey with its math name on it. High
 // symbols are lighter than low ones; the wild is white. Lots are black squares with a white edge
-// and their value ("5×"); the gavel and the buyer are black squares marked G and B.
+// and their value ("5×"); the gavel and the buyer are black squares marked GAVEL and BUYER.
 export const GREY = {
 	canvas: 0x15171b,
 	canvasFeature: 0x1d2027,
@@ -79,12 +79,16 @@ export const SYMBOL_LOOK: Record<
 	L4: { fill: 0x2e3137, text: GREY.text, label: 'L4' },
 	W: { fill: 0xffffff, text: GREY.textDark, label: 'W' },
 	P: { fill: GREY.lot, text: GREY.text, label: 'LOT', edge: GREY.text },
-	G: { fill: GREY.lot, text: GREY.text, label: 'G', edge: GREY.text },
-	B: { fill: GREY.lot, text: GREY.text, label: 'B', edge: GREY.text },
+	G: { fill: GREY.lot, text: GREY.text, label: 'GAVEL', edge: GREY.text },
+	B: { fill: GREY.lot, text: GREY.text, label: 'BUYER', edge: GREY.text },
 };
 
 // A lot's value is a multiple of the base bet (math-sdk/games/going_once/readme.txt).
 export const lotLabel = (value: number) => `${value}×`;
+
+// The bid meter's steps (math-sdk/games/going_once/readme.txt). The books carry the meter's step
+// and value at every move; this list is only for drawing the steps not reached yet.
+export const METER_STEPS = [1, 2, 3, 5, 8, 12, 25, 50, 125, 300, 1000];
 
 export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 

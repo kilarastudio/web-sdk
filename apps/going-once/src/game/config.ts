@@ -202,186 +202,48 @@ export default {
 		basegame: [
 			[
 				{
-					name: 'L4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H4',
+					name: 'L1',
 				},
 				{
 					name: 'L4',
 				},
 				{
 					name: 'P',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H4',
 				},
 				{
 					name: 'H3',
 				},
 				{
 					name: 'L1',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
 				},
 				{
 					name: 'H2',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
 				},
 				{
 					name: 'H1',
 				},
 				{
-					name: 'L4',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H3',
-				},
-				{
 					name: 'L3',
 				},
 				{
-					name: 'L3',
+					name: 'L4',
 				},
 				{
-					name: 'L2',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L2',
+					name: 'L4',
 				},
 				{
 					name: 'H2',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L4',
 				},
 				{
 					name: 'H1',
 				},
 				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
 					name: 'P',
 				},
 				{
@@ -391,7 +253,85 @@ export default {
 					name: 'L4',
 				},
 				{
+					name: 'L2',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L2',
+				},
+				{
 					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'H4',
 				},
 				{
 					name: 'L4',
@@ -403,82 +343,22 @@ export default {
 					name: 'H1',
 				},
 				{
-					name: 'L3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H1',
+					name: 'H4',
 				},
 				{
 					name: 'L2',
 				},
 				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L1',
-				},
-				{
 					name: 'H3',
 				},
 				{
-					name: 'L1',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'H1',
-				},
-				{
 					name: 'L3',
 				},
 				{
-					name: 'L1',
-				},
-				{
 					name: 'H2',
 				},
 				{
-					name: 'H2',
-				},
-				{
-					name: 'L4',
+					name: 'L3',
 				},
 				{
 					name: 'L2',
@@ -487,7 +367,40 @@ export default {
 					name: 'H4',
 				},
 				{
+					name: 'P',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H4',
+				},
+				{
 					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L2',
 				},
 				{
 					name: 'L2',
@@ -496,10 +409,402 @@ export default {
 					name: 'L1',
 				},
 				{
+					name: 'L2',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'P',
+				},
+				{
 					name: 'L3',
 				},
 				{
 					name: 'H4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H2',
+				},
+			],
+			[
+				{
+					name: 'P',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'W',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'W',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'W',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L4',
 				},
 				{
 					name: 'H3',
@@ -507,22 +812,10 @@ export default {
 			],
 			[
 				{
-					name: 'L1',
+					name: 'P',
 				},
 				{
-					name: 'W',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H2',
+					name: 'L3',
 				},
 				{
 					name: 'H3',
@@ -531,342 +824,73 @@ export default {
 					name: 'P',
 				},
 				{
-					name: 'H4',
+					name: 'H3',
 				},
 				{
-					name: 'H4',
+					name: 'L4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
 				},
 				{
 					name: 'H3',
 				},
 				{
-					name: 'L3',
+					name: 'H3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L4',
 				},
 				{
 					name: 'H1',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'W',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'W',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L3',
-				},
-			],
-			[
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L1',
 				},
 				{
 					name: 'G',
 				},
 				{
-					name: 'L1',
+					name: 'L2',
 				},
 				{
-					name: 'H1',
-				},
-				{
-					name: 'H4',
+					name: 'P',
 				},
 				{
 					name: 'H4',
 				},
 				{
-					name: 'L3',
+					name: 'L4',
+				},
+				{
+					name: 'L2',
 				},
 				{
 					name: 'L2',
@@ -875,220 +899,70 @@ export default {
 					name: 'H1',
 				},
 				{
-					name: 'L3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L1',
-				},
-				{
 					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
 				},
 				{
 					name: 'H2',
 				},
 				{
+					name: 'L2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H4',
+				},
+				{
 					name: 'H1',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L3',
 				},
 				{
 					name: 'W',
 				},
 				{
-					name: 'H3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'P',
-				},
-				{
 					name: 'L4',
 				},
 				{
-					name: 'H2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
+					name: 'L1',
 				},
 				{
 					name: 'H1',
 				},
 				{
-					name: 'H4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'W',
-				},
-				{
-					name: 'L1',
+					name: 'L4',
 				},
 				{
 					name: 'H2',
 				},
 				{
-					name: 'L3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'P',
-				},
-				{
 					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'W',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H3',
 				},
 				{
 					name: 'L2',
@@ -1100,6 +974,21 @@ export default {
 					name: 'L4',
 				},
 				{
+					name: 'P',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L3',
+				},
+				{
 					name: 'L2',
 				},
 				{
@@ -1110,6 +999,117 @@ export default {
 				},
 				{
 					name: 'L1',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'W',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'W',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'L3',
 				},
 				{
 					name: 'H2',
@@ -1117,19 +1117,16 @@ export default {
 			],
 			[
 				{
-					name: 'L4',
+					name: 'L2',
+				},
+				{
+					name: 'L3',
 				},
 				{
 					name: 'L1',
 				},
 				{
-					name: 'L1',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'P',
+					name: 'H3',
 				},
 				{
 					name: 'L4',
@@ -1138,7 +1135,61 @@ export default {
 					name: 'L2',
 				},
 				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
 					name: 'H1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L3',
 				},
 				{
 					name: 'L3',
@@ -1147,37 +1198,28 @@ export default {
 					name: 'H3',
 				},
 				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L2',
+				},
+				{
 					name: 'H1',
 				},
 				{
-					name: 'L4',
+					name: 'L1',
 				},
 				{
 					name: 'H2',
 				},
 				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
 					name: 'P',
 				},
 				{
-					name: 'L3',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
+					name: 'P',
 				},
 				{
 					name: 'H2',
@@ -1186,13 +1228,67 @@ export default {
 					name: 'H4',
 				},
 				{
+					name: 'L2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'W',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L2',
+				},
+				{
 					name: 'P',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H4',
 				},
 				{
 					name: 'L3',
 				},
 				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'P',
+				},
+				{
 					name: 'H1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L2',
 				},
 				{
 					name: 'W',
@@ -1201,49 +1297,25 @@ export default {
 					name: 'H2',
 				},
 				{
-					name: 'L4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H2',
+					name: 'L3',
 				},
 				{
 					name: 'L1',
 				},
 				{
-					name: 'L3',
+					name: 'H4',
 				},
 				{
-					name: 'P',
+					name: 'H3',
 				},
 				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
+					name: 'L1',
 				},
 				{
 					name: 'L2',
 				},
 				{
 					name: 'L1',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H4',
 				},
 				{
 					name: 'H2',
@@ -1255,142 +1327,58 @@ export default {
 					name: 'L2',
 				},
 				{
-					name: 'P',
+					name: 'L4',
 				},
 				{
-					name: 'L1',
+					name: 'L4',
 				},
 				{
 					name: 'H3',
+				},
+				{
+					name: 'P',
 				},
 				{
 					name: 'L2',
 				},
 				{
-					name: 'L1',
+					name: 'W',
 				},
 				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L3',
+					name: 'H2',
 				},
 				{
 					name: 'H4',
 				},
 				{
-					name: 'L3',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H3',
-				},
-				{
 					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
 				},
 				{
 					name: 'H4',
 				},
 				{
-					name: 'L2',
+					name: 'H3',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H4',
 				},
 				{
 					name: 'H1',
 				},
 				{
-					name: 'H4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
 					name: 'H3',
 				},
 				{
-					name: 'L4',
+					name: 'H1',
+				},
+				{
+					name: 'L1',
 				},
 				{
 					name: 'L4',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'W',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'W',
-				},
-				{
-					name: 'H3',
 				},
 				{
 					name: 'L4',
@@ -1399,216 +1387,45 @@ export default {
 					name: 'H1',
 				},
 				{
-					name: 'L3',
+					name: 'P',
 				},
 				{
 					name: 'L1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
 				},
 				{
 					name: 'H2',
 				},
 				{
-					name: 'P',
+					name: 'L3',
 				},
 				{
 					name: 'P',
 				},
 				{
-					name: 'L1',
+					name: 'L4',
+				},
+				{
+					name: 'L3',
 				},
 				{
 					name: 'H4',
+				},
+				{
+					name: 'L3',
 				},
 			],
 			[
 				{
-					name: 'H4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
 					name: 'H1',
 				},
 				{
-					name: 'P',
-				},
-				{
 					name: 'H3',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
 				},
 				{
 					name: 'H1',
@@ -1617,76 +1434,16 @@ export default {
 					name: 'L3',
 				},
 				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
+					name: 'L3',
 				},
 				{
 					name: 'L1',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'H3',
 				},
 				{
 					name: 'L2',
 				},
 				{
-					name: 'H1',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H3',
-				},
-				{
 					name: 'L1',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'P',
 				},
 				{
 					name: 'H1',
@@ -1698,10 +1455,61 @@ export default {
 					name: 'L4',
 				},
 				{
-					name: 'H3',
+					name: 'H4',
 				},
 				{
 					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
 				},
 				{
 					name: 'L2',
@@ -1710,10 +1518,166 @@ export default {
 					name: 'L1',
 				},
 				{
-					name: 'H1',
+					name: 'L2',
 				},
 				{
 					name: 'H2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H3',
 				},
 				{
 					name: 'L3',
@@ -1723,192 +1687,90 @@ export default {
 				},
 				{
 					name: 'P',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
 				},
 			],
 		],
 		freegame: [
 			[
 				{
-					name: 'L4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H4',
+					name: 'L1',
 				},
 				{
 					name: 'L4',
 				},
 				{
 					name: 'P',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H4',
 				},
 				{
 					name: 'H3',
 				},
 				{
 					name: 'L1',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
 				},
 				{
 					name: 'H2',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
 				},
 				{
 					name: 'H1',
 				},
 				{
-					name: 'L4',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H3',
-				},
-				{
 					name: 'L3',
 				},
 				{
-					name: 'L3',
+					name: 'L4',
 				},
 				{
-					name: 'L2',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L2',
+					name: 'L4',
 				},
 				{
 					name: 'H2',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L4',
 				},
 				{
 					name: 'H1',
 				},
 				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
 					name: 'P',
 				},
 				{
@@ -1918,7 +1780,85 @@ export default {
 					name: 'L4',
 				},
 				{
+					name: 'L2',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L2',
+				},
+				{
 					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'H4',
 				},
 				{
 					name: 'L4',
@@ -1930,82 +1870,22 @@ export default {
 					name: 'H1',
 				},
 				{
-					name: 'L3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H1',
+					name: 'H4',
 				},
 				{
 					name: 'L2',
 				},
 				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L1',
-				},
-				{
 					name: 'H3',
 				},
 				{
-					name: 'L1',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'H1',
-				},
-				{
 					name: 'L3',
 				},
 				{
-					name: 'L1',
-				},
-				{
 					name: 'H2',
 				},
 				{
-					name: 'H2',
-				},
-				{
-					name: 'L4',
+					name: 'L3',
 				},
 				{
 					name: 'L2',
@@ -2014,7 +1894,40 @@ export default {
 					name: 'H4',
 				},
 				{
+					name: 'P',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H4',
+				},
+				{
 					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L2',
 				},
 				{
 					name: 'L2',
@@ -2023,10 +1936,402 @@ export default {
 					name: 'L1',
 				},
 				{
+					name: 'L2',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'P',
+				},
+				{
 					name: 'L3',
 				},
 				{
 					name: 'H4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H2',
+				},
+			],
+			[
+				{
+					name: 'P',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'W',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'W',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'W',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L4',
 				},
 				{
 					name: 'H3',
@@ -2034,22 +2339,10 @@ export default {
 			],
 			[
 				{
-					name: 'L1',
+					name: 'P',
 				},
 				{
-					name: 'W',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H2',
+					name: 'L3',
 				},
 				{
 					name: 'H3',
@@ -2058,342 +2351,73 @@ export default {
 					name: 'P',
 				},
 				{
-					name: 'H4',
+					name: 'H3',
 				},
 				{
-					name: 'H4',
+					name: 'L4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
 				},
 				{
 					name: 'H3',
 				},
 				{
-					name: 'L3',
+					name: 'H3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L4',
 				},
 				{
 					name: 'H1',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'W',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'W',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L3',
-				},
-			],
-			[
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L1',
 				},
 				{
 					name: 'G',
 				},
 				{
-					name: 'L1',
+					name: 'L2',
 				},
 				{
-					name: 'H1',
-				},
-				{
-					name: 'H4',
+					name: 'P',
 				},
 				{
 					name: 'H4',
 				},
 				{
-					name: 'L3',
+					name: 'L4',
+				},
+				{
+					name: 'L2',
 				},
 				{
 					name: 'L2',
@@ -2402,220 +2426,70 @@ export default {
 					name: 'H1',
 				},
 				{
-					name: 'L3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L1',
-				},
-				{
 					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
 				},
 				{
 					name: 'H2',
 				},
 				{
+					name: 'L2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H4',
+				},
+				{
 					name: 'H1',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L3',
 				},
 				{
 					name: 'W',
 				},
 				{
-					name: 'H3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'P',
-				},
-				{
 					name: 'L4',
 				},
 				{
-					name: 'H2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
+					name: 'L1',
 				},
 				{
 					name: 'H1',
 				},
 				{
-					name: 'H4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'W',
-				},
-				{
-					name: 'L1',
+					name: 'L4',
 				},
 				{
 					name: 'H2',
 				},
 				{
-					name: 'L3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'P',
-				},
-				{
 					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'W',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H3',
 				},
 				{
 					name: 'L2',
@@ -2627,6 +2501,21 @@ export default {
 					name: 'L4',
 				},
 				{
+					name: 'P',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L3',
+				},
+				{
 					name: 'L2',
 				},
 				{
@@ -2637,6 +2526,117 @@ export default {
 				},
 				{
 					name: 'L1',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'W',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'W',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'L3',
 				},
 				{
 					name: 'H2',
@@ -2644,19 +2644,16 @@ export default {
 			],
 			[
 				{
-					name: 'L4',
+					name: 'L2',
+				},
+				{
+					name: 'L3',
 				},
 				{
 					name: 'L1',
 				},
 				{
-					name: 'L1',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'P',
+					name: 'H3',
 				},
 				{
 					name: 'L4',
@@ -2665,7 +2662,61 @@ export default {
 					name: 'L2',
 				},
 				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
 					name: 'H1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L3',
 				},
 				{
 					name: 'L3',
@@ -2674,37 +2725,28 @@ export default {
 					name: 'H3',
 				},
 				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L2',
+				},
+				{
 					name: 'H1',
 				},
 				{
-					name: 'L4',
+					name: 'L1',
 				},
 				{
 					name: 'H2',
 				},
 				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
 					name: 'P',
 				},
 				{
-					name: 'L3',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
+					name: 'P',
 				},
 				{
 					name: 'H2',
@@ -2713,13 +2755,67 @@ export default {
 					name: 'H4',
 				},
 				{
+					name: 'L2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'W',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L2',
+				},
+				{
 					name: 'P',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H4',
 				},
 				{
 					name: 'L3',
 				},
 				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'P',
+				},
+				{
 					name: 'H1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L2',
 				},
 				{
 					name: 'W',
@@ -2728,49 +2824,25 @@ export default {
 					name: 'H2',
 				},
 				{
-					name: 'L4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H2',
+					name: 'L3',
 				},
 				{
 					name: 'L1',
 				},
 				{
-					name: 'L3',
+					name: 'H4',
 				},
 				{
-					name: 'P',
+					name: 'H3',
 				},
 				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
+					name: 'L1',
 				},
 				{
 					name: 'L2',
 				},
 				{
 					name: 'L1',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H4',
 				},
 				{
 					name: 'H2',
@@ -2782,142 +2854,58 @@ export default {
 					name: 'L2',
 				},
 				{
-					name: 'P',
+					name: 'L4',
 				},
 				{
-					name: 'L1',
+					name: 'L4',
 				},
 				{
 					name: 'H3',
+				},
+				{
+					name: 'P',
 				},
 				{
 					name: 'L2',
 				},
 				{
-					name: 'L1',
+					name: 'W',
 				},
 				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L3',
+					name: 'H2',
 				},
 				{
 					name: 'H4',
 				},
 				{
-					name: 'L3',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H3',
-				},
-				{
 					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
 				},
 				{
 					name: 'H4',
 				},
 				{
-					name: 'L2',
+					name: 'H3',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H4',
 				},
 				{
 					name: 'H1',
 				},
 				{
-					name: 'H4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
 					name: 'H3',
 				},
 				{
-					name: 'L4',
+					name: 'H1',
+				},
+				{
+					name: 'L1',
 				},
 				{
 					name: 'L4',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'W',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'W',
-				},
-				{
-					name: 'H3',
 				},
 				{
 					name: 'L4',
@@ -2926,216 +2914,45 @@ export default {
 					name: 'H1',
 				},
 				{
-					name: 'L3',
+					name: 'P',
 				},
 				{
 					name: 'L1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L4',
 				},
 				{
 					name: 'H2',
 				},
 				{
-					name: 'P',
+					name: 'L3',
 				},
 				{
 					name: 'P',
 				},
 				{
-					name: 'L1',
+					name: 'L4',
+				},
+				{
+					name: 'L3',
 				},
 				{
 					name: 'H4',
+				},
+				{
+					name: 'L3',
 				},
 			],
 			[
 				{
-					name: 'H4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
 					name: 'H1',
 				},
 				{
-					name: 'P',
-				},
-				{
 					name: 'H3',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H1',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
 				},
 				{
 					name: 'H1',
@@ -3144,76 +2961,16 @@ export default {
 					name: 'L3',
 				},
 				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
+					name: 'L3',
 				},
 				{
 					name: 'L1',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'H3',
 				},
 				{
 					name: 'L2',
 				},
 				{
-					name: 'H1',
-				},
-				{
-					name: 'L2',
-				},
-				{
-					name: 'H3',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'H2',
-				},
-				{
-					name: 'H3',
-				},
-				{
 					name: 'L1',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L3',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'P',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'L4',
-				},
-				{
-					name: 'L1',
-				},
-				{
-					name: 'P',
 				},
 				{
 					name: 'H1',
@@ -3225,10 +2982,61 @@ export default {
 					name: 'L4',
 				},
 				{
-					name: 'H3',
+					name: 'H4',
 				},
 				{
 					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L4',
 				},
 				{
 					name: 'L2',
@@ -3237,10 +3045,166 @@ export default {
 					name: 'L1',
 				},
 				{
-					name: 'H1',
+					name: 'L2',
 				},
 				{
 					name: 'H2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'H1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'P',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L2',
+				},
+				{
+					name: 'H3',
 				},
 				{
 					name: 'L3',
@@ -3250,6 +3214,42 @@ export default {
 				},
 				{
 					name: 'P',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H2',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L1',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'H3',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'L3',
+				},
+				{
+					name: 'H4',
+				},
+				{
+					name: 'L4',
+				},
+				{
+					name: 'H4',
 				},
 			],
 		],

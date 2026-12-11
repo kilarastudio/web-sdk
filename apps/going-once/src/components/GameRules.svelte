@@ -52,16 +52,19 @@
 					'On every respin each empty position shows nothing, a lot, a gavel or a buyer. Anything landing resets the respins to 3: going once, going twice, sold.',
 				),
 				t(
-					"After the respin's symbols land, each BUYER becomes a lot worth the sum of every other lot in its reel (at least 1×); then each GAVEL doubles every lot on the board and leaves, and its position stays empty.",
+					'The BID METER is shown for the whole of THE AUCTION. It starts at ×1 and its steps are ×1, ×2, ×3, ×5, ×8, ×12, ×25, ×50, ×125, ×300 and ×1,000. It never goes down.',
+				),
+				t(
+					"After the respin's symbols land, each BUYER becomes a lot worth the sum of every other lot in its reel (at least 1×); then each GAVEL raises the BID METER one step and leaves, and its position stays empty. A gavel does not change the lots. On ×1,000 a further gavel leaves the meter at ×1,000.",
 				),
 				t('THE AUCTION ends when the respins run out or all 15 positions hold lots.'),
 				t(
-					'LAST BID: when the hammer falls the final bid multiplies the total of all lots by ×1 (no raise), ×2, ×3, ×5, ×10, ×25, ×50 or ×100.',
+					'When the hammer falls THE AUCTION wins the total of all lots × the BID METER. Nothing else multiplies it except a FULL HOUSE.',
 				),
 				t(
-					'FULL HOUSE: an auction that ends with all 15 positions holding lots pays twice its total.',
+					'FULL HOUSE: an auction that ends with all 15 positions holding lots wins twice that amount.',
 				),
-				t('THE AUCTION pays its total once, at the end. There is no player choice in a round.'),
+				t('THE AUCTION wins its total once, at the end. There is no player choice in a round.'),
 			],
 		},
 		{
@@ -69,10 +72,10 @@
 			lines: [
 				social
 					? t(
-							"A feature round's opening board shows exactly the lots its mode names; its own line wins are paid. Gavel strikes a mode starts with happen right after the auction opens.",
+							"A feature round's opening board shows exactly the lots its mode names; its own line wins are won. The raises a mode starts with happen right after the auction opens: the BID METER is shown at ×1 and steps up once per raise.",
 						)
 					: t(
-							"A bought round's opening board shows exactly the lots its mode names; its own line wins are paid. Gavel strikes a mode starts with happen right after the auction opens.",
+							"A bought round's opening board shows exactly the lots its mode names; its own line wins are won. The raises a mode starts with happen right after the auction opens: the BID METER is shown at ×1 and steps up once per raise.",
 						),
 			],
 		},
