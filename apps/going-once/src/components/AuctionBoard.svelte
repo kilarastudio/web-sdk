@@ -36,6 +36,7 @@
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
 
 	import BoardContainer from './BoardContainer.svelte';
+	import config from '../game/config';
 	import GreySquare from './GreySquare.svelte';
 	import { getContext } from '../game/context';
 	import {
@@ -140,8 +141,8 @@
 	let sold = $state(false);
 	// a Full House has doubled the total (shown once the hammer's sum reaches that line)
 	let doubled = $state(false);
-	// the round reached the max win: the total is cut to it (in multiples of the base bet)
-	let maxWin = $state<number>();
+	// the books say the round reached the max win
+	let maxWin = $state(false);
 	let meterStep = $state(0);
 	let meter = $state(1);
 	let caption = $state('');
@@ -167,7 +168,13 @@
 	const resultScale = new Tween(1);
 
 	const total = $derived(_.sumBy(cells, (cell) => (cell.kind === 'P' ? cell.value : 0)));
-	const worth = $derived(Math.min(total * meter * (doubled ? 2 : 1), maxWin ?? Infinity));
+	// No figure on this screen goes above the max win (in multiples of the base bet). Where the
+	// lots × the meter would, the result reads MAX WIN and that amount; the lots' total and the
+	// meter keep their real values.
+	const MAX_WIN = config.betModes.base.max_win;
+	const product = $derived(total * meter * (doubled ? 2 : 1));
+	const atMaxWin = $derived(maxWin || product >= MAX_WIN);
+	const worth = $derived(atMaxWin ? MAX_WIN : product);
 	const stacked = $derived(context.stateLayoutDerived.isStacked());
 	const shakeOffset = $derived({
 		x: Math.sin(shake.current * 19) * 9 * shake.current,
@@ -270,7 +277,7 @@
 			setMeter(emitterEvent.meterStep, emitterEvent.meter);
 			sold = false;
 			doubled = false;
-			maxWin = undefined;
+			maxWin = false;
 			caption = '';
 			hammer = undefined;
 			hammerAlpha.set(0, { duration: 0 });
@@ -421,29 +428,38 @@
 			pop(readoutScale, 1.5, 400);
 			await wait(680);
 
-			hammer.result = `= ${times((emitterEvent.lotsTotal * emitterEvent.meter) / BOOK_AMOUNT_MULTIPLIER)}`;
+			// the result is never written above the max win: it reads MAX WIN and that amount
+			const before = (emitterEvent.lotsTotal * emitterEvent.meter) / BOOK_AMOUNT_MULTIPLIER;
+			const after = emitterEvent.total / BOOK_AMOUNT_MULTIPLIER;
+			const result = (value: number) => `= ${times(Math.min(value, MAX_WIN))}`;
+			if (before >= MAX_WIN) hammer.note = t('MAX WIN');
+			hammer.result = result(before);
 			shakeNow();
+			if (before >= MAX_WIN) pop(noteScale, 1.5, 360);
 			await pop(resultScale, 1.6, 380);
 			await wait(emitterEvent.fullHouse ? 420 : 0);
 
 			if (emitterEvent.fullHouse) {
-				hammer.note = t('FULL HOUSE ×2');
+				hammer.note =
+					after >= MAX_WIN ? `${t('FULL HOUSE ×2')}  ·  ${t('MAX WIN')}` : t('FULL HOUSE ×2');
 				await pop(noteScale, 1.5, 360);
 				await wait(320);
 				doubled = true;
-				hammer.result = `= ${times(emitterEvent.total / BOOK_AMOUNT_MULTIPLIER)}`;
+				hammer.result = result(after);
 				shakeNow();
 				await pop(resultScale, 1.6, 380);
 			}
 
-			if (!emitterEvent.capped) hammer.amount = bookEventAmountToCurrencyString(emitterEvent.total);
+			hammer.amount = bookEventAmountToCurrencyString(
+				Math.min(emitterEvent.total, MAX_WIN * BOOK_AMOUNT_MULTIPLIER),
+			);
 			await wait(emitterEvent.capped ? 500 : 1000);
 		},
 		auctionMaxWin: async (emitterEvent) => {
 			const result = `= ${times(emitterEvent.amount / BOOK_AMOUNT_MULTIPLIER)}`;
 			const amount = bookEventAmountToCurrencyString(emitterEvent.amount);
 			if (hammer) {
-				hammer.note = t('MAX WIN');
+				if (!hammer.note.includes(t('MAX WIN'))) hammer.note = t('MAX WIN');
 				hammer.result = result;
 				hammer.amount = amount;
 			} else {
@@ -451,7 +467,7 @@
 				hammerAlpha.set(1, { duration: ms(180) });
 			}
 			caption = t('MAX WIN');
-			maxWin = emitterEvent.amount / BOOK_AMOUNT_MULTIPLIER;
+			maxWin = true;
 			shakeNow();
 			pop(noteScale, 1.6, 380);
 			await pop(resultScale, 1.7, 420);
@@ -642,8 +658,13 @@
 				<Container x={WIDTH / 2} y={HEIGHT + 34} scale={totalScale.current}>
 					<Text
 						anchor={0.5}
-						text={`${t('LOTS')} ${times(total)}   ×   ${t('BID')} ×${meter}${doubled ? '   ×   2' : ''}   =   ${times(worth)}`}
-						style={{ fontFamily: FONT, fontSize: 28, fontWeight: '800', fill: GREY.text }}
+						text={`${t('LOTS')} ${times(total)}   ×   ${t('BID')} ×${meter}${doubled ? '   ×   2' : ''}   =   ${atMaxWin ? `${t('MAX WIN')} ` : ''}${times(worth)}`}
+						style={{
+							fontFamily: FONT,
+							fontSize: atMaxWin ? 24 : 28,
+							fontWeight: '800',
+							fill: GREY.text,
+						}}
 					/>
 				</Container>
 				<Text
@@ -684,6 +705,14 @@
 						}}
 					/>
 				</Container>
+				{#if atMaxWin}
+					<Text
+						x={-184}
+						y={366}
+						text={t('MAX WIN')}
+						style={{ fontFamily: FONT, fontSize: 20, fontWeight: '800', fill: GREY.text }}
+					/>
+				{/if}
 				<Text
 					anchor={{ x: 0.5, y: 0 }}
 					x={WIDTH / 2}

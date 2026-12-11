@@ -57,8 +57,10 @@ What moves:
   shows the sum growing ("+5×"), then turns over into a lot of that value.
 - **The fall of the hammer**: SOLD lights, every lot swells, and the sum is written over the
   board in the order it is made: LOTS 37×, then × BID ×50, then = 1,850× with the amount in
-  money. A **Full House** adds its own line (FULL HOUSE ×2) before the total doubles. A round
-  that reaches the max win shows the sum first and then MAX WIN with the capped total. After
+  money. A **Full House** adds its own line (FULL HOUSE ×2) before the total doubles. No
+  result on screen goes above the max win (25,000×): where the lots × the meter would, the
+  running sum, the hammer's result and its money amount read MAX WIN and 25,000×, while the
+  lots' total and the meter keep their real values. After
   that the amount is counted up once on a dark screen (THE AUCTION WON).
 
 The background is a shade lighter and the board's edge white while the Auction runs. Turbo runs
