@@ -1,10 +1,16 @@
 <script lang="ts" module>
 	import type { WinLevelData } from '../game/winLevelMap';
 
+	// how a win is shown: a level of the win level map, or one made shorter and smaller (the Duel)
+	export type WinShow = Pick<WinLevelData, 'alias'> & {
+		type: WinLevelData['type'];
+		presentDuration: number;
+	};
+
 	export type EmitterEventWin =
 		| { type: 'winShow' }
 		| { type: 'winHide' }
-		| { type: 'winUpdate'; amount: number; winLevelData: WinLevelData };
+		| { type: 'winUpdate'; amount: number; winLevelData: WinShow };
 </script>
 
 <script lang="ts">
@@ -24,7 +30,7 @@
 
 	let show = $state(false);
 	let amount = $state(0);
-	let winLevelData = $state<WinLevelData>();
+	let winLevelData = $state<WinShow>();
 	let oncomplete = $state(() => {});
 
 	context.eventEmitter.subscribeOnMount({

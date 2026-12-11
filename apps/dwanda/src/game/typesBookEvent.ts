@@ -1,6 +1,7 @@
 import type { BetType } from 'rgs-requests';
 
 import type { SymbolName, RawSymbol, GameType, Position } from './types';
+import type { Tier } from './constants';
 
 type BookEventReveal = {
 	index: number;
@@ -17,6 +18,7 @@ type BookEventWinInfo = {
 	totalWin: number;
 	wins: {
 		symbol: SymbolName;
+		clusterSize: number;
 		win: number;
 		positions: Position[];
 		meta: {
@@ -69,14 +71,16 @@ type BookEventTumbleBoard = {
 	newSymbols: RawSymbol[][];
 };
 
-// Dwanda's own event (math-sdk/games/dwanda/readme.txt): the whole territory after it changes.
+// The game's own event (math-sdk/games/dwanda/readme.txt): the whole territory after it changes.
 // `marks` is [reel][row] without the padding row: 0 none, 1 phoenix, 2 dragon, 3 clash; `clash`
-// holds each Clash cell's value. "marked" follows a winning cascade, "start" begins a bought Duel
-// with Clash cells.
+// holds each Clash cell's value. "marked" follows a winning cascade. "start" comes at every Duel,
+// right after freeSpinTrigger: it carries the Duel's `tier` and the territory the Duel starts on
+// (empty for "duel", Clash cells for "blaze", the split board for "eclipse").
 type BookEventTerritory = {
 	index: number;
 	type: 'territory';
-	reason: 'marked' | 'start' | 'clear';
+	reason: 'marked' | 'start';
+	tier?: Tier;
 	marks: number[][];
 	clash: number[][];
 };

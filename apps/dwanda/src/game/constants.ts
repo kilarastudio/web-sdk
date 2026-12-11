@@ -21,9 +21,19 @@ export const BOARD_SIZES = {
 	height: SYMBOL_SIZE * BOARD_DIMENSIONS.y,
 };
 
-// How much larger than its own units the board is drawn, per layout: as large as the screen
-// allows, the HUD and the amounts above it included.
-export const BOARD_SCALE = { stacked: 1.3, wide: 1.05 };
+// How much larger than its own units the board is drawn, and where its middle sits down the main
+// layout, per layout: as large as the screen allows with the HUD, the counter and the win amount
+// above it. Where the screen is wide the board sits above the middle so its last row clears the
+// bet bar; on an upright phone it sits below the middle, which leaves the two sides room above it.
+export const BOARD_PLACE = {
+	portrait: { scale: 1.3, y: 0.52 },
+	landscape: { scale: 1.12, y: 0.465 },
+	tablet: { scale: 1.0, y: 0.455 },
+	desktop: { scale: 1.0, y: 0.455 },
+};
+
+// How much of its cell a symbol's square takes: the rest is where the territory's colour shows.
+export const SYMBOL_BOX = 0.7;
 
 export const INITIAL_SYMBOL_STATE: SymbolState = 'static';
 
@@ -54,10 +64,10 @@ export const SPIN_OPTIONS_FAST = {
 	symbolFallOutInterval: 0,
 };
 
-// Grey box: every symbol is a square in its own shade of grey with its math name on it. The side
-// is the whole mechanic, so it reads without colour: phoenix symbols are light with a "▲",
-// dragon symbols dark with a "▼". Rank 1 is the outermost shade of each side; the scatter is the
-// only white one.
+// Grey box: every symbol is a square with its math name on it. The side is the whole mechanic, so
+// it reads twice over: phoenix symbols are light and warm with a "▲", dragon symbols dark and cool
+// with a "▼". Rank 1 is the outermost shade of each side; the scatter is the only white one. The
+// two side colours are stand-ins to tell the sides apart, not a palette.
 export const GREY = {
 	canvas: 0x15171b,
 	canvasFeature: 0x1d2027,
@@ -67,26 +77,29 @@ export const GREY = {
 	text: 0xf3f4f6,
 	textDark: 0x0e1014,
 	muted: 0x8a92a0,
-	phoenixMark: 0xd2d5da,
-	dragonMark: 0x050607,
 };
 
 export type Side = 'phoenix' | 'dragon';
 
 export const SIDE_GLYPH: Record<Side, string> = { phoenix: '▲', dragon: '▼' };
 
+// The territory's two colours, and a darker shade of each for the stand-in characters.
+export const SIDE_COLOR: Record<Side, number> = { phoenix: 0xff6a1f, dragon: 0x19b8d8 };
+export const SIDE_SHADE: Record<Side, number> = { phoenix: 0xb8400a, dragon: 0x0c7388 };
+export const SIDE_NAME: Record<Side, string> = { phoenix: 'PHOENIX', dragon: 'DRAGON' };
+
 export const SYMBOL_LOOK: Record<
 	SymbolName,
 	{ fill: number; text: number; label: string; side: Side | null }
 > = {
-	P1: { fill: 0xe6e8eb, text: GREY.textDark, label: 'P1', side: 'phoenix' },
-	P2: { fill: 0xd0d3d8, text: GREY.textDark, label: 'P2', side: 'phoenix' },
-	P3: { fill: 0xbabec5, text: GREY.textDark, label: 'P3', side: 'phoenix' },
-	P4: { fill: 0xa4a9b1, text: GREY.textDark, label: 'P4', side: 'phoenix' },
-	D1: { fill: 0x30333a, text: GREY.text, label: 'D1', side: 'dragon' },
-	D2: { fill: 0x41454d, text: GREY.text, label: 'D2', side: 'dragon' },
-	D3: { fill: 0x535861, text: GREY.text, label: 'D3', side: 'dragon' },
-	D4: { fill: 0x666b75, text: GREY.text, label: 'D4', side: 'dragon' },
+	P1: { fill: 0xffe6cf, text: GREY.textDark, label: 'P1', side: 'phoenix' },
+	P2: { fill: 0xf3cfae, text: GREY.textDark, label: 'P2', side: 'phoenix' },
+	P3: { fill: 0xdfb692, text: GREY.textDark, label: 'P3', side: 'phoenix' },
+	P4: { fill: 0xc79f7c, text: GREY.textDark, label: 'P4', side: 'phoenix' },
+	D1: { fill: 0x14303a, text: GREY.text, label: 'D1', side: 'dragon' },
+	D2: { fill: 0x23434e, text: GREY.text, label: 'D2', side: 'dragon' },
+	D3: { fill: 0x345762, text: GREY.text, label: 'D3', side: 'dragon' },
+	D4: { fill: 0x486b76, text: GREY.text, label: 'D4', side: 'dragon' },
 	S: { fill: 0xffffff, text: GREY.textDark, label: 'S', side: null },
 };
 
@@ -102,3 +115,13 @@ export const SCATTER_LAND_SOUND_MAP = {
 
 // Territory (math-sdk/games/dwanda/readme.txt): `marks` values of the territory event.
 export const MARK = { none: 0, phoenix: 1, dragon: 2, clash: 3 } as const;
+
+// The Duel's three tiers, set by the scatters that start it (`tier` of the territory "start"
+// event). Their names stay English in every language.
+export type Tier = 'duel' | 'blaze' | 'eclipse';
+
+export const TIERS: Record<Tier, { name: string; short: string; scatters: number }> = {
+	duel: { name: 'THE DUEL', short: 'DUEL', scatters: 3 },
+	blaze: { name: 'BLAZE', short: 'BLAZE', scatters: 4 },
+	eclipse: { name: 'ECLIPSE', short: 'ECLIPSE', scatters: 5 },
+};

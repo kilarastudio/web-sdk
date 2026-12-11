@@ -53,10 +53,15 @@
 		{
 			title: t('THE DUEL'),
 			lines: [
-				t('3 scatters start the Duel with 10 free spins, 4 with 12, 5 or more with 15.'),
 				t(
-					'The Duel starts on an empty territory, and the territory stays for the whole of the Duel.',
+					'3 or more scatters start the Duel with 10 free spins. The number of scatters sets the tier, which is the territory the Duel starts on.',
 				),
+				t('3 scatters, the Duel: it starts on an empty territory.'),
+				t('4 scatters, Blaze: it starts with 5 Clash cells at ×4 on random positions.'),
+				t(
+					'5 or more scatters, Eclipse: it starts on a split territory. Reels 1 to 3 are phoenix territory, reels 5 to 7 dragon territory, and the middle reel is a front line of 7 Clash cells at ×4, its centre cell at ×8.',
+				),
+				t('The territory stays for the whole of the Duel.'),
 				t(
 					"In the Duel a winning cluster also marks the positions next to it, side to side and top to bottom. Such a mark on the other side's territory makes a Clash cell at ×2; it does not double a Clash cell that is already there.",
 				),

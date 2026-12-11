@@ -25,6 +25,9 @@
 	import TumbleBoard from './TumbleBoard.svelte';
 	import TumbleWinAmount from './TumbleWinAmount.svelte';
 	import Territory from './Territory.svelte';
+	import TerritoryFloor from './TerritoryFloor.svelte';
+	import Rivals from './Rivals.svelte';
+	import MaxWin from './MaxWin.svelte';
 	import Win from './Win.svelte';
 	import FreeSpinIntro from './FreeSpinIntro.svelte';
 	import FreeSpinCounter from './FreeSpinCounter.svelte';
@@ -33,7 +36,8 @@
 	import PayTable from './PayTable.svelte';
 	import GameRules from './GameRules.svelte';
 
-	// Grey box: the whole game with squares and words in place of art. Every screen and every
+	// Grey box of Fang & Flame (code id dwanda): the whole game with squares, flat shapes and
+	// words in place of art. Every screen and every
 	// mode plays from the math's books; nothing here is meant to be kept as a look.
 	const context = getContext();
 
@@ -67,7 +71,11 @@
 		<Sound />
 
 		<MainContainer>
+			<!-- the two sides stand loose in the world, beside (or above) the board -->
+			<Rivals />
 			<BoardFrame />
+			<!-- the territory's colour lies on the board, under the symbols -->
+			<TerritoryFloor />
 		</MainContainer>
 
 		<MainContainer>
@@ -77,7 +85,7 @@
 
 		<MainContainer>
 			<TumbleBoard />
-			<!-- the territory lies over the symbols: it belongs to the positions -->
+			<!-- the territory's edges, front line and Clash values lie over the symbols -->
 			<Territory />
 			<ClusterWinAmounts />
 			<TumbleWinAmount />
@@ -87,6 +95,7 @@
 		<Win />
 		<FreeSpinIntro />
 		<FreeSpinOutro />
+		<MaxWin />
 		<Transition />
 	{/if}
 </App>
@@ -94,7 +103,7 @@
 {#if !context.stateLayout.showLoadingScreen}
 	<UI>
 		{#snippet gameName()}
-			<UiGameName name="DWANDA" />
+			<UiGameName name="FANG & FLAME" />
 		{/snippet}
 	</UI>
 {/if}

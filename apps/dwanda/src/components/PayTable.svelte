@@ -63,7 +63,7 @@
 	<UiPayCard image={greyPicture('S')}>
 		<p>
 			<strong>{translate('SCATTER')}</strong>: {translate(
-				'3 anywhere start the Duel with 10 free spins, 4 with 12, 5 or more with 15.',
+				'3 or more anywhere start the Duel with 10 free spins: 3 the Duel, 4 Blaze, 5 or more Eclipse.',
 			)}
 		</p>
 		<p>{translate('3 or more during the Duel add 5 free spins.')}</p>

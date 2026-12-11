@@ -10,6 +10,8 @@ import type { EmitterEventWin } from '../components/Win.svelte';
 import type { EmitterEventSound } from '../components/Sound.svelte';
 import type { EmitterEventTerritory } from '../components/Territory.svelte';
 import type { EmitterEventTransition } from '../components/Transition.svelte';
+import type { EmitterEventRivals } from '../components/Rivals.svelte';
+import type { EmitterEventMaxWin } from '../components/MaxWin.svelte';
 
 export type EmitterEventGame =
 	| EmitterEventBoard
@@ -23,4 +25,6 @@ export type EmitterEventGame =
 	| EmitterEventFreeSpinOutro
 	| EmitterEventSound
 	| EmitterEventTerritory
-	| EmitterEventTransition;
+	| EmitterEventTransition
+	| EmitterEventRivals
+	| EmitterEventMaxWin;

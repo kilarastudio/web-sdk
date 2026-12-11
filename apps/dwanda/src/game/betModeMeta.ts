@@ -21,26 +21,28 @@ export const MODES = [
 		key: 'BONUS',
 		mode: 'bonus',
 		type: 'buy',
-		rule: i18nKey('Starts the Duel straight away with 10 free spins.'),
-		card: i18nKey('The Duel, 10 free spins.'),
+		rule: i18nKey(
+			'Starts the Duel straight away, as 3 scatters do: 10 free spins on an empty territory.',
+		),
+		card: i18nKey('The Duel: 10 free spins on an empty territory.'),
 	},
 	{
 		key: 'BLAZE',
 		mode: 'blaze',
 		type: 'buy',
 		rule: i18nKey(
-			'Starts the Duel straight away with 10 free spins and 5 Clash cells at ×4 on random positions.',
+			'Starts the Blaze tier of the Duel straight away, as 4 scatters do: 10 free spins and 5 Clash cells at ×4 on random positions.',
 		),
-		card: i18nKey('The Duel with 5 Clash cells at ×4.'),
+		card: i18nKey('Blaze: 10 free spins, 5 Clash cells at ×4.'),
 	},
 	{
 		key: 'ECLIPSE',
 		mode: 'eclipse',
 		type: 'buy',
 		rule: i18nKey(
-			'Starts the Duel straight away with 10 free spins and 9 Clash cells at ×8 on random positions.',
+			'Starts the Eclipse tier of the Duel straight away, as 5 scatters do: 10 free spins on a split territory, reels 1 to 3 phoenix, reels 5 to 7 dragon, and the middle reel a front line of 7 Clash cells at ×4 with its centre cell at ×8.',
 		),
-		card: i18nKey('The Duel with 9 Clash cells at ×8.'),
+		card: i18nKey('Eclipse: 10 free spins, split territory, front line of Clash cells.'),
 	},
 ] as const satisfies readonly {
 	key: string;

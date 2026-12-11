@@ -6,13 +6,14 @@ import { createEnhanceBoard, createReelForCascading } from 'utils-slots';
 import { createGetWinLevelDataByWinLevelAlias } from 'utils-shared/winLevel';
 
 import type { GameType, RawSymbol, SymbolState } from './types';
+import type { Tier } from './constants';
 import { stateLayoutDerived } from './stateLayout';
 import { winLevelMap } from './winLevelMap';
 import { eventEmitter } from './eventEmitter';
 import {
 	SYMBOL_SIZE,
 	BOARD_SIZES,
-	BOARD_SCALE,
+	BOARD_PLACE,
 	INITIAL_BOARD,
 	BOARD_DIMENSIONS,
 	SPIN_OPTIONS_DEFAULT,
@@ -66,6 +67,10 @@ export type TumbleSymbol = {
 export const stateGame = $state({
 	board,
 	gameType: 'basegame' as GameType,
+	// which Duel is being played (set when it starts)
+	tier: 'duel' as Tier,
+	// the Duel's free spins as last told, to say how many a retrigger added
+	freeSpinsTotal: 0,
 	tumbleBoardAdding: [] as TumbleSymbol[][],
 	tumbleBoardBase: [] as TumbleSymbol[][],
 	scatterCounter: 0,
@@ -74,11 +79,11 @@ export const stateGame = $state({
 // The board sits in the middle of the main layout, drawn `scale` times its own units; `width` and
 // `height` are the size it takes on screen (main layout units).
 const boardLayout = () => {
-	const scale = stateLayoutDerived.isStacked() ? BOARD_SCALE.stacked : BOARD_SCALE.wide;
+	const { scale, y } = BOARD_PLACE[stateLayoutDerived.layoutType()];
 
 	return {
 		x: stateLayoutDerived.mainLayout().width * 0.5,
-		y: stateLayoutDerived.mainLayout().height * 0.5,
+		y: stateLayoutDerived.mainLayout().height * y,
 		anchor: { x: 0.5, y: 0.5 },
 		pivot: { x: BOARD_SIZES.width / 2, y: BOARD_SIZES.height / 2 },
 		scale,

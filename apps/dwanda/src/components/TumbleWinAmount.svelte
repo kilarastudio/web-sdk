@@ -20,6 +20,7 @@
 	const context = getContext();
 	const amount = new Tween(0, { duration: 450, easing: countUpEasing });
 	let show = $state(false);
+	let fresh = true;
 
 	const position = $derived({
 		x: context.stateGameDerived.boardLayout().x + context.stateGameDerived.boardLayout().width / 2,
@@ -33,11 +34,16 @@
 		tumbleWinAmountShow: () => (show = true),
 		tumbleWinAmountHide: () => (show = false),
 		// a new board starts from nothing: the amount is only shown once the board has won
+		// (it keeps its last amount while it fades, and starts from nothing when it next shows)
 		tumbleWinAmountReset: () => {
 			show = false;
-			amount.set(0, { duration: 0 });
+			fresh = true;
 		},
-		tumbleWinAmountUpdate: (emitterEvent) => amount.set(emitterEvent.amount),
+		tumbleWinAmountUpdate: (emitterEvent) => {
+			if (fresh) amount.set(0, { duration: 0 });
+			fresh = false;
+			amount.set(emitterEvent.amount);
+		},
 	});
 </script>
 
