@@ -49,10 +49,7 @@
 					'MUSCLE (M) carries ×1 and fills its whole reel with Muscle wilds when it lands. Cells holding a scatter or another crew member keep them.',
 				),
 				t(
-					'HACKER (H) copies the highest multiplier any other crew member on the board carries, ×2 at least. Several Hackers all take the same value.',
-				),
-				t(
-					'Order on every board: the board is revealed, Muscles fill their reels, Hackers copy, then the lines are paid.',
+					'Order on every board: the board is revealed, Muscles fill their reels, then the lines are paid.',
 				),
 			],
 		},
@@ -67,7 +64,7 @@
 				t('5 scatters, THE HEIST: that Safecracker and two more at ×5 on reel 2.'),
 				t('The starting Safecrackers take random cells among the three middle rows of reel 2.'),
 				t(
-					'Drivers and Safecrackers that land in THE JOB are sticky for the rest of the feature. Muscles and Hackers act only on the spin they land, as in the base game.',
+					'Drivers and Safecrackers that land in THE JOB are sticky for the rest of the feature. A Muscle acts only on the spin it lands, as in the base game.',
 				),
 				t(
 					'In THE JOB a Safecracker carries ×1 when it lands, and every time it is on a winning line it climbs one step of its ladder after the spin is paid: 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 100, 150, 250, 500, 1,000 (top).',
@@ -77,6 +74,9 @@
 				),
 				t(
 					'THE GETAWAY: every Driver that drives off lifts every Safecracker on the board two steps up the ladder, before the reels spin.',
+				),
+				t(
+					'THE DIAL beside the board shows the highest multiplier a Safecracker on the board carries. It turns one notch for every step of the ladder, up to ×1,000.',
 				),
 				t('Sticky crew cover whatever the reels show in their cells.'),
 				t('Every scatter that lands during THE JOB adds one free spin.'),

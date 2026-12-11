@@ -11,8 +11,6 @@ import { winLevelMap } from './winLevelMap';
 import { eventEmitter } from './eventEmitter';
 import {
 	SYMBOL_SIZE,
-	BOARD_SIZES,
-	BOARD_SCALE,
 	INITIAL_BOARD,
 	BOARD_DIMENSIONS,
 	SPIN_OPTIONS_DEFAULT,
@@ -60,23 +58,9 @@ export const stateGame = $state({
 	board,
 	gameType: 'basegame' as GameType,
 	scatterCounter: 0,
+	// how long a symbol's win swell takes, as a share of its usual time (many lines run faster)
+	winPace: 1,
 });
-
-// The board sits in the middle of the main layout, drawn `scale` times its own units; `width` and
-// `height` are the size it takes on screen (main layout units).
-const boardLayout = () => {
-	const scale = stateLayoutDerived.isStacked() ? BOARD_SCALE.stacked : BOARD_SCALE.wide;
-
-	return {
-		x: stateLayoutDerived.mainLayout().width * 0.5,
-		y: stateLayoutDerived.mainLayout().height * 0.5,
-		anchor: { x: 0.5, y: 0.5 },
-		pivot: { x: BOARD_SIZES.width / 2, y: BOARD_SIZES.height / 2 },
-		scale,
-		width: BOARD_SIZES.width * scale,
-		height: BOARD_SIZES.height * scale,
-	};
-};
 
 const boardRaw = () =>
 	board.map((reel) => reel.reelState.symbols.map((reelSymbol) => reelSymbol.rawSymbol));
@@ -96,7 +80,7 @@ export const { getWinLevelDataByWinLevelAlias } = createGetWinLevelDataByWinLeve
 
 export const stateGameDerived = {
 	onSymbolLand,
-	boardLayout,
+	boardLayout: stateLayoutDerived.boardLayout,
 	boardRaw,
 	scatterLandIndex,
 	enhancedBoard,

@@ -118,12 +118,6 @@ type BookEventCrewExpand = {
 	reels: { reel: number; from: Position }[];
 };
 
-type BookEventCrewHack = {
-	index: number;
-	type: 'crewHack';
-	hacks: { cell: Position; multiplier: number }[];
-};
-
 type BookEventCrewBoard = {
 	index: number;
 	type: 'crewBoard';
@@ -159,7 +153,6 @@ export type BookEvent =
 	| BookEventCrewMove
 	| BookEventCrewGetaway
 	| BookEventCrewExpand
-	| BookEventCrewHack
 	| BookEventCrewBoard
 	| BookEventCrewUpgrade;
 

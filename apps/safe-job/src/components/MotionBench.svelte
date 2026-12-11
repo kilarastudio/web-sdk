@@ -57,7 +57,7 @@
 			await stage([member('WD', 0, 2, 2), member('WC', 2, 1, 3), member('WC', 3, 4, 10)]);
 			banner('DRIVERS DRIVE');
 			await emit.broadcastAsync({ type: 'crewDrive', moves: [{ from: cell(0, 2), to: null }] });
-			banner('GETAWAY: SAFECRACKERS CLIMB');
+			banner('GETAWAY: +2 STEPS EACH');
 			await emit.broadcastAsync({
 				type: 'crewGetaway',
 				changes: [
@@ -87,18 +87,26 @@
 		muscle: async () => {
 			await stage([member('WC', 2, 1, 5)], board([[2, 3, 'WM'], [2, 5, 'S']])); // prettier-ignore
 			emit.broadcast({ type: 'crewLand' });
-			banner('MUSCLE FILLS THE REEL');
+			banner('MUSCLE: WILD REEL');
 			await emit.broadcastAsync({ type: 'crewExpand', reels: [2] });
 		},
-		hack: async () => {
-			await stage([member('WC', 1, 4, 20), member('WC', 2, 1, 3)], board([[3, 2, 'WH']]));
-			emit.broadcast({ type: 'crewLand' });
-			banner('HACKER COPIES ×20');
-			await emit.broadcastAsync({ type: 'crewHack', changes: [{ cell: cell(3, 2), multiplier: 20 }] }); // prettier-ignore
+		// a long climb, to see the dial beside the board walk the ladder and the figure cheer
+		dial: async () => {
+			await stage([member('WC', 1, 3, 10), member('WC', 3, 2, 2)]);
+			// the dial first walks up to the ×10 the scene starts on
+			await wait(900);
+			banner('SAFECRACKERS CLIMB');
+			await emit.broadcastAsync({
+				type: 'crewClimb',
+				changes: [
+					{ cell: cell(1, 3), multiplier: 100 },
+					{ cell: cell(3, 2), multiplier: 3 },
+				],
+			});
 		},
 		// one free spin of The Job with everything in it, in the order a round plays it
 		all: async () => {
-			const symbols = board([[4, 2, 'WM'], [3, 5, 'WH']]); // prettier-ignore
+			const symbols = board([[4, 2, 'WM']]); // prettier-ignore
 			await stage([member('WD', 0, 3, 2), member('WD', 2, 1, 2), member('WC', 1, 2, 3)], symbols);
 			banner('DRIVERS DRIVE');
 			await emit.broadcastAsync({
@@ -108,14 +116,12 @@
 					{ from: cell(2, 1), to: cell(1, 1) },
 				],
 			});
-			banner('GETAWAY: SAFECRACKERS CLIMB');
+			banner('GETAWAY: +2 STEPS EACH');
 			await emit.broadcastAsync({ type: 'crewGetaway', changes: [{ cell: cell(1, 2), multiplier: 5 }] }); // prettier-ignore
 			await wait(150);
 			emit.broadcast({ type: 'crewLand' });
-			banner('MUSCLE FILLS THE REEL');
+			banner('MUSCLE: WILD REEL');
 			await emit.broadcastAsync({ type: 'crewExpand', reels: [4] });
-			banner('HACKER COPIES ×5');
-			await emit.broadcastAsync({ type: 'crewHack', changes: [{ cell: cell(3, 5), multiplier: 5 }] }); // prettier-ignore
 			await wait(150);
 			banner('SAFECRACKERS CLIMB');
 			await emit.broadcastAsync({ type: 'crewClimb', changes: [{ cell: cell(1, 2), multiplier: 6 }] }); // prettier-ignore

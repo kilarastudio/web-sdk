@@ -21,9 +21,14 @@ export const BOARD_SIZES = {
 	height: SYMBOL_SIZE * BOARD_DIMENSIONS.y,
 };
 
-// How much larger than its own units the board is drawn, per layout: as large as the screen
-// allows, with room for the amounts above and below it.
-export const BOARD_SCALE = { stacked: 1.26, wide: 1.12 };
+// What stands round the board, in board units (game/stateLayout.ts lays them out). The frame is
+// the board's own edge. On a tall screen the words stand in strips above and below the board and
+// the dial with the Safecracker in a band above; on a wide screen the dial stands in the left
+// margin and the words in the right one, so the board keeps the whole height.
+export const BOARD_FRAME = 6;
+export const BOARD_STRIPS = { top: 48, bottom: 70 };
+export const SIDE_MIN = 250;
+export const DIAL_BAND = { min: 230, max: 500 };
 
 export const INITIAL_SYMBOL_STATE: SymbolState = 'static';
 
@@ -63,9 +68,13 @@ export const GREY = {
 	textDark: 0x0e1014,
 	muted: 0x8a92a0,
 	crew: 0xffffff,
+	// the Muscle's door and the Driver's car: objects, not portraits
+	steel: 0x9aa1ad,
+	steelDark: 0x5b616c,
+	figure: 0x666b74,
 };
 
-export const CREW = ['WD', 'WC', 'WM', 'WH'] as const;
+export const CREW = ['WD', 'WC', 'WM'] as const;
 export type CrewName = (typeof CREW)[number];
 export const isCrew = (name: string): name is CrewName =>
 	(CREW as readonly string[]).includes(name);
@@ -75,12 +84,17 @@ export const CREW_LOOK: Record<CrewName, { letter: string; name: string }> = {
 	WD: { letter: 'D', name: 'DRIVER' },
 	WC: { letter: 'S', name: 'SAFECRACKER' },
 	WM: { letter: 'M', name: 'MUSCLE' },
-	WH: { letter: 'H', name: 'HACKER' },
 };
 
-// The Safecracker's ladder in The Job (math-sdk/games/safe_job/game_config.py); the board shows a
-// climb one step at a time.
+// The Job's three tiers, by the scatters that start it. Names stay English in every language.
+export const TIER_NAMES: Record<number, string> = { 3: 'THE JOB', 4: 'INSIDE JOB', 5: 'THE HEIST' };
+
+// The Safecracker's ladder in The Job (math-sdk/games/safe_job/game_config.py); the board and
+// the dial beside it show a climb one step at a time.
 export const LADDER = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 100, 150, 250, 500, 1000];
+export const LADDER_TOP = LADDER[LADDER.length - 1];
+// how long one step of a climb takes: more steps run faster, so a long climb is not a long wait
+export const climbStep = (steps: number) => Math.max(150, 280 - 30 * (steps - 1));
 
 export const SYMBOL_LOOK: Record<
 	SymbolName,
@@ -97,7 +111,6 @@ export const SYMBOL_LOOK: Record<
 	WD: { fill: GREY.crew, text: GREY.textDark, label: 'D' },
 	WC: { fill: GREY.crew, text: GREY.textDark, label: 'S' },
 	WM: { fill: GREY.crew, text: GREY.textDark, label: 'M' },
-	WH: { fill: GREY.crew, text: GREY.textDark, label: 'H' },
 	S: { fill: 0x000000, text: GREY.text, label: 'SCATTER', edge: GREY.text },
 	// no symbol on the board: the math's name for a line of crew alone
 	W: { fill: GREY.crew, text: GREY.textDark, label: 'W' },

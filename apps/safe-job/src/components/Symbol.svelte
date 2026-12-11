@@ -6,6 +6,7 @@
 	import { stateBetDerived } from 'state-shared';
 
 	import GreySquare from './GreySquare.svelte';
+	import { stateGame } from '../game/stateGame.svelte';
 	import type { SymbolState, RawSymbol } from '../game/types';
 
 	// Grey box: a symbol is a square in its own shade of grey with its math name on it. A win is
@@ -23,7 +24,7 @@
 	const scale = new Tween(1);
 
 	const play = async (state: SymbolState) => {
-		const speed = stateBetDerived.timeScale();
+		const speed = stateBetDerived.timeScale() / stateGame.winPace;
 		if (state === 'win') {
 			await scale.set(1.12, { duration: 130 / speed });
 			await scale.set(1, { duration: 170 / speed });

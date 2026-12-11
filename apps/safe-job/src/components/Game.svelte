@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { dev } from '$app/environment';
+	import { dev } from '$app/env';
 
 	import { EnablePixiExtension } from 'components-pixi';
 	import { EnableHotkey } from 'components-shared';
-	import { MainContainer } from 'components-layout';
 	import { App } from 'pixi-svelte';
 	import { stateMeta, stateModal, stateUrlDerived } from 'state-shared';
 
@@ -13,6 +12,7 @@
 	import { version as gameVersion } from '../../package.json';
 	import { getContext } from '../game/context';
 	import { betModeMeta } from '../game/betModeMeta';
+	import { exposeDebug } from '../game/debug';
 	import EnableSound from './EnableSound.svelte';
 	import EnableGameActor from './EnableGameActor.svelte';
 	import ResumeBet from './ResumeBet.svelte';
@@ -23,6 +23,7 @@
 	import Board from './Board.svelte';
 	import Anticipations from './Anticipations.svelte';
 	import Crew from './Crew.svelte';
+	import SafeDial from './SafeDial.svelte';
 	import WinLines from './WinLines.svelte';
 	import Banner from './Banner.svelte';
 	import Win from './Win.svelte';
@@ -44,6 +45,7 @@
 	const bench = dev && new URLSearchParams(window.location.search).has('bench');
 
 	onMount(() => (context.stateLayout.showLoadingScreen = true));
+	if (dev) exposeDebug();
 
 	context.eventEmitter.subscribeOnMount({
 		buyBonusConfirm: () => {
@@ -70,22 +72,16 @@
 		-->
 		<Sound />
 
-		<MainContainer>
-			<BoardFrame />
-		</MainContainer>
-
-		<MainContainer>
-			<Board />
-			<Anticipations />
-		</MainContainer>
-
-		<MainContainer>
-			<!-- the crew stand over the reels; the paid line is drawn over the crew -->
-			<Crew />
-			<WinLines />
-			<Banner />
-			<FreeSpinCounter />
-		</MainContainer>
+		<!-- everything round the board is placed in canvas px by game/stateLayout.ts -->
+		<SafeDial />
+		<BoardFrame />
+		<Board />
+		<Anticipations />
+		<!-- the crew stand over the reels; the paid line is drawn over the crew -->
+		<Crew />
+		<WinLines />
+		<Banner />
+		<FreeSpinCounter />
 
 		<Win />
 		<FreeSpinIntro />

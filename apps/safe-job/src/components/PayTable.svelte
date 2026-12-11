@@ -20,9 +20,8 @@
 
 	const CREW = [
 		{ symbol: 'WD', text: 'Carries ×2. In THE JOB it is sticky and drives one reel to the left before every free spin. When it drives off, every Safecracker climbs two steps.' }, // prettier-ignore
-		{ symbol: 'WC', text: 'Lands showing ×2, ×3 or ×5. In THE JOB it lands at ×1, is sticky and climbs its ladder every time it is on a winning line.' }, // prettier-ignore
+		{ symbol: 'WC', text: 'Lands showing ×2, ×3 or ×5. In THE JOB it lands at ×1, is sticky and climbs its ladder, up to ×1,000, every time it is on a winning line. The dial beside the board shows the highest Safecracker.' }, // prettier-ignore
 		{ symbol: 'WM', text: 'Carries ×1 and fills its whole reel with Muscle wilds when it lands.' }, // prettier-ignore
-		{ symbol: 'WH', text: 'Copies the highest multiplier any other crew member on the board carries, ×2 at least.' }, // prettier-ignore
 	] as const;
 </script>
 

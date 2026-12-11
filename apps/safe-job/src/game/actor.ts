@@ -8,6 +8,7 @@ import type { Bet } from './typesBookEvent';
 import { stateXstateDerived } from './stateXstate';
 import { playBet, convertTorResumableBet } from './utils';
 import { stateGame, stateGameDerived } from './stateGame.svelte';
+import { eventEmitter } from './eventEmitter';
 import config from './config';
 import type { RawSymbol } from './types';
 
@@ -22,6 +23,9 @@ const primaryMachines = createPrimaryMachines<Bet>({
 		if (lastRevealEvent) stateGameDerived.enhancedBoard.settle(lastRevealEvent.board);
 	},
 	onNewGameStart: async () => {
+		// the last round's crew, doors and win line leave at the press, not when the server answers
+		eventEmitter.broadcast({ type: 'crewClear' });
+		eventEmitter.broadcast({ type: 'winLineHide' });
 		if ((stateBet.isTurbo && stateXstateDerived.isAutoBetting()) || stateBet.isSpaceHold) return;
 		stateBet.winBookEventAmount = 0;
 		await stateGameDerived.enhancedBoard.preSpin({

@@ -1,19 +1,46 @@
 import _ from 'lodash';
 
 import { recordBookEvent, checkIsMultipleRevealEvents, type BookEventHandlerMap } from 'utils-book';
-import { stateBet, stateUi, stateI18nDerived } from 'state-shared';
+import { stateBet, stateBetDerived, stateUi, stateI18nDerived } from 'state-shared';
+import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
 
 import { eventEmitter } from './eventEmitter';
 import { playBookEvent } from './utils';
-import { winLevelMap, type WinLevel } from './winLevelMap';
+import { winLevelFor, winLevelMap } from './winLevelMap';
 import { stateGame, stateGameDerived } from './stateGame.svelte';
-import { CREW_LOOK } from './constants';
+import { CREW_LOOK, TIER_NAMES, INITIAL_BOARD } from './constants';
+import { wait } from './motion';
+import { shown } from './debug';
 import type { BookEvent, BookEventOfType, BookEventContext, CrewMember } from './typesBookEvent';
 import type { Position, RawSymbol } from './types';
 import config from './config';
 
 const t = stateI18nDerived.translate;
+
+// A win's level is measured against what the round cost (winLevelMap.ts). ANTE is paid on every
+// spin, so it raises the bet the levels count from. A bought feature keeps the base bet's
+// levels, but its total gets the big screen only when it is more than the price: a round that
+// lost is not celebrated.
+const BET = BOOK_AMOUNT_MULTIPLIER;
+const MAX_WIN = config.betModes.base.max_win * BOOK_AMOUNT_MULTIPLIER;
+const stake = () => {
+	const mode = stateBetDerived.activeBetMode();
+	return mode?.type === 'activate' ? BET * mode.costMultiplier : BET;
+};
+const price = () => {
+	const mode = stateBetDerived.activeBetMode();
+	return mode?.type === 'buy' ? BET * mode.costMultiplier : 0;
+};
+const SMALL_TOP = winLevelMap[5];
+const levelOf = (amount: number) => {
+	const level = winLevelFor({ amount, bet: stake(), maxWin: MAX_WIN });
+	return level.type === 'big' && amount <= price() ? SMALL_TOP : level;
+};
+
+// what the round has been through: the scatters that started The Job (its tier), and whether the
+// max win ended it (nothing after that is acted out)
+const round = { scatters: 3, capped: false };
 
 const animateSymbols = async ({ positions }: { positions: Position[] }) => {
 	eventEmitter.broadcast({ type: 'boardShow' });
@@ -50,6 +77,7 @@ const startJob = async (bookEvent: BookEventOfType<'freeSpinTrigger'>, bookEvent
 	const crewStart = bookEvents.find((event) => event.type === 'crewStart') as
 		BookEventOfType<'crewStart'> | undefined;
 
+	round.scatters = bookEvent.positions.length;
 	await eventEmitter.broadcastAsync({ type: 'uiHide' });
 	await eventEmitter.broadcastAsync({ type: 'transition' });
 	eventEmitter.broadcast({ type: 'freeSpinIntroShow' });
@@ -69,9 +97,10 @@ const startJob = async (bookEvent: BookEventOfType<'freeSpinTrigger'>, bookEvent
 	eventEmitter.broadcast({ type: 'drawerFold' });
 };
 
-export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
+const handlers: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
 		const isBonusGame = checkIsMultipleRevealEvents({ bookEvents });
+		if (bookEvent.index === 0) round.capped = false;
 		if (isBonusGame) {
 			eventEmitter.broadcast({ type: 'stopButtonEnable' });
 			recordBookEvent({ bookEvent });
@@ -90,6 +119,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'soundScatterCounterClear' });
 		// crew that landed with the reels join the crew layer
 		eventEmitter.broadcast({ type: 'crewLand' });
+		// a round of one spin has nothing left to stop: the spin button waits, muted, for the round
+		// to end (studio rule: spin only after the round ends)
+		if (!isBonusGame) eventEmitter.broadcast({ type: 'stopButtonDone' });
 	},
 	crewStart: async (bookEvent: BookEventOfType<'crewStart'>) => {
 		await eventEmitter.broadcastAsync({
@@ -103,50 +135,56 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	crewGetaway: async (bookEvent: BookEventOfType<'crewGetaway'>) => {
 		// a Driver drove off: every Safecracker climbs two steps before the reels spin
-		eventEmitter.broadcast({ type: 'bannerShow', text: t('GETAWAY: SAFECRACKERS CLIMB') });
+		eventEmitter.broadcast({ type: 'bannerShow', text: t('GETAWAY: +2 STEPS EACH') });
 		await eventEmitter.broadcastAsync({ type: 'crewGetaway', changes: bookEvent.upgrades });
 	},
 	crewExpand: async (bookEvent: BookEventOfType<'crewExpand'>) => {
-		eventEmitter.broadcast({ type: 'bannerShow', text: t('MUSCLE FILLS THE REEL') });
+		eventEmitter.broadcast({ type: 'bannerShow', text: t('MUSCLE: WILD REEL') });
 		await eventEmitter.broadcastAsync({
 			type: 'crewExpand',
 			reels: bookEvent.reels.map((reel) => reel.reel),
 		});
-	},
-	crewHack: async (bookEvent: BookEventOfType<'crewHack'>) => {
-		eventEmitter.broadcast({
-			type: 'bannerShow',
-			text: t('HACKER COPIES ×{multiplier}', { multiplier: bookEvent.hacks[0]?.multiplier ?? 2 }),
-		});
-		await eventEmitter.broadcastAsync({ type: 'crewHack', changes: bookEvent.hacks });
 	},
 	crewBoard: async (bookEvent: BookEventOfType<'crewBoard'>) => {
 		// what the math pays the lines with: the crew layer shows exactly this
 		eventEmitter.broadcast({ type: 'crewSet', crew: bookEvent.crew });
 	},
 	crewUpgrade: async (bookEvent: BookEventOfType<'crewUpgrade'>) => {
+		// the max win ended the round: the crew layer still takes the values, without the show
+		if (round.capped) return;
 		eventEmitter.broadcast({ type: 'bannerShow', text: t('SAFECRACKERS CLIMB') });
 		await eventEmitter.broadcastAsync({ type: 'crewClimb', changes: bookEvent.upgrades });
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
+		// every line is shown; many lines run faster, so the amount is never far away (tempo rule)
+		stateGame.winPace = Math.min(1, Math.max(0.5, 5 / bookEvent.wins.length));
 		for (const win of bookEvent.wins) {
-			const times = win.meta.multiplier > 1 ? `  ×${win.meta.multiplier}` : '';
+			const times = win.meta.multiplier > 1 ? `×${win.meta.multiplier}` : '';
 			eventEmitter.broadcast({
 				type: 'winLineShow',
 				lineIndex: win.meta.lineIndex,
 				kind: win.kind,
-				label: `${t('LINE')} ${win.meta.lineIndex}   ${win.kind} ${win.symbol}${times}   ${bookEventAmountToCurrencyString(win.win)}`,
+				parts: [
+					`${t('LINE')} ${win.meta.lineIndex}`,
+					`${win.kind} ${win.symbol === 'W' ? t('CREW') : win.symbol}`,
+					times,
+					bookEventAmountToCurrencyString(win.win),
+				].filter(Boolean),
 			});
 			await animateSymbols({ positions: win.positions });
 		}
+		stateGame.winPace = 1;
 		eventEmitter.broadcast({ type: 'winLineHide' });
 	},
 	setTotalWin: async (bookEvent: BookEventOfType<'setTotalWin'>) => {
 		stateBet.winBookEventAmount = bookEvent.amount;
 	},
 	wincap: async () => {
-		// The max win ends the round; the amount is shown when The Job ends.
+		// The max win ends the round; the amount is shown when The Job ends (or right here, when
+		// it was reached without The Job).
+		round.capped = true;
+		eventEmitter.broadcast({ type: 'winLineHide' });
 		await eventEmitter.broadcastAsync({ type: 'bannerShow', text: t('MAX WIN'), hold: 1400 });
 	},
 	freeSpinTrigger: async (
@@ -158,6 +196,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await startJob(bookEvent, bookEvents);
 	},
 	freeSpinRetrigger: async (bookEvent: BookEventOfType<'freeSpinRetrigger'>) => {
+		// the max win ended the round: no spins are added to a feature that is over
+		if (round.capped) return;
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_win_v2' });
 		await animateSymbols({ positions: bookEvent.positions });
 		const added = bookEvent.totalFs - freeSpinsTotal;
@@ -168,30 +208,36 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		setFreeSpinCounter(bookEvent.amount, bookEvent.total);
 	},
 	freeSpinEnd: async (bookEvent: BookEventOfType<'freeSpinEnd'>) => {
-		const winLevelData = winLevelMap[bookEvent.winLevel as WinLevel];
-
 		await eventEmitter.broadcastAsync({ type: 'uiHide' });
 		eventEmitter.broadcast({ type: 'winLineHide' });
 		eventEmitter.broadcast({ type: 'freeSpinOutroShow' });
 		await eventEmitter.broadcastAsync({
 			type: 'freeSpinOutroCountUp',
 			amount: bookEvent.amount,
-			winLevelData,
+			winLevelData: levelOf(bookEvent.amount),
+			title: TIER_NAMES[round.scatters] ?? TIER_NAMES[3],
 		});
 		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_main' });
 		stateGame.gameType = 'basegame';
-		eventEmitter.broadcast({ type: 'crewUnstick' });
 		eventEmitter.broadcast({ type: 'boardFrameGlowHide' });
-		eventEmitter.broadcast({ type: 'freeSpinOutroHide' });
 		eventEmitter.broadcast({ type: 'freeSpinCounterHide' });
 		stateUi.freeSpinCounterShow = false;
+		// The Job is over: its crew leave the board behind the outro, and the reels go back to a
+		// board without crew (the last free spin's board has the sticky crew in it), before the
+		// base game is back
+		await eventEmitter.broadcastAsync({ type: 'crewLeave' });
+		eventEmitter.broadcast({ type: 'boardSettle', board: INITIAL_BOARD });
+		eventEmitter.broadcast({ type: 'freeSpinOutroHide' });
 		await eventEmitter.broadcastAsync({ type: 'transition' });
 		await eventEmitter.broadcastAsync({ type: 'uiShow' });
 		await eventEmitter.broadcastAsync({ type: 'drawerUnfold' });
 		eventEmitter.broadcast({ type: 'drawerButtonHide' });
 	},
 	setWin: async (bookEvent: BookEventOfType<'setWin'>) => {
-		const winLevelData = winLevelMap[bookEvent.winLevel as WinLevel];
+		// In The Job every spin's win counts up as a small win, however large: the big screen is
+		// kept for the feature's total at the outro, so the free spins keep their pace.
+		const level = levelOf(bookEvent.amount);
+		const winLevelData = stateGame.gameType === 'freegame' && level.type === 'big' ? SMALL_TOP : level; // prettier-ignore
 
 		eventEmitter.broadcast({ type: 'winShow' });
 		await eventEmitter.broadcastAsync({
@@ -200,6 +246,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			winLevelData,
 		});
 		eventEmitter.broadcast({ type: 'winHide' });
+		// the notice is gone before the round ends or the next spin starts
+		await wait(150);
 	},
 	finalWin: async () => {
 		eventEmitter.broadcast({ type: 'winLineHide' });
@@ -247,3 +295,24 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (lastFreeSpinTriggerEvent) eventEmitter.broadcast({ type: 'crewSet', crew });
 	},
 };
+
+// every handler, with the event's type and how long it took noted for the headless checks
+// (game/debug.ts)
+export const bookEventHandlerMap = Object.fromEntries(
+	Object.entries(handlers).map(([type, handler]) => [
+		type,
+		async (bookEvent: BookEvent, context: BookEventContext) => {
+			if (bookEvent.index === 0 && type === 'reveal') {
+				shown.events = [];
+				shown.times = [];
+			}
+			const start = performance.now();
+			shown.events.push(type);
+			await (handler as (bookEvent: BookEvent, context: BookEventContext) => Promise<void>)(
+				bookEvent,
+				context,
+			);
+			shown.times.push([type, Math.round(performance.now() - start)]);
+		},
+	]),
+) as BookEventHandlerMap<BookEvent, BookEventContext>;

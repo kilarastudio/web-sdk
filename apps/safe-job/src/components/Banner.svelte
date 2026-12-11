@@ -11,18 +11,17 @@
 	import { getContext } from '../game/context';
 	import { FONT, GREY } from '../game/constants';
 
-	// Grey box: what the crew just did, in words, above the board's right corner.
+	// Grey box: what the crew just did, in words. On a tall screen above the board's right
+	// corner; on a wide one in the margin right of the board, under the free spin counter.
 	const context = getContext();
 	let text = $state('');
 	let show = $state(false);
-
-	const position = $derived({
-		x: context.stateGameDerived.boardLayout().x + context.stateGameDerived.boardLayout().width / 2,
-		y:
-			context.stateGameDerived.boardLayout().y -
-			context.stateGameDerived.boardLayout().height / 2 -
-			18,
-	});
+	const layout = $derived(context.stateGameDerived.boardLayout());
+	const position = $derived(
+		layout.stacked
+			? { x: layout.notes.x + layout.notes.width, y: layout.notes.y - 12 * layout.scale }
+			: { x: layout.notes.x, y: layout.notes.y + 70 * layout.scale },
+	);
 
 	context.eventEmitter.subscribeOnMount({
 		bannerShow: async (emitterEvent) => {
@@ -34,10 +33,17 @@
 	});
 </script>
 
-<FadeContainer {show} {...position}>
+<FadeContainer {show} {...position} scale={layout.scale}>
 	<Text
-		anchor={{ x: 1, y: 1 }}
+		anchor={layout.stacked ? { x: 1, y: 1 } : { x: 0, y: 0 }}
 		{text}
-		style={{ fontFamily: FONT, fontSize: 28, fontWeight: '800', fill: GREY.text }}
+		style={{
+			fontFamily: FONT,
+			fontSize: 28,
+			fontWeight: '800',
+			fill: GREY.text,
+			wordWrap: !layout.stacked,
+			wordWrapWidth: Math.max(120, layout.notes.width / layout.scale),
+		}}
 	/>
 </FadeContainer>
